@@ -14,7 +14,8 @@ typedef _Json = Map<String, dynamic>;
 /// pas : changer l'un oblige à changer l'autre.
 ///
 /// L'offre gratuite compte chaque lecture : une seule pour les tendances de
-/// toutes les pierres, et au plus [mostVoted] + [latest] + 2 pour une fiche.
+/// toutes les pierres, au plus [mostVoted] + [latest] + 2 pour une fiche, et
+/// pour mes ressentis, une par pierre où j'ai une voix plus une par ressenti.
 class FirebaseFeelingRepository implements FeelingRepository {
   FirebaseFeelingRepository({required this._connect});
 
@@ -88,6 +89,57 @@ class FirebaseFeelingRepository implements FeelingRepository {
       for (final MapEntry(key: id, value: data) in found.entries)
         ?_fromMap(stoneId, id, data, voice),
     ];
+  }
+
+  @override
+  Future<List<Feeling>> getMine() async {
+    final (:firestore, :auth) = await _services();
+    final uid = auth.currentUser?.uid;
+    if (uid == null) return const [];
+    // Les règles refusent la liste sans ce filtre, qui a son index dans
+    // firestore.indexes.json.
+    final voices = await firestore
+        .collectionGroup('voices')
+        .where('uid', isEqualTo: uid)
+        .get(_online);
+    final found = await Future.wait([
+      for (final snapshot in voices.docs)
+        _chosen(
+          firestore,
+          snapshot.reference.parent.parent!.id,
+          _Voice.of(snapshot.data()),
+        ),
+    ]);
+    return [for (final feelings in found) ...feelings];
+  }
+
+  /// Le ressenti que j'ai écrit sur une pierre et ceux que j'y ai votés.
+  static Future<List<Feeling>> _chosen(
+    FirebaseFirestore firestore,
+    String stoneId,
+    _Voice voice,
+  ) async {
+    final feelings = await Future.wait([
+      for (final MapEntry(key: id, value: names) in voice.choices.entries)
+        _feelings(firestore, stoneId).doc(id).get(_online).then((snapshot) {
+          final data = snapshot.data();
+          final feeling = data == null
+              ? null
+              : _fromMap(stoneId, id, data, voice);
+          if (id == voice.mine) return feeling;
+          if (feeling != null &&
+              !feeling.hidden &&
+              !voice.reported.contains(id)) {
+            return feeling;
+          }
+          return Feeling.gone(
+            id: id,
+            stoneId: stoneId,
+            words: _known(names.split(',')),
+          );
+        }),
+    ]);
+    return [...feelings.nonNulls];
   }
 
   @override
@@ -283,6 +335,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String? voted,
   }) {
     transaction.set(ref, {
+      // Répété du chemin, où une recherche sur toutes les pierres ne lit pas.
+      'uid': ref.id,
       'choices': after.choices,
       'mine': ?after.mine,
       'voted': ?voted,
@@ -336,6 +390,12 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String uid,
   ) => firestore.doc('stones/$stoneId/voices/$uid');
 
+  /// Les mots que cette version de l'appli connaît, dans l'ordre de la liste.
+  static List<FeelingWord> _known(List names) => [
+    for (final word in FeelingWord.values)
+      if (names.contains(word.name)) word,
+  ];
+
   /// Null si cette version de l'appli ne connaît aucun de ses mots.
   static Feeling? _fromMap(
     String stoneId,
@@ -343,11 +403,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
     _Json data,
     _Voice voice,
   ) {
-    final names = data['words'] as List;
-    final words = [
-      for (final word in FeelingWord.values)
-        if (names.contains(word.name)) word,
-    ];
+    final words = _known(data['words'] as List);
     if (words.isEmpty) return null;
     final mine = voice.mine == id;
     return Feeling(

@@ -14,7 +14,18 @@ class Feeling {
     this.voted = false,
     this.mine = false,
     this.hidden = false,
-  });
+  }) : gone = false;
+
+  /// Voté, mais plus à montrer (voir [gone]) : il n'en reste que les mots.
+  Feeling.gone({required this.id, required this.stoneId, required this.words})
+    : author = '',
+      date = DateTime.fromMillisecondsSinceEpoch(0),
+      text = '',
+      votes = 1,
+      voted = true,
+      mine = false,
+      hidden = false,
+      gone = true;
 
   static const int maxTextLength = 500;
   static const int maxAuthorLength = 20;
@@ -46,6 +57,11 @@ class Feeling {
 
   /// Vrai si les signalements l'ont masqué : son auteur seul le voit encore.
   final bool hidden;
+
+  /// Vrai si je l'ai voté puis que son auteur l'a supprimé, que je l'ai signalé
+  /// ou que les signalements l'ont masqué. Mon vote compte encore et se retire ;
+  /// l'auteur, la date et le texte sont vides. Seulement dans `getMine`.
+  final bool gone;
 
   /// Le même, avec ou sans mon vote.
   Feeling withVote(bool voted) => Feeling(

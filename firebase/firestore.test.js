@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, limit,
+  collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, increment, limit,
   orderBy, query, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
@@ -59,7 +59,7 @@ function write(uid, { feelings = {}, voice, trends, stone = 'quartz' }) {
     else if ('update' in data) batch.update(ref, data.update);
     else batch.set(ref, data);
   }
-  if (voice) batch.set(voiceRef(base, uid, stone), voice);
+  if (voice) batch.set(voiceRef(base, uid, stone), { uid, ...voice });
   if (trends) batch.set(trendsRef(base), trends, { merge: true });
   return batch.commit();
 }
@@ -105,6 +105,32 @@ describe('lire', () => {
     await assertFails(getDoc(voiceRef(db('bob'), 'ana')));
     await assertFails(getDoc(voiceRef(db(), 'ana')));
     await assertFails(getDocs(query(collection(db('ana'), 'stones', 'quartz', 'voices'), limit(1))));
+  });
+
+  test('mes voix sur toutes les pierres, jamais celles des autres', async () => {
+    await publish('ana', 'a');
+    await publish('ana', 'r', ['courage'], {
+      stone: 'ruby', trends: counts(1, { courage: 1 }, 'ruby'),
+    });
+    await vote('bob', 'a');
+    const voices = (base, uid) => query(collectionGroup(base, 'voices'), where('uid', '==', uid));
+    const mine = await assertSucceeds(getDocs(voices(db('ana'), 'ana')));
+    assert.deepEqual(mine.docs.map((voice) => voice.ref.path).sort(), [
+      'stones/quartz/voices/ana', 'stones/ruby/voices/ana',
+    ]);
+    await assertFails(getDocs(voices(db('bob'), 'ana')));
+    await assertFails(getDocs(voices(db(), 'ana')));
+    await assertFails(getDocs(query(collectionGroup(db('ana'), 'voices'), limit(1))));
+  });
+
+  test('un ressenti que j’ai voté, même supprimé par son auteur', async () => {
+    await publish('ana', 'a');
+    await vote('bob', 'a');
+    await write('ana', {
+      feelings: { a: 'delete' }, voice: { choices: {} }, trends: counts(-1, { calme: -1, joie: -1 }),
+    });
+    const gone = await assertSucceeds(getDoc(feelingRef(db('bob'), 'a')));
+    assert.equal(gone.exists(), false);
   });
 });
 
@@ -189,6 +215,21 @@ describe('publier', () => {
     assertFails(publish('ana', 'a', ['calme'], {
       stone: 'kryptonite', trends: counts(1, { calme: 1 }, 'kryptonite'),
     })));
+
+  test('refusé : une voix sans mon identifiant, ou avec celui d’un autre', async () => {
+    const voice = { choices: choices({ a: 'calme,joie' }), mine: id('a') };
+    await assertFails(publish('ana', 'a', undefined, { voice: { ...voice, uid: 'bob' } }));
+    await assertFails(publish('ana', 'a', undefined, { voice: { ...voice, uid: null } }));
+    await assertFails((() => {
+      const base = db('ana');
+      const batch = writeBatch(base);
+      batch.set(feelingRef(base, 'a'), feeling(['calme', 'joie']));
+      batch.set(voiceRef(base, 'ana'), voice);
+      batch.set(trendsRef(base), counts(1, { calme: 1, joie: 1 }), { merge: true });
+      return batch.commit();
+    })());
+    await assertSucceeds(publish('ana', 'a', undefined, { voice }));
+  });
 
   test('refusé : une voix aux mots différents du ressenti', () =>
     assertFails(publish('ana', 'a', ['calme'], {
@@ -411,7 +452,7 @@ describe('voter', () => {
     const base = db('bob');
     const batch = writeBatch(base);
     batch.update(feelingRef(base, 'a'), { votes: increment(1) });
-    batch.set(voiceRef(base, 'zoé'), { choices: choices({ a: 'calme,joie' }), voted: id('a') });
+    batch.set(voiceRef(base, 'zoé'), { uid: 'zoé', choices: choices({ a: 'calme,joie' }), voted: id('a') });
     batch.set(trendsRef(base), counts(1, { calme: 1, joie: 1 }), { merge: true });
     await batch.commit();
   })()));
@@ -459,6 +500,24 @@ describe('supprimer', () => {
     await assertFails(updateDoc(feelingRef(db('bob'), 'a'), { author: 'Bob' }));
     await assertFails(updateDoc(feelingRef(db('ana'), 'a'), { text: deleteField() }));
   });
+});
+
+test('tout effacer, l’un après l’autre, ne laisse aucune trace de moi', async () => {
+  await publish('ana', 'a');
+  await publish('bob', 'b', ['calme']);
+  await vote('bob', 'a', undefined, {
+    voice: { choices: choices({ b: 'calme', a: 'calme,joie' }), mine: id('b'), voted: id('a') },
+    trends: counts(0, { joie: 1 }),
+  });
+  await assertSucceeds(write('bob', {
+    feelings: { b: 'delete' }, voice: { choices: choices({ a: 'calme,joie' }) },
+  }));
+  await assertSucceeds(write('bob', {
+    feelings: { a: -1 }, voice: { choices: {}, voted: id('a') },
+    trends: counts(-1, { calme: -1, joie: -1 }),
+  }));
+  assert.deepEqual(await trends(), { people: 1, words: { calme: 1, joie: 1 } });
+  assert.equal((await getDoc(feelingRef(db(), 'a'))).data().votes, 0);
 });
 
 test('rien d’autre ne s’écrit', async () => {

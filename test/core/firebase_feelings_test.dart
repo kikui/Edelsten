@@ -183,6 +183,56 @@ void main() {
     expect(await trends(), {'people': 3, 'calme': 1, 'joie': 2});
   });
 
+  test('mes ressentis et mes votes, sur toutes les pierres', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    expect(await appOf('eve', signedIn: false).getMine(), isEmpty);
+    final voted = await write(ana, {FeelingWord.calme});
+    final mine = await write(bob, {FeelingWord.joie});
+    final other = await write(ana, {FeelingWord.courage}, stoneId: 'ruby');
+    await bob.setVote(voted, voted: true);
+    await bob.setVote(other, voted: true);
+
+    Future<Map<String, Feeling>> found() async => {
+      for (final feeling in await bob.getMine()) feeling.id: feeling,
+    };
+    var all = await found();
+    expect(all.keys, unorderedEquals([voted.id, mine.id, other.id]));
+    expect((all[mine.id]!.mine, all[mine.id]!.voted), (true, false));
+    expect((all[voted.id]!.mine, all[voted.id]!.voted), (false, true));
+    expect(all[other.id]!.stoneId, 'ruby');
+    expect(await ana.getMine(), hasLength(2));
+
+    // Signalé par moi, ou supprimé par son auteur : mon vote se retire encore.
+    await bob.report(voted);
+    await ana.delete(other);
+    all = await found();
+    expect((all[voted.id]!.gone, all[voted.id]!.author), (true, ''));
+    expect(all[other.id]!.gone, isTrue);
+    expect(all[other.id]!.words, [FeelingWord.courage]);
+    expect(all[mine.id]!.gone, isFalse);
+
+    await bob.delete(all[mine.id]!);
+    await bob.setVote(all[voted.id]!, voted: false);
+    await bob.setVote(all[other.id]!, voted: false);
+    expect(await bob.getMine(), isEmpty);
+    expect(await trends(), {'people': 1, 'calme': 1});
+    expect(await trends('ruby'), {'people': 0});
+  });
+
+  test('masqué par d\'autres, seul son auteur en relit le texte', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    final feeling = await write(ana, {FeelingWord.calme});
+    await bob.setVote(feeling, voted: true);
+    for (final uid in ['cléo', 'dan', 'eve']) {
+      await appOf(uid).report(feeling);
+    }
+    expect((await bob.getMine()).single.gone, isTrue);
+    final mine = (await ana.getMine()).single;
+    expect((mine.gone, mine.hidden, mine.votes), (false, true, 1));
+  });
+
   test('on ne signale pas le sien, ni un ressenti supprimé', () async {
     final ana = appOf('ana');
     final feeling = await write(ana, {FeelingWord.calme});
@@ -306,6 +356,21 @@ void main() {
         ).allMatches(rules))
           match[1],
       }, names);
+    });
+
+    test('l\'index qui retrouve mes voix est à publier', () {
+      final overrides =
+          (jsonDecode(
+                File('firebase/firestore.indexes.json').readAsStringSync(),
+              ) as Map)['fieldOverrides']
+              as List;
+      expect(overrides.single, {
+        'collectionGroup': 'voices',
+        'fieldPath': 'uid',
+        'indexes': [
+          {'order': 'ASCENDING', 'queryScope': 'COLLECTION_GROUP'},
+        ],
+      });
     });
 
     test('même nombre de signalements', () {

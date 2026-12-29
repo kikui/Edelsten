@@ -86,6 +86,9 @@ class FlakyFeelings implements FeelingRepository {
       _try(() => _real.getFeelings(stoneId));
 
   @override
+  Future<List<Feeling>> getMine() => _try(_real.getMine);
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() => _try(_real.getTrends);
 
   @override

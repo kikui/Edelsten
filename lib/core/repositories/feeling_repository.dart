@@ -14,6 +14,12 @@ abstract interface class FeelingRepository {
   /// signalés ni ceux que les signalements ont masqués (sauf le mien).
   Future<List<Feeling>> getFeelings(String stoneId);
 
+  /// Ceux que j'ai écrits et ceux que j'ai votés « pareil pour moi », sur toutes
+  /// les pierres, dans un ordre quelconque. Tout ce qui me fait compter dans les
+  /// tendances y est, même un vote dont le ressenti ne se montre plus
+  /// ([Feeling.gone]).
+  Future<List<Feeling>> getMine();
+
   /// Les tendances de toutes les pierres qui ont un ressenti, par identifiant
   /// de pierre, mes ressentis et mes votes compris. Une personne ne doit y
   /// compter qu'une fois par pierre. Un ressenti masqué y compte encore : ses

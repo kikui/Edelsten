@@ -6,6 +6,7 @@ rules_version = '2';
 //   stones/{pierre}/feelings/{id}  un ressenti, lisible par tous, sans l'identifiant de son auteur ;
 //                                  signalé par 3 personnes, il est `hidden` : seuls son auteur et ses votants le lisent
 //   stones/{pierre}/voices/{uid}   ma voix sur la pierre, lisible par moi seul :
+//       uid     : le mien, pour retrouver mes voix sur toutes les pierres
 //       choices : ressenti écrit ou voté → ses mots (« calme,joie »)
 //       mine    : le ressenti que j'ai écrit
 //       voted   : le dernier ressenti dont j'ai changé le vote
@@ -113,6 +114,11 @@ service cloud.firestore {
       }
     }
 
+    // « Mes ressentis » : mes voix sur toutes les pierres, jamais celles d'un autre.
+    match /{path=**}/voices/{uid} {
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     match /stones/{stoneId} {
 
       match /feelings/{id} {
@@ -187,7 +193,8 @@ service cloud.firestore {
           let had = old.get('choices', {});
           let changed = new.choices.diff(had).affectedKeys();
           let mine = new.get('mine', null);
-          return new.keys().hasOnly(['choices', 'mine', 'voted', 'reported'])
+          return new.keys().hasOnly(['uid', 'choices', 'mine', 'voted', 'reported'])
+            && new.uid == uid
             && (new.get('reported', []) != old.get('reported', [])
               ? changed.size() == 0
                 && mine == old.get('mine', null)

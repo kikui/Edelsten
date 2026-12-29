@@ -77,6 +77,24 @@ class SampleFeelingRepository implements FeelingRepository {
   }
 
   @override
+  Future<List<Feeling>> getMine() async {
+    final community = await _load();
+    return [
+      ...community.mine.values,
+      for (final stoneId in community.others.keys)
+        for (final feeling in community.feelings(stoneId))
+          if (feeling.voted)
+            community.reports.contains(feeling.id)
+                ? Feeling.gone(
+                    id: feeling.id,
+                    stoneId: stoneId,
+                    words: feeling.words,
+                  )
+                : feeling,
+    ];
+  }
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() async {
     final community = await _load();
     return {

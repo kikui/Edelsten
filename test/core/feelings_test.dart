@@ -94,6 +94,28 @@ void main() {
       },
     );
 
+    test('mes ressentis et mes votes, sur toutes les pierres', () async {
+      final feelings = repository();
+      expect(await feelings.getMine(), isEmpty);
+      final [first, second] = await feelings.getFeelings('ruby');
+      await feelings.setVote(first, voted: true);
+      await feelings.setVote(second, voted: true);
+      await feelings.report(second);
+      await feelings.publish(
+        stoneId: 'quartz',
+        author: 'Essai',
+        words: {FeelingWord.joie},
+      );
+
+      final [mine, voted, gone] = await repository().getMine();
+      expect((mine.stoneId, mine.mine), ('quartz', true));
+      expect((voted.id, voted.voted, voted.gone), (first.id, true, false));
+      expect((gone.id, gone.gone, gone.text), (second.id, true, ''));
+      expect(gone.words, second.words);
+      await feelings.setVote(gone, voted: false);
+      expect(await repository().getMine(), hasLength(2));
+    });
+
     test('des ressentis illisibles ne sont jamais écrasés', () async {
       final store = SharedPreferencesAsync();
       await store.setString(SampleFeelingRepository.mineKey, 'abîmé');
