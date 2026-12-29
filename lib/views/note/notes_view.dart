@@ -27,20 +27,15 @@ class NotesView extends StatelessWidget {
     );
   }
 
-  Future<void> _openStone(
-    BuildContext context,
-    NotesModel model,
-    Stone stone,
-  ) async {
-    await Navigator.pushNamed(context, RoutesNames.stone, arguments: stone);
-    await model.refresh();
-  }
+  void _openStone(BuildContext context, Stone stone) =>
+      Navigator.pushNamed(context, RoutesNames.stone(stone.id));
 
   @override
   Widget build(BuildContext context) {
     final stone = this.stone;
     return BaseView<NotesModel>(
       onModelReady: (model) => model.load(stone?.id),
+      onReturn: (model) => model.refresh(),
       builder: (context, model, child) => Scaffold(
         // Notes illisibles : en écrire une échouerait aussi.
         floatingActionButton: model.state == ViewState.busy || model.failed
@@ -115,9 +110,7 @@ class NotesView extends StatelessWidget {
       note: note,
       stoneTitle: linked?.title,
       onTap: () => _write(context, model, note),
-      onOpenStone: linked == null
-          ? null
-          : () => _openStone(context, model, linked),
+      onOpenStone: linked == null ? null : () => _openStone(context, linked),
       onDelete: () => model.delete(note),
     );
   }

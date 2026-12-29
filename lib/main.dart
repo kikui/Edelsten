@@ -2,6 +2,7 @@ import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/base_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -26,6 +27,7 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: RoutesNames.home,
       onGenerateRoute: AppRouter.generateRoute,
+      navigatorObservers: [routeObserver],
     );
   }
 }

@@ -14,8 +14,10 @@ class AppRouter {
   }
 
   static Widget _page(RouteSettings settings) {
-    // Sur le web, recharger la page perd les arguments : retour à la liste,
-    // ou à toutes les notes.
+    final stoneId = RoutesNames.stoneIdOf(settings.name);
+    if (stoneId != null) return StoneView(uuidStone: stoneId);
+    // Sur le web, recharger la page perd les arguments : retour à toutes les
+    // notes.
     final arguments = settings.arguments;
     final stone = arguments is Stone ? arguments : null;
     return switch (settings.name) {
@@ -25,8 +27,6 @@ class AppRouter {
       RoutesNames.feelings => const FeelingSearchView(),
       RoutesNames.myFeelings => const MyFeelingsView(),
       RoutesNames.favoritesStones => const StonesFavoritesView(),
-      RoutesNames.stone =>
-        stone == null ? const StonesView() : StoneView(uuidStone: stone.id),
       _ => Scaffold(
         body: Center(child: Text('Page introuvable : ${settings.name}')),
       ),

@@ -32,7 +32,7 @@ void main() {
           onGenerateRoute: AppRouter.generateRoute,
           onGenerateInitialRoutes: (_) => [
             AppRouter.generateRoute(
-              RouteSettings(name: RoutesNames.stone, arguments: stone),
+              RouteSettings(name: RoutesNames.stone(stone.id)),
             ),
           ],
         ),

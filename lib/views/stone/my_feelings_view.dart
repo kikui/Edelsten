@@ -11,14 +11,8 @@ import 'package:material_ui/material_ui.dart';
 class MyFeelingsView extends StatelessWidget {
   const MyFeelingsView({super.key});
 
-  Future<void> _openStone(
-    BuildContext context,
-    MyFeelingsModel model,
-    Stone stone,
-  ) async {
-    await Navigator.pushNamed(context, RoutesNames.stone, arguments: stone);
-    await model.refresh();
-  }
+  void _openStone(BuildContext context, Stone stone) =>
+      Navigator.pushNamed(context, RoutesNames.stone(stone.id));
 
   static void _say(ScaffoldMessengerState messenger, String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -78,6 +72,7 @@ class MyFeelingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseView<MyFeelingsModel>(
       onModelReady: (model) => model.load(),
+      onReturn: (model) => model.refresh(),
       builder: (context, model, child) => Scaffold(
         body: GradientBackground(
           child: Column(
@@ -127,7 +122,7 @@ class MyFeelingsView extends StatelessWidget {
                 ),
                 onPressed: model.clearing
                     ? null
-                    : () => _openStone(context, model, stone),
+                    : () => _openStone(context, stone),
               ),
             ),
             for (final feeling in feelings)

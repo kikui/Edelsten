@@ -14,6 +14,7 @@ class StoneNotesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseView<NotesModel>(
       onModelReady: (model) => model.load(stone.id),
+      onReturn: (model) => model.refresh(),
       builder: (context, model, child) => IconButton(
         tooltip: 'Mes notes sur cette pierre',
         icon: Badge(
@@ -23,14 +24,8 @@ class StoneNotesButton extends StatelessWidget {
           label: Text('${model.notes.length}'),
           child: const Icon(Icons.book, color: Colors.white, size: 30),
         ),
-        onPressed: () async {
-          await Navigator.pushNamed(
-            context,
-            RoutesNames.notes,
-            arguments: stone,
-          );
-          await model.refresh();
-        },
+        onPressed: () =>
+            Navigator.pushNamed(context, RoutesNames.notes, arguments: stone),
       ),
     );
   }

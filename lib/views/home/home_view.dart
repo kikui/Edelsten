@@ -12,15 +12,8 @@ class HomeView extends StatelessWidget {
 
   static const double _maxWidth = 480;
 
-  Future<void> _open(
-    BuildContext context,
-    HomeModel model,
-    String route, [
-    Object? arguments,
-  ]) async {
-    await Navigator.pushNamed(context, route, arguments: arguments);
-    await model.refresh();
-  }
+  void _open(BuildContext context, String route) =>
+      Navigator.pushNamed(context, route);
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +25,7 @@ class HomeView extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: _maxWidth),
               child: BaseView<HomeModel>(
                 onModelReady: (model) => model.load(),
+                onReturn: (model) => model.refresh(),
                 builder: (context, model, child) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -64,7 +58,7 @@ class HomeView extends StatelessWidget {
                             icon: const Icon(Icons.search),
                             label: const Text('Chercher par ressenti'),
                             onPressed: () =>
-                                _open(context, model, RoutesNames.feelings),
+                                _open(context, RoutesNames.feelings),
                           ),
                           TextButton.icon(
                             style: TextButton.styleFrom(
@@ -74,7 +68,7 @@ class HomeView extends StatelessWidget {
                             icon: const Icon(Icons.person_outline),
                             label: const Text('Mes ressentis'),
                             onPressed: () =>
-                                _open(context, model, RoutesNames.myFeelings),
+                                _open(context, RoutesNames.myFeelings),
                           ),
                           const SizedBox(height: 12),
                           QuoteOfDay(
@@ -90,8 +84,7 @@ class HomeView extends StatelessWidget {
                       child: ButtonWidget(
                         color: const Color(0xFF071938),
                         text: 'Ouvrir le grimoire',
-                        onPressed: () =>
-                            _open(context, model, RoutesNames.stones),
+                        onPressed: () => _open(context, RoutesNames.stones),
                       ),
                     ),
                   ],
@@ -126,7 +119,7 @@ class HomeView extends StatelessWidget {
         StoneTrendCard(
           key: ValueKey(trend.stone.id),
           trend: trend,
-          onTap: () => _open(context, model, RoutesNames.stone, trend.stone),
+          onTap: () => _open(context, RoutesNames.stone(trend.stone.id)),
         ),
       CommunityNotice(isSample: model.isSample),
     ];

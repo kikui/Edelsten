@@ -21,6 +21,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseView<T>(
       onModelReady: (model) => model.loadStones(),
+      onReturn: (model) => model.refresh(),
       builder: (context, model, child) => Scaffold(
         body: GradientBackground(
           child: Column(

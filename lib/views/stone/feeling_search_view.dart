@@ -52,6 +52,7 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
                     constraints: const BoxConstraints(maxWidth: _maxWidth),
                     child: BaseView<FeelingSearchModel>(
                       onModelReady: (model) => model.load(),
+                      onReturn: (model) => model.refresh(),
                       builder: (context, model, child) => ListView(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                         children: _content(context, model),
@@ -119,35 +120,22 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
               ),
             ),
             const SizedBox(height: 10),
-            KeyedSubtree(
-              key: _answer,
-              child: _card(context, model, results.first),
-            ),
+            KeyedSubtree(key: _answer, child: _card(context, results.first)),
           ],
         ],
       ),
-      for (final result in results.skip(1)) _card(context, model, result),
+      for (final result in results.skip(1)) _card(context, result),
       const SizedBox(height: 8),
       CommunityNotice(isSample: model.isSample),
     ];
   }
 
-  Widget _card(
-    BuildContext context,
-    FeelingSearchModel model,
-    StoneTrend result,
-  ) {
+  Widget _card(BuildContext context, StoneTrend result) {
     return StoneTrendCard(
       key: ValueKey(result.stone.id),
       trend: result,
-      onTap: () async {
-        await Navigator.pushNamed(
-          context,
-          RoutesNames.stone,
-          arguments: result.stone,
-        );
-        await model.refresh();
-      },
+      onTap: () =>
+          Navigator.pushNamed(context, RoutesNames.stone(result.stone.id)),
     );
   }
 

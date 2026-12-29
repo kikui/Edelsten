@@ -205,8 +205,8 @@ void main() {
       RoutesNames.stones,
       RoutesNames.favoritesStones,
       RoutesNames.notes,
-      // Page rechargée sur le web : la pierre est perdue, retour à la liste.
-      RoutesNames.stone,
+      RoutesNames.stone('ruby'),
+      RoutesNames.stone('inconnue'),
       '/inconnue',
     ]) {
       await tester.pumpWidget(

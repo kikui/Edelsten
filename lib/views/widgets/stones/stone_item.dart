@@ -11,10 +11,8 @@ class StoneListItem extends StatelessWidget {
   final StoneListModel model;
   final Stone stone;
 
-  Future<void> _open(BuildContext context) async {
-    await Navigator.pushNamed(context, RoutesNames.stone, arguments: stone);
-    model.refresh();
-  }
+  void _open(BuildContext context) =>
+      Navigator.pushNamed(context, RoutesNames.stone(stone.id));
 
   @override
   Widget build(BuildContext context) {
