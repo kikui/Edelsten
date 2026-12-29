@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Birmanie, Mozambique'), findsOneWidget);
-    expect(find.text('Al₂O₃'), findsOneWidget);
+    expect(find.text('Al2O3'), findsOneWidget);
     await tester.tap(find.text('Histoires'));
     await tester.pumpAndSettle();
     expect(find.text('Le premier laser - 1960'), findsOneWidget);

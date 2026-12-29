@@ -8,7 +8,7 @@
     "hardness": "7",
     "group": "Silicates",
     "cristallineSystem": "Trigonal",
-    "chemicalComposition": "SiO₂",
+    "chemicalComposition": "SiO2",
     "defaultPicture": "assets/images/amethyst.jpg",
     "countries": [
       "Brésil",
@@ -45,7 +45,7 @@
     "hardness": "7,5 à 8",
     "group": "Silicates",
     "cristallineSystem": "Hexagonal",
-    "chemicalComposition": "Be₃Al₂(SiO₃)₆",
+    "chemicalComposition": "Be3Al2(SiO3)6",
     "defaultPicture": "assets/images/emerald.jpg",
     "countries": [
       "Colombie",
@@ -77,7 +77,7 @@
     "hardness": "5 à 5,5",
     "group": "Roches volcaniques",
     "cristallineSystem": "Aucun (verre)",
-    "chemicalComposition": "Verre riche en silice (SiO₂)",
+    "chemicalComposition": "Verre riche en silice (SiO2)",
     "defaultPicture": "assets/images/obsidian.jpg",
     "countries": [
       "Italie",
@@ -114,7 +114,7 @@
     "hardness": "7",
     "group": "Silicates",
     "cristallineSystem": "Trigonal",
-    "chemicalComposition": "SiO₂",
+    "chemicalComposition": "SiO2",
     "defaultPicture": "assets/images/quartz.jpg",
     "countries": [
       "Monde entier"
@@ -139,7 +139,7 @@
     "hardness": "9",
     "group": "Oxydes",
     "cristallineSystem": "Trigonal",
-    "chemicalComposition": "Al₂O₃",
+    "chemicalComposition": "Al2O3",
     "defaultPicture": "assets/images/ruby.jpg",
     "countries": [
       "Birmanie",

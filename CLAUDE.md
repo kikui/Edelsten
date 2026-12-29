@@ -16,6 +16,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 - `assets/data/stones.json` : le catalogue livré, une liste d'objets aux champs de `Stone` (`id` en minuscules, sans
   accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage : alphabétique.
+  Formules en chiffres simples (`SiO2`) : un indice ou du grec ferait télécharger une police à la version web.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`).
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),

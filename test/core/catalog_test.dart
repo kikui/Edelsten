@@ -3,6 +3,10 @@ import 'dart:io';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Latin et ponctuation courante. Un autre caractère (indice, grec…) ferait
+/// télécharger une police sur Internet par la version web.
+final _printable = RegExp(r'^[\u0020-\u017F‘’“”–—…]+$');
+
 /// Contrôle le vrai fichier livré : à faire passer après chaque ajout.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,10 +31,10 @@ void main() {
         for (final history in stone.histories)
           'histoire ${history.title}': history.description,
       };
-      texts.forEach(
-        (field, text) =>
-            expect(text.trim(), isNotEmpty, reason: '${stone.id} : $field'),
-      );
+      texts.forEach((field, text) {
+        expect(text.trim(), isNotEmpty, reason: '${stone.id} : $field');
+        expect(text, matches(_printable), reason: '${stone.id} : $field');
+      });
       for (final picture in [stone.defaultPicture, ...stone.pictures]) {
         if (picture.isEmpty) continue;
         expect(picture, startsWith('assets/'), reason: stone.id);
