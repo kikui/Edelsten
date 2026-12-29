@@ -126,8 +126,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés (`trend_bar.dart` : une tendance).
   La fiche a cinq onglets : Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque donnée),
   Histoires, Photos (crédit), Sources.
-- `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
-  liste si la page est rechargée dans le navigateur.
+- `routes/app_router.dart` : routes nommées. Une fiche a son adresse, `/stones/<id>` (`RoutesNames.stone(id)`, sans argument) :
+  elle se recharge et se partage. Sur le web, elle vient après `#` (`…/#/stones/ruby`) : n'importe quel hébergement de
+  fichiers suffit, sans règle de réécriture. Changer l'`id` d'une pierre casse les liens déjà partagés.
+- Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
+  `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
 
 ## À savoir
 
