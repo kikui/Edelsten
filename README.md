@@ -64,21 +64,24 @@ L'application proposera des anecdotes, des petites comptines, des histoires qui 
 
 Enfin, on pourra accéder à un dictionnaire de langage dans le but de comprendre la définition de certains mots "techniques" comme chakras, multi-dimensions, auras, univers, etc.
 
-# EDELSTEN APPLICATION FLUTTER
+# Lancer l'application
 
-A new Flutter project.
+Il faut le [Flutter stable actuel](https://docs.flutter.dev/get-started/install) (3.50 ou plus).
 
-## Getting Started
+```sh
+flutter pub get
+flutter run -d chrome                         # ou un téléphone branché
+flutter test                                  # tests
+flutter analyze                               # doit rester sans remarque
+flutter build web --no-web-resources-cdn      # version web dans build/web
+```
 
-This project is a starting point for a Flutter application.
+Sans configuration Firebase, l'application démarre mais n'a ni catalogue ni comptes. Pour la brancher sur un projet
+Firebase, donner ses valeurs à la compilation :
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter run --dart-define=FIREBASE_API_KEY=… --dart-define=FIREBASE_APP_ID=… \
+  --dart-define=FIREBASE_SENDER_ID=… --dart-define=FIREBASE_PROJECT_ID=…
+```
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
-
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-test
+Les règles de la base et leurs tests sont dans `firebase/`.
