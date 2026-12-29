@@ -98,6 +98,9 @@ une fois par personne.
 « Chercher par ressenti », sur l'accueil, fait le chemin inverse : on choisit un effet (calme, courage, sommeil…) et les
 pierres où le plus de personnes l'ont ressenti viennent d'abord.
 
+« Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés, à
+effacer un par un ou tous d'un coup.
+
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
 

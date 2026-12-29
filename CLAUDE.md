@@ -73,6 +73,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.
     C'est elle qui fait compter une personne une seule fois par pierre et par mot. L'identifiant de l'auteur n'est jamais
     dans le ressenti public.
+  - Ma voix répète mon identifiant (`uid`) : `getMine` retrouve ainsi mes voix sur toutes les pierres d'une seule requête
+    (groupe de collections), que les règles n'acceptent qu'avec ce filtre. Coût : une lecture par pierre où j'ai une voix,
+    même vide, plus une par ressenti écrit ou voté.
   - Ma voix garde aussi mes signalements (`reported`) : la réécrire sans eux est refusé. Le ressenti porte leur nombre
     (`reports`) et `hidden`, sur lequel toute liste doit filtrer, sinon les règles la refusent.
   - `firebase/firestore.indexes.json` : les index de ces listes, à publier avec les règles. L'émulateur ne les réclame pas :
@@ -101,6 +104,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
   mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
   trouve aussi, à la différence des tendances.
+- `views/stone/my_feelings_view.dart` (route `/my-feelings`, depuis l'accueil) : « Mes ressentis », ce que j'ai écrit et
+  voté, pierre par pierre (`MyFeelingsModel`). Un vote dont le ressenti a été supprimé, masqué ou signalé par moi y reste
+  à retirer, sans son texte (`Feeling.gone`). « Tout effacer » avance un par un, les règles n'acceptant qu'un changement à
+  la fois, et continue si on quitte l'écran ; un échec garde ce qui reste.
+- `views/widgets/stones/feeling_panel.dart` : un ressenti à lire, commun à la fiche et à « Mes ressentis ».
 - `views/note/` : `NotesView` sert à l'onglet « Notes » du grimoire et à la route `/notes`, qui prend une `Stone` en
   argument pour ne montrer que les notes de cette pierre (ouverte par `StoneNotesButton`, sur la fiche). `NoteFormView`
   demande avant de perdre un texte non enregistré ; `StonePickerView` choisit la pierre à lier.
