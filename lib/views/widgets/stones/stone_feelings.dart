@@ -3,6 +3,7 @@ import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/stone/feeling_form_view.dart';
 import 'package:edelsten/views/widgets/common/message_text.dart';
+import 'package:edelsten/views/widgets/common/trend_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ce que la communauté ressent avec une pierre.
@@ -17,6 +18,8 @@ class FeelingsStoneWidget extends StatelessWidget {
   final String stoneId;
   final String stoneTitle;
   final FeelingsModel model;
+
+  static const int _shownTrends = 3;
 
   void _write(BuildContext context) {
     Navigator.push(
@@ -47,9 +50,24 @@ class FeelingsStoneWidget extends StatelessWidget {
         ),
       );
     }
+    final trends = model.trends;
+    final shared = trends?.shared.take(_shownTrends).toList() ?? const [];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        if (trends != null && shared.isNotEmpty) ...[
+          const Text(
+            'Les plus partagés',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          for (final trend in shared)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TrendBar(trend: trend, total: trends.people),
+            ),
+          const SizedBox(height: 6),
+        ],
         if (!model.hasMine)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

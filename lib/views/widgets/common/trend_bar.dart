@@ -1,0 +1,52 @@
+import 'package:edelsten/core/models/stone_trends.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// « Calme, 12 personnes sur 20 », avec la part en barre.
+class TrendBar extends StatelessWidget {
+  const TrendBar({super.key, required this.trend, required this.total});
+
+  final WordTrend trend;
+
+  /// Toutes les personnes qui ont donné leur avis sur la pierre.
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              Text(
+                trend.word.label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                '${trend.people} personnes sur $total',
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // Le texte dit déjà la même chose.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: trend.people / total,
+              minHeight: 5,
+              borderRadius: BorderRadius.circular(3),
+              color: const Color(0xFFB8C8E3),
+              backgroundColor: Colors.white24,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

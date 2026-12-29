@@ -39,6 +39,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Sur un petit écran, les tendances passent devant le bouton.
+  Future<void> scrollToWrite(WidgetTester tester) async {
+    await tester.dragUntilVisible(
+      find.text('Dire mon ressenti'),
+      find.descendant(
+        of: find.byType(FeelingsStoneWidget),
+        matching: find.byType(ListView),
+      ),
+      const Offset(0, -60),
+    );
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('écrire son ressenti, le retrouver, le supprimer', (
     tester,
   ) async {
@@ -131,7 +144,8 @@ void main() {
     feelings.working = true;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text('Dire mon ressenti'), findsOneWidget);
+    await scrollToWrite(tester);
+    expect(find.text('Dire mon ressenti').hitTestable(), findsOneWidget);
   });
 
   testWidgets('un long ressenti et le formulaire tiennent sur un petit écran', (
@@ -146,6 +160,7 @@ void main() {
     await open(tester, 'quartz', const Size(320, 480));
     expect(tester.takeException(), isNull);
     await open(tester, 'ruby', const Size(320, 480));
+    await scrollToWrite(tester);
     await tester.tap(find.text('Dire mon ressenti'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
