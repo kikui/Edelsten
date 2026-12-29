@@ -49,6 +49,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   70 ans ; pas les traductions faites par des contributeurs de Wikisource). « / » sépare deux vers, « … » au bord ou « […] »
   marque une coupe, 200 caractères au plus, jamais deux fois de suite le même auteur (`test/core/quotes_test.dart`).
   Jamais de citation de mémoire : la retrouver dans la page, puis la copier.
+- `web/index.html` : l'écran d'ouverture (logo, nom, barre), en HTML et CSS dans la page pour s'afficher avant le code de
+  l'appli ; il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
+  « Réessayer ». Couleurs recopiées de `GradientBackground` et `LogoWidget`, contrôlées par `test/web_splash_test.dart`.
+  Script et style sont dans la page : un en-tête `Content-Security-Policy` chez l'hébergeur devrait les autoriser.
+  L'essayer : servir `build/web` et ralentir le réseau (outils du navigateur).
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
   `HardnessLevel`).

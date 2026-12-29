@@ -41,10 +41,103 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- Même contenu que la balise posée ensuite par Flutter : l'écran d'ouverture ne change pas de taille. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#182132">
+
   <title>Edelsten</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- L'écran d'ouverture, visible avant que le code de l'appli soit là. Couleurs de GradientBackground et de LogoWidget. -->
+  <style>
+    html { background: #021534; }
+    body { margin: 0; }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 20px;
+      box-sizing: border-box;
+      background: linear-gradient(to bottom left, #021534, #445269);
+      color: #B8C8E3;
+      font: 16px Roboto, system-ui, sans-serif;
+      text-align: center;
+      transition: opacity .25s;
+    }
+    #splash.done { opacity: 0; pointer-events: none; }
+    #splash .brand { display: flex; align-items: center; gap: 16px; font-size: 35px; }
+    #splash .bar { width: 160px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(184, 200, 227, .25); }
+    #splash .bar::after {
+      content: "";
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 2px;
+      background: #B8C8E3;
+      animation: splash 1.4s ease-in-out infinite alternate;
+    }
+    #splash .problem { display: none; }
+    #splash.failed .problem { display: block; }
+    #splash.failed .bar { display: none; }
+    #splash p { margin: 0 0 16px; }
+    #splash button {
+      padding: 12px 20px;
+      border: 1px solid #B8C8E3;
+      border-radius: 20px;
+      background: none;
+      color: #FFFFFF;
+      font: inherit;
+      cursor: pointer;
+    }
+    @keyframes splash { to { transform: translateX(150%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash { transition: none; }
+      #splash .bar::after { animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash">
+    <!-- Le fichier que l'accueil affiche aussi : rien de plus à télécharger. -->
+    <div class="brand"><img src="assets/assets/images/logo.png" alt="" width="67" height="72">Edelsten</div>
+    <div class="bar"></div>
+    <div class="problem" role="alert"></div>
+    <noscript><style>#splash .bar { display: none; }</style>Edelsten a besoin de JavaScript pour s'ouvrir.</noscript>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('splash');
+
+      // Une panne avant la première image : le dire, au lieu d'une attente sans fin. Si l'appli s'ouvre quand même,
+      // l'écran part avec son message.
+      function fail(event) {
+        // Une image ou une icône qui manque n'empêche pas l'appli de s'ouvrir.
+        if (event.target !== window && event.target.tagName !== 'SCRIPT') return;
+        if (splash.classList.contains('failed')) return;
+        splash.classList.add('failed');
+        var text = document.createElement('p');
+        text.textContent = "Edelsten n'a pas pu s'ouvrir. Vérifie ta connexion, puis réessaie.";
+        var retry = document.createElement('button');
+        retry.textContent = 'Réessayer';
+        retry.onclick = function () { location.reload(); };
+        splash.querySelector('.problem').append(text, retry);
+      }
+      window.addEventListener('error', fail, true);
+      window.addEventListener('unhandledrejection', fail);
+
+      window.addEventListener('flutter-first-frame', function () {
+        window.removeEventListener('error', fail, true);
+        window.removeEventListener('unhandledrejection', fail);
+        splash.classList.add('done');
+        setTimeout(function () { splash.remove(); }, 300);
+      }, { once: true });
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
