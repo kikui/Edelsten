@@ -66,7 +66,17 @@ class HomeView extends StatelessWidget {
                             onPressed: () =>
                                 _open(context, model, RoutesNames.feelings),
                           ),
-                          const SizedBox(height: 24),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.all(14),
+                            ),
+                            icon: const Icon(Icons.person_outline),
+                            label: const Text('Mes ressentis'),
+                            onPressed: () =>
+                                _open(context, model, RoutesNames.myFeelings),
+                          ),
+                          const SizedBox(height: 12),
                           ..._trends(context, model),
                         ],
                       ),

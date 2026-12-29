@@ -32,5 +32,6 @@ void setupLocator({
   locator.registerFactory(() => StonesModel());
   locator.registerFactory(() => StoneModel());
   locator.registerFactory(() => FeelingsModel());
+  locator.registerFactory(() => MyFeelingsModel());
   locator.registerFactory(() => NotesModel());
 }
