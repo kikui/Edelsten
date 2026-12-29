@@ -1,7 +1,8 @@
-import 'package:edelsten/core/helper/favory_helper.dart';
 import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
+import 'package:edelsten/locator.dart';
 import 'package:flutter/widgets.dart';
 
 /// Une liste de pierres avec sa recherche par nom et ses favoris.
@@ -10,7 +11,7 @@ abstract class StoneListModel extends BaseModel {
     filter.addListener(notifyListeners);
   }
 
-  final FavoryHelper _favoryHelper = FavoryHelper();
+  final FavoritesService favorites = locator<FavoritesService>();
   final TextEditingController filter = TextEditingController();
 
   List<Stone> stones = const [];
@@ -23,9 +24,11 @@ abstract class StoneListModel extends BaseModel {
     errorMessage = null;
     setState(ViewState.busy);
     try {
+      // Sans les favoris, le catalogue reste lisible.
+      await favorites.load();
       stones = await fetchStones();
     } catch (_) {
-      errorMessage = 'Catalogue indisponible, réessaye plus tard.';
+      errorMessage = 'Pierres indisponibles, réessaye plus tard.';
     }
     setState(ViewState.idle);
   }
@@ -44,10 +47,10 @@ abstract class StoneListModel extends BaseModel {
     notifyListeners();
   }
 
-  bool isFavory(String stoneId) => _favoryHelper.isFavory(stoneId);
+  bool isFavory(String stoneId) => favorites.contains(stoneId);
 
   Future<void> toggleFavory(String stoneId) async {
-    final saved = _favoryHelper.toggleFavory(stoneId);
+    final saved = favorites.toggle(stoneId);
     notifyListeners();
     await saved;
     notifyListeners();

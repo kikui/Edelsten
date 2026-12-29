@@ -1,0 +1,167 @@
+[
+  {
+    "id": "amethyst",
+    "title": "Améthyste",
+    "overview": "Le quartz violet",
+    "ethymology": "Du grec ancien améthustos, « qui n'est pas ivre »",
+    "description": "Une variété de quartz violette, transparente à translucide, dont la teinte vient de traces de fer. Fortement chauffée, elle devient jaune : c'est ainsi que l'on obtient beaucoup de citrines.",
+    "hardness": "7",
+    "group": "Silicates",
+    "cristallineSystem": "Trigonal",
+    "chemicalComposition": "SiO₂",
+    "defaultPicture": "assets/images/amethyst.jpg",
+    "countries": [
+      "Brésil",
+      "Uruguay"
+    ],
+    "pictures": [
+      "assets/images/ame1.jpg",
+      "assets/images/ame2.jpg",
+      "assets/images/ame3.jpg",
+      "assets/images/ame4.jpg",
+      "assets/images/ame5.jpg",
+      "assets/images/ame6.jpg",
+      "assets/images/ame7.jpg"
+    ],
+    "histories": [
+      {
+        "title": "La pierre contre l'ivresse",
+        "period": "Antiquité",
+        "description": "Les Romains aimaient boire dans des coupes d'améthyste, censées préserver de l'ivresse. Pline l'Ancien rapporte cette croyance sans y croire."
+      },
+      {
+        "title": "Bacchus et Améthyste",
+        "period": "XVIe siècle",
+        "description": "Le poète Rémy Belleau raconte comment la belle Améthyste, poursuivie par Bacchus, est changée en pierre par la déesse Diane."
+      }
+    ]
+  },
+  {
+    "id": "emerald",
+    "title": "Émeraude",
+    "overview": "Le béryl vert",
+    "ethymology": "Du grec ancien smáragdos, sans doute emprunté à une langue d'Orient",
+    "description": "Une variété de béryl dont le vert vient de traces de chrome, de vanadium et parfois de fer. Elle contient très souvent des inclusions, que l'on appelle son « jardin ».",
+    "hardness": "7,5 à 8",
+    "group": "Silicates",
+    "cristallineSystem": "Hexagonal",
+    "chemicalComposition": "Be₃Al₂(SiO₃)₆",
+    "defaultPicture": "assets/images/emerald.jpg",
+    "countries": [
+      "Colombie",
+      "Brésil",
+      "Zambie"
+    ],
+    "pictures": [
+      "assets/images/emerald.jpg"
+    ],
+    "histories": [
+      {
+        "title": "Les mines de la mer Rouge",
+        "period": "Antiquité",
+        "description": "L'Égypte antique exploitait des mines d'émeraude près de la mer Rouge. L'explorateur Frédéric Cailliaud les a redécouvertes en 1816."
+      },
+      {
+        "title": "Chivor et Muzo",
+        "period": "XVIe siècle",
+        "description": "Les Espagnols exploitent les gisements de Colombie : Chivor à partir de 1545, puis Muzo en 1594."
+      }
+    ]
+  },
+  {
+    "id": "obsidian",
+    "title": "Obsidienne",
+    "overview": "Le verre des volcans",
+    "ethymology": "Du latin : selon Pline l'Ancien, du nom d'Obsius, qui l'aurait découverte en Éthiopie",
+    "description": "Une roche volcanique vitreuse, née d'une lave riche en silice. Le plus souvent noire ou grise, elle se casse en éclats courbes et très tranchants.",
+    "hardness": "5 à 5,5",
+    "group": "Roches volcaniques",
+    "cristallineSystem": "Aucun (verre)",
+    "chemicalComposition": "Verre riche en silice (SiO₂)",
+    "defaultPicture": "assets/images/obsidian.jpg",
+    "countries": [
+      "Italie",
+      "Grèce",
+      "Arménie",
+      "Turquie",
+      "Islande",
+      "États-Unis",
+      "Mexique",
+      "Japon"
+    ],
+    "pictures": [
+      "assets/images/obsidian.jpg"
+    ],
+    "histories": [
+      {
+        "title": "Des outils qui voyagent",
+        "period": "Néolithique",
+        "description": "L'obsidienne des volcans italiens circulait dans toute la Méditerranée occidentale : on en retrouve des outils jusque dans le sud de la France."
+      },
+      {
+        "title": "La richesse de Teotihuacan",
+        "period": "Ier millénaire",
+        "description": "En Mésoamérique, les gisements d'obsidienne ont fait la richesse de la cité de Teotihuacan."
+      }
+    ]
+  },
+  {
+    "id": "quartz",
+    "title": "Quartz",
+    "overview": "Le cristal de roche",
+    "ethymology": "De l'allemand Quarz, d'origine incertaine",
+    "description": "Le minéral le plus commun de la croûte terrestre, présent dans le granite, le grès et le sable. Pur, il est incolore et transparent : c'est le cristal de roche. Ses variétés colorées portent d'autres noms, comme l'améthyste ou la citrine.",
+    "hardness": "7",
+    "group": "Silicates",
+    "cristallineSystem": "Trigonal",
+    "chemicalComposition": "SiO₂",
+    "defaultPicture": "assets/images/quartz.jpg",
+    "countries": [
+      "Monde entier"
+    ],
+    "pictures": [
+      "assets/images/quartz.jpg"
+    ],
+    "histories": [
+      {
+        "title": "Un nom qui se précise",
+        "period": "XVIe siècle",
+        "description": "Au Moyen Âge, « quartz » désignait toutes sortes de cristaux. Georgius Agricola a réservé le mot au cristal de roche."
+      }
+    ]
+  },
+  {
+    "id": "ruby",
+    "title": "Rubis",
+    "overview": "Le corindon rouge",
+    "ethymology": "Du latin ruber, « rouge »",
+    "description": "La variété rouge du corindon, colorée par des traces de chrome ; les corindons d'autres couleurs sont des saphirs. Parmi les pierres naturelles courantes en joaillerie, seul le diamant est plus dur.",
+    "hardness": "9",
+    "group": "Oxydes",
+    "cristallineSystem": "Trigonal",
+    "chemicalComposition": "Al₂O₃",
+    "defaultPicture": "assets/images/ruby.jpg",
+    "countries": [
+      "Birmanie",
+      "Mozambique",
+      "Madagascar",
+      "Thaïlande",
+      "Sri Lanka"
+    ],
+    "pictures": [
+      "assets/images/ruby.jpg"
+    ],
+    "histories": [
+      {
+        "title": "La couronne de saint Venceslas",
+        "period": "Moyen Âge",
+        "description": "Un rubis non taillé d'environ 250 carats orne cette couronne, conservée à la cathédrale Saint-Guy de Prague."
+      },
+      {
+        "title": "Le premier laser",
+        "period": "1960",
+        "description": "Le tout premier laser utilisait un rubis."
+      }
+    ]
+  }
+]

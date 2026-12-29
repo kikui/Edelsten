@@ -12,21 +12,8 @@ class HomeView extends StatelessWidget {
         children: [
           ButtonWidget(
             color: const Color(0xFF071938),
-            text: 'Se connecter',
-            onPressed: () => Navigator.pushNamed(context, RoutesNames.login),
-          ),
-          ButtonWidget(
-            color: const Color(0xFFB8C8E3),
-            textColor: const Color(0xFF071938),
-            text: "S'inscrire",
-            onPressed: () => Navigator.pushNamed(context, RoutesNames.register),
-          ),
-          TextButton(
+            text: 'Ouvrir le grimoire',
             onPressed: () => Navigator.pushNamed(context, RoutesNames.stones),
-            child: const Text(
-              "Continuer en tant qu'utilisateur",
-              style: TextStyle(color: Color(0xFFABAFB2)),
-            ),
           ),
         ],
       ),

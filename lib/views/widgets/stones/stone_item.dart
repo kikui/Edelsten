@@ -1,11 +1,9 @@
 import 'package:edelsten/core/models/stone.dart';
-import 'package:edelsten/core/models/user.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/stones/favory_button.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class StoneListItem extends StatelessWidget {
   const StoneListItem({super.key, required this.model, required this.stone});
@@ -20,7 +18,6 @@ class StoneListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final connected = context.watch<User?>() != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
@@ -73,15 +70,14 @@ class StoneListItem extends StatelessWidget {
                 child: InkWell(onTap: () => _open(context)),
               ),
             ),
-            if (connected)
-              Positioned(
-                top: 5,
-                right: 5,
-                child: FavoryButton(
-                  isFavory: model.isFavory(stone.id),
-                  onPressed: () => model.toggleFavory(stone.id),
-                ),
+            Positioned(
+              top: 5,
+              right: 5,
+              child: FavoryButton(
+                isFavory: model.isFavory(stone.id),
+                onPressed: () => model.toggleFavory(stone.id),
               ),
+            ),
           ],
         ),
       ),

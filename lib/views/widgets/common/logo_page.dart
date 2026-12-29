@@ -2,7 +2,7 @@ import 'package:edelsten/views/widgets/common/gradient_background.dart';
 import 'package:edelsten/views/widgets/common/logo.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Le logo, puis [children] en colonne : accueil, connexion, paramètres.
+/// Le logo, puis [children] en colonne : la page d'accueil.
 class LogoPage extends StatelessWidget {
   const LogoPage({super.key, required this.children});
 

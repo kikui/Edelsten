@@ -1,12 +1,9 @@
 import 'package:edelsten/core/models/stone.dart';
-import 'package:edelsten/core/models/user.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
-import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class StoneView extends StatelessWidget {
   const StoneView({super.key, required this.uuidStone});
@@ -25,15 +22,6 @@ class StoneView extends StatelessWidget {
               : stone == null
               ? const _StoneNotFound()
               : _StoneSheet(stone: stone, model: model),
-          floatingActionButton: stone == null
-              ? null
-              : FloatButton(
-                  route: RoutesNames.comments,
-                  icon: Icons.chat,
-                  tooltip: 'Commentaires',
-                  color: const Color.fromRGBO(158, 158, 158, 0.5),
-                  argument: stone,
-                ),
         );
       },
     );
@@ -104,7 +92,6 @@ class _StoneSheet extends StatelessWidget {
   }
 
   Widget _background(BuildContext context) {
-    final connected = context.watch<User?>() != null;
     final primary = Theme.of(context).colorScheme.primary;
     return Stack(
       fit: StackFit.expand,
@@ -123,12 +110,10 @@ class _StoneSheet extends StatelessWidget {
         Column(
           children: [
             PageHeader(
-              action: !connected
-                  ? null
-                  : FavoryButton(
-                      isFavory: model.isFavory,
-                      onPressed: model.toggleFavory,
-                    ),
+              action: FavoryButton(
+                isFavory: model.isFavory,
+                onPressed: model.toggleFavory,
+              ),
             ),
             const SizedBox(height: 10),
             Text(

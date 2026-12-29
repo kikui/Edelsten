@@ -1,4 +1,3 @@
-import 'package:edelsten/core/services/authentication_service.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/app_router.dart';
@@ -10,11 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_data.dart';
 
 void main() {
+  setUp(() {
+    useMemoryStore();
+    setupLocator();
+  });
   tearDown(() => locator.reset());
 
   Future<void> openStones(WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
-    await tester.tap(find.text("Continuer en tant qu'utilisateur"));
+    await tester.tap(find.text('Ouvrir le grimoire'));
     await tester.pumpAndSettle();
   }
 
@@ -24,18 +27,10 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets("sans Firebase, l'appli démarre et explique", (tester) async {
-    setupLocator();
-    await openStones(tester);
-    expect(find.textContaining('Catalogue indisponible'), findsOneWidget);
-  });
-
-  testWidgets('liste, recherche et fiche, sans compte', (tester) async {
+  testWidgets('liste, recherche et fiche', (tester) async {
     useSize(tester, const Size(400, 900));
-    await setupFakeLocator();
     await openStones(tester);
-    expect(find.byType(StoneListItem), findsNWidgets(3));
-    expect(find.byType(FavoryButton), findsNothing);
+    expect(find.text('Améthyste'), findsOneWidget);
 
     await tester.tap(find.text('Chercher une pierre'));
     await tester.pumpAndSettle();
@@ -45,90 +40,60 @@ void main() {
     await tester.enterText(find.byType(TextField), 'rubix');
     await tester.pumpAndSettle();
     expect(find.text('Aucune pierre à ce nom.'), findsOneWidget);
-    await tester.tap(find.byTooltip('Fermer la recherche'));
+    await tester.enterText(find.byType(TextField), 'rubis');
     await tester.pumpAndSettle();
-    expect(find.byType(StoneListItem), findsNWidgets(3));
 
     await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
     await tester.pumpAndSettle();
-    expect(find.text('Birmanie, Mozambique'), findsOneWidget);
-    expect(find.text('Al2O3'), findsOneWidget);
+    expect(find.textContaining('Birmanie, Mozambique'), findsOneWidget);
+    expect(find.text('Al₂O₃'), findsOneWidget);
     await tester.tap(find.text('Histoires'));
     await tester.pumpAndSettle();
-    expect(find.text('Couronnes - Moyen Âge'), findsOneWidget);
+    expect(find.text('Le premier laser - 1960'), findsOneWidget);
     await tester.tap(find.text('Photos'));
     await tester.pumpAndSettle();
     expect(find.byType(PicturesStoneWidget), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Commentaires'));
-    await tester.pumpAndSettle();
-    expect(find.text('Magnifique !'), findsOneWidget);
-    expect(find.text('02/01/2020 03:04'), findsOneWidget);
-    expect(find.byTooltip('Envoyer'), findsNothing);
-
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Retour'));
+    await tester.tap(find.byTooltip('Fermer la recherche'));
     await tester.pumpAndSettle();
-    expect(find.byType(StoneListItem), findsNWidgets(3));
+    expect(find.text('Améthyste'), findsOneWidget);
   });
 
-  testWidgets('connexion, favoris, commentaire, déconnexion', (tester) async {
+  testWidgets('favoris depuis la fiche, la liste et leur page', (tester) async {
     useSize(tester, const Size(400, 900));
-    await setupFakeLocator();
-    await tester.pumpWidget(const MyApp());
-    await tester.tap(find.text('Se connecter'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Se connecter'));
-    await tester.pumpAndSettle();
-    expect(find.text('Connexion échouée'), findsOneWidget);
+    await openStones(tester);
+    expect(find.byTooltip('Retirer des favoris'), findsNothing);
 
-    await tester.enterText(find.byType(TextField).first, 'a@example.com');
-    await tester.enterText(find.byType(TextField).last, 'secret');
-    await tester.tap(find.text('Se connecter'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
+    await tester.tap(find.widgetWithText(StoneListItem, 'Améthyste'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Commentaires'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Superbe pierre');
-    await tester.tap(find.byTooltip('Envoyer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Superbe pierre'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.thumb_up).first);
-    await tester.pumpAndSettle();
-    expect(find.text('1'), findsOneWidget);
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Retour'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Retirer des favoris'), findsNWidgets(2));
+    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
 
     await tester.tap(find.text('Favoris'));
     await tester.pumpAndSettle();
-    expect(find.byType(StoneListItem), findsNWidgets(2));
-
-    await tester.tap(find.text('Paramètres'));
+    expect(find.byType(StoneListItem), findsOneWidget);
+    await tester.tap(find.byTooltip('Retirer des favoris'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Déconnexion'));
+    await tester.tap(find.text('Pierres'));
     await tester.pumpAndSettle();
-    expect(find.text("S'inscrire"), findsOneWidget);
-    expect(locator<AuthenticationService>().user, isNull);
+    await tester.tap(find.text('Favoris'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aucune pierre en favori.'), findsOneWidget);
   });
 
   testWidgets("tous les écrans d'entrée tiennent sur un petit téléphone", (
     tester,
   ) async {
     useSize(tester, const Size(320, 480));
-    setupLocator();
     for (final route in [
       RoutesNames.home,
-      RoutesNames.login,
-      RoutesNames.register,
+      RoutesNames.stones,
+      RoutesNames.favoritesStones,
       RoutesNames.inComing,
       // Page rechargée sur le web : la pierre est perdue, retour à la liste.
       RoutesNames.stone,

@@ -10,8 +10,7 @@ class OverviewStoneWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      // En bas, la place du bouton des commentaires.
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
+      padding: const EdgeInsets.all(20),
       children: [
         _line(Icons.language, stone.countries.join(', ')),
         const SizedBox(height: 10),

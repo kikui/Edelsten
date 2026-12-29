@@ -11,10 +11,4 @@ class History {
   final String title;
   final String period;
   final String description;
-
-  Map<String, dynamic> toMap() => {
-    'title': title,
-    'period': period,
-    'description': description,
-  };
 }
