@@ -88,6 +88,10 @@ liste commune, plus un texte libre) et on vote « pareil pour moi ». La communa
 (`assets/data/sample_feelings.json`) ; ce qu'on écrit reste sur l'appareil. Ce sont des impressions personnelles, pas des
 conseils de santé.
 
+Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes sur 20 ») : les trois premiers sur chaque
+fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
+une fois par personne.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
 l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
 git, avant décembre 2026.

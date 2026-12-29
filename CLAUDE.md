@@ -36,6 +36,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/models/feeling.dart` et `feeling_word.dart` : un ressenti = un ou plusieurs mots de la liste commune
   `FeelingWord` (ne plus renommer un nom d'enum : les données le gardent), plus un texte libre facultatif. Un seul par
   personne et par pierre, pour que les tendances comptent des personnes. Il se supprime et se réécrit, sans « modifier ».
+- `core/models/stone_trends.dart` : les tendances d'une pierre, en personnes par mot (« 12 personnes sur 20 : calme »).
+  Écrire et voter « pareil pour moi » comptent pareil ; je compte une seule fois par pierre. Un mot choisi par une seule
+  personne n'est pas une tendance (`shared`). Les écrans les demandent toujours à `FeelingRepository.getTrends()` (toutes
+  les pierres d'un coup), jamais en les recomptant : une version en ligne doit y compter chaque personne une fois par
+  pierre, ce que `StoneTrends.count` ne peut que supposer (il ne connaît que le nombre de votes).
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
@@ -50,9 +55,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
   rappel des filtres actifs) servent à la liste et aux favoris.
-- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés. La fiche a cinq onglets :
-  Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque
-  donnée), Histoires, Photos (crédit), Sources.
+- `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
+  (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
+- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés (`trend_bar.dart` : une tendance).
+  La fiche a cinq onglets : Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque donnée),
+  Histoires, Photos (crédit), Sources.
 - `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
   liste si la page est rechargée dans le navigateur.
 
