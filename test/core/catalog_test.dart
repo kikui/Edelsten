@@ -35,6 +35,12 @@ void main() {
         expect(text.trim(), isNotEmpty, reason: '${stone.id} : $field');
         expect(text, matches(_printable), reason: '${stone.id} : $field');
       });
+      expect(stone.colors, isNotEmpty, reason: '${stone.id} : colors');
+      expect(stone.colors.toSet(), hasLength(stone.colors.length));
+      final hardness = stone.hardnessRange;
+      expect(hardness, isNotNull, reason: '${stone.id} : hardness');
+      expect(hardness!.min, inInclusiveRange(1, hardness.max));
+      expect(hardness.max, lessThanOrEqualTo(10), reason: stone.id);
       for (final picture in [stone.defaultPicture, ...stone.pictures]) {
         if (picture.isEmpty) continue;
         expect(picture, startsWith('assets/'), reason: stone.id);

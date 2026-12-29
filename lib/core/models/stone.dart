@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/history.dart';
+import 'package:edelsten/core/models/stone_color.dart';
 
 class Stone {
   const Stone({
@@ -7,6 +8,7 @@ class Stone {
     this.overview = '',
     this.ethymology = '',
     this.description = '',
+    this.colors = const [],
     this.hardness = '',
     this.group = '',
     this.cristallineSystem = '',
@@ -25,6 +27,10 @@ class Stone {
         overview: data['overview'] as String? ?? '',
         ethymology: data['ethymology'] as String? ?? '',
         description: data['description'] as String? ?? '',
+        colors: [
+          for (final color in data['colors'] as List? ?? const [])
+            StoneColor.values.byName(color as String),
+        ],
         hardness: data['hardness'] as String? ?? '',
         group: data['group'] as String? ?? '',
         cristallineSystem: data['cristallineSystem'] as String? ?? '',
@@ -43,7 +49,12 @@ class Stone {
   final String overview;
   final String ethymology;
   final String description;
+  final List<StoneColor> colors;
+
+  /// Sur l'échelle de Mohs, tel qu'affiché : « 7 » ou « 7,5 à 8 ».
   final String hardness;
+
+  /// La famille, au sens des filtres : « Silicates », « Oxydes »…
   final String group;
   final String cristallineSystem;
   final String chemicalComposition;
@@ -53,6 +64,15 @@ class Stone {
   final List<String> countries;
   final List<String> pictures;
   final List<History> histories;
+
+  /// Les bornes de [hardness], ou null si elle ne contient aucun nombre.
+  ({double min, double max})? get hardnessRange {
+    final values = [
+      for (final match in RegExp(r'\d+(?:[.,]\d+)?').allMatches(hardness))
+        double.parse(match[0]!.replaceAll(',', '.')),
+    ];
+    return values.isEmpty ? null : (min: values.first, max: values.last);
+  }
 
   @override
   String toString() => 'Stone($id, $title)';

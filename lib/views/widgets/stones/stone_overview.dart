@@ -15,9 +15,14 @@ class OverviewStoneWidget extends StatelessWidget {
         _line(Icons.language, stone.countries.join(', ')),
         const SizedBox(height: 10),
         _line(Icons.brush, stone.ethymology),
+        const SizedBox(height: 10),
+        _line(
+          Icons.palette,
+          stone.colors.map((color) => color.label).join(', '),
+        ),
         const SizedBox(height: 25),
         _pair(
-          TitleAndDescription(title: 'Groupe', content: stone.group),
+          TitleAndDescription(title: 'Famille', content: stone.group),
           TitleAndDescription(
             title: 'Composition chimique',
             content: stone.chemicalComposition,

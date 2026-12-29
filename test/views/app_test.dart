@@ -61,6 +61,77 @@ void main() {
     expect(find.text('Améthyste'), findsOneWidget);
   });
 
+  testWidgets('une suggestion complète le nom', (tester) async {
+    useSize(tester, const Size(400, 900));
+    await openStones(tester);
+    await tester.tap(find.text('Chercher une pierre'));
+    await tester.pumpAndSettle();
+    final suggestion = find.descendant(
+      of: find.byType(ListView),
+      matching: find.widgetWithText(InkWell, 'Émeraude'),
+    );
+    await tester.enterText(find.byType(TextField), 'eme');
+    await tester.pumpAndSettle();
+    await tester.tap(suggestion);
+    await tester.pumpAndSettle();
+    expect(suggestion, findsNothing);
+    expect(find.widgetWithText(TextField, 'Émeraude'), findsOneWidget);
+    expect(find.byType(StoneListItem), findsOneWidget);
+
+    // Au clavier, Entrée prend la première suggestion.
+    await tester.enterText(find.byType(TextField), 'obs');
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Obsidienne'), findsOneWidget);
+  });
+
+  testWidgets('filtres : choisir, combiner au nom, retirer', (tester) async {
+    useSize(tester, const Size(400, 900));
+    await openStones(tester);
+    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.pumpAndSettle();
+    // Aucune pierre livrée n'est rose : le choix n'est pas proposé.
+    expect(find.widgetWithText(FilterChip, 'Rose'), findsNothing);
+    await tester.tap(find.widgetWithText(FilterChip, 'Violet'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Rouge'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voir 2 pierres'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilterChip, 'Oxydes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Voir 1 pierre'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(StoneListItem, 'Rubis'), findsOneWidget);
+    expect(find.byType(StoneListItem), findsOneWidget);
+
+    await tester.tap(find.text('Chercher une pierre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'quartz');
+    await tester.pumpAndSettle();
+    expect(find.text('Aucune pierre ne correspond.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Fermer la recherche'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(InputChip, 'Oxydes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StoneListItem), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tout effacer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voir 5 pierres'), findsOneWidget);
+    expect(find.byType(InputChip), findsNothing);
+  });
+
+  testWidgets('les filtres tiennent sur un petit téléphone', (tester) async {
+    useSize(tester, const Size(320, 480));
+    await openStones(tester);
+    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Voir 5 pierres').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('favoris depuis la fiche, la liste et leur page', (tester) async {
     useSize(tester, const Size(400, 900));
     await openStones(tester);

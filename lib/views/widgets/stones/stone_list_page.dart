@@ -2,9 +2,11 @@ import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:edelsten/views/widgets/stones/stone_filters_sheet.dart';
+import 'package:edelsten/views/widgets/stones/stone_search_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Recherche en haut, puis les pierres, ou ce qui explique leur absence.
+/// Recherche et filtres en haut, puis les pierres, ou ce qui explique leur absence.
 class StoneListPage<T extends StoneListModel> extends StatelessWidget {
   const StoneListPage({
     super.key,
@@ -23,7 +25,8 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
         body: GradientBackground(
           child: Column(
             children: [
-              SearchWidget(model: model),
+              StoneSearchBar(model: model),
+              ActiveFilters(model: model),
               Expanded(child: _content(model)),
             ],
           ),
@@ -41,7 +44,9 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
         (model.stones.isEmpty
             ? emptyMessage
             : model.visibleStones.isEmpty
-            ? 'Aucune pierre à ce nom.'
+            ? (model.filters.count == 0
+                  ? 'Aucune pierre à ce nom.'
+                  : 'Aucune pierre ne correspond.')
             : null);
     return message == null
         ? builder(model)

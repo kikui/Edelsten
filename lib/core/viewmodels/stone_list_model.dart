@@ -1,11 +1,12 @@
-import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
 import 'package:flutter/widgets.dart';
 
-/// Une liste de pierres avec sa recherche par nom et ses favoris.
+/// Une liste de pierres avec sa recherche par nom, ses filtres et ses favoris.
 abstract class StoneListModel extends BaseModel {
   StoneListModel() {
     filter.addListener(notifyListeners);
@@ -13,6 +14,8 @@ abstract class StoneListModel extends BaseModel {
 
   final FavoritesService favorites = locator<FavoritesService>();
   final TextEditingController filter = TextEditingController();
+  final FocusNode searchFocus = FocusNode();
+  final StoneFilters filters = StoneFilters();
 
   List<Stone> stones = const [];
   bool searching = false;
@@ -33,12 +36,39 @@ abstract class StoneListModel extends BaseModel {
     setState(ViewState.idle);
   }
 
-  List<Stone> get visibleStones {
-    final query = filter.text.trim().toLowerCase();
-    if (query.isEmpty) return stones;
-    return stones
-        .where((stone) => stone.title.toLowerCase().contains(query))
-        .toList();
+  Iterable<Stone> get _filteredStones => stones.where(filters.matches);
+
+  List<Stone> get visibleStones => searchByName(_filteredStones, filter.text);
+
+  /// Les noms à proposer pendant la frappe, parmi les pierres filtrées.
+  List<Stone> suggestions(String query) =>
+      suggestByName(_filteredStones, query);
+
+  /// Seulement les choix qui existent parmi les pierres de l'écran.
+  List<StoneColor> get availableColors => [
+    for (final color in StoneColor.values)
+      if (stones.any((stone) => stone.colors.contains(color))) color,
+  ];
+
+  List<HardnessLevel> get availableHardness => [
+    for (final level in HardnessLevel.values)
+      if (stones.any(level.matches)) level,
+  ];
+
+  List<String> get availableFamilies => {
+    for (final stone in stones)
+      if (stone.group.isNotEmpty) stone.group,
+  }.toList()..sort((a, b) => searchKey(a).compareTo(searchKey(b)));
+
+  /// Ajoute ou retire [value] d'une catégorie de [filters].
+  void toggleFilter<T>(Set<T> selected, T value) {
+    if (!selected.remove(value)) selected.add(value);
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    filters.clear();
+    notifyListeners();
   }
 
   void toggleSearch() {
@@ -62,6 +92,7 @@ abstract class StoneListModel extends BaseModel {
   @override
   void dispose() {
     filter.dispose();
+    searchFocus.dispose();
     super.dispose();
   }
 }
