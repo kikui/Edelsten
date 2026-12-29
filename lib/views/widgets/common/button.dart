@@ -1,26 +1,35 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ButtonWidget extends StatelessWidget {
-  const ButtonWidget(
-      {@required this.text, @required this.color, @required this.function});
+  const ButtonWidget({
+    super.key,
+    required this.text,
+    required this.color,
+    required this.onPressed,
+    this.textColor = Colors.white,
+  });
 
   final String text;
   final Color color;
-  final Function function;
+  final Color textColor;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 10),
-      child: FlatButton(
-        shape: RoundedRectangleBorder(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: textColor,
+          padding: const EdgeInsets.all(20),
+          textStyle: const TextStyle(fontSize: 20),
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: color)),
-        onPressed: function,
-        color: color,
-        textColor: Colors.white,
-        padding: EdgeInsets.only(top: 20, right: 100, bottom: 20, left: 100),
-        child: Text(text, style: TextStyle(fontSize: 20)),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Text(text),
       ),
     );
   }

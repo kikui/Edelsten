@@ -1,99 +1,53 @@
-import 'dart:async';
-import 'dart:core' ;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:edelsten/core/models/model.dart';
 
-const String STONES_STRING = 'stones';
-const String STONES_HISTORIES = 'histories';
-
 class StoneRepository {
-  
-  final Firestore dataBase = Firestore.instance;  
+  StoneRepository({FirebaseFirestore? dataBase}) : _injectedDataBase = dataBase;
 
-  // method get all stone
+  final FirebaseFirestore? _injectedDataBase;
+
+  // Lu au premier usage : l'appli doit démarrer même sans Firebase.
+  CollectionReference<Map<String, dynamic>> get _stones =>
+      (_injectedDataBase ?? FirebaseFirestore.instance).collection('stones');
+
   Future<List<Stone>> getAllStones() async {
-    var stoneList = new List<Stone>();  
-    List<DocumentSnapshot> stonesSnapshot = (await dataBase.collection(STONES_STRING).getDocuments()).documents;
-    stonesSnapshot.forEach((e) => {
-      stoneList.add(Stone.fromSnapshot(e))
-    });
-    return stoneList;
+    final snapshot = await _stones.get();
+    return [
+      for (final document in snapshot.docs)
+        Stone.fromMap(document.id, document.data()),
+    ];
   }
 
-  // method get one stone
-  Future<Stone> getOneStone(String uuidStone) async {
-    CollectionReference collectionStoneReference = dataBase.collection(STONES_STRING);
-    DocumentReference documentStoneReference = collectionStoneReference.document(uuidStone);
-    DocumentSnapshot snapshotStone = await documentStoneReference.get();
-    Stone stoneData = Stone.fromSnapshot(snapshotStone);
-
-    Query collectionHistoriesReference = documentStoneReference.collection(STONES_HISTORIES);
-    QuerySnapshot querySnapshot = await collectionHistoriesReference.getDocuments();
-    List<DocumentSnapshot> historiesSnapshot = querySnapshot.documents;
-
-    historiesSnapshot.forEach((e) => {
-      stoneData.histories.add(History.fromSnapshot(e))
-    });
-    return stoneData;
+  /// La pierre et ses histoires, ou null si elle n'existe pas.
+  Future<Stone?> getOneStone(String stoneId) async {
+    final document = _stones.doc(stoneId);
+    final data = (await document.get()).data();
+    if (data == null) return null;
+    final histories = await document.collection('histories').get();
+    return Stone.fromMap(
+      stoneId,
+      data,
+      histories: [
+        for (final history in histories.docs) History.fromMap(history.data()),
+      ],
+    );
   }
 
-  // method get documentStone with stoneTitle | requete where
-  Future<DocumentReference> getDocumentStoneByTitle(String stoneTitle) async {
-    Query collectionTitleWhere = dataBase.collection(STONES_STRING).where('title', isEqualTo: stoneTitle);
-    QuerySnapshot querySnapshot = await collectionTitleWhere.getDocuments();
-    List<DocumentSnapshot> snapshot = querySnapshot.documents;
-    DocumentReference stoneReference = dataBase.collection(STONES_STRING).document(snapshot.first.documentID);
-    return stoneReference;
-  }
-
-  Future<bool> createStoneData(Stone stoneData) async {
-    CollectionReference stoneCollectionReference = dataBase.collection(STONES_STRING);
-    bool duplicateData = await checkStoneAlreadyExist(stoneData.title);
-    if(duplicateData == true){
-      return false;
-    } 
-
-    Map<String, dynamic> mapStoneData = transformStoneToMap(stoneData);
-    await stoneCollectionReference.add(mapStoneData);
-
-    DocumentReference documentReferenceStoneGetted = await getDocumentStoneByTitle(stoneData.title);
-    Map historyMap = Map<String, dynamic>();
-    historyMap['title'] = '';
-    historyMap['description'] = '';
-    historyMap['period'] = '';
-    await documentReferenceStoneGetted.collection(STONES_HISTORIES).add(historyMap);
+  /// Renvoie false si une pierre porte déjà ce nom.
+  Future<bool> createStoneData(Stone stone) async {
+    if (await checkStoneAlreadyExist(stone.title)) return false;
+    final document = await _stones.add(stone.toMap());
+    for (final history in stone.histories) {
+      await document.collection('histories').add(history.toMap());
+    }
     return true;
   }
 
-  // method check if stone already exist
-  Future<bool> checkStoneAlreadyExist(String stoneTitle) async {
-    Query collectionTitleWhere = dataBase.collection(STONES_STRING).where('title', isEqualTo: stoneTitle);
-    QuerySnapshot querySnapshot = await collectionTitleWhere.getDocuments();
-    List<DocumentSnapshot> snapshot = querySnapshot.documents;
-
-    if(snapshot.length == 0) {
-      return false;
-    } else {
-      return true;
-    }
+  Future<bool> checkStoneAlreadyExist(String title) async {
+    final snapshot = await _stones
+        .where('title', isEqualTo: title)
+        .limit(1)
+        .get();
+    return snapshot.docs.isNotEmpty;
   }
-
-  // method transform Stone to Map
-  Map<String, dynamic> transformStoneToMap(Stone stoneData){
-    Map dataStone = Map<String, dynamic>();
-    dataStone['title'] = stoneData.title;
-    dataStone['overview'] = stoneData.overview;
-    dataStone['ethymology'] = stoneData.ethymology;
-    dataStone['pictures'] = stoneData.pictures;
-    dataStone['countries'] = stoneData.countries;
-    dataStone['description'] = stoneData.description;
-    dataStone['hardness'] = stoneData.hardness;
-    dataStone['group'] = stoneData.group;
-    dataStone['cristallineSystem'] = stoneData.cristallineSystem;
-    dataStone['chemicalComposition'] = stoneData.chemicalComposition;
-    dataStone['defaultPicture'] = stoneData.defaultPicture;
-    return dataStone;
-  }
-
-  // TODO method update one stone
 }

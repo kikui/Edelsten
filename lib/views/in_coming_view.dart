@@ -1,32 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
-class InComingView extends StatefulWidget {
-  InComingView({Key key}) : super(key: key);
+class InComingView extends StatelessWidget {
+  const InComingView({super.key});
 
-  @override
-  _InComingViewState createState() => _InComingViewState();
-}
-
-class _InComingViewState extends State<InComingView> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        body: Center(
-            child: Container(
-      decoration: BoxDecoration(
-          gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [const Color(0xFF021534), const Color(0xFF445269)])),
-      child: Center(
-        child: Text(
-          'Encore un peu de patience...', 
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20
-            ),
-          ),
+    return const Scaffold(
+      body: GradientBackground(
+        child: Center(child: MessageText('Encore un peu de patience...')),
       ),
-    )));
+    );
   }
 }

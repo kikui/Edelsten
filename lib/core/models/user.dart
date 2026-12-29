@@ -1,38 +1,18 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:edelsten/core/models/book.dart';
-
 class User {
-  String id;
-  String pseudo;
-  bool administrator;
-  List<dynamic> favorites;
-  List<Book> books = new List<Book>();
-  
-  User.fromSnapshot(DocumentSnapshot snapshot) {
-    id = snapshot.documentID;
-    pseudo = snapshot['pseudo'];
-    administrator = snapshot['administrator'];
-    favorites = new List<dynamic>.from(snapshot['favorites']);
-  }
+  User({
+    required this.id,
+    required this.pseudo,
+    this.administrator = false,
+    List<String>? favorites,
+  }) : favorites = favorites ?? [];
 
-  String toString(){
-    var result = 'id: ' + id + ' | pseudo: ' + pseudo + ' | admin: ' + administrator.toString() + ' | favorites : [';
-    favorites.forEach((e) => {
-      result += e.toString() + ', '
-    });
-    result += ']';
-    return result;
-  }
+  final String id;
+  final String pseudo;
+  final bool administrator;
 
-  User(String id, String pseudo, bool admin){
-    this.id = id;
-    this.pseudo = pseudo;
-    this.administrator = admin;
-  }
+  /// Identifiants des pierres favorites.
+  final List<String> favorites;
 
-  User.initial(){
-    id = '0';
-    pseudo = '';
-    administrator = false;
-  }
+  @override
+  String toString() => 'User($id, $pseudo)';
 }

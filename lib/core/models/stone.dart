@@ -1,49 +1,73 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/models/history.dart';
 
 class Stone {
-  String id;
-  String title;
-  String overview;
-  String ethymology;
-  List<History> histories = new List();
-  List<dynamic> pictures;
-  List<dynamic> countries;
-  String description;
-  String hardness;
-  String group;
-  String cristallineSystem;
-  String chemicalComposition;
-  String defaultPicture;
+  const Stone({
+    required this.id,
+    required this.title,
+    this.overview = '',
+    this.ethymology = '',
+    this.description = '',
+    this.hardness = '',
+    this.group = '',
+    this.cristallineSystem = '',
+    this.chemicalComposition = '',
+    this.defaultPicture = '',
+    this.countries = const [],
+    this.pictures = const [],
+    this.histories = const [],
+  });
 
-  Stone.fromSnapshot(DocumentSnapshot snapshot) {
-    id = snapshot.documentID;
-    title = snapshot['title'];
-    overview = snapshot['overview'];
-    description = snapshot['description'];
-    hardness = snapshot['hardness'];
-    group = snapshot['group'];
-    cristallineSystem = snapshot['cristallineSystem'];
-    chemicalComposition = snapshot['chemicalComposition'];
-    countries = new List<dynamic>.from(snapshot['countries']);
-    pictures = new List<dynamic>.from(snapshot['pictures']);
-    ethymology = snapshot['ethymology'];
-    defaultPicture = snapshot['defaultPicture'];
-  }
+  Stone.fromMap(
+    String id,
+    Map<String, dynamic> data, {
+    List<History> histories = const [],
+  }) : this(
+         id: id,
+         title: data['title'] as String? ?? '',
+         overview: data['overview'] as String? ?? '',
+         ethymology: data['ethymology'] as String? ?? '',
+         description: data['description'] as String? ?? '',
+         hardness: data['hardness'] as String? ?? '',
+         group: data['group'] as String? ?? '',
+         cristallineSystem: data['cristallineSystem'] as String? ?? '',
+         chemicalComposition: data['chemicalComposition'] as String? ?? '',
+         defaultPicture: data['defaultPicture'] as String? ?? '',
+         countries: List<String>.from(data['countries'] as List? ?? const []),
+         pictures: List<String>.from(data['pictures'] as List? ?? const []),
+         histories: histories,
+       );
 
-  String toString(){
-    var result = 'id: ' + id + ' | title: ' + title + ' | overview: ' + overview + ' | stoneDescription: ' + 
-      description + ' | hardness: ' + hardness + ' | group: ' + group + ' | cristallineSystem:' + 
-      cristallineSystem + ' | chemicalComposition: ' + chemicalComposition + ' | etymology: ' + ethymology + ' | ';
-    result+= 'countries: [';
-    countries.forEach((e) => {
-      result += e + ', '
-    });
-    result+= ']';
-    return result;
-  }
+  final String id;
+  final String title;
+  final String overview;
+  final String ethymology;
+  final String description;
+  final String hardness;
+  final String group;
+  final String cristallineSystem;
+  final String chemicalComposition;
 
-  Stone(String title){
-    this.title = title;
-  }
+  /// Adresse web, ou chemin d'une image livrée (`assets/…`).
+  final String defaultPicture;
+  final List<String> countries;
+  final List<String> pictures;
+  final List<History> histories;
+
+  /// Sans l'identifiant ni les histoires, rangés à part dans la base.
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'overview': overview,
+    'ethymology': ethymology,
+    'description': description,
+    'hardness': hardness,
+    'group': group,
+    'cristallineSystem': cristallineSystem,
+    'chemicalComposition': chemicalComposition,
+    'defaultPicture': defaultPicture,
+    'countries': countries,
+    'pictures': pictures,
+  };
+
+  @override
+  String toString() => 'Stone($id, $title)';
 }

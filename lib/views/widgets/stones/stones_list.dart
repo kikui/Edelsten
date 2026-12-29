@@ -1,24 +1,26 @@
-import 'package:flutter/material.dart';
-import 'package:edelsten/routes/routes_names.dart';
-import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/stones/stone_item.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StonesListViewWidget extends StatelessWidget {
-  const StonesListViewWidget({@required this.stones, @required this.model});
+  const StonesListViewWidget({
+    super.key,
+    required this.stones,
+    required this.model,
+  });
 
-  final List stones;
-  final dynamic model;
+  final List<Stone> stones;
+  final StoneListModel model;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-        itemCount: stones?.length,
-        itemBuilder: (context, index) => StoneListItem(
-              model: model,
-              stone: stones[index],
-              onTap: () {
-                Navigator.pushNamed(context, RoutesNames.stone,
-                    arguments: stones[index]).then((_) => {model.setStateFavory()});
-              },
-            ));
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      itemExtent: 200,
+      itemCount: stones.length,
+      itemBuilder: (context, index) =>
+          StoneListItem(model: model, stone: stones[index]),
+    );
   }
 }

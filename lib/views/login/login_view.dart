@@ -1,104 +1,55 @@
 import 'package:edelsten/core/view_state.dart';
-import 'package:edelsten/core/viewmodels/viewmodel.dart';
+import 'package:edelsten/core/viewmodels/login_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LoginView extends StatelessWidget {
+  const LoginView({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BaseView<LoginModel>(
-        builder: (context, model, child) => Scaffold(
-              body: Stack(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                          colors: [
-                            const Color(0xFF021534),
-                            const Color(0xFF445269)
-                          ]),
-                    ),
-                  ),
-                  Center(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: <Widget>[
-                          LogoWidget(),
-                          SizedBox(
-                            height: 200,
-                          ),
-                          Container(
-                            child: IntrinsicWidth(
-                              child: Column(
-                                children: [
-                                  InputFieldWidget(
-                                    fieldText: 'Email', 
-                                    fieldController: model.emailController, 
-                                    obscureText: false),
-                                  InputFieldWidget(
-                                    fieldText: 'Mot de passe', 
-                                    fieldController: model.passwordController,
-                                    obscureText: true),
-                                  model.state == ViewState.Busy
-                                      ? CircularProgressIndicator()
-                                      : Container(
-                                          margin: EdgeInsets.only(bottom: 10),
-                                          child: FlatButton(
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(25),
-                                                side: BorderSide(
-                                                    color: const Color(
-                                                        0xFF071938))),
-                                            onPressed: () async {
-                                              var loginSuccess = await model.login();
-                                              if (!loginSuccess) {
-                                                getNotificationWidget(
-                                                  message: model.errorMessage,
-                                                  isSucced: false,
-                                                  title: 'Connexion échouée',
-                                                  context: context);
-                                              }
-                                              else{
-                                                Navigator.pushNamed(context, RoutesNames.stones);
-                                              }
-                                            },
-                                            color: const Color(0xFF071938),
-                                            textColor: Colors.white,
-                                            padding: EdgeInsets.only(
-                                                top: 20,
-                                                right: 100,
-                                                bottom: 20,
-                                                left: 100),
-                                            child: Text("Se connecter", style: TextStyle(fontSize: 20)),
-                                          ),
-                                        ),
-                                  Container(
-                                    child: InkWell(
-                                      child: Text(
-                                        "Mot de passe oublié ?",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: const Color(0xFFABAFB2),
-                                        ),
-                                      ),
-                                      onTap: () {},
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+      builder: (context, model, child) => Scaffold(
+        body: LogoPage(
+          children: [
+            InputFieldWidget(
+              fieldText: 'Email',
+              fieldController: model.emailController,
+              keyboardType: TextInputType.emailAddress,
+            ),
+            InputFieldWidget(
+              fieldText: 'Mot de passe',
+              fieldController: model.passwordController,
+              obscureText: true,
+            ),
+            if (model.state == ViewState.busy)
+              const Center(child: CircularProgressIndicator())
+            else
+              ButtonWidget(
+                color: const Color(0xFF071938),
+                text: 'Se connecter',
+                onPressed: () => _login(context, model),
               ),
-            ));
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _login(BuildContext context, LoginModel model) async {
+    final success = await model.login();
+    if (!context.mounted) return;
+    if (success) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      Navigator.pushReplacementNamed(context, RoutesNames.stones);
+    } else {
+      showErrorNotification(
+        context,
+        title: 'Connexion échouée',
+        message: model.errorMessage,
+      );
+    }
   }
 }

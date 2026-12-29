@@ -1,29 +1,31 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// Bouton flottant qui ouvre [route] (un nom de `RoutesNames`).
 class FloatButton extends StatelessWidget {
   const FloatButton({
-    @required this.route, @required this.color, @required this.icon, this.argument
+    super.key,
+    required this.route,
+    required this.color,
+    required this.icon,
+    required this.tooltip,
+    this.argument,
   });
-  final String route; //RouteNames class => ex : RouteNames.comments
+
+  final String route;
   final Color color;
   final IconData icon;
-  final dynamic argument;
+  final String tooltip;
+  final Object? argument;
 
   @override
   Widget build(BuildContext context) {
-    return (
-      FloatingActionButton(
-        child: Icon(icon),
-        backgroundColor: color,
-        elevation: 0,
-        onPressed: () => {
-          Navigator.pushNamed(
-            context,
-            route,
-            arguments: argument
-          )
-        }
-      )
+    return FloatingActionButton(
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      tooltip: tooltip,
+      onPressed: () => Navigator.pushNamed(context, route, arguments: argument),
+      child: Icon(icon),
     );
   }
 }

@@ -1,19 +1,19 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LogoWidget extends StatelessWidget {
+  const LogoWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return FittedBox(
+      fit: BoxFit.scaleDown,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           Image.asset('assets/images/logo.png'),
-          Text(
+          const SizedBox(width: 20),
+          const Text(
             'Edelsten',
-            style: TextStyle(
-              color: const Color(0xFFB8C8E3),
-              fontSize: 35,
-            ),
+            style: TextStyle(color: Color(0xFFB8C8E3), fontSize: 35),
           ),
         ],
       ),

@@ -1,75 +1,90 @@
 import 'package:edelsten/core/models/stone.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:edelsten/core/models/user.dart';
+import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/widgets/stones/favory_button.dart';
+import 'package:edelsten/views/widgets/stones/stone_image.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class StoneListItem extends StatelessWidget {
-  final model;
-  final Stone stone;
-  final Function onTap;
+  const StoneListItem({super.key, required this.model, required this.stone});
 
-  StoneListItem({this.model, this.stone, this.onTap});
+  final StoneListModel model;
+  final Stone stone;
+
+  Future<void> _open(BuildContext context) async {
+    await Navigator.pushNamed(context, RoutesNames.stone, arguments: stone);
+    model.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-            height: 200,
-            child: Container(
-              margin: EdgeInsets.only(bottom: 20, right: 20, left: 20),
+    final connected = context.watch<User?>() != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Material(
+        color: const Color(0xFF10213B),
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            StoneImage(stone.defaultPicture),
+            // Voile sombre : le texte reste lisible sur une photo claire.
+            const DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: new BorderRadius.all(Radius.circular(20)),
-                image: DecorationImage(
-                  image: NetworkImage(stone.defaultPicture),
-                  fit: BoxFit.cover,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black87],
                 ),
               ),
-              padding: const EdgeInsets.all(25),
-              child: Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            stone?.title,
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 20),
-                          ),
-                        ),
-                        Text(
-                          stone?.overview,
-                          maxLines: 2,
-                          style: TextStyle(
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    stone.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
                     ),
                   ),
-                  Provider.of<User>(context) == null ? 
-                    Text('') :
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: GestureDetector(
-                        onTap: () async {
-                          model.updateFavory(stone.id);
-                        },
-                        child: Icon(
-                          model.stateFavory[stone.id] ? Icons.favorite : Icons.favorite_border,
-                          color: model.stateFavory[stone.id] ? Colors.red : Colors.white,
-                          size: 30,
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    stone.overview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ],
               ),
-            )),
-      );
+            ),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: () => _open(context)),
+              ),
+            ),
+            if (connected)
+              Positioned(
+                top: 5,
+                right: 5,
+                child: FavoryButton(
+                  isFavory: model.isFavory(stone.id),
+                  onPressed: () => model.toggleFavory(stone.id),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }

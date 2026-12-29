@@ -1,15 +1,20 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class History {
-  String description;
-  String period;
-  String title;
+  const History({this.title = '', this.period = '', this.description = ''});
 
-  History({this.description, this.period, this.title});
+  History.fromMap(Map<String, dynamic> data)
+    : this(
+        title: data['title'] as String? ?? '',
+        period: data['period'] as String? ?? '',
+        description: data['description'] as String? ?? '',
+      );
 
-  History.fromSnapshot(DocumentSnapshot snapshot) {
-    title = snapshot['title'];
-    description = snapshot['description'];
-    period = snapshot['period'];
-  }
+  final String title;
+  final String period;
+  final String description;
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'period': period,
+    'description': description,
+  };
 }

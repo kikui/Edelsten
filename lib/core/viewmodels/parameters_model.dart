@@ -4,13 +4,12 @@ import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
 
 class ParametersModel extends BaseModel {
-  AuthenticationService _authService = locator<AuthenticationService>();
-  final String errorOnLogout = "Deconnexion échouée, reéssayé plus tard!";
+  final AuthenticationService _authService = locator<AuthenticationService>();
 
   Future<bool> logout() async {
-    setState(ViewState.Busy);
-    var result  = await _authService.logout();
-    setState(ViewState.Idle);
+    setState(ViewState.busy);
+    final result = await _authService.logout();
+    setState(ViewState.idle);
     return result;
   }
 }

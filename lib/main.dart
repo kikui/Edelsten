@@ -1,30 +1,38 @@
-import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/models/user.dart';
 import 'package:edelsten/core/services/authentication_service.dart';
+import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/locator.dart';
-import 'package:edelsten/routes/router.dart';
+import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await setupFirebase();
   setupLocator();
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return StreamProvider<User>(
+    return StreamProvider<User?>(
       initialData: null,
-      builder: (context) => locator<AuthenticationService>().userController,
+      create: (_) => locator<AuthenticationService>().userStream,
       child: MaterialApp(
-        title: 'Flutter Edelsten',
+        title: 'Edelsten',
         theme: ThemeData(
-          primaryColor: const Color(0xFF182132),
-          accentColor: const Color(0xFFB61D4F),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF182132),
+            primary: const Color(0xFF182132),
+            secondary: const Color(0xFFB61D4F),
+          ),
         ),
         initialRoute: RoutesNames.home,
-        onGenerateRoute: Router.generateRoute,
+        onGenerateRoute: AppRouter.generateRoute,
       ),
     );
   }

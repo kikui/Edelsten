@@ -1,39 +1,51 @@
-import 'package:flutter/material.dart';
+import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// Barre de recherche : un appui l'ouvre, la croix l'efface et la referme.
 class SearchWidget extends StatelessWidget {
-  final dynamic model; //StonesModel or FavoritesModel
+  const SearchWidget({super.key, required this.model});
 
-  SearchWidget({@required this.model});
+  final StoneListModel model;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-        onTap: model.searchIconPressed,
-        child: Container(
-          margin: EdgeInsets.only(left: 45, right: 45, top: 50),
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
           child: Row(
             children: [
+              IconButton(
+                tooltip: model.searching ? 'Fermer la recherche' : 'Rechercher',
+                icon: Icon(model.searching ? Icons.close : Icons.search),
+                onPressed: model.toggleSearch,
+              ),
               Expanded(
-                child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.all(Radius.circular(18)),
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                            icon: model.searchIcon,
-                            onPressed: () {
-                              model.searchIconPressed();
-                            }),
-                        Flexible(
-                          child: model.searchBar,
+                child: model.searching
+                    ? TextField(
+                        controller: model.filter,
+                        autofocus: true,
+                        decoration: const InputDecoration(
+                          hintText: 'Nom de la pierre...',
+                          border: InputBorder.none,
                         ),
-                      ],
-                    )),
+                      )
+                    : InkWell(
+                        onTap: model.toggleSearch,
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                          child: Text('Chercher une pierre'),
+                        ),
+                      ),
               ),
             ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 }

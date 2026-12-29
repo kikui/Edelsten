@@ -1,69 +1,89 @@
 import 'dart:async';
 
-import 'package:edelsten/core/helper/commentHelper.dart';
+import 'package:edelsten/core/helper/comment_helper.dart';
 import 'package:edelsten/core/models/model.dart';
-import 'package:edelsten/core/services/authentication_service.dart';
 import 'package:edelsten/core/repositories/comment_repository.dart';
+import 'package:edelsten/core/services/authentication_service.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
-import 'package:edelsten/core/models/numLikeDislike.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class CommentModel extends BaseModel {
-  CommentRepository _commentRepo = locator<CommentRepository>();
-  AuthenticationService _auth = locator<AuthenticationService>();
-  CommentHelper _commentHelper = CommentHelper();
-  StreamSubscription<List<Comment>> streamSubscriptionComments;
+  final CommentRepository _commentRepo = locator<CommentRepository>();
+  final AuthenticationService _auth = locator<AuthenticationService>();
+  final TextEditingController messageBarController = TextEditingController();
+  StreamSubscription<List<Comment>>? _subscription;
 
-  TextEditingController messageBarController = TextEditingController();
-  List<Comment> listComment;
+  List<Comment> comments = const [];
+  String? errorMessage;
 
-  Map<String, Map<LikeDislikeStatut, bool>> _stateMyLikeDislikeComment =
-      new Map();
-  Map<String, Map<LikeDislikeStatut, bool>> get stateMyLikeDislikeComment =>
-      _stateMyLikeDislikeComment;
-
-  void setStateMyLikeDislikeComment() {
-    _stateMyLikeDislikeComment.clear();
-    listComment.forEach((e) => {
-          _stateMyLikeDislikeComment[e.id] =
-              _commentHelper.isMyLikeDislikeComment(e)
-        });
-    notifyListeners();
+  void getComments(String stoneId) {
+    setState(ViewState.busy);
+    try {
+      _subscription = _commentRepo.getComments(stoneId).listen((list) {
+        comments = list;
+        errorMessage = null;
+        setState(ViewState.idle);
+      }, onError: (_) => _loadingFailed());
+    } catch (_) {
+      _loadingFailed();
+    }
   }
 
-  void getComments(String uuidStone) {
-    setState(ViewState.Busy);
-    streamSubscriptionComments =
-        _commentRepo.getComments(uuidStone).listen((List<Comment> listStream) {
-      listComment = listStream;
-      if (_auth.user != null) {
-        setStateMyLikeDislikeComment();
-      }
-      setState(ViewState.Idle);
-    });
+  void _loadingFailed() {
+    errorMessage = 'Commentaires indisponibles, réessaye plus tard.';
+    setState(ViewState.idle);
   }
 
-  // method create comment
-  void createComment(String stoneId, String title, String body) {
-    setState(ViewState.Busy);
-    Comment comment = new Comment(title, stoneId, _auth.user.pseudo, body);
-    _commentRepo.addComment(comment);
+  /// Envoie le message tapé. Renvoie false s'il n'a pas pu partir : il reste
+  /// alors dans le champ.
+  Future<bool> sendMessage(String stoneId) async {
+    final user = _auth.user;
+    final body = messageBarController.text.trim();
+    if (user == null || body.isEmpty) return true;
     messageBarController.clear();
+    try {
+      await _commentRepo.addComment(
+        Comment(stoneId: stoneId, user: user.pseudo, body: body),
+      );
+      return true;
+    } catch (_) {
+      if (!_closed) messageBarController.text = body;
+      return false;
+    }
   }
 
-  // method updateLikeAndDislike
-  void updateLikeAndDislike(Comment comment, LikeDislikeStatut statut) {
-    Comment commentResult = _commentHelper.checkaddedAndUpdate(statut, comment);
-    _commentRepo.updateComment(commentResult);
+  /// Renvoie false si le vote n'a pas pu être enregistré ; il est alors annulé.
+  Future<bool> toggleVote(Comment comment, Vote vote) async {
+    final user = _auth.user;
+    if (user == null) return true;
+    final like = [...comment.like];
+    final dislike = [...comment.dislike];
+    CommentHelper.toggleVote(comment, vote, user.pseudo);
+    notifyListeners();
+    try {
+      await _commentRepo.updateComment(comment);
+      return true;
+    } catch (_) {
+      comment.like
+        ..clear()
+        ..addAll(like);
+      comment.dislike
+        ..clear()
+        ..addAll(dislike);
+      notifyListeners();
+      return false;
+    }
   }
+
+  bool _closed = false;
 
   @override
   void dispose() {
+    _closed = true;
     messageBarController.dispose();
-    streamSubscriptionComments.cancel();
+    _subscription?.cancel();
     super.dispose();
   }
 }

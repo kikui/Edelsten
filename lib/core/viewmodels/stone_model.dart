@@ -1,4 +1,4 @@
-import 'package:edelsten/core/helper/favoryHelper.dart';
+import 'package:edelsten/core/helper/favory_helper.dart';
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/view_state.dart';
@@ -6,27 +6,30 @@ import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
 
 class StoneModel extends BaseModel {
-  StoneRepository _stoneRepo = locator<StoneRepository>();
-  FavoryHelper _favoryHelper = FavoryHelper();
-  Stone stone;
+  final StoneRepository _stoneRepo = locator<StoneRepository>();
+  final FavoryHelper _favoryHelper = FavoryHelper();
 
-  bool _stateFavory;
-  bool get stateFavory => _stateFavory;
+  /// Null pendant le chargement, ou si la pierre est introuvable.
+  Stone? stone;
 
-  Future getStone(String uuidStone) async {
-    setState(ViewState.Busy);
-    stone = await _stoneRepo.getOneStone(uuidStone);
-    _stateFavory = _favoryHelper.isFavory(uuidStone);
-    setState(ViewState.Idle);
+  bool get isFavory => _favoryHelper.isFavory(stone?.id ?? '');
+
+  Future<void> getStone(String stoneId) async {
+    setState(ViewState.busy);
+    try {
+      stone = await _stoneRepo.getOneStone(stoneId);
+    } catch (_) {
+      stone = null;
+    }
+    setState(ViewState.idle);
   }
 
-  void updateFavory(String uuidStone) async {
-    _favoryHelper.updateFavory(uuidStone, _stateFavory);
-    updateStateFavory(uuidStone);
-  }
-
-  void updateStateFavory(String uuidStone) {
-    _stateFavory = !_stateFavory;
+  Future<void> toggleFavory() async {
+    final stoneId = stone?.id;
+    if (stoneId == null) return;
+    final saved = _favoryHelper.toggleFavory(stoneId);
+    notifyListeners();
+    await saved;
     notifyListeners();
   }
 }

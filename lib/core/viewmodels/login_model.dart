@@ -1,55 +1,50 @@
-import 'dart:async';
 import 'package:edelsten/core/services/authentication_service.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/widgets.dart';
 
 class LoginModel extends BaseModel {
-
-  final AuthenticationService _authenticationService = locator<AuthenticationService>();
+  final AuthenticationService _authenticationService =
+      locator<AuthenticationService>();
   final TextEditingController emailController = TextEditingController();
-  final  TextEditingController passwordController = TextEditingController();
-  String errorMessage = "Contacter un admin pour vous connecter avec cet mail !";
+  final TextEditingController passwordController = TextEditingController();
+  String errorMessage = '';
 
   Future<bool> login() async {
-    setState(ViewState.Busy);
-
-    var email = emailController.text;
-    var password = passwordController.text;
-    
-    if ( emailController.text.isEmpty || passwordController.text.isEmpty)
-    {
-      errorMessage = 'Identification invalide!';
-      setState(ViewState.Idle);
-      resetcontrollers();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      errorMessage = 'Identification invalide !';
       return false;
     }
+    setState(ViewState.busy);
     var success = false;
-    
+    errorMessage = 'Aucun compte trouvé pour cette adresse mail.';
     try {
       success = await _authenticationService.login(email, password);
-    } 
-    catch (error) {
+    } on FirebaseException catch (error) {
       errorMessage = convertErrorMessage(error.code);
+    } catch (_) {
+      errorMessage = convertErrorMessage('');
     }
-    resetcontrollers();
-    setState(ViewState.Idle);
+    setState(ViewState.idle);
     return success;
   }
 
-  String convertErrorMessage(String code){
-    var dict = {
-      "ERROR_INVALID_EMAIL" : "L'adresse mail n'est pas valide!",
-      "ERROR_WRONG_PASSWORD" : "Le mot de passe n'est pas valide!",
-      "FirebaseException" : "Erreur de connexion avec la base de données!"
-      };
-    
-    return dict[code];
-  }
+  static String convertErrorMessage(String code) => switch (code) {
+    'invalid-email' => "L'adresse mail n'est pas valide !",
+    'wrong-password' ||
+    'user-not-found' ||
+    'invalid-credential' => "L'adresse mail ou le mot de passe est faux !",
+    _ => 'Erreur de connexion avec la base de données !',
+  };
 
-  void resetcontrollers(){
-    emailController.clear();
-    passwordController.clear();
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 }

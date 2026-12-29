@@ -1,141 +1,97 @@
-import 'package:edelsten/core/viewmodels/comments_model.dart';
-import 'package:edelsten/routes/routes_names.dart';
-import 'package:flutter/material.dart';
-import 'package:edelsten/views/base_view.dart';
-import 'package:edelsten/core/view_state.dart';
-import 'package:edelsten/views/comment/comment_item.dart';
-import 'package:provider/provider.dart';
 import 'package:edelsten/core/models/user.dart';
+import 'package:edelsten/core/models/vote.dart';
+import 'package:edelsten/core/view_state.dart';
+import 'package:edelsten/core/viewmodels/comments_model.dart';
+import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/comment/comment_item.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class CommentsView extends StatefulWidget {
+class CommentsView extends StatelessWidget {
+  const CommentsView({super.key, required this.uuidStone});
+
   final String uuidStone;
-  const CommentsView({this.uuidStone});
 
-  @override
-  _CommentsViewState createState() => _CommentsViewState();
-}
-
-class _CommentsViewState extends State<CommentsView>
-    with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
-    var listViewKeyboardHeigth = MediaQuery.of(context).viewInsets.bottom;
+    final connected = context.watch<User?>() != null;
     return BaseView<CommentModel>(
-        onModelReady: (model) {
-          model.getComments(widget.uuidStone);
-        },
-        builder: (context, model, child) => Scaffold(
-                body: Center(
-              child: Container(
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                      const Color(0xFF021534),
-                      const Color(0xFF445269)
-                    ])),
-                child: model.state == ViewState.Busy ||
-                        model.listComment == null
-                    ? Center(
-                        child: CircularProgressIndicator(),
-                      )
-                    : SingleChildScrollView(
-                        child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: <Widget>[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Container(
-                                margin: EdgeInsets.only(top: 40, left: 20),
-                                child: InkWell(
-                                  child: Icon(
-                                    Icons.arrow_back_ios,
-                                    color: Colors.white,
-                                    size: 30,
-                                  ),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                              Provider.of<User>(context) == null
-                                  ? Text('')
-                                  : Container(
-                                      margin:
-                                          EdgeInsets.only(top: 40, right: 20),
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          Navigator.pushNamed(
-                                              context, RoutesNames.inComing);
-                                        },
-                                        child: Icon(
-                                          Icons.add,
-                                          color: Colors.white,
-                                          size: 30,
-                                        ),
-                                      ))
-                            ],
-                          ),
-                          Container(
-                            height: Provider.of<User>(context) == null
-                                ? MediaQuery.of(context).size.height - 70
-                                : MediaQuery.of(context).size.height - 70 - 48 - listViewKeyboardHeigth,
-                            child: Container(
-                              padding: EdgeInsets.all(10),
-                              child: ListView.builder(
-                                itemCount: model.listComment.length,
-                                itemBuilder: (BuildContext context, int index) {
-                                  return CommentItemWidget(
-                                      model: model, index: index);
-                                },
-                              ),
-                            ),
-                          ),
-                          Provider.of<User>(context) == null
-                              ? Container()
-                              : Row(
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Flexible(
-                                                child: TextField(
-                                                    controller: model
-                                                        .messageBarController,
-                                                    decoration: new InputDecoration(
-                                                        hintText:
-                                                            ' Envois ton message ici ;)')),
-                                              ),
-                                              IconButton(
-                                                  icon: Icon(Icons.send),
-                                                  onPressed: () {
-                                                    model.messageBarController
-                                                                .text ==
-                                                            ''
-                                                        ? model
-                                                            .messageBarController
-                                                            .clear()
-                                                        : model.createComment(
-                                                            widget.uuidStone,
-                                                            '',
-                                                            model
-                                                                .messageBarController
-                                                                .text);
-                                                  }),
-                                            ],
-                                          )),
-                                    ),
-                                  ],
-                                )
-                        ],
-                      )),
-              ),
-            )));
+      onModelReady: (model) => model.getComments(uuidStone),
+      builder: (context, model, child) => Scaffold(
+        body: GradientBackground(
+          child: Column(
+            children: [
+              const PageHeader(),
+              Expanded(child: _comments(context, model)),
+              if (connected) _messageBar(context, model),
+            ],
+          ),
+        ),
+      ),
+    );
   }
+
+  Widget _comments(BuildContext context, CommentModel model) {
+    if (model.state == ViewState.busy) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final message =
+        model.errorMessage ??
+        (model.comments.isEmpty ? 'Aucun commentaire pour le moment.' : null);
+    if (message != null) return Center(child: MessageText(message));
+    return ListView.builder(
+      padding: const EdgeInsets.all(10),
+      itemCount: model.comments.length,
+      itemBuilder: (context, index) {
+        final comment = model.comments[index];
+        return CommentItemWidget(
+          comment: comment,
+          onVote: (Vote vote) async {
+            final saved = await model.toggleVote(comment, vote);
+            if (!saved && context.mounted) _showNotSaved(context);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _messageBar(BuildContext context, CommentModel model) {
+    Future<void> send() async {
+      final sent = await model.sendMessage(uuidStone);
+      if (!sent && context.mounted) _showNotSaved(context);
+    }
+
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: model.messageBarController,
+                onSubmitted: (_) => send(),
+                decoration: const InputDecoration(
+                  hintText: 'Envoie ton message ici ;)',
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Envoyer',
+              icon: const Icon(Icons.send),
+              onPressed: send,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showNotSaved(BuildContext context) => showErrorNotification(
+    context,
+    title: 'Non enregistré',
+    message: 'La base de données ne répond pas, réessaye plus tard.',
+  );
 }

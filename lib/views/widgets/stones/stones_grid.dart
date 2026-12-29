@@ -1,26 +1,29 @@
-import 'package:flutter/material.dart';
-import 'package:edelsten/routes/routes_names.dart';
-import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/stones/stone_item.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StonesGridViewWidget extends StatelessWidget {
-  const StonesGridViewWidget({@required this.stones, @required this.model});
+  const StonesGridViewWidget({
+    super.key,
+    required this.stones,
+    required this.model,
+  });
 
-  final List stones;
-  final dynamic model;
+  final List<Stone> stones;
+  final StoneListModel model;
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-        gridDelegate:
-            SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
-        itemCount: stones?.length,
-        itemBuilder: (context, index) => StoneListItem(
-              model: model,
-              stone: stones[index],
-              onTap: () {
-                Navigator.pushNamed(context, RoutesNames.stone,
-                    arguments: stones[index]).then((_) => {model.setStateFavory()});
-              },
-            ));
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 300,
+        crossAxisSpacing: 20,
+      ),
+      itemCount: stones.length,
+      itemBuilder: (context, index) =>
+          StoneListItem(model: model, stone: stones[index]),
+    );
   }
 }

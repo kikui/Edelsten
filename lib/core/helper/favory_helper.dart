@@ -1,33 +1,35 @@
-
-
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/authentication_service.dart';
 import 'package:edelsten/locator.dart';
 
 class FavoryHelper {
-  AuthenticationService _auth = locator<AuthenticationService>();
-  UserRepository _userRepo = locator<UserRepository>();
+  final AuthenticationService _auth = locator<AuthenticationService>();
+  final UserRepository _userRepo = locator<UserRepository>();
 
-  // check if the stone isFavory
-  bool isFavory(String uuidStone) {
-    if(_auth.user != null){
-      List<dynamic> listDocumentReferenceFavory = _auth.user.favorites;
-      for (var i = 0; i < listDocumentReferenceFavory.length; i++) {
-        String uuidFavory = listDocumentReferenceFavory[i].documentID;
-        if(uuidStone == uuidFavory) {
-          return true;
-        }
+  bool isFavory(String stoneId) =>
+      _auth.user?.favorites.contains(stoneId) ?? false;
+
+  /// Ajoute ou retire la pierre des favoris. Visible tout de suite, puis
+  /// annulé si l'enregistrement échoue.
+  Future<void> toggleFavory(String stoneId) async {
+    final user = _auth.user;
+    if (user == null) return;
+    final wasFavory = isFavory(stoneId);
+    _setLocal(stoneId, !wasFavory);
+    try {
+      if (wasFavory) {
+        await _userRepo.deleteFavory(user, stoneId);
+      } else {
+        await _userRepo.addFavory(user, stoneId);
       }
+    } catch (_) {
+      _setLocal(stoneId, wasFavory);
     }
-    return false;
   }
 
-  // update user favory statut
-  void updateFavory(String uuidStone, bool isFavory) {
-    if(isFavory) {
-      _userRepo.deleteFavory(_auth.user, uuidStone);
-    } else {
-      _userRepo.addFavory(_auth.user, uuidStone);
-    }
+  void _setLocal(String stoneId, bool favory) {
+    final favorites = _auth.user?.favorites;
+    favorites?.remove(stoneId);
+    if (favory) favorites?.add(stoneId);
   }
 }

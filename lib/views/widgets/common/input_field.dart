@@ -1,35 +1,37 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class InputFieldWidget extends StatelessWidget {
-  const InputFieldWidget(
-      {@required this.fieldText, @required this.fieldController, @required this.obscureText});
+  const InputFieldWidget({
+    super.key,
+    required this.fieldText,
+    required this.fieldController,
+    this.obscureText = false,
+    this.keyboardType,
+  });
 
   final String fieldText;
   final TextEditingController fieldController;
   final bool obscureText;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 20),
-      child: TextFormField(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: TextField(
+        controller: fieldController,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
         decoration: InputDecoration(
           filled: true,
           fillColor: Colors.white,
           hintText: fieldText,
-          contentPadding:
-              const EdgeInsets.only(left: 100, bottom: 20, top: 20, right: 100),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.white),
-            borderRadius: BorderRadius.circular(25.7),
-          ),
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white),
-            borderRadius: BorderRadius.circular(25.7),
+          contentPadding: const EdgeInsets.all(20),
+          border: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(25),
           ),
         ),
-        controller: fieldController,
-        obscureText: obscureText,
       ),
     );
   }

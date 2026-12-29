@@ -1,73 +1,66 @@
 import 'dart:async';
-import 'dart:core';
-import 'package:edelsten/core/models/model.dart';
+
+import 'package:edelsten/core/models/user.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/locator.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
 
 class AuthenticationService {
-  FirebaseAnalytics analytics = FirebaseAnalytics();
-  StreamController<User> userController = BehaviorSubject();
-  Stream<User> userStream;
-  UserRepository _userRepository = locator<UserRepository>();
-  User user;
+  final UserRepository _userRepository = locator<UserRepository>();
+  final BehaviorSubject<User?> _users = BehaviorSubject.seeded(null);
+  StreamSubscription<User?>? _userSubscription;
 
-  Future<bool> login(String identifier, String password) async {
-    FirebaseUser firebaseUser;
-    firebaseUser =
-        await _userRepository.loginUser(email: identifier, password: password);
-    var hasUser = false;
+  /// L'utilisateur connecté, ou null ; suit les changements dans la base.
+  Stream<User?> get userStream => _users.stream;
+  User? get user => _users.value;
 
-    if (firebaseUser != null) {
-      hasUser = await getUserData(firebaseUser.uid);
-    }
-    return hasUser;
+  Future<bool> login(String email, String password) async {
+    final userId = await _userRepository.loginUser(
+      email: email,
+      password: password,
+    );
+    return userId != null && await _loadUser(userId);
+  }
+
+  Future<bool> register(String email, String password, String pseudo) async {
+    final userId = await _userRepository.registerUser(
+      email: email,
+      password: password,
+    );
+    if (userId == null) return false;
+    await _userRepository.createUserData(User(id: userId, pseudo: pseudo));
+    return _loadUser(userId);
   }
 
   Future<bool> logout() async {
     try {
-      await _userRepository.loginOut();
-      userStream = null;
-      userController.add(null);
-      user = null;
+      _stopFollowing();
+      await _userRepository.logout();
+      _users.add(null);
       return true;
-    } catch (e) {
+    } catch (_) {
       return false;
     }
   }
 
-  Future<bool> register(
-      String identifier, String password, String pseudo) async {
-    FirebaseUser firebaseUser;
-    firebaseUser = await _userRepository.registerUser(
-        email: identifier, password: password);
-    User userData = new User(firebaseUser.uid, pseudo, false);
-    var hasUser = false;
-    if (firebaseUser != null) {
-      _userRepository.createUserData(userData);
-      hasUser = await getUserData(firebaseUser.uid);
+  Future<bool> _loadUser(String userId) async {
+    final user = await _userRepository.getUserData(userId);
+    if (user == null) {
+      await logout();
+      return false;
     }
-    return hasUser;
+    _users.add(user);
+    _stopFollowing();
+    _userSubscription = _userRepository
+        .getUserDataStream(userId)
+        // Base injoignable : on garde le dernier utilisateur connu.
+        .listen(_users.add, onError: (_) {});
+    return true;
   }
 
-  //Récupère les datas de l'utilisateur dans un flux 
-  Future<bool> getUserData(String uuidUser) async {
-    user = await _userRepository.getUserData(uuidUser);
-    userStream = _userRepository.getUserDataStream(uuidUser);
-    userStream.listen((User userFromStream) {
-      user = userFromStream;
-      userController.add(userFromStream);
-    });
-
-    var hasUser = user != null;
-    if (hasUser) {
-      userController.add(user);
-      return hasUser;
-    } else {
-      logout();
-      return hasUser;
-    }
+  // Sans attendre : la fin de l'abonnement ne doit pas bloquer l'écran.
+  void _stopFollowing() {
+    unawaited(_userSubscription?.cancel());
+    _userSubscription = null;
   }
 }

@@ -1,18 +1,24 @@
-import 'package:flutter/material.dart';
-import 'package:flushbar/flushbar.dart';
+import 'package:material_ui/material_ui.dart';
 
-Widget getNotificationWidget({message, isSucced, title, context}){
-  Color color = Colors.red[200];
-    if (isSucced) 
-    { 
-      color = Colors.green[300];
-    } 
-
-    return Flushbar(
-      title: title,
-      message: message,
-      flushbarPosition: FlushbarPosition.TOP,
-      backgroundColor: color,
-      duration: Duration(seconds: 4),
-    )..show(context);
+void showErrorNotification(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.red[800],
+        behavior: SnackBarBehavior.floating,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(message),
+          ],
+        ),
+      ),
+    );
 }

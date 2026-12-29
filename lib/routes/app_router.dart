@@ -1,43 +1,39 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
-import 'package:edelsten/views/comment/comment_view.dart';
+import 'package:edelsten/views/comment/comment.dart';
 import 'package:edelsten/views/home/home.dart';
-import 'package:edelsten/views/login/login.dart';
-import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/in_coming_view.dart';
+import 'package:edelsten/views/login/login.dart';
 import 'package:edelsten/views/register/register.dart';
-import 'package:flutter/material.dart';
+import 'package:edelsten/views/stone/stone.dart';
+import 'package:material_ui/material_ui.dart';
 
-class Router {
+class AppRouter {
   static Route<dynamic> generateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case RoutesNames.inComing:
-        return MaterialPageRoute(builder: (_) => InComingView());
-      case RoutesNames.home:
-        return MaterialPageRoute(builder: (_) => HomeView());
-      case RoutesNames.login:
-        return MaterialPageRoute(builder: (_) => LoginView());
-      case RoutesNames.register:
-        return MaterialPageRoute(builder: (_) => RegisterView());
-      case RoutesNames.stones:
-        return MaterialPageRoute(builder: (_) => StonesView());
-      case RoutesNames.comments:
-        var stone = settings.arguments as Stone;
-        return MaterialPageRoute(builder: (_) => CommentsView(uuidStone: stone.id));
-      case RoutesNames.favoritesStones:
-        return MaterialPageRoute(builder: (_) => StonesFavoritesView());
-      case RoutesNames.stone:
-        var stone = settings.arguments as Stone;
-        return MaterialPageRoute(
-            builder: (_) => StoneView(uuidStone: stone.id));
-      default:
-        return MaterialPageRoute(builder: (_) {
-          return Scaffold(
-            body: Center(
-              child: Text('No route defined for ${settings.name}'),
-            ),
-          );
-        });
-    }
+    return MaterialPageRoute(
+      settings: settings,
+      builder: (_) => _page(settings),
+    );
+  }
+
+  static Widget _page(RouteSettings settings) {
+    // Sur le web, recharger la page perd les arguments : retour à la liste.
+    final arguments = settings.arguments;
+    final stone = arguments is Stone ? arguments : null;
+    return switch (settings.name) {
+      RoutesNames.inComing => const InComingView(),
+      RoutesNames.home => const HomeView(),
+      RoutesNames.login => const LoginView(),
+      RoutesNames.register => const RegisterView(),
+      RoutesNames.stones => const StonesView(),
+      RoutesNames.favoritesStones => const StonesFavoritesView(),
+      RoutesNames.comments =>
+        stone == null ? const StonesView() : CommentsView(uuidStone: stone.id),
+      RoutesNames.stone =>
+        stone == null ? const StonesView() : StoneView(uuidStone: stone.id),
+      _ => Scaffold(
+        body: Center(child: Text('Page introuvable : ${settings.name}')),
+      ),
+    };
   }
 }

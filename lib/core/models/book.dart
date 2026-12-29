@@ -1,16 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+class Book {
+  const Book({required this.title, this.body = ''});
 
-class Book{
-  String title;
-  String body;
+  final String title;
+  final String body;
 
-  Book.fromSnapshot(DocumentSnapshot snapshot){
-    title = snapshot['title'];
-    body = snapshot['body'];
-  }
-
-  Book(String title, String body){
-    this.title = title;
-    this.body = body;
-  }
+  Map<String, dynamic> toMap() => {'title': title, 'body': body};
 }

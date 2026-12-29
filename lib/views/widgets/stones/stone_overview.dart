@@ -1,142 +1,59 @@
-import 'package:flutter/material.dart';
-import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/views/widgets/common/title_content.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OverviewStoneWidget extends StatelessWidget {
-  const OverviewStoneWidget({@required this.stone});
+  const OverviewStoneWidget({super.key, required this.stone});
 
   final Stone stone;
 
   @override
   Widget build(BuildContext context) {
-      return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
-      child: Column(
-        children: [
-          Container(
-              padding: EdgeInsets.only(top: 10, left: 5),
-              child: Row(
-                children: <Widget>[
-                  Icon(
-                    Icons.language,
-                    color: Colors.white,
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.only(left: 10),
-                      height: 20,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: stone.countries.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return Text(
-                              stone.countries[index] +
-                                  (index < stone.countries.length - 1
-                                      ? ', '
-                                      : ''),
-                              style: TextStyle(color: Colors.white));
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              )),
-          Container(
-            padding: EdgeInsets.only(top: 10, left: 5),
-            child: Row(
-              children: <Widget>[
-                Container(
-                    padding: EdgeInsets.only(right: 10),
-                    child: Icon(Icons.brush, color: Colors.white)),
-                Expanded(
-                    child: Text(stone.ethymology,
-                        style: TextStyle(color: Colors.white)))
-              ],
-            ),
+    return ListView(
+      // En bas, la place du bouton des commentaires.
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
+      children: [
+        _line(Icons.language, stone.countries.join(', ')),
+        const SizedBox(height: 10),
+        _line(Icons.brush, stone.ethymology),
+        const SizedBox(height: 25),
+        _pair(
+          TitleAndDescription(title: 'Groupe', content: stone.group),
+          TitleAndDescription(
+            title: 'Composition chimique',
+            content: stone.chemicalComposition,
           ),
-          Container(
-            margin: EdgeInsets.only(top: 25),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                          margin: EdgeInsets.only(left: 10),
-                          child: Column(
-                            children: [
-                              TitleAndDescription(
-                                title: 'Groupe',
-                                content: stone.group,
-                              ),
-                            ],
-                          )),
-                    ),
-                    SizedBox(width: 20,),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                          child: Column(
-                        children: [
-                          TitleAndDescription(
-                            title: 'Composition chimique',
-                            content: stone.chemicalComposition,
-                          ),
-                        ],
-                      )),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: 20,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                          margin: EdgeInsets.only(left: 10),
-                          child: Column(
-                            children: [
-                              TitleAndDescription(
-                                  title: 'Système Cristallin',
-                                  content: stone.cristallineSystem),
-                            ],
-                          )),
-                    ),
-                    SizedBox(width: 20,),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                          child: Column(
-                        children: [
-                          TitleAndDescription(
-                            title: 'Dureté',
-                            content: stone.hardness,
-                          ),
-                        ],
-                      )),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        ),
+        const SizedBox(height: 20),
+        _pair(
+          TitleAndDescription(
+            title: 'Système cristallin',
+            content: stone.cristallineSystem,
           ),
-          SizedBox(
-            height: 10,
-          ),
-          Container(
-            margin: EdgeInsets.all(10),
-            child: TitleAndDescription(
-              title: '',
-              content: stone.description,
-            ),
-          ),
-        ],
-      ));
-
+          TitleAndDescription(title: 'Dureté', content: stone.hardness),
+        ),
+        const SizedBox(height: 20),
+        Text(stone.description, style: const TextStyle(color: Colors.white)),
+      ],
+    );
   }
+
+  Widget _line(IconData icon, String text) => Row(
+    children: [
+      Icon(icon, color: Colors.white),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(text, style: const TextStyle(color: Colors.white)),
+      ),
+    ],
+  );
+
+  Widget _pair(Widget left, Widget right) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: left),
+      const SizedBox(width: 20),
+      Expanded(child: right),
+    ],
+  );
 }

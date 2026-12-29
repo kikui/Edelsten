@@ -1,4 +1,1 @@
-enum LikeDislikeStatut {
-    Like,
-    Dislike
-}
+enum Vote { like, dislike }

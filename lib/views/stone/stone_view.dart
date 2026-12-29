@@ -1,213 +1,158 @@
-import 'package:edelsten/routes/routes_names.dart';
-import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/models/user.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
+import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sliding_up_panel/sliding_up_panel.dart';
-import 'package:transparent_image/transparent_image.dart';
-import 'package:edelsten/core/models/user.dart';
 
-class StoneView extends StatefulWidget {
+class StoneView extends StatelessWidget {
+  const StoneView({super.key, required this.uuidStone});
+
   final String uuidStone;
-
-  const StoneView({this.uuidStone});
-
-  @override
-  _StoneViewState createState() => _StoneViewState();
-}
-
-class _StoneViewState extends State<StoneView>
-    with SingleTickerProviderStateMixin {
-  TabController _tabController;
-
-  @override
-  void initState() {
-    _tabController = TabController(length: 3, vsync: this);
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
     return BaseView<StoneModel>(
-      onModelReady: (model) async {
-        model.getStone(widget.uuidStone);
-      },
-      builder: (context, model, child) => Scaffold(
-        body: model.state == ViewState.Busy
-            ? Container(
-                child: Center(
-                child: CircularProgressIndicator(),
-              ))
-            : Stack(children: <Widget>[
-                SlidingUpPanel(
-                  backdropEnabled: true,
-                  maxHeight: size.height - (size.height / 4),
-                  minHeight: size.height / 1.7,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30),
-                  ),
-                  panel: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(30),
-                        topLeft: Radius.circular(30),
-                      ),
-                      gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            const Color(0xFF080b12),
-                            const Color(0xFF445269)
-                          ]),
-                    ),
-                    child: Column(
-                      children: <Widget>[
-                        TabBar(
-                          unselectedLabelColor: Colors.white,
-                          labelColor: Theme.of(context).accentColor,
-                          labelStyle: TextStyle(fontSize: 18),
-                          isScrollable: true,
-                          tabs: [
-                            Tab(text: 'Résumé'),
-                            Tab(text: 'Histoires'),
-                            Tab(text: 'Photos'),
-                          ],
-                          controller: _tabController,
-                          indicatorColor: Theme.of(context).accentColor,
-                        ),
-                        Expanded(
-                          child: TabBarView(
-                            controller: _tabController,
-                            children: <Widget>[
-                              OverviewStoneWidget(stone: model.stone),
-                              HistoriesStoneWidget(
-                                  histories: model.stone.histories),
-                              PicturesStoneWidget(
-                                  pictures: model.stone.pictures),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  body: Stack(
-                    children: <Widget>[
-                      Opacity(
-                        opacity: 1,
-                        child: new FadeInImage.memoryNetwork(
-                          image: model.stone.defaultPicture,
-                          placeholder: kTransparentImage,
-                          width: size.width,
-                          height: size.height,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            gradient: LinearGradient(
-                                begin: FractionalOffset.topCenter,
-                                end: FractionalOffset.bottomCenter,
-                                colors: [
-                                  Colors.black.withOpacity(0),
-                                  Theme.of(context).primaryColor,
-                                ],
-                                stops: [
-                                  0.0,
-                                  1.0
-                                ])),
-                      ),
-                      Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Container(
-                                margin: EdgeInsets.only(top: 40, left: 20),
-                                child: InkWell(
-                                  child: Icon(
-                                    Icons.arrow_back_ios,
-                                    color: Colors.white,
-                                    size: 30,
-                                  ),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                              Provider.of<User>(context) == null
-                                  ? Text('')
-                                  : Container(
-                                      margin:
-                                          EdgeInsets.only(top: 40, right: 20),
-                                      child: GestureDetector(
-                                        onTap: () async {
-                                          model.updateFavory(model.stone.id);
-                                        },
-                                        child: Icon(
-                                          model.stateFavory
-                                              ? Icons.favorite
-                                              : Icons.favorite_border,
-                                          color: model.stateFavory
-                                              ? Colors.red
-                                              : Colors.white,
-                                          size: 30,
-                                        ),
-                                      ),
-                                    ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 30,
-                          ),
-                          Container(
-                            alignment: Alignment.center,
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    child: Text(
-                                      model.stone.title,
-                                      style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 30),
-                                    ),
-                                  ),
-                                  Container(
-                                    child: Text(
-                                      model.stone.overview,
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 20),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
+      onModelReady: (model) => model.getStone(uuidStone),
+      builder: (context, model, child) {
+        final stone = model.stone;
+        return Scaffold(
+          body: model.state == ViewState.busy
+              ? const Center(child: CircularProgressIndicator())
+              : stone == null
+              ? const _StoneNotFound()
+              : _StoneSheet(stone: stone, model: model),
+          floatingActionButton: stone == null
+              ? null
+              : FloatButton(
+                  route: RoutesNames.comments,
+                  icon: Icons.chat,
+                  tooltip: 'Commentaires',
+                  color: const Color.fromRGBO(158, 158, 158, 0.5),
+                  argument: stone,
                 ),
-                Positioned(
-                  bottom: 20,
-                  right: 20,
-                  child: FloatButton(
-                    route: RoutesNames.comments,
-                    icon: Icons.chat,
-                    color: Color.fromRGBO(158, 158, 158, 0.5),
-                    argument: model.stone,
-                  ),
-                )
-              ]),
+        );
+      },
+    );
+  }
+}
+
+class _StoneNotFound extends StatelessWidget {
+  const _StoneNotFound();
+
+  @override
+  Widget build(BuildContext context) {
+    return const GradientBackground(
+      child: Column(
+        children: [
+          PageHeader(),
+          Expanded(
+            child: Center(child: MessageText('Cette pierre est introuvable.')),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _StoneSheet extends StatelessWidget {
+  const _StoneSheet({required this.stone, required this.model});
+
+  final Stone stone;
+  final StoneModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    return DefaultTabController(
+      length: 3,
+      child: SlidingPanel(
+        minHeight: height / 1.7,
+        maxHeight: height * 3 / 4,
+        header: _tabBar(context),
+        panel: TabBarView(
+          children: [
+            OverviewStoneWidget(stone: stone),
+            HistoriesStoneWidget(histories: stone.histories),
+            PicturesStoneWidget(pictures: stone.pictures),
+          ],
+        ),
+        body: _background(context),
+      ),
+    );
+  }
+
+  Widget _tabBar(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.secondary;
+    return TabBar(
+      unselectedLabelColor: Colors.white,
+      labelColor: accent,
+      indicatorColor: accent,
+      dividerColor: Colors.transparent,
+      labelStyle: const TextStyle(fontSize: 18),
+      isScrollable: true,
+      tabAlignment: TabAlignment.center,
+      tabs: const [
+        Tab(text: 'Résumé'),
+        Tab(text: 'Histoires'),
+        Tab(text: 'Photos'),
+      ],
+    );
+  }
+
+  Widget _background(BuildContext context) {
+    final connected = context.watch<User?>() != null;
+    final primary = Theme.of(context).colorScheme.primary;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(color: primary),
+        StoneImage(stone.defaultPicture),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [primary.withValues(alpha: 0), primary],
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            PageHeader(
+              action: !connected
+                  ? null
+                  : FavoryButton(
+                      isFavory: model.isFavory,
+                      onPressed: model.toggleFavory,
+                    ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              stone.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 30,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                stone.overview,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 20),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

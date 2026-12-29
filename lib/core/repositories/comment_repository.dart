@@ -1,63 +1,54 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:edelsten/core/models/model.dart';
-import 'package:firestore_helpers/firestore_helpers.dart';
+import 'package:edelsten/core/models/comment.dart';
 
 class CommentRepository {
-  final Firestore dataBase = Firestore.instance; 
+  CommentRepository({FirebaseFirestore? dataBase})
+    : _injectedDataBase = dataBase;
 
-  // method getComments(String stoneId) => trié par like && date décroissante 
-  // TODO update trie to ratio(like/dislike) && date décroissante
-  Stream<List<Comment>> getComments(String stoneId) {
-    try {
-      Query collection = dataBase.collection('comments');
-      QueryConstraint queryConstraint = new QueryConstraint(field: 'stoneId', isEqualTo: stoneId);
-      OrderConstraint orderConstraintLike = new OrderConstraint('like', false);
-      OrderConstraint orderConstraintDate = new OrderConstraint('date', true);
-      Query query = buildQuery(collection: collection, constraints: [queryConstraint], orderBy: [orderConstraintLike, orderConstraintDate]);
-      return getDataFromQuery(
-        query: query, 
-        mapper: (commentDocumentSnapshot) {
-          Comment comment = Comment.fromSnapshot(commentDocumentSnapshot);
-          return comment;
-      });
-    } catch (e) {
-      print(e);
-    }
-    return null;
-  }
+  final FirebaseFirestore? _injectedDataBase;
 
-  // method addComment(Comment comment)
-  void addComment(Comment comment) async {
-    await dataBase.collection('comments').add(transformCommentToMap(comment));
-  }
+  // Lu au premier usage : l'appli doit démarrer même sans Firebase.
+  CollectionReference<Map<String, dynamic>> get _comments =>
+      (_injectedDataBase ?? FirebaseFirestore.instance).collection('comments');
 
-  // enableRequest(Comment comment)
-  void enableRequest(Comment comment) async {
-    comment.request = true;
-    await dataBase.collection('comments').document(comment.id).setData(transformCommentToMap(comment));
-  }
+  /// Les commentaires d'une pierre, triés par « j'aime » puis du plus récent.
+  Stream<List<Comment>> getComments(String stoneId) => _comments
+      .where('stoneId', isEqualTo: stoneId)
+      .orderBy('like')
+      .orderBy('date', descending: true)
+      .snapshots()
+      .map(
+        (snapshot) => [
+          for (final document in snapshot.docs)
+            _fromMap(document.id, document.data()),
+        ],
+      );
 
-  // disableRequest(Comment comment)
-  void disableRequest(Comment comment) async {
-    comment.request = false;
-    await dataBase.collection('comments').document(comment.id).setData(transformCommentToMap(comment));
-  }
+  Future<void> addComment(Comment comment) => _comments.add(_toMap(comment));
 
-  // updateComment(Comment comment)
-  void updateComment(Comment comment) async {
-    await dataBase.collection('comments').document(comment.id).setData(transformCommentToMap(comment));
-  }
+  Future<void> updateComment(Comment comment) =>
+      _comments.doc(comment.id).set(_toMap(comment));
 
-  Map<String, dynamic> transformCommentToMap(Comment comment) {
-    Map<String, dynamic> commentMap = new Map<String, dynamic>();
-    commentMap['title'] = comment.title;
-    commentMap['stoneId'] = comment.stoneId;
-    commentMap['user'] = comment.user;
-    commentMap['body'] = comment.body;
-    commentMap['date'] = comment.date;
-    commentMap['request'] = comment.request;
-    commentMap['like'] = comment.like;
-    commentMap['dislike'] = comment.dislike;
-    return commentMap;
-  }
+  Comment _fromMap(String id, Map<String, dynamic> data) => Comment(
+    id: id,
+    title: data['title'] as String? ?? '',
+    stoneId: data['stoneId'] as String? ?? '',
+    user: data['user'] as String? ?? '',
+    body: data['body'] as String? ?? '',
+    date: (data['date'] as Timestamp?)?.toDate(),
+    like: List<String>.from(data['like'] as List? ?? const []),
+    dislike: List<String>.from(data['dislike'] as List? ?? const []),
+    request: data['request'] as bool? ?? false,
+  );
+
+  Map<String, dynamic> _toMap(Comment comment) => {
+    'title': comment.title,
+    'stoneId': comment.stoneId,
+    'user': comment.user,
+    'body': comment.body,
+    'date': Timestamp.fromDate(comment.date),
+    'like': comment.like,
+    'dislike': comment.dislike,
+    'request': comment.request,
+  };
 }
