@@ -39,7 +39,8 @@ class HomeView extends StatelessWidget {
                       child: ListView(
                         padding: const EdgeInsets.all(20),
                         children: [
-                          const LogoWidget(),
+                          // Petit : les tendances doivent se voir sans défiler.
+                          const SizedBox(height: 72, child: LogoWidget()),
                           const SizedBox(height: 16),
                           const Text(
                             'Ce que les pierres nous font ressentir',
@@ -137,39 +138,45 @@ class HomeTrendCard extends StatelessWidget {
         color: const Color(0xFF10213B),
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: SizedBox.square(
-                    dimension: 64,
-                    child: StoneImage(trend.stone.defaultPicture),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        trend.stone.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                        ),
+        // Lue d'un bloc : la pierre, son mot, combien de personnes.
+        child: MergeSemantics(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox.square(
+                        dimension: 64,
+                        child: StoneImage(trend.stone.defaultPicture),
                       ),
-                      const SizedBox(height: 4),
-                      TrendBar(trend: trend.top, total: trend.people),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            trend.stone.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          TrendBar(trend: trend.top, total: trend.people),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
