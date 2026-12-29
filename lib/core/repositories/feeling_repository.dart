@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
+import 'package:edelsten/core/models/stone_trends.dart';
 
 /// Les ressentis de la communauté et mes votes. Les écrans ne connaissent que
 /// ce contrat : la communauté d'exemple se remplace dans `setupLocator`.
@@ -11,6 +12,11 @@ abstract interface class FeelingRepository {
 
   /// Les ressentis d'une pierre, dans un ordre quelconque.
   Future<List<Feeling>> getFeelings(String stoneId);
+
+  /// Les tendances de toutes les pierres qui ont un ressenti, par identifiant
+  /// de pierre, mes ressentis et mes votes compris. Une personne ne doit y
+  /// compter qu'une fois par pierre.
+  Future<Map<String, StoneTrends>> getTrends();
 
   /// Publie mon ressenti sur une pierre, à la place du précédent s'il existe.
   Future<Feeling> publish({

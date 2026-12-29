@@ -18,6 +18,10 @@ class FeelingsModel extends BaseModel {
   List<Feeling> feelings = const [];
   bool failed = false;
 
+  /// Null si elles sont illisibles : les ressentis se lisent sans elles.
+  StoneTrends? trends;
+  int _trendReads = 0;
+
   /// Le dernier pseudo utilisé, proposé pour le prochain ressenti.
   String pseudo = '';
 
@@ -34,12 +38,27 @@ class FeelingsModel extends BaseModel {
     } catch (_) {
       failed = true;
     }
+    trends = null;
+    await _loadTrends();
     try {
       pseudo = await _userRepo.getPseudo();
     } catch (_) {
       // Il sera à retaper.
     }
     setState(ViewState.idle);
+  }
+
+  /// Seule la dernière lecture lancée compte ; ratée, elle ne change rien.
+  Future<void> _loadTrends() async {
+    final read = ++_trendReads;
+    try {
+      final all = await _feelingRepo.getTrends();
+      if (read != _trendReads) return;
+      trends = all[_stoneId];
+      notifyListeners();
+    } catch (_) {
+      // Les tendances d'avant restent affichées.
+    }
   }
 
   static List<Feeling> _ordered(List<Feeling> feelings) =>
@@ -68,6 +87,7 @@ class FeelingsModel extends BaseModel {
     feelings = [published, ...feelings.where((feeling) => !feeling.mine)];
     pseudo = published.author;
     notifyListeners();
+    await _loadTrends();
     try {
       await _userRepo.savePseudo(pseudo);
     } catch (_) {
@@ -87,6 +107,7 @@ class FeelingsModel extends BaseModel {
         if (other.id != feeling.id) other,
     ];
     notifyListeners();
+    await _loadTrends();
     return true;
   }
 
@@ -98,6 +119,7 @@ class FeelingsModel extends BaseModel {
     _replace(feeling.withVote(voted));
     try {
       await _feelingRepo.setVote(feeling, voted: voted);
+      await _loadTrends();
       return true;
     } catch (_) {
       _replace(feeling);

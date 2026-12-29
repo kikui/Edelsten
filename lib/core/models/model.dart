@@ -6,3 +6,4 @@ export 'stone.dart';
 export 'stone_color.dart';
 export 'stone_filters.dart';
 export 'stone_picture.dart';
+export 'stone_trends.dart';

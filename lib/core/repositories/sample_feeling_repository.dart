@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
+import 'package:edelsten/core/models/stone_trends.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,13 +66,16 @@ class SampleFeelingRepository implements FeelingRepository {
   }
 
   @override
-  Future<List<Feeling>> getFeelings(String stoneId) async {
+  Future<List<Feeling>> getFeelings(String stoneId) async =>
+      (await _load()).feelings(stoneId);
+
+  @override
+  Future<Map<String, StoneTrends>> getTrends() async {
     final community = await _load();
-    return [
-      ?community.mine[stoneId],
-      for (final feeling in community.others[stoneId] ?? const <Feeling>[])
-        feeling.withVote(community.votes.contains(feeling.id)),
-    ];
+    return {
+      for (final stoneId in {...community.others.keys, ...community.mine.keys})
+        stoneId: StoneTrends.count(stoneId, community.feelings(stoneId)),
+    };
   }
 
   @override
@@ -175,4 +179,10 @@ class _Community {
   final Map<String, List<Feeling>> others;
   final Map<String, Feeling> mine;
   final Set<String> votes;
+
+  List<Feeling> feelings(String stoneId) => [
+    ?mine[stoneId],
+    for (final feeling in others[stoneId] ?? const <Feeling>[])
+      feeling.withVote(votes.contains(feeling.id)),
+  ];
 }

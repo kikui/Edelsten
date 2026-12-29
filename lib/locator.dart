@@ -23,6 +23,7 @@ void setupLocator({
     () => feelingRepository ?? SampleFeelingRepository(),
   );
   locator.registerLazySingleton(() => FavoritesService());
+  locator.registerFactory(() => HomeModel());
   locator.registerFactory(() => FavoritesModel());
   locator.registerFactory(() => StonesModel());
   locator.registerFactory(() => StoneModel());
