@@ -142,6 +142,7 @@ class _StoneSheet extends StatelessWidget {
               action: Row(
                 children: [
                   StoneNotesButton(stone: stone),
+                  ShareButton(stoneId: stone.id),
                   FavoryButton(
                     isFavory: model.isFavory,
                     onPressed: model.toggleFavory,
