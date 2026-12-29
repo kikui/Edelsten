@@ -99,5 +99,24 @@ L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
 
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris et les notes
-restent sur l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans
-l'historique git, avant décembre 2026.
+restent sur l'appareil. Ni compte, ni serveur.
+
+## Partager les ressentis en ligne (facultatif)
+
+Avec un projet Firebase (l'offre gratuite Spark suffit), les ressentis et les votes sont partagés entre tous :
+
+1. dans la console Firebase, créer une base Firestore et activer la connexion anonyme ;
+2. publier les règles de sécurité `firebase/firestore.rules` ;
+3. copier `firebase/config.example.json` en `firebase/config.json` et y mettre les valeurs du projet (ce fichier ne va
+   jamais dans git) ;
+4. ajouter `--dart-define-from-file=firebase/config.json` à `flutter run` ou `flutter build`.
+
+On publie avec un simple pseudo, sans mot de passe : un compte anonyme est créé au premier ressenti ou au premier vote. Une
+personne ne compte qu'une fois par pierre, et peut supprimer ses textes depuis le même appareil. Les règles se testent sur
+l'émulateur Firestore (Java 25 ou plus) :
+
+```sh
+cd firebase
+npm ci
+npm test
+```

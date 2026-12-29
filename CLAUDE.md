@@ -10,6 +10,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - `dart format lib test` avant de commiter.
+- Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 40 s, Java 25 ou plus). Sans Java :
+  `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
+- Essayer la version en ligne sans projet Firebase : `npm run emulators` dans `firebase/` (ports 8085 et 9099), et compiler
+  avec `--dart-define-from-file=firebase/config.json`, où `FIREBASE_PROJECT_ID` vaut `demo-edelsten`, `FIREBASE_EMULATORS`
+  vaut `127.0.0.1` et les autres valeurs n'importe quoi. L'appli charge le SDK Firebase depuis `www.gstatic.com`.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
   Xcode sous la main). La version vérifiée est le web.
 
@@ -49,8 +54,23 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
 - `core/repositories/feeling_repository.dart` : le contrat des ressentis et des votes, seul connu des écrans.
   `SampleFeelingRepository` le remplit avec la communauté d'exemple, plus mes ressentis et mes votes gardés sur
-  l'appareil. Une version en ligne se branche dans `setupLocator(feelingRepository: …)` ; `isSample` fait dire aux écrans
-  que la communauté est inventée.
+  l'appareil. `isSample` fait dire aux écrans que la communauté est inventée.
+- `core/repositories/firebase_feeling_repository.dart` : la version en ligne (Firestore, offre gratuite Spark : ni Cloud
+  Functions, ni Storage). `firebase_setup.dart` la choisit si les valeurs `FIREBASE_…` sont données à la compilation
+  (`firebase/config.example.json` ; `firebase/config.json` est ignoré par git) ; sans elles, la communauté d'exemple, et
+  rien n'est contacté. À moitié données : l'appli refuse de démarrer.
+  - `trends/all` : les tendances de toutes les pierres, 1 lecture. Une fiche en coûte 32 au plus : les 20 ressentis les
+    plus votés, les 10 derniers, le mien, ma voix. Lecture toujours sur le serveur : hors ligne, le cache dirait « aucun ».
+  - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.
+    C'est elle qui fait compter une personne une seule fois par pierre et par mot. L'identifiant de l'auteur n'est jamais
+    dans le ressenti public.
+  - Écrire, voter, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
+    être lues.
+  - Compte anonyme créé au premier vote ou ressenti, pas avant. Données du navigateur effacées = compte perdu.
+  - Un ressenti supprimé : ceux qui avaient voté « pareil pour moi » comptent encore.
+- `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
+  documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
+  pierre ou un mot = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.
 - `core/repositories/note_repository.dart` : mes notes (`Note` : texte, date, `stoneId` facultatif), sur l'appareil
   seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
   qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais
@@ -82,8 +102,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## À savoir
 
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
-- Ni compte, ni serveur pour l'instant : les ressentis écrits restent sur l'appareil. L'ancienne version Firebase
-  est dans l'historique git (`bc5c1d5`).
+- Aucun projet Firebase n'existe encore : la version livrée garde les ressentis écrits sur l'appareil. L'ancienne version
+  Firebase (2019) est dans l'historique git (`bc5c1d5`).
+- Avant d'ouvrir la version en ligne : la modération (filtre, signalement) reste à faire.
+- Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
+  transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
+  sur un même objet collection : en demander un neuf par requête.
 - `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 50 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
