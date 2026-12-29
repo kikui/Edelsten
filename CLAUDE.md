@@ -36,6 +36,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `assets/data/sample_feelings.json` : la communauté d'exemple, entièrement inventée (au moins un ressenti par pierre), un
   objet `id de pierre → liste de ressentis` (`author`, `words`, `text`, `date`, `votes`). Un pseudo n'écrit qu'une fois
   par pierre : `pierre/pseudo` sert d'identifiant aux votes, ne plus le changer.
+- `assets/data/quotes.json` : les 41 phrases du jour, mot pour mot (orthographe d'origine comprise), avec `author`, `work`
+  et `url` : la page de Wikisource lue, avec `oldid`. Domaine public seulement, traducteur compris (mort depuis plus de
+  70 ans ; pas les traductions faites par des contributeurs de Wikisource). « / » sépare deux vers, « … » au bord ou « […] »
+  marque une coupe, 200 caractères au plus, jamais deux fois de suite le même auteur (`test/core/quotes_test.dart`).
+  Jamais de citation de mémoire : la retrouver dans la page, puis la copier.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
   `HardnessLevel`).
@@ -61,6 +66,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
+- `core/repositories/quote_repository.dart` : la phrase du jour, la même pour tous : une par date, dans l'ordre du fichier.
+  Ajouter une citation décale donc celle du jour. `now` se remplace dans les tests.
 - `core/repositories/feeling_repository.dart` : le contrat des ressentis et des votes, seul connu des écrans.
   `SampleFeelingRepository` le remplit avec la communauté d'exemple, plus mes ressentis et mes votes gardés sur
   l'appareil. `isSample` fait dire aux écrans que la communauté est inventée.
@@ -101,6 +108,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   rappel des filtres actifs) servent à la liste et aux favoris.
 - `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
+  La phrase du jour (`QuoteOfDay`) vient après elles, et se relit quand l'appli revient au premier plan ; illisible, elle
+  ne s'affiche pas.
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
   mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
   trouve aussi, à la différence des tendances.
