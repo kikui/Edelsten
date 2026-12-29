@@ -6,6 +6,7 @@ export 'link_line.dart';
 export 'logo.dart';
 export 'message_text.dart';
 export 'page_header.dart';
+export 'quote_of_day.dart';
 export 'retry_message.dart';
 export 'sliding_panel.dart';
 export 'title_content.dart';

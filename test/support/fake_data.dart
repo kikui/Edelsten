@@ -25,6 +25,17 @@ class FakeBundle extends CachingAssetBundle {
   }
 }
 
+/// Un fichier de citations inventées, une par texte.
+String sampleQuotes(List<String> texts) => jsonEncode([
+  for (final text in texts)
+    {
+      'text': text,
+      'author': 'Auteur de $text',
+      'work': 'Œuvre',
+      'url': 'https://example.org/$text',
+    },
+]);
+
 /// Remplace le stockage de l'appareil par une mémoire.
 void useMemoryStore({List<String>? favorites}) {
   SharedPreferencesAsyncPlatform.instance =

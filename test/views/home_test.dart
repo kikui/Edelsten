@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
@@ -14,6 +15,9 @@ import '../support/sample_feelings.dart';
 
 void main() {
   late FlakyFeelings feelings;
+  late FakeBundle quotes;
+  late DateTime now;
+  final opened = <Uri>[];
 
   void setUpWith(String json) {
     useMemoryStore();
@@ -21,9 +25,19 @@ void main() {
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
+      quoteRepository: QuoteRepository(bundle: quotes, now: () => now),
+      linkOpener: (url) async {
+        opened.add(url);
+        return true;
+      },
     );
   }
 
+  setUp(() {
+    quotes = FakeBundle(sampleQuotes(['Un', 'Deux']));
+    now = DateTime(2026, 1, 1, 22);
+    opened.clear();
+  });
   tearDown(() => locator.reset());
 
   Future<void> start(WidgetTester tester, Size size) async {
@@ -77,6 +91,41 @@ void main() {
     setUpWith('{}');
     await start(tester, const Size(400, 900));
     expect(find.textContaining('Pas encore de tendance'), findsOneWidget);
+  });
+
+  testWidgets('la phrase du jour ouvre sa source et change avec le jour', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings);
+    await start(tester, const Size(400, 1100));
+    expect(find.text('« Un »'), findsOneWidget);
+    await tester.tap(find.text('Auteur de Un, Œuvre'));
+    expect(opened.single, Uri.parse('https://example.org/Un'));
+
+    // L'appli restée ouverte la nuit, puis reprise le lendemain.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    now = DateTime(2026, 1, 2, 7);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('« Deux »'), findsOneWidget);
+    expect(find.text('« Un »'), findsNothing);
+  });
+
+  testWidgets('sans phrase lisible, les tendances restent, et l\'inverse', (
+    tester,
+  ) async {
+    quotes.json = null;
+    setUpWith(sampleFeelings);
+    await start(tester, const Size(400, 1100));
+    expect(find.byType(StoneTrendCard), findsOneWidget);
+    expect(find.text('La phrase du jour'), findsNothing);
+
+    quotes.json = sampleQuotes(['Un']);
+    feelings.working = false;
+    await tester.pumpWidget(const SizedBox());
+    await start(tester, const Size(400, 1100));
+    expect(find.text('Tendances indisponibles.'), findsOneWidget);
+    expect(find.text('« Un »'), findsOneWidget);
   });
 
   testWidgets('petit téléphone, gros texte, grands nombres', (tester) async {

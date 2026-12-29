@@ -2,6 +2,7 @@ export 'feeling.dart';
 export 'feeling_word.dart';
 export 'history.dart';
 export 'note.dart';
+export 'quote.dart';
 export 'source.dart';
 export 'stone.dart';
 export 'stone_color.dart';

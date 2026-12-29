@@ -78,6 +78,11 @@ class HomeView extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           ..._trends(context, model),
+                          const SizedBox(height: 24),
+                          QuoteOfDay(
+                            quote: model.quote,
+                            onResume: model.loadQuote,
+                          ),
                         ],
                       ),
                     ),
