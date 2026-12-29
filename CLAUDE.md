@@ -16,14 +16,21 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 - `assets/data/stones.json` : le catalogue livré, une liste d'objets aux champs de `Stone` (`id` en minuscules, sans
   accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage : alphabétique.
+  `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le catalogue illisible, le test le voit).
+  `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la famille ; reprendre une valeur déjà
+  utilisée quand elle convient, chaque valeur différente devient un choix du filtre.
   Formules en chiffres simples (`SiO2`) : un indice ou du grec ferait télécharger une police à la version web.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
-- `core/models/` : objets simples (`Stone`, `History`).
+- `core/models/` : objets simples (`Stone`, `History`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
+  `HardnessLevel`).
+- `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris sur l'appareil (`shared_preferences`, `localStorage` sur le web).
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `StoneListModel` est commun à la liste et aux favoris (chargement,
-  recherche, favoris).
+  recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
+- `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
+  rappel des filtres actifs) servent à la liste et aux favoris.
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés.
 - `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
   liste si la page est rechargée dans le navigateur.

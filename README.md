@@ -76,6 +76,8 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
+La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
 l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
 git, avant décembre 2026.
