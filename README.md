@@ -83,6 +83,11 @@ Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Les photos viennent de Wikimedia Commons, chacune
 sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`.
 
+Sur chaque fiche, l'onglet « Ressentis » montre ce que d'autres ressentent avec la pierre : on dit le sien (des mots d'une
+liste commune, plus un texte libre) et on vote « pareil pour moi ». La communauté livrée est un exemple inventé
+(`assets/data/sample_feelings.json`) ; ce qu'on écrit reste sur l'appareil. Ce sont des impressions personnelles, pas des
+conseils de santé.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
 l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
 git, avant décembre 2026.

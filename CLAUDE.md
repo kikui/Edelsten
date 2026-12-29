@@ -27,12 +27,22 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`.
+- `assets/data/sample_feelings.json` : la communauté d'exemple, entièrement inventée (au moins un ressenti par pierre), un
+  objet `id de pierre → liste de ressentis` (`author`, `words`, `text`, `date`, `votes`). Un pseudo n'écrit qu'une fois
+  par pierre : `pierre/pseudo` sert d'identifiant aux votes, ne plus le changer.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
   `HardnessLevel`).
+- `core/models/feeling.dart` et `feeling_word.dart` : un ressenti = un ou plusieurs mots de la liste commune
+  `FeelingWord` (ne plus renommer un nom d'enum : les données le gardent), plus un texte libre facultatif. Un seul par
+  personne et par pierre, pour que les tendances comptent des personnes. Il se supprime et se réécrit, sans « modifier ».
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
-  `UserRepository` garde les favoris sur l'appareil (`shared_preferences`, `localStorage` sur le web).
+  `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
+- `core/repositories/feeling_repository.dart` : le contrat des ressentis et des votes, seul connu des écrans.
+  `SampleFeelingRepository` le remplit avec la communauté d'exemple, plus mes ressentis et mes votes gardés sur
+  l'appareil. Une version en ligne se branche dans `setupLocator(feelingRepository: …)` ; `isSample` fait dire aux écrans
+  que la communauté est inventée.
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.
@@ -40,21 +50,23 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
   rappel des filtres actifs) servent à la liste et aux favoris.
-- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés. La fiche a quatre onglets :
-  Résumé (renvois « [1] » après chaque donnée), Histoires, Photos (crédit), Sources.
+- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés. La fiche a cinq onglets :
+  Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque
+  donnée), Histoires, Photos (crédit), Sources.
 - `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
   liste si la page est rechargée dans le navigateur.
 
 ## À savoir
 
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
-- Ni compte, ni commentaires, ni serveur : hors de la v1. L'ancienne version Firebase est dans l'historique git
-  (`bc5c1d5`).
+- Ni compte, ni serveur pour l'instant : les ressentis écrits restent sur l'appareil. L'ancienne version Firebase
+  est dans l'historique git (`bc5c1d5`).
 - `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 50 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
-  au choix (`FakeBundle`) et un stockage en panne (`FlakyUsers`) ; finir par `locator.reset()`.
+  au choix (`FakeBundle`), un stockage en panne (`FlakyUsers`) et des ressentis en panne (`FlakyFeelings`) ;
+  finir par `locator.reset()`.
 - L'écran « Notes » (`InComingView`) est encore vide.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.
