@@ -1,3 +1,4 @@
+import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
@@ -5,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  setupLocator();
+  setupLocator(feelingRepository: onlineFeelings());
   runApp(const MyApp());
 }
 

@@ -1,0 +1,259 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/firebase_setup.dart';
+import 'package:edelsten/locator.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_firestore.dart';
+
+/// La logique du dépôt en ligne, sur une base en mémoire. Les règles ont leurs
+/// propres tests, sur l'émulateur : `firebase/firestore.test.js`.
+void main() {
+  late MemoryFirestore firestore;
+  setUp(() => firestore = MemoryFirestore());
+
+  /// L'appli d'une personne ; [signedIn] faux : elle n'a encore rien écrit.
+  FirebaseFeelingRepository appOf(String uid, {bool signedIn = true}) {
+    final auth = MockFirebaseAuth(
+      signedIn: signedIn,
+      mockUser: MockUser(uid: uid, isAnonymous: true),
+    );
+    return FirebaseFeelingRepository(
+      connect: () async => (firestore: firestore, auth: auth),
+    );
+  }
+
+  Future<Feeling> write(
+    FirebaseFeelingRepository app,
+    Set<FeelingWord> words, {
+    String stoneId = 'quartz',
+  }) => app.publish(stoneId: stoneId, author: 'Essai', words: words);
+
+  Future<Map<String, Object>> trends([String stoneId = 'quartz']) async {
+    final trends = (await appOf('lecteur').getTrends())[stoneId];
+    return {
+      'people': trends?.people ?? 0,
+      for (final word in trends?.words ?? const <WordTrend>[])
+        word.word.name: word.people,
+    };
+  }
+
+  test('publier, relire, supprimer', () async {
+    final ana = appOf('ana', signedIn: false);
+    expect(ana.isSample, isFalse);
+    expect(await ana.getFeelings('quartz'), isEmpty);
+    expect(await ana.getTrends(), isEmpty);
+
+    await ana.publish(
+      stoneId: 'quartz',
+      author: 'Essai',
+      words: {FeelingWord.joie, FeelingWord.calme},
+      text: 'Une « nuit » calme',
+    );
+    final mine = (await ana.getFeelings('quartz')).single;
+    expect(mine.mine, isTrue);
+    expect(mine.words, [FeelingWord.calme, FeelingWord.joie]);
+    expect(mine.text, 'Une « nuit » calme');
+    expect(await trends(), {'people': 1, 'calme': 1, 'joie': 1});
+
+    final seen = (await appOf('bob').getFeelings('quartz')).single;
+    expect(seen.mine, isFalse);
+    expect(seen.author, 'Essai');
+
+    await ana.delete(mine);
+    expect(await ana.getFeelings('quartz'), isEmpty);
+    expect(await trends(), {'people': 0});
+    // Déjà supprimé : rien à refaire.
+    await ana.delete(mine);
+  });
+
+  test('republier remplace le précédent', () async {
+    final ana = appOf('ana');
+    await write(ana, {FeelingWord.calme, FeelingWord.joie});
+    await write(ana, {FeelingWord.joie, FeelingWord.sommeil});
+    expect((await ana.getFeelings('quartz')).single.words, [
+      FeelingWord.sommeil,
+      FeelingWord.joie,
+    ]);
+    expect(await trends(), {'people': 1, 'joie': 1, 'sommeil': 1});
+  });
+
+  test('un vote par personne, qu\'on peut retirer', () async {
+    final feeling = await write(appOf('ana'), {FeelingWord.calme});
+    final bob = appOf('bob', signedIn: false);
+    await bob.setVote(feeling, voted: true);
+    await bob.setVote(feeling, voted: true);
+    final seen = (await bob.getFeelings('quartz')).single;
+    expect((seen.votes, seen.voted, seen.mine), (1, true, false));
+    expect(await trends(), {'people': 2, 'calme': 2});
+
+    await bob.setVote(seen, voted: false);
+    expect((await bob.getFeelings('quartz')).single.votes, 0);
+    expect(await trends(), {'people': 1, 'calme': 1});
+  });
+
+  test('une personne compte une fois par pierre et par mot', () async {
+    final first = await write(appOf('ana'), {FeelingWord.calme});
+    final second = await write(appOf('bob'), {
+      FeelingWord.calme,
+      FeelingWord.joie,
+    });
+    final cleo = appOf('cléo');
+    await cleo.setVote(first, voted: true);
+    await cleo.setVote(second, voted: true);
+    await write(cleo, {FeelingWord.calme, FeelingWord.ancrage});
+    expect(await trends(), {'people': 3, 'calme': 3, 'joie': 2, 'ancrage': 1});
+
+    await cleo.setVote(second, voted: false);
+    expect(await trends(), {'people': 3, 'calme': 3, 'joie': 1, 'ancrage': 1});
+    await write(cleo, {FeelingWord.joie}, stoneId: 'ruby');
+    expect(await trends('ruby'), {'people': 1, 'joie': 1});
+  });
+
+  test('un ressenti supprimé pendant que je le lis', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    final feeling = await write(ana, {FeelingWord.calme});
+    await bob.setVote(feeling, voted: true);
+    await ana.delete(feeling);
+    expect(await trends(), {'people': 1, 'calme': 1});
+    await bob.setVote(feeling, voted: false);
+    expect(await trends(), {'people': 0});
+    await expectLater(bob.setVote(feeling, voted: true), throwsStateError);
+  });
+
+  test('on ne supprime pas le ressenti d\'un autre', () async {
+    await write(appOf('ana'), {FeelingWord.calme});
+    final bob = appOf('bob');
+    final feeling = (await bob.getFeelings('quartz')).single;
+    await expectLater(bob.delete(feeling), throwsStateError);
+    expect(await bob.getFeelings('quartz'), hasLength(1));
+  });
+
+  test('sans mot, rien n\'est publié', () async {
+    await expectLater(write(appOf('ana'), {}), throwsArgumentError);
+    expect(await trends(), {'people': 0});
+  });
+
+  test('peu de lectures, mais le mien et les nouveaux y sont', () async {
+    final all = firestore.collection('stones/quartz/feelings');
+    Future<void> add(String id, {required int votes, required int day}) =>
+        all.doc(id).set({
+          'author': 'Essai',
+          'words': ['calme'],
+          'text': '',
+          'date': DateTime(2026, 1, day),
+          'votes': votes,
+        });
+    for (var i = 0; i < 40; i++) {
+      await add('voté$i', votes: 5 + i, day: 10);
+    }
+    await add('nouveau', votes: 0, day: 20);
+    await add('mien', votes: 0, day: 1);
+    // Écrit par une version future de l'appli.
+    await all.doc('inconnu').set({
+      'author': 'Essai',
+      'words': ['futur'],
+      'text': '',
+      'date': DateTime(2026, 1, 30),
+      'votes': 99,
+    });
+    await firestore.doc('stones/quartz/voices/ana').set({
+      'choices': {'mien': 'calme'},
+      'mine': 'mien',
+    });
+
+    final feelings = await appOf('ana').getFeelings('quartz');
+    final ids = {for (final feeling in feelings) feeling.id};
+    expect(ids, containsAll(['voté39', 'nouveau', 'mien']));
+    expect(ids, isNot(contains('inconnu')));
+    expect(ids, hasLength(feelings.length));
+    expect(ids.length, lessThanOrEqualTo(31));
+    expect(feelings.singleWhere((feeling) => feeling.mine).id, 'mien');
+  });
+
+  test('une connexion ratée est réessayée', () async {
+    var tries = 0;
+    final app = FirebaseFeelingRepository(
+      connect: () async => ++tries == 1
+          ? throw StateError('hors ligne')
+          : (firestore: firestore, auth: MockFirebaseAuth()),
+    );
+    await expectLater(app.getTrends(), throwsStateError);
+    expect(await app.getTrends(), isEmpty);
+    expect(await app.getFeelings('quartz'), isEmpty);
+    expect(tries, 2);
+  });
+
+  group('configuration', () {
+    const full = {'FIREBASE_API_KEY': 'a', 'FIREBASE_PROJECT_ID': 'b'};
+
+    test('absente : la communauté d\'exemple', () async {
+      expect(onlineFeelings(), isNull);
+      setupLocator(feelingRepository: onlineFeelings());
+      expect(locator<FeelingRepository>(), isA<SampleFeelingRepository>());
+      await locator.reset();
+    });
+
+    test('complète : la version en ligne, sans rien contacter', () {
+      expect(onlineFeelings(full), isA<FirebaseFeelingRepository>());
+    });
+
+    test('à moitié remplie : une erreur qui dit ce qui manque', () {
+      expect(
+        () => onlineFeelings({...full, 'FIREBASE_API_KEY': ''}),
+        throwsA(
+          isStateError.having(
+            (error) => error.message,
+            'message',
+            contains('FIREBASE_API_KEY'),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('firebase/firestore.rules suit l\'appli', () {
+    final rules = File('firebase/firestore.rules').readAsStringSync();
+
+    test('mêmes pierres que le catalogue', () {
+      final stones = jsonDecode(
+        File('assets/data/stones.json').readAsStringSync(),
+      ) as List;
+      final known = RegExp(r"'\^\((.*)\)\$'").firstMatch(rules)!.group(1)!;
+      expect(known.split('|').toSet(), {
+        for (final stone in stones) (stone as Map)['id'],
+      });
+    });
+
+    test('mêmes mots que la liste commune', () {
+      final names = {for (final word in FeelingWord.values) word.name};
+      final list = RegExp(r'function allWords\(\) \{\s*return \[(.*)\];')
+          .firstMatch(rules)!
+          .group(1)!;
+      expect({
+        for (final match in RegExp("'([a-z]+)'").allMatches(list)) match[1],
+      }, names);
+      expect({
+        for (final match in RegExp(
+          r"isWordCounted\('([a-z]+)'",
+        ).allMatches(rules))
+          match[1],
+      }, names);
+    });
+
+    test('listes assez longues pour l\'appli', () {
+      final limit = int.parse(
+        RegExp(r'query\.limit <= (\d+)').firstMatch(rules)!.group(1)!,
+      );
+      expect(FirebaseFeelingRepository.mostVoted, lessThanOrEqualTo(limit));
+      expect(FirebaseFeelingRepository.latest, lessThanOrEqualTo(limit));
+    });
+  });
+}

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Pour les ressentis en ligne -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="edelsten"
         android:name="${applicationName}"

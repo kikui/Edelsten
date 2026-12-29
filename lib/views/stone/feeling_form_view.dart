@@ -138,15 +138,17 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               onPressed: missing != null || _publishing ? null : _publish,
               child: const Text('Publier'),
             ),
-            if (widget.model.isSample)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'Pour l’instant, ton ressenti reste sur cet appareil.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                widget.model.isSample
+                    ? 'Pour l’instant, ton ressenti reste sur cet appareil.'
+                    : 'Visible par tout le monde. Tu pourras le supprimer, '
+                          'seulement depuis cet appareil.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12),
               ),
+            ),
           ],
         ),
       ),
