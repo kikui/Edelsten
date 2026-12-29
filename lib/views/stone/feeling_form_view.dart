@@ -1,0 +1,155 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/viewmodels/feelings_model.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Écrire son ressenti : des mots de la liste commune, un texte libre, un
+/// pseudo. Se ferme une fois publié ; en cas d'échec, rien de tapé n'est perdu.
+class FeelingFormView extends StatefulWidget {
+  const FeelingFormView({
+    super.key,
+    required this.stoneTitle,
+    required this.model,
+  });
+
+  final String stoneTitle;
+  final FeelingsModel model;
+
+  @override
+  State<FeelingFormView> createState() => _FeelingFormViewState();
+}
+
+class _FeelingFormViewState extends State<FeelingFormView> {
+  final Set<FeelingWord> _words = {};
+  final TextEditingController _text = TextEditingController();
+  late final TextEditingController _author = TextEditingController(
+    text: widget.model.pseudo,
+  );
+  bool _publishing = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _author.dispose();
+    super.dispose();
+  }
+
+  /// Ce qu'il reste à faire avant de publier, ou null.
+  String? get _missing {
+    if (_words.isEmpty) return 'Choisis au moins un mot.';
+    if (_author.text.trim().isEmpty) return 'Choisis un pseudo.';
+    return null;
+  }
+
+  Future<void> _publish() async {
+    setState(() {
+      _publishing = true;
+      _failed = false;
+    });
+    final published = await widget.model.publish(
+      author: _author.text,
+      words: {..._words},
+      text: _text.text,
+    );
+    if (!mounted) return;
+    if (published) {
+      Navigator.pop(context);
+    } else {
+      setState(() {
+        _publishing = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const title = TextStyle(fontWeight: FontWeight.bold);
+    final missing = _missing;
+    final hint = _failed ? 'Publication impossible, réessaye.' : missing;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Fermer',
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(widget.stoneTitle),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text('Que ressens-tu avec cette pierre ?', style: title),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final word in FeelingWord.values)
+                  FilterChip(
+                    label: Text(word.label),
+                    selected: _words.contains(word),
+                    onSelected: (selected) => setState(
+                      () => selected ? _words.add(word) : _words.remove(word),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _text,
+              minLines: 3,
+              maxLines: 8,
+              maxLength: Feeling.maxTextLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Avec tes mots (facultatif)',
+                alignLabelWithHint: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _author,
+              maxLength: Feeling.maxAuthorLength,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                labelText: 'Pseudo',
+                helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
+                helperMaxLines: 2,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (hint != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: _failed
+                      ? TextStyle(color: Theme.of(context).colorScheme.error)
+                      : null,
+                ),
+              ),
+            FilledButton(
+              style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
+              onPressed: missing != null || _publishing ? null : _publish,
+              child: const Text('Publier'),
+            ),
+            if (widget.model.isSample)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'Pour l’instant, ton ressenti reste sur cet appareil.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,158 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/locator.dart';
+import 'package:edelsten/views/stone/stone.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_data.dart';
+import '../support/sample_catalog.dart';
+import '../support/sample_feelings.dart';
+
+void main() {
+  late FlakyFeelings feelings;
+
+  setUp(() {
+    useMemoryStore();
+    feelings = FlakyFeelings(
+      SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
+    );
+    setupLocator(
+      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      feelingRepository: feelings,
+    );
+  });
+  tearDown(() => locator.reset());
+
+  Future<void> open(WidgetTester tester, String stoneId, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: StoneView(uuidStone: stoneId),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('écrire son ressenti, le retrouver, le supprimer', (
+    tester,
+  ) async {
+    const size = Size(400, 1100);
+    await open(tester, 'quartz', size);
+    expect(find.text('Personne n’a encore dit son ressenti.'), findsOneWidget);
+    expect(find.textContaining('ressentis inventés'), findsOneWidget);
+
+    await tester.tap(find.text('Dire mon ressenti'));
+    await tester.pumpAndSettle();
+    final publish = find.widgetWithText(FilledButton, 'Publier');
+    expect(tester.widget<FilledButton>(publish).onPressed, isNull);
+    await tester.tap(find.widgetWithText(FilterChip, 'Calme'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Sommeil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisis un pseudo.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Je dors mieux.');
+    await tester.enterText(find.byType(TextField).last, 'Essai');
+    await tester.pumpAndSettle();
+
+    // En panne : on reste sur la page, rien de tapé n'est perdu.
+    feelings.working = false;
+    await tester.tap(publish);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Publication impossible'), findsOneWidget);
+    expect(find.text('Je dors mieux.'), findsOneWidget);
+    feelings.working = true;
+    await tester.tap(publish);
+    await tester.pumpAndSettle();
+
+    for (final reopened in [false, true]) {
+      if (reopened) await open(tester, 'quartz', size);
+      expect(find.byType(FeelingCard), findsOneWidget);
+      expect(find.textContaining('Essai (toi)'), findsOneWidget);
+      expect(find.text('Je dors mieux.'), findsOneWidget);
+      expect(find.text('Dire mon ressenti'), findsNothing);
+      expect(find.textContaining('Pareil pour moi'), findsNothing);
+    }
+
+    await tester.tap(find.byTooltip('Supprimer mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Garder'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FeelingCard), findsOneWidget);
+    await tester.tap(find.byTooltip('Supprimer mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FeelingCard), findsNothing);
+
+    // Le pseudo est proposé la fois suivante.
+    await tester.tap(find.text('Dire mon ressenti'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Essai'), findsOneWidget);
+    await tester.tap(find.byTooltip('Fermer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dire mon ressenti'), findsOneWidget);
+  });
+
+  testWidgets('voter « pareil pour moi », puis retirer son vote', (
+    tester,
+  ) async {
+    await open(tester, 'ruby', const Size(400, 1100));
+    await tester.tap(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (8)'), findsOneWidget);
+
+    await tester.tap(find.text('Résumé'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ressentis'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pareil pour moi (8)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (7)'), findsOneWidget);
+
+    feelings.working = false;
+    await tester.tap(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (7)'), findsOneWidget);
+    expect(find.textContaining('Vote non enregistré'), findsOneWidget);
+  });
+
+  testWidgets('ressentis illisibles : la fiche reste, on peut réessayer', (
+    tester,
+  ) async {
+    feelings.working = false;
+    await open(tester, 'ruby', const Size(320, 480));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rubis'), findsOneWidget);
+    feelings.working = true;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dire mon ressenti'), findsOneWidget);
+  });
+
+  testWidgets('un long ressenti et le formulaire tiennent sur un petit écran', (
+    tester,
+  ) async {
+    await feelings.publish(
+      stoneId: 'quartz',
+      author: 'W' * Feeling.maxAuthorLength,
+      words: FeelingWord.values.toSet(),
+      text: 'mot' * 160,
+    );
+    await open(tester, 'quartz', const Size(320, 480));
+    expect(tester.takeException(), isNull);
+    await open(tester, 'ruby', const Size(320, 480));
+    await tester.tap(find.text('Dire mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Publier'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

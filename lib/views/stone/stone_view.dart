@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/view_state.dart';
+import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
@@ -21,7 +22,15 @@ class StoneView extends StatelessWidget {
               ? const Center(child: CircularProgressIndicator())
               : stone == null
               ? const _StoneNotFound()
-              : _StoneSheet(stone: stone, model: model),
+              : BaseView<FeelingsModel>(
+                  // Au-dessus des onglets : en changer ne relit rien.
+                  onModelReady: (feelings) => feelings.load(stone.id),
+                  builder: (context, feelings, child) => _StoneSheet(
+                    stone: stone,
+                    model: model,
+                    feelings: feelings,
+                  ),
+                ),
         );
       },
     );
@@ -47,22 +56,32 @@ class _StoneNotFound extends StatelessWidget {
 }
 
 class _StoneSheet extends StatelessWidget {
-  const _StoneSheet({required this.stone, required this.model});
+  const _StoneSheet({
+    required this.stone,
+    required this.model,
+    required this.feelings,
+  });
 
   final Stone stone;
   final StoneModel model;
+  final FeelingsModel feelings;
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: SlidingPanel(
         minHeight: height / 1.7,
         maxHeight: height * 3 / 4,
         header: _tabBar(context),
         panel: TabBarView(
           children: [
+            FeelingsStoneWidget(
+              stoneId: stone.id,
+              stoneTitle: stone.title,
+              model: feelings,
+            ),
             OverviewStoneWidget(stone: stone),
             HistoriesStoneWidget(stone: stone),
             PicturesStoneWidget(pictures: stone.pictures),
@@ -81,10 +100,11 @@ class _StoneSheet extends StatelessWidget {
       labelColor: accent,
       indicatorColor: accent,
       dividerColor: Colors.transparent,
-      // Quatre onglets, tous visibles même sur un petit téléphone.
-      labelStyle: const TextStyle(fontSize: 15),
+      // Cinq onglets, tous visibles même sur un petit téléphone.
+      labelStyle: const TextStyle(fontSize: 13),
       labelPadding: const EdgeInsets.symmetric(horizontal: 2),
       tabs: const [
+        Tab(text: 'Ressentis'),
         Tab(text: 'Résumé'),
         Tab(text: 'Histoires'),
         Tab(text: 'Photos'),

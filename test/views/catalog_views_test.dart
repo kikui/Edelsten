@@ -38,7 +38,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final tab in ['Résumé', 'Histoires', 'Photos', 'Sources']) {
+      for (final tab in [
+        'Ressentis',
+        'Résumé',
+        'Histoires',
+        'Photos',
+        'Sources',
+      ]) {
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '${stone.id} : $tab');

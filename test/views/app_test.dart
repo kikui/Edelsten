@@ -58,6 +58,8 @@ void main() {
 
     await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Résumé'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Birmanie, Mozambique'), findsOneWidget);
     expect(find.text('Al2O3'), findsOneWidget);
     await tester.tap(find.text('Histoires'));
@@ -80,6 +82,8 @@ void main() {
     useSize(tester, const Size(400, 1400));
     await openStones(tester);
     await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Résumé'));
     await tester.pumpAndSettle();
     expect(find.text('Dureté [1]'), findsOneWidget);
     expect(find.text('Famille [1]'), findsOneWidget);
