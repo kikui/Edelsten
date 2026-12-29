@@ -88,6 +88,9 @@ liste commune, plus un texte libre) et on vote « pareil pour moi ». La communa
 (`assets/data/sample_feelings.json`) ; ce qu'on écrit reste sur l'appareil. Ce sont des impressions personnelles, pas des
 conseils de santé.
 
+Personne ne relit : une insulte, une adresse mail, un lien ou un numéro de téléphone empêche de publier. « Signaler » fait
+disparaître un ressenti pour soi, et pour tout le monde après 3 signalements de personnes différentes.
+
 Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes sur 20 ») : les trois premiers sur chaque
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
@@ -106,7 +109,8 @@ restent sur l'appareil. Ni compte, ni serveur.
 Avec un projet Firebase (l'offre gratuite Spark suffit), les ressentis et les votes sont partagés entre tous :
 
 1. dans la console Firebase, créer une base Firestore et activer la connexion anonyme ;
-2. publier les règles de sécurité `firebase/firestore.rules` ;
+2. publier les règles de sécurité et les index, sans lesquels les fiches restent illisibles : depuis `firebase/`,
+   `npx firebase deploy --only firestore --project <identifiant>` ;
 3. copier `firebase/config.example.json` en `firebase/config.json` et y mettre les valeurs du projet (ce fichier ne va
    jamais dans git) ;
 4. ajouter `--dart-define-from-file=firebase/config.json` à `flutter run` ou `flutter build`.

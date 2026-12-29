@@ -42,6 +42,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/models/feeling.dart` et `feeling_word.dart` : un ressenti = un ou plusieurs mots de la liste commune
   `FeelingWord` (ne plus renommer un nom d'enum : les données le gardent), plus un texte libre facultatif. Un seul par
   personne et par pierre, pour que les tendances comptent des personnes. Il se supprime et se réécrit, sans « modifier ».
+- Modération, sans personne pour relire :
+  - `core/text_filter.dart` (`TextProblem.of`) : ce qui empêche de publier (insultes, mails et « @ », liens, téléphones). Le
+    formulaire l'affiche sous le champ ; les règles Firestore refusent les mêmes motifs, recopiés tels quels
+    (`test/core/text_filter_test.dart` échoue sinon, et le dit). Les insultes maquillées (« c0nnard », « p.u.t.e ») ne sont vues
+    que par l'appli. Ajouter un mot : dans le motif, dans les règles et dans `firebase/moderation.examples.json`, lu par les
+    deux suites de tests ; ce fichier garde aussi des phrases ordinaires qui doivent passer. Dans le doute, laisser passer.
+  - « Signaler » (`FeelingRepository.report`) : une fois par personne, sans retour. Je ne vois plus ce que j'ai signalé ; à
+    `Feeling.maxReports` (3) personnes, plus personne ne le voit, sauf son auteur, à qui la fiche le dit. Ses mots
+    comptent encore dans les tendances : ils viennent de la liste commune.
 - `core/models/stone_trends.dart` : les tendances d'une pierre, en personnes par mot (« 12 personnes sur 20 : calme »).
   Écrire et voter « pareil pour moi » comptent pareil ; je compte une seule fois par pierre. Un mot choisi par une seule
   personne n'est pas une tendance (`shared`). Les écrans les demandent toujours à `FeelingRepository.getTrends()` (toutes
@@ -64,7 +73,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.
     C'est elle qui fait compter une personne une seule fois par pierre et par mot. L'identifiant de l'auteur n'est jamais
     dans le ressenti public.
-  - Écrire, voter, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
+  - Ma voix garde aussi mes signalements (`reported`) : la réécrire sans eux est refusé. Le ressenti porte leur nombre
+    (`reports`) et `hidden`, sur lequel toute liste doit filtrer, sinon les règles la refusent.
+  - `firebase/firestore.indexes.json` : les index de ces listes, à publier avec les règles. L'émulateur ne les réclame pas :
+    une requête nouvelle qui marche en test peut échouer en ligne.
+  - Écrire, voter, signaler, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
     être lues.
   - Compte anonyme créé au premier vote ou ressenti, pas avant. Données du navigateur effacées = compte perdu.
   - Un ressenti supprimé : ceux qui avaient voté « pareil pour moi » comptent encore.
@@ -104,7 +117,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
 - Aucun projet Firebase n'existe encore : la version livrée garde les ressentis écrits sur l'appareil. L'ancienne version
   Firebase (2019) est dans l'historique git (`bc5c1d5`).
-- Avant d'ouvrir la version en ligne : la modération (filtre, signalement) reste à faire.
+- Limite connue : trois comptes anonymes d'une même personne suffisent à masquer un ressenti. En cas d'abus, le projet prévoit
+  d'exiger une connexion Google pour écrire.
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
