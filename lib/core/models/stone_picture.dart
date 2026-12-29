@@ -17,6 +17,16 @@ class StonePicture {
 
   /// Adresse web, ou chemin d'une image livrée (`assets/…`).
   final String file;
+
+  static final RegExp _shipped = RegExp(r'^assets/images/stones/([^/]+)\.jpg$');
+
+  /// La même photo en plus léger, faite par `tool/vignettes.sh` pour celles
+  /// qui sont livrées. Une autre n'en a pas : elle-même.
+  String get thumbnail => file.replaceFirstMapped(
+    _shipped,
+    (match) => 'assets/images/thumbnails/${match[1]}.webp',
+  );
+
   final String author;
   final String license;
 

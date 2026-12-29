@@ -25,7 +25,7 @@ class StoneListItem extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            StoneImage(stone.defaultPicture),
+            StoneImage(stone.thumbnail),
             // Voile sombre : le texte reste lisible sur une photo claire.
             const DecoratedBox(
               decoration: BoxDecoration(

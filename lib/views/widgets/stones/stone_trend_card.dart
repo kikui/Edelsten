@@ -32,7 +32,7 @@ class StoneTrendCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: SizedBox.square(
                         dimension: 64,
-                        child: StoneImage(trend.stone.defaultPicture),
+                        child: StoneImage(trend.stone.thumbnail),
                       ),
                     ),
                     const SizedBox(width: 12),

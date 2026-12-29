@@ -106,4 +106,34 @@ void main() {
         .map((file) => file.path);
     expect(shipped.toSet(), used);
   });
+
+  test('chaque photo a une vignette légère, et aucune ne traîne', () {
+    final used = <String>{};
+    var total = 0;
+    for (final picture in stones.expand((stone) => stone.pictures)) {
+      final thumbnail = File(picture.thumbnail);
+      expect(picture.thumbnail, isNot(picture.file));
+      expect(
+        thumbnail.existsSync(),
+        isTrue,
+        reason: '${picture.thumbnail} : lancer sh tool/vignettes.sh',
+      );
+      used.add(picture.thumbnail);
+      final size = thumbnail.lengthSync();
+      expect(size, lessThan(80 * 1000), reason: picture.thumbnail);
+      total += size;
+    }
+    // Ce que coûte la liste entière à qui la fait défiler sur le web.
+    expect(total / used.length, lessThan(35 * 1000));
+    final shipped = Directory('assets/images/thumbnails')
+        .listSync()
+        .map((file) => file.path);
+    expect(shipped.toSet(), used);
+  });
+
+  test('une photo qui n’est pas livrée est sa propre vignette', () {
+    const url = 'https://exemple.test/ruby.jpg';
+    expect(const StonePicture(file: url).thumbnail, url);
+    expect(const Stone(id: 'ruby', title: 'Rubis').thumbnail, isEmpty);
+  });
 }

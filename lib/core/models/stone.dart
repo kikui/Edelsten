@@ -86,7 +86,11 @@ class Stone {
     'countries',
   ];
 
+  /// La photo en entier, pour la fiche.
   String get defaultPicture => pictures.isEmpty ? '' : pictures.first.file;
+
+  /// La même en léger, pour les listes : bien moins à télécharger sur le web.
+  String get thumbnail => pictures.isEmpty ? '' : pictures.first.thumbnail;
 
   /// Les renvois vers [sources] d'une donnée : « [1][2] », ou rien.
   String marksFor(String field) => [
