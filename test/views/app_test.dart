@@ -204,7 +204,7 @@ void main() {
       RoutesNames.home,
       RoutesNames.stones,
       RoutesNames.favoritesStones,
-      RoutesNames.inComing,
+      RoutesNames.notes,
       // Page rechargée sur le web : la pierre est perdue, retour à la liste.
       RoutesNames.stone,
       '/inconnue',

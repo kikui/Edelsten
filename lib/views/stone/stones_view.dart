@@ -1,5 +1,5 @@
 import 'package:edelsten/core/viewmodels/stones_model.dart';
-import 'package:edelsten/views/in_coming_view.dart';
+import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stones_favorites.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +14,7 @@ class StonesView extends StatefulWidget {
 class _StonesViewState extends State<StonesView> {
   static const List<Widget> _pages = [
     StonesListView(),
-    InComingView(),
+    NotesView(canGoBack: false),
     StonesFavoritesView(),
   ];
 

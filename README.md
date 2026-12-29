@@ -95,6 +95,9 @@ une fois par personne.
 « Chercher par ressenti », sur l'accueil, fait le chemin inverse : on choisit un effet (calme, courage, sommeil…) et les
 pierres où le plus de personnes l'ont ressenti viennent d'abord.
 
-Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
-l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
-git, avant décembre 2026.
+L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
+depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
+
+Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris et les notes
+restent sur l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans
+l'historique git, avant décembre 2026.

@@ -1,5 +1,6 @@
 export 'button.dart';
 export 'community_notice.dart';
+export 'confirm_dialog.dart';
 export 'gradient_background.dart';
 export 'link_line.dart';
 export 'logo.dart';

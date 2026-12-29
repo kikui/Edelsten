@@ -1,7 +1,7 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/home/home.dart';
-import 'package:edelsten/views/in_coming_view.dart';
+import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,11 +14,12 @@ class AppRouter {
   }
 
   static Widget _page(RouteSettings settings) {
-    // Sur le web, recharger la page perd les arguments : retour à la liste.
+    // Sur le web, recharger la page perd les arguments : retour à la liste,
+    // ou à toutes les notes.
     final arguments = settings.arguments;
     final stone = arguments is Stone ? arguments : null;
     return switch (settings.name) {
-      RoutesNames.inComing => const InComingView(),
+      RoutesNames.notes => NotesView(stone: stone),
       RoutesNames.home => const HomeView(),
       RoutesNames.stones => const StonesView(),
       RoutesNames.feelings => const FeelingSearchView(),

@@ -132,9 +132,14 @@ class _StoneSheet extends StatelessWidget {
         Column(
           children: [
             PageHeader(
-              action: FavoryButton(
-                isFavory: model.isFavory,
-                onPressed: model.toggleFavory,
+              action: Row(
+                children: [
+                  StoneNotesButton(stone: stone),
+                  FavoryButton(
+                    isFavory: model.isFavory,
+                    onPressed: model.toggleFavory,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 10),

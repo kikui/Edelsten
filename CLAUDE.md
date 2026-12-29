@@ -5,7 +5,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Lancer, tester
 
-- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test` (quelques secondes).
+- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (moins d'une
+  minute ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - `dart format lib test` avant de commiter.
@@ -50,6 +51,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `SampleFeelingRepository` le remplit avec la communauté d'exemple, plus mes ressentis et mes votes gardés sur
   l'appareil. Une version en ligne se branche dans `setupLocator(feelingRepository: …)` ; `isSample` fait dire aux écrans
   que la communauté est inventée.
+- `core/repositories/note_repository.dart` : mes notes (`Note` : texte, date, `stoneId` facultatif), sur l'appareil
+  seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
+  qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais
+  écrasées.
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.
@@ -63,6 +68,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
   mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
   trouve aussi, à la différence des tendances.
+- `views/note/` : `NotesView` sert à l'onglet « Notes » du grimoire et à la route `/notes`, qui prend une `Stone` en
+  argument pour ne montrer que les notes de cette pierre (ouverte par `StoneNotesButton`, sur la fiche). `NoteFormView`
+  demande avant de perdre un texte non enregistré ; `StonePickerView` choisit la pierre à lier.
+- `confirmLoss` (`views/widgets/common/confirm_dialog.dart`) : la question à poser avant toute perte de texte.
 - Partout où la communauté dit ce qu'elle ressent : `CommunityNotice` (exemple inventé, pas des conseils de santé).
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés (`trend_bar.dart` : une tendance).
   La fiche a cinq onglets : Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque donnée),
@@ -79,8 +88,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
-  au choix (`FakeBundle`), un stockage en panne (`FlakyUsers`) et des ressentis en panne (`FlakyFeelings`) ;
+  au choix (`FakeBundle`), un stockage en panne (`FlakyUsers`) et des ressentis ou des notes en panne (`FlakyFeelings`,
+  `FlakyNotes`) ;
   finir par `locator.reset()`.
-- L'écran « Notes » (`InComingView`) est encore vide.
+- Pas de `Future` créé d'avance dans un dépôt (`Future.value()` en champ) : attendu depuis `testWidgets`, il bloque.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.

@@ -1,0 +1,106 @@
+import 'package:edelsten/core/french_date.dart';
+import 'package:edelsten/core/models/note.dart';
+import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Le début d'une note ; la toucher l'ouvre en entier.
+class NoteCard extends StatelessWidget {
+  const NoteCard({
+    super.key,
+    required this.note,
+    required this.onTap,
+    required this.onDelete,
+    this.stoneTitle,
+    this.onOpenStone,
+  });
+
+  final Note note;
+  final VoidCallback onTap;
+
+  /// Rend faux si la suppression a échoué.
+  final Future<bool> Function() onDelete;
+
+  /// La pierre liée, à montrer avec [onOpenStone].
+  final String? stoneTitle;
+  final VoidCallback? onOpenStone;
+
+  Future<void> _delete(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await confirmLoss(
+      context,
+      title: 'Supprimer cette note ?',
+      content: 'Elle ne pourra pas être retrouvée.',
+      action: 'Supprimer',
+    );
+    if (confirmed && !await onDelete()) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Suppression impossible, réessaye.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stoneTitle = this.stoneTitle;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.white12,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  note.text,
+                  maxLines: 6,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            frenchDate(note.updated),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                          if (stoneTitle != null)
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: const Icon(Icons.link, size: 18),
+                              label: Text(stoneTitle),
+                              onPressed: onOpenStone,
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Supprimer la note',
+                      color: Colors.white,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _delete(context),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

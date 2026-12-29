@@ -1,3 +1,4 @@
+import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
@@ -106,24 +107,13 @@ class FeelingCard extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Supprimer ton ressenti ?'),
-        content: const Text('Il disparaîtra de la fiche.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Garder'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmLoss(
+      context,
+      title: 'Supprimer ton ressenti ?',
+      content: 'Il disparaîtra de la fiche.',
+      action: 'Supprimer',
     );
-    if (confirmed == true && !await model.delete(feeling)) {
+    if (confirmed && !await model.delete(feeling)) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Suppression impossible, réessaye.')),
       );
@@ -132,8 +122,6 @@ class FeelingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = feeling.date;
-    String two(int number) => '$number'.padLeft(2, '0');
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -147,7 +135,7 @@ class FeelingCard extends StatelessWidget {
         children: [
           Text(
             '${feeling.author}${feeling.mine ? ' (toi)' : ''}, '
-            'le ${two(date.day)}/${two(date.month)}/${date.year}',
+            'le ${frenchDate(feeling.date)}',
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 8),
