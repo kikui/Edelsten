@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/correction_repository.dart';
+import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
@@ -17,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_data.dart';
 import '../support/fake_firestore.dart';
 import '../support/sample_catalog.dart';
+import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
 
 /// Une panne après [left] effacements ; [gate] les fait attendre.
@@ -42,15 +46,20 @@ class _Limited extends FlakyFeelings {
 
 void main() {
   late _Limited feelings;
+  late FlakyCorrections corrections;
 
   setUp(() {
     useMemoryStore();
     feelings = _Limited(
       SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
     );
+    corrections = FlakyCorrections(
+      SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
+    );
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
+      correctionRepository: corrections,
     );
   });
   tearDown(() => locator.reset());
@@ -67,6 +76,23 @@ void main() {
     }
     for (final feeling in await feelings.getFeelings('ruby')) {
       if (!feeling.mine) await feelings.setVote(feeling, voted: true);
+    }
+  }
+
+  Future<Correction> propose(CorrectionRepository from, String stoneId) =>
+      from.propose(
+        stoneId: stoneId,
+        field: StoneField.hardness,
+        value: 'Dureté $stoneId',
+        source: 'https://fr.wikipedia.org/wiki/Exemple',
+        author: 'Essai',
+      );
+
+  /// Une proposée sur l'améthyste, et les deux du rubis approuvées.
+  Future<void> fillCorrections() async {
+    await propose(corrections, 'amethyst');
+    for (final correction in await corrections.getCorrections('ruby')) {
+      await corrections.setApproval(correction, approved: true);
     }
   }
 
@@ -118,6 +144,38 @@ void main() {
       final removed = model.stones.first.feelings.single;
       await Future.wait([model.refresh(), model.remove(removed)]);
       expect(model.stones.map((entry) => entry.stone.id), ['ruby']);
+    });
+
+    test('mes corrections et approbations, avec mes ressentis', () async {
+      await fill();
+      await fillCorrections();
+      final model = MyFeelingsModel();
+      await model.load();
+      expect(model.stones.map((entry) => entry.stone.id), [
+        'amethyst',
+        'quartz',
+        'ruby',
+      ]);
+      expect(model.stones.first.feelings, isEmpty);
+      // De la plus récente à la plus ancienne.
+      expect(model.stones.last.corrections.map((c) => c.author), [
+        'Presque',
+        'Approuvée',
+      ]);
+      expect((model.proposed, model.approved, model.total), (1, 2, 7));
+
+      // La pierre part avec sa dernière ligne.
+      final mine = model.stones.first.corrections.single;
+      expect(await model.removeCorrection(mine), isTrue);
+      expect(model.stones.first.stone.id, 'quartz');
+      corrections.working = false;
+      expect(await model.removeAll(), isFalse);
+      // Sur le rubis, les ressentis partent avant les corrections.
+      expect((model.written, model.voted, model.approved), (0, 0, 2));
+      corrections.working = true;
+      expect(await model.removeAll(), isTrue);
+      expect(model.stones, isEmpty);
+      expect(await corrections.getMine(), isEmpty);
     });
 
     test('l\'écran fermé, l\'effacement va au bout', () async {
@@ -226,11 +284,56 @@ void main() {
     expect(await feelings.getMine(), isEmpty);
   });
 
+  testWidgets('supprimer une correction, retirer une approbation', (
+    tester,
+  ) async {
+    await fillCorrections();
+    await open(tester, const Size(400, 1400));
+    expect(find.byType(CorrectionPanel), findsNWidgets(3));
+    expect(find.text('Dureté amethyst'), findsOneWidget);
+
+    final delete = find.byTooltip('Supprimer ma correction');
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Garder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dureté amethyst'), findsOneWidget);
+    corrections.working = false;
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Suppression impossible'), findsOneWidget);
+    corrections.working = true;
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dureté amethyst'), findsNothing);
+
+    await tester.tap(find.text('Retirer mon approbation').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionPanel), findsOneWidget);
+    expect((await corrections.getMine()).single.author, 'Approuvée');
+
+    await tester.tap(find.text('Tout effacer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Approbations données'), findsOneWidget);
+    expect(find.textContaining('Corrections proposées'), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Tout effacer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionPanel), findsNothing);
+    expect(await corrections.getMine(), isEmpty);
+  });
+
   testWidgets('en panne, on peut réessayer', (tester) async {
     await fill();
     feelings.working = false;
     await open(tester, const Size(400, 900));
-    expect(find.text('Ressentis indisponibles.'), findsOneWidget);
+    expect(
+      find.text('Ressentis et corrections indisponibles.'),
+      findsOneWidget,
+    );
     feelings.working = true;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
@@ -240,11 +343,17 @@ void main() {
   testWidgets('petit téléphone, gros texte', (tester) async {
     await fill();
     await feelings.report((await feelings.getFeelings('ruby')).last);
+    await fillCorrections();
+    await corrections.report((await corrections.getCorrections('ruby')).last);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await open(tester, const Size(320, 480));
     await tester.scrollUntilVisible(
-      find.textContaining('ne se montre plus'),
+      find.textContaining('Ce ressenti ne se montre plus'),
+      200,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('Cette correction ne se montre plus'),
       200,
     );
     await tester.scrollUntilVisible(find.text('Tout effacer'), 200);
@@ -256,17 +365,19 @@ void main() {
   ) async {
     await locator.reset();
     final firestore = MemoryFirestore();
-    FirebaseFeelingRepository appOf(String uid) {
+    OnlineConnection connectionOf(String uid) {
       final auth = MockFirebaseAuth(
         signedIn: true,
         mockUser: MockUser(uid: uid, isAnonymous: true),
       );
-      return FirebaseFeelingRepository(
-        OnlineConnection(() async => (firestore: firestore, auth: auth)),
-      );
+      return OnlineConnection(() async => (firestore: firestore, auth: auth));
     }
 
-    final [ana, bob] = [appOf('ana'), appOf('bob')];
+    final connections = [connectionOf('ana'), connectionOf('bob')];
+    final [ana, bob] = [...connections.map(FirebaseFeelingRepository.new)];
+    final [anas, bobs] = [...connections.map(FirebaseCorrectionRepository.new)];
+    await anas.setApproval(await propose(bobs, 'ruby'), approved: true);
+    await propose(anas, 'amethyst');
     final other = await bob.publish(
       stoneId: 'ruby',
       author: 'Autre',
@@ -281,10 +392,12 @@ void main() {
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: ana,
+      correctionRepository: anas,
     );
-    await open(tester, const Size(400, 1100));
+    await open(tester, const Size(400, 1800));
     expect(find.textContaining('resteront en ligne'), findsOneWidget);
     expect(find.byType(FeelingPanel), findsNWidgets(2));
+    expect(find.byType(CorrectionPanel), findsNWidgets(2));
     await tester.tap(find.text('Tout effacer'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Tout effacer'));
@@ -293,5 +406,7 @@ void main() {
     final trends = await bob.getTrends();
     expect(trends.keys, ['ruby']);
     expect(trends['ruby']!.people, 1);
+    expect(await bobs.getCorrections('amethyst'), isEmpty);
+    expect((await bobs.getCorrections('ruby')).single.approvals, 0);
   });
 }

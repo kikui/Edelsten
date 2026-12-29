@@ -14,6 +14,11 @@ abstract interface class CorrectionRepository {
   /// signalées ni celles que les signalements ont masquées (sauf les miennes).
   Future<List<Correction>> getCorrections(String stoneId);
 
+  /// Celles que j'ai proposées et celles que j'approuve, sur toutes les pierres,
+  /// dans un ordre quelconque, même une approbation dont la correction ne se
+  /// montre plus ([Correction.gone]).
+  Future<List<Correction>> getMine();
+
   /// Propose une correction. Échoue si j'en ai déjà une sur cette donnée : la
   /// supprimer d'abord, ses approbations ne valaient que pour elle.
   Future<Correction> propose({

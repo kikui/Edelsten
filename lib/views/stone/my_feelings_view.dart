@@ -6,8 +6,8 @@ import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tous les ressentis que j'ai écrits et votés, à effacer un par un ou d'un
-/// coup.
+/// Mes ressentis, mes votes, mes corrections et mes approbations, à effacer un
+/// par un ou d'un coup.
 class MyFeelingsView extends StatelessWidget {
   const MyFeelingsView({super.key});
 
@@ -45,6 +45,29 @@ class MyFeelingsView extends StatelessWidget {
     }
   }
 
+  Future<void> _deleteCorrection(
+    BuildContext context,
+    MyFeelingsModel model,
+    Correction correction,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await confirmCorrectionLoss(context) &&
+        !await model.removeCorrection(correction)) {
+      _say(messenger, 'Suppression impossible, réessaye.');
+    }
+  }
+
+  Future<void> _withdrawApproval(
+    BuildContext context,
+    MyFeelingsModel model,
+    Correction correction,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await model.removeCorrection(correction)) {
+      _say(messenger, 'Approbation non retirée, réessaye.');
+    }
+  }
+
   Future<void> _removeAll(BuildContext context, MyFeelingsModel model) async {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmLoss(
@@ -55,6 +78,10 @@ class MyFeelingsView extends StatelessWidget {
           'Ressentis écrits, à supprimer : ${model.written}.',
         if (model.voted > 0)
           '« Pareil pour moi » donnés, à retirer : ${model.voted}.',
+        if (model.proposed > 0)
+          'Corrections proposées, à supprimer : ${model.proposed}.',
+        if (model.approved > 0)
+          'Approbations données, à retirer : ${model.approved}.',
         'Tu ne pourras pas les retrouver.',
       ].join('\n'),
       action: 'Tout effacer',
@@ -99,14 +126,18 @@ class MyFeelingsView extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         if (model.failed)
-          RetryMessage('Ressentis indisponibles.', onRetry: model.load)
+          RetryMessage(
+            'Ressentis et corrections indisponibles.',
+            onRetry: model.load,
+          )
         else if (model.stones.isEmpty)
           const MessageText(
             'Rien pour l’instant. Ouvre une pierre, dis ton ressenti ou vote '
-            '« pareil pour moi » : tu les retrouveras ici.',
+            '« pareil pour moi » : tu les retrouveras ici, avec tes corrections '
+            'de fiches et tes approbations.',
           )
         else ...[
-          for (final (:stone, :feelings) in model.stones) ...[
+          for (final (:stone, :feelings, :corrections) in model.stones) ...[
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -127,9 +158,16 @@ class MyFeelingsView extends StatelessWidget {
             ),
             for (final feeling in feelings)
               FeelingPanel(
-                key: ValueKey(feeling.id),
+                key: ValueKey((Feeling, feeling.id)),
                 feeling: feeling,
                 actions: _actions(context, model, feeling),
+              ),
+            for (final correction in corrections)
+              CorrectionPanel(
+                key: ValueKey((Correction, correction.id)),
+                stone: stone,
+                correction: correction,
+                actions: _correctionActions(context, model, correction),
               ),
           ],
           const SizedBox(height: 8),
@@ -143,7 +181,7 @@ class MyFeelingsView extends StatelessWidget {
             icon: const Icon(Icons.delete_sweep_outlined),
             label: Text(
               model.clearing
-                  ? 'Effacement… encore ${model.written + model.voted}'
+                  ? 'Effacement… encore ${model.total}'
                   : 'Tout effacer',
             ),
             onPressed: model.clearing ? null : () => _removeAll(context, model),
@@ -178,14 +216,40 @@ class MyFeelingsView extends StatelessWidget {
         onDelete: removing ? null : () => _delete(context, model, feeling),
       );
     }
-    return TextButton.icon(
-      style: TextButton.styleFrom(
-        foregroundColor: Colors.white,
-        backgroundColor: Colors.white10,
-      ),
-      icon: const Icon(Icons.close, size: 18),
-      label: const Text('Retirer mon « pareil pour moi »'),
-      onPressed: removing ? null : () => _withdraw(context, model, feeling),
+    return _withdrawButton(
+      'Retirer mon « pareil pour moi »',
+      removing ? null : () => _withdraw(context, model, feeling),
     );
   }
+
+  Widget _correctionActions(
+    BuildContext context,
+    MyFeelingsModel model,
+    Correction correction,
+  ) {
+    final removing = model.isRemovingCorrection(correction);
+    if (correction.mine) {
+      return MyCorrectionActions(
+        correction: correction,
+        onDelete: removing
+            ? null
+            : () => _deleteCorrection(context, model, correction),
+      );
+    }
+    return _withdrawButton(
+      'Retirer mon approbation',
+      removing ? null : () => _withdrawApproval(context, model, correction),
+    );
+  }
+
+  static Widget _withdrawButton(String label, VoidCallback? onPressed) =>
+      TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Colors.white10,
+        ),
+        icon: const Icon(Icons.close, size: 18),
+        label: Text(label),
+        onPressed: onPressed,
+      );
 }

@@ -67,6 +67,19 @@ class SampleCorrectionRepository implements CorrectionRepository {
   }
 
   @override
+  Future<List<Correction>> getMine() async {
+    final community = await _load();
+    return [
+      ...community.mine.values,
+      for (final correction in community.others)
+        if (community.approvals.contains(correction.id))
+          community.reports.contains(correction.id)
+              ? Correction.gone(id: correction.id, stoneId: correction.stoneId)
+              : correction.withApproval(true),
+    ];
+  }
+
+  @override
   Future<Correction> propose({
     required String stoneId,
     required StoneField field,

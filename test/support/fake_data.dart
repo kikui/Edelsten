@@ -150,6 +150,9 @@ class FlakyCorrections implements CorrectionRepository {
   }
 
   @override
+  Future<List<Correction>> getMine() => _try(_real.getMine);
+
+  @override
   Future<Correction> propose({
     required String stoneId,
     required StoneField field,

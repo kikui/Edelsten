@@ -1,9 +1,8 @@
-import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/models/model.dart';
-import 'package:edelsten/core/source_url.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/views/stone/correction_form_view.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:edelsten/views/widgets/stones/correction_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sous une donnée de la fiche, la correction que la communauté a approuvée.
@@ -32,23 +31,11 @@ class AdoptedCorrection extends StatelessWidget {
             style: CommunityPanel.small,
           ),
           Text(correction.value, style: const TextStyle(color: Colors.white)),
-          _SourceLink(correction),
+          CorrectionSource(correction),
         ],
       ),
     );
   }
-}
-
-class _SourceLink extends StatelessWidget {
-  const _SourceLink(this.correction);
-
-  final Correction correction;
-
-  @override
-  Widget build(BuildContext context) => LinkLine(
-    label: 'Source : ${SourceUrl.siteOf(correction.source)}',
-    url: correction.source,
-  );
 }
 
 /// En bas du résumé : proposer une correction, approuver celles des autres.
@@ -147,13 +134,8 @@ class CorrectionCard extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await confirmLoss(
-      context,
-      title: 'Supprimer ta correction ?',
-      content: 'Elle disparaîtra de la fiche, avec ses approbations.',
-      action: 'Supprimer',
-    );
-    if (confirmed && !await model.delete(correction)) {
+    if (await confirmCorrectionLoss(context) &&
+        !await model.delete(correction)) {
       _say(messenger, 'Suppression impossible, réessaye.');
     }
   }
@@ -179,63 +161,16 @@ class CorrectionCard extends StatelessWidget {
     );
   }
 
-  String get _status {
-    if (correction.hidden) {
-      return 'Masquée après ${Feeling.maxReports} signalements : personne '
-          'd’autre ne la voit.';
-    }
-    if (correction.adopted) return 'Montrée sur la fiche.';
-    final missing = Correction.minApprovals - correction.approvals;
-    return 'Encore $missing approbation${missing > 1 ? 's' : ''} pour se '
-        'montrer sur la fiche.';
-  }
-
   @override
-  Widget build(BuildContext context) {
-    const white = TextStyle(color: Colors.white);
-    return CommunityPanel(
-      mine: correction.mine,
-      children: [
-        Text(
-          '${correction.author}${correction.mine ? ' (toi)' : ''}, '
-          'le ${frenchDate(correction.date)}',
-          style: CommunityPanel.small,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          correction.field.label,
-          style: white.copyWith(fontWeight: FontWeight.bold),
-        ),
-        Text(correction.value, style: white),
-        const SizedBox(height: 6),
-        Text(
-          'La fiche dit : ${correction.field.of(stone)}',
-          style: CommunityPanel.small,
-        ),
-        _SourceLink(correction),
-        Text(_status, style: CommunityPanel.small),
-        const SizedBox(height: 4),
-        correction.mine ? _myActions(context) : _othersActions(context),
-      ],
-    );
-  }
-
-  Widget _myActions(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(switch (correction.approvals) {
-          0 => 'Pas encore d’approbation',
-          1 => 'Approuvée par 1 personne',
-          final approvals => 'Approuvée par $approvals personnes',
-        }, style: CommunityPanel.small),
-      ),
-      IconButton(
-        tooltip: 'Supprimer ma correction',
-        color: Colors.white,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => _delete(context),
-      ),
-    ],
+  Widget build(BuildContext context) => CorrectionPanel(
+    stone: stone,
+    correction: correction,
+    actions: correction.mine
+        ? MyCorrectionActions(
+            correction: correction,
+            onDelete: () => _delete(context),
+          )
+        : _othersActions(context),
   );
 
   Widget _othersActions(BuildContext context) => Row(

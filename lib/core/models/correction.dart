@@ -15,7 +15,20 @@ class Correction {
     this.approved = false,
     this.mine = false,
     this.hidden = false,
-  });
+  }) : gone = false;
+
+  /// Approuvée, mais plus à montrer (voir [gone]).
+  Correction.gone({required this.id, required this.stoneId})
+    : field = StoneField.description,
+      value = '',
+      source = '',
+      author = '',
+      date = DateTime.fromMillisecondsSinceEpoch(0),
+      approvals = 1,
+      approved = true,
+      mine = false,
+      hidden = false,
+      gone = true;
 
   static const int maxValueLength = 500;
   static const int maxSourceLength = 300;
@@ -47,6 +60,12 @@ class Correction {
 
   /// Vrai si les signalements l'ont masquée : son auteur seul la voit encore.
   final bool hidden;
+
+  /// Vrai si je l'ai approuvée puis que son auteur l'a supprimée, que je l'ai
+  /// signalée ou que les signalements l'ont masquée. Mon approbation se retire
+  /// encore ; [field] ne veut rien dire, les textes sont vides. Seulement dans
+  /// `getMine`.
+  final bool gone;
 
   bool get adopted => !hidden && approvals >= minApprovals;
 

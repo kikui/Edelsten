@@ -75,6 +75,32 @@ void main() {
       expect(await repository().getCorrections('ruby'), hasLength(1));
     });
 
+    test('les miennes et mes approbations, sur toutes les pierres', () async {
+      final corrections = repository();
+      expect(await corrections.getMine(), isEmpty);
+      final [almost, approved] = await corrections.getCorrections('ruby');
+      final mine = await propose(corrections);
+      await corrections.setApproval(almost, approved: true);
+      await corrections.setApproval(approved, approved: true);
+      await corrections.report(approved);
+
+      final reopened = repository();
+      final found = {
+        for (final correction in await reopened.getMine())
+          correction.id: correction,
+      };
+      expect(found.keys, unorderedEquals([mine.id, almost.id, approved.id]));
+      expect(found[mine.id]!.mine, isTrue);
+      expect((found[almost.id]!.approvals, found[almost.id]!.gone), (3, false));
+      // Signalée : son texte ne se montre plus, mon approbation se retire.
+      final gone = found[approved.id]!;
+      expect((gone.gone, gone.approved, gone.value), (true, true, ''));
+      await reopened.setApproval(gone, approved: false);
+      await reopened.setApproval(found[almost.id]!, approved: false);
+      await reopened.delete(found[mine.id]!);
+      expect(await repository().getMine(), isEmpty);
+    });
+
     test('ni approuver ni signaler la mienne', () async {
       final corrections = repository();
       final mine = await propose(corrections);

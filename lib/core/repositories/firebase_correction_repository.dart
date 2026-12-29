@@ -13,6 +13,8 @@ typedef _Json = Map<String, dynamic>;
 ///
 /// Une fiche coûte au plus [shown] lectures, plus mon avis et les miennes que
 /// la liste n'a pas ; une seule si personne n'a rien proposé et moi non plus.
+/// [getMine] : une par pierre où j'ai un avis, plus une par correction proposée
+/// ou approuvée.
 class FirebaseCorrectionRepository implements CorrectionRepository {
   FirebaseCorrectionRepository(this._connection);
 
@@ -64,6 +66,54 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       for (final MapEntry(key: id, value: data) in found.entries)
         ?_fromMap(stoneId, id, data, review),
     ];
+  }
+
+  @override
+  Future<List<Correction>> getMine() async {
+    final (:firestore, :auth) = await _connection.services();
+    final uid = auth.currentUser?.uid;
+    if (uid == null) return const [];
+    // Les règles refusent la liste sans ce filtre, qui a son index dans
+    // firestore.indexes.json.
+    final reviews = await firestore
+        .collectionGroup('reviews')
+        .where('uid', isEqualTo: uid)
+        .get(_online);
+    final found = await Future.wait([
+      for (final snapshot in reviews.docs)
+        _reviewed(
+          firestore,
+          snapshot.reference.parent.parent!.id,
+          _Review.of(snapshot.data()),
+        ),
+    ]);
+    return [for (final corrections in found) ...corrections];
+  }
+
+  /// Les corrections que j'ai proposées et approuvées sur une pierre.
+  static Future<List<Correction>> _reviewed(
+    FirebaseFirestore firestore,
+    String stoneId,
+    _Review review,
+  ) async {
+    Future<Correction?> read(String id) async {
+      final ref = _corrections(firestore, stoneId).doc(id);
+      final data = (await ref.get(_online)).data();
+      return data == null ? null : _fromMap(stoneId, id, data, review);
+    }
+
+    Future<Correction> readApproved(String id) async {
+      final gone = Correction.gone(id: id, stoneId: stoneId);
+      if (review.reported.contains(id)) return gone;
+      final correction = await read(id);
+      return correction == null || correction.hidden ? gone : correction;
+    }
+
+    final corrections = await Future.wait([
+      for (final id in review.mine.values) read(id),
+      for (final id in review.approved) readApproved(id),
+    ]);
+    return [...corrections.nonNulls];
   }
 
   @override
@@ -279,8 +329,8 @@ class _Review {
     List<String>? approved,
     List<String>? reported,
   }) => transaction.set(ref, {
-    // Répété du chemin, pour retrouver un jour les miennes sur toutes les
-    // pierres, comme les voix.
+    // Répété du chemin, pour que getMine retrouve mes avis sur toutes les
+    // pierres.
     'uid': ref.id,
     'mine': mine ?? this.mine,
     'approved': approved ?? this.approved,

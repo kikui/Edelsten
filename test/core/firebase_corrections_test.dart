@@ -30,8 +30,9 @@ void main() {
   Future<Correction> propose(
     FirebaseCorrectionRepository app, {
     StoneField field = StoneField.hardness,
+    String stoneId = 'quartz',
   }) => app.propose(
-    stoneId: 'quartz',
+    stoneId: stoneId,
     field: field,
     value: '7',
     source: 'https://fr.wikipedia.org/wiki/Quartz',
@@ -124,6 +125,52 @@ void main() {
       throwsStateError,
     );
     await bob.report(correction);
+  });
+
+  test('les miennes et mes approbations, sur toutes les pierres', () async {
+    final [ana, bob] = [appOf('ana'), appOf('bob')];
+    expect(await appOf('eve', signedIn: false).getMine(), isEmpty);
+    final mine = await propose(bob);
+    final kept = await propose(ana);
+    final deleted = await propose(ana, stoneId: 'ruby');
+    final reported = await propose(ana, field: StoneField.colors);
+    final masked = await propose(ana, field: StoneField.group);
+    for (final other in [kept, deleted, reported, masked]) {
+      await bob.setApproval(other, approved: true);
+    }
+    await bob.report(reported);
+    await ana.delete(deleted);
+    for (final uid in ['cléo', 'dan', 'eve']) {
+      await appOf(uid).report(masked);
+    }
+
+    final found = {
+      for (final correction in await bob.getMine()) correction.id: correction,
+    };
+    expect(found, hasLength(5));
+    expect((found[mine.id]!.mine, found[mine.id]!.approved), (true, false));
+    expect((found[kept.id]!.approvals, found[kept.id]!.gone), (1, false));
+    for (final other in [deleted, reported, masked]) {
+      expect((found[other.id]!.gone, found[other.id]!.value), (true, ''));
+    }
+    expect(found[deleted.id]!.stoneId, 'ruby');
+    // Son auteur relit la sienne, même masquée ; un simple signalement n'est pas
+    // à retrouver.
+    final anas = await ana.getMine();
+    expect(anas, hasLength(3));
+    expect(anas.singleWhere((c) => c.hidden).id, masked.id);
+    expect(await appOf('dan').getMine(), isEmpty);
+
+    await bob.delete(found[mine.id]!);
+    for (final other in [kept, deleted, reported, masked]) {
+      await bob.setApproval(found[other.id]!, approved: false);
+    }
+    expect(await bob.getMine(), isEmpty);
+    expect((await ana.getMine()).map((correction) => correction.approvals), [
+      0,
+      0,
+      0,
+    ]);
   });
 
   test('un seul compte pour les ressentis et les corrections', () async {
