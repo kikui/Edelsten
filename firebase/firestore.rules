@@ -17,7 +17,7 @@ rules_version = '2';
 //   stones/{pierre}/corrections/{id}  une correction de la fiche, lisible par tous, sans l'identifiant de
 //                                  son auteur ; masquée comme un ressenti
 //   stones/{pierre}/reviews/{uid}  mon avis sur les corrections de la pierre, lisible par moi seul :
-//       uid      : le mien
+//       uid      : le mien, pour retrouver mes avis sur toutes les pierres
 //       mine     : donnée corrigée → ma correction
 //       approved : celles que j'approuve
 //       reported : celles que j'ai signalées, dans l'ordre
@@ -142,6 +142,11 @@ service cloud.firestore {
 
     // « Mes ressentis » : mes voix sur toutes les pierres, jamais celles d'un autre.
     match /{path=**}/voices/{uid} {
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // De même pour mes avis sur les corrections.
+    match /{path=**}/reviews/{uid} {
       allow list: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 

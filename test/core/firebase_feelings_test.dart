@@ -361,19 +361,22 @@ void main() {
       }, names);
     });
 
-    test('l\'index qui retrouve mes voix est à publier', () {
+    test('les index qui retrouvent mes voix et mes avis sont à publier', () {
       final overrides =
           (jsonDecode(
                 File('firebase/firestore.indexes.json').readAsStringSync(),
               ) as Map)['fieldOverrides']
               as List;
-      expect(overrides.single, {
-        'collectionGroup': 'voices',
-        'fieldPath': 'uid',
-        'indexes': [
-          {'order': 'ASCENDING', 'queryScope': 'COLLECTION_GROUP'},
-        ],
-      });
+      expect(overrides, [
+        for (final group in ['voices', 'reviews'])
+          {
+            'collectionGroup': group,
+            'fieldPath': 'uid',
+            'indexes': [
+              {'order': 'ASCENDING', 'queryScope': 'COLLECTION_GROUP'},
+            ],
+          },
+      ]);
     });
 
     test('même nombre de signalements', () {

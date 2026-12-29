@@ -6,7 +6,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp,
+  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp,
   setDoc, setLogLevel, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
@@ -79,6 +79,31 @@ describe('lire', () => {
     await assertFails(getDoc(reviewRef(db('bob'), 'ana')));
     await assertFails(getDoc(reviewRef(db(), 'ana')));
     await assertFails(getDocs(query(collection(db('ana'), 'stones', 'quartz', 'reviews'), limit(1))));
+  });
+});
+
+describe('retrouver les miennes', () => {
+  const reviews = (base, uid) => query(collectionGroup(base, 'reviews'), where('uid', '==', uid));
+
+  test('mes avis sur toutes les pierres, jamais ceux des autres', async () => {
+    await propose('ana', 'a');
+    await propose('ana', 'r', {}, 'ruby');
+    await approve('bob', 'a');
+    const mine = await assertSucceeds(getDocs(reviews(db('ana'), 'ana')));
+    assert.deepEqual(mine.docs.map((review) => review.ref.path).sort(), [
+      'stones/quartz/reviews/ana', 'stones/ruby/reviews/ana',
+    ]);
+    await assertFails(getDocs(reviews(db('bob'), 'ana')));
+    await assertFails(getDocs(reviews(db(), 'ana')));
+    await assertFails(getDocs(query(collectionGroup(db('ana'), 'reviews'), limit(1))));
+  });
+
+  test('une correction que j’ai approuvée, même supprimée par son auteur', async () => {
+    await propose('ana', 'a');
+    await approve('bob', 'a');
+    await write('ana', { a: 'delete' }, { last: 'a' });
+    const gone = await assertSucceeds(getDoc(correctionRef(db('bob'), 'a')));
+    assert.equal(gone.exists(), false);
   });
 });
 
