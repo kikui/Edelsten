@@ -76,12 +76,16 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
+Pour mettre en ligne, compiler plutôt avec `flutter build web` seul : le moteur de Flutter et la police viennent alors des
+serveurs de Google, et une première ouverture ne prend qu'environ 1 Mo à l'hébergeur au lieu de 3.
+
 La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
 
 Le catalogue compte 57 pierres. Sur chaque fiche, chaque donnée renvoie à la page d'où elle vient (onglet « Sources »).
 Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent sous licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Les photos viennent de Wikimedia Commons, chacune
-sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`.
+sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`. Les listes en montrent une version
+réduite, sous la même licence, faite par `sh tool/vignettes.sh` : à relancer quand une photo change.
 
 Chaque pierre a son adresse web (`…/#/stones/ruby` pour le rubis) : on peut recharger sa fiche ou en envoyer le lien.
 « Partager », sur la fiche, ouvre le partage du téléphone ; sur un ordinateur, il copie l'adresse. Une version pour Android ou

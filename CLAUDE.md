@@ -9,6 +9,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   minute ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
+- Mettre en ligne : `flutter build web` sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
+  hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
+  1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code ; puis 0,13 Mo pour ouvrir la
+  liste, et environ 30 ko par pierre défilée. 360 Mo par jour, l'offre gratuite de Firebase, font donc environ
+  300 premières visites. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
@@ -32,7 +37,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
-  CC BY-SA), avec `author`, `license` et `url` dans `pictures`.
+  CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Ajouter ou changer une photo = relancer
+  `sh tool/vignettes.sh` (ffmpeg), qui refait `assets/images/thumbnails/<id>.webp` (640 px). Tout ce qui montre une pierre en
+  petit ou en liste prend `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
+  Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
 - `assets/data/sample_feelings.json` : la communauté d'exemple, entièrement inventée (au moins un ressenti par pierre), un
   objet `id de pierre → liste de ressentis` (`author`, `words`, `text`, `date`, `votes`). Un pseudo n'écrit qu'une fois
   par pierre : `pierre/pseudo` sert d'identifiant aux votes, ne plus le changer.
