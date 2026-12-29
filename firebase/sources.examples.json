@@ -1,0 +1,25 @@
+{
+  "comment": "Les sources qu'une correction peut citer ou non, lues par les tests de l'appli et des règles. Seul le site compte : les pages sont inventées.",
+  "accepted": [
+    "https://fr.wikipedia.org/wiki/Quartz",
+    "https://en.wikipedia.org/w/index.php?title=Quartz_%28mineral%29&oldid=1#Name",
+    "https://fr.m.wikipedia.org/wiki/Am%C3%A9thyste",
+    "https://www.mindat.org/min-3337.html",
+    "https://mindat.org/min-3337.html",
+    "https://www.gia.edu/amethyst"
+  ],
+  "refused": [
+    "http://fr.wikipedia.org/wiki/Quartz",
+    "https://fr.wikipedia.org",
+    "https://fr.wikipedia.org/",
+    "https://example.org/wiki/Quartz",
+    "https://example.org/fr.wikipedia.org/wiki/Quartz",
+    "https://example.org/?https://fr.wikipedia.org/wiki/Quartz",
+    "https://fr.wikipedia.org.example.org/wiki/Quartz",
+    "https://fauxwikipedia.org/wiki/Quartz",
+    "https://fr.wikipedia.org@example.org/wiki/Quartz",
+    "https://fr.wikipedia.org:8080/wiki/Quartz",
+    "javascript:alert(1)//https://fr.wikipedia.org/wiki/Quartz",
+    "Un livre sur les pierres"
+  ]
+}

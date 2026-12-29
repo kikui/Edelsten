@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Les ressentis en ligne. L'appli n'a pas de serveur : ces règles sont seules
+// Les ressentis et les corrections en ligne. L'appli n'a pas de serveur : ces règles sont seules
 // à garantir qu'une personne ne compte qu'une fois. Tests : `npm test`.
 //
 //   stones/{pierre}/feelings/{id}  un ressenti, lisible par tous, sans l'identifiant de son auteur ;
@@ -14,9 +14,17 @@ rules_version = '2';
 //   trends/all                     les tendances de toutes les pierres, en une seule lecture :
 //       stones  : pierre → { people, words: mot → personnes }
 //       stone   : la dernière pierre changée
+//   stones/{pierre}/corrections/{id}  une correction de la fiche, lisible par tous, sans l'identifiant de
+//                                  son auteur ; masquée comme un ressenti
+//   stones/{pierre}/reviews/{uid}  mon avis sur les corrections de la pierre, lisible par moi seul :
+//       uid      : le mien
+//       mine     : donnée corrigée → ma correction
+//       approved : celles que j'approuve
+//       reported : celles que j'ai signalées, dans l'ordre
+//       last     : celle que ce changement touche, la seule à vérifier
 //
-// Ces trois documents changent ensemble, dans une même transaction : chaque
-// règle vérifie les autres avec getAfter().
+// Un ressenti, ma voix et les tendances, ou une correction et mon avis, changent ensemble, dans une
+// même transaction : chaque règle vérifie les autres avec getAfter().
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -30,6 +38,24 @@ service cloud.firestore {
       return ['calme', 'energie', 'courage', 'sommeil', 'joie', 'confiance', 'concentration', 'creativite', 'douceur', 'reconfort', 'protection', 'ancrage', 'clarte', 'intuition'];
     }
 
+    // Mêmes noms que l'enum StoneField (vérifié par test/core/firebase_corrections_test.dart).
+    function allFields() {
+      return ['description', 'ethymology', 'colors', 'hardness', 'group', 'cristallineSystem', 'chemicalComposition', 'countries'];
+    }
+
+    // Le motif de lib/core/source_url.dart, recopié tel quel (même test).
+    function isSource(url) {
+      return url is string
+        && url.size() <= 300
+        && url.matches('^https://([a-z0-9-]+[.])*(wikipedia[.]org|wiktionary[.]org|wikisource[.]org|mindat[.]org|gemdat[.]org|webmineral[.]com|handbookofmineralogy[.]org|gia[.]edu|usgs[.]gov|mnhn[.]fr|cnrtl[.]fr|larousse[.]fr|universalis[.]fr|britannica[.]com)/[!-~]+$');
+    }
+
+    function correctionPath(stoneId, id) {
+      return /databases/$(database)/documents/stones/$(stoneId)/corrections/$(id);
+    }
+    function reviewPath(stoneId) {
+      return /databases/$(database)/documents/stones/$(stoneId)/reviews/$(request.auth.uid);
+    }
     function feelingPath(stoneId, id) {
       return /databases/$(database)/documents/stones/$(stoneId)/feelings/$(id);
     }
@@ -237,6 +263,116 @@ service cloud.firestore {
             && (new == null
               || !exists(feelingPath(stoneId, new))
                 && choices[new] == getAfter(feelingPath(stoneId, new)).data.words.join(','));
+        }
+      }
+
+      match /corrections/{id} {
+        allow get: if resource == null
+          || !resource.data.hidden
+          || request.auth != null && isInReview(before(reviewPath(stoneId)));
+        allow list: if request.query.limit <= 30 && resource.data.hidden == false;
+        allow create: if request.auth != null
+          && isStone(stoneId)
+          && id.matches('^[A-Za-z0-9]{20}$')
+          && isCorrection(request.resource.data)
+          && after(reviewPath(stoneId)).get('mine', {}).get(request.resource.data.field, null) == id;
+        // Seuls les approbations ou les signalements changent, avec l'avis de la personne.
+        allow update: if request.auth != null
+          && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvals'])
+            ? isApproval(before(reviewPath(stoneId)), after(reviewPath(stoneId)))
+            : isReport(before(reviewPath(stoneId)), after(reviewPath(stoneId))));
+        allow delete: if request.auth != null
+          && before(reviewPath(stoneId)).get('mine', {}).get(resource.data.field, null) == id
+          && after(reviewPath(stoneId)).get('mine', {}).get(resource.data.field, null) != id;
+
+        function isInReview(review) {
+          return id in review.get('approved', []) || id in review.get('mine', {}).values();
+        }
+        function isCorrection(data) {
+          return data.keys().hasOnly(['field', 'value', 'source', 'author', 'date', 'approvals', 'reports', 'hidden'])
+            && data.field in allFields()
+            && data.value is string
+            && data.value.trim().size() > 0
+            && data.value.size() <= 1000
+            && isSource(data.source)
+            && data.author is string
+            && data.author.trim().size() > 0
+            && data.author.size() <= 80
+            && data.date == request.time
+            && data.approvals == 0
+            && data.reports == 0
+            && data.hidden == false
+            && isClean(data.author.lower())
+            && isClean(data.value.lower());
+        }
+        function isApproval(old, new) {
+          let had = id in old.get('approved', []);
+          let has = id in new.get('approved', []);
+          return had != has
+            && !(has && resource.data.hidden)
+            && request.resource.data.approvals == resource.data.approvals + one(has) - one(had);
+        }
+        function isReport(old, new) {
+          return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports', 'hidden'])
+            && !resource.data.hidden
+            && !(id in old.get('reported', []))
+            && id in new.get('reported', [])
+            && request.resource.data.reports == resource.data.reports + 1
+            && request.resource.data.hidden == (request.resource.data.reports >= 3);
+        }
+      }
+
+      match /reviews/{uid} {
+        allow get: if isMine();
+        // Jamais supprimé, sinon on pourrait approuver deux fois.
+        allow create, update: if isMine()
+          && isStone(stoneId)
+          && isReview(request.resource.data, before(reviewPath(stoneId)));
+
+        function isMine() {
+          return request.auth != null && request.auth.uid == uid;
+        }
+        // Un seul changement à la fois : une correction à moi, une approbation
+        // ou un signalement, toujours sur `last`.
+        function isReview(new, old) {
+          let mine = old.get('mine', {});
+          let approved = old.get('approved', []);
+          let reported = old.get('reported', []);
+          return new.keys().hasOnly(['uid', 'mine', 'approved', 'reported', 'last'])
+            && new.uid == uid
+            && (new.mine != mine
+              ? new.approved == approved && new.reported == reported
+                && isMyCorrection(new.last, mine, new.mine, new.mine.diff(mine).affectedKeys())
+              : !(new.last in mine.values())
+                && (new.approved != approved
+                  ? new.reported == reported && isMyApproval(new.last, approved, new.approved)
+                  : isMyReport(new.last, reported, new.reported)));
+        }
+        // Proposée ou supprimée, jamais remplacée : une seule par donnée.
+        function isMyCorrection(id, old, new, changed) {
+          return changed.size() == 1
+            && (id in new.values()
+              ? changed.hasOnly([getAfter(correctionPath(stoneId, id)).data.field])
+                && new.diff(old).addedKeys() == changed
+                && !exists(correctionPath(stoneId, id))
+              : new.diff(old).removedKeys() == changed
+                && id in old.values()
+                && !existsAfter(correctionPath(stoneId, id)));
+        }
+        function isMyApproval(id, old, new) {
+          return id in new
+            ? !(id in old) && new == old.concat([id]) && moved(id, 'approvals', 1)
+            : id in old && new == old.removeAll([id])
+              // Elle a pu être supprimée depuis par son auteur.
+              && (!existsAfter(correctionPath(stoneId, id)) || moved(id, 'approvals', -1));
+        }
+        // Pour de bon, comme pour un ressenti.
+        function isMyReport(id, old, new) {
+          return !(id in old) && new == old.concat([id]) && moved(id, 'reports', 1);
+        }
+        function moved(id, count, by) {
+          return getAfter(correctionPath(stoneId, id)).data[count]
+            == get(correctionPath(stoneId, id)).data[count] + by;
         }
       }
     }
