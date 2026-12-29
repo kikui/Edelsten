@@ -116,6 +116,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.
+- `core/services/stone_sharing.dart` : l'adresse complète d'une fiche et le partage du téléphone (`share_plus`), pour le
+  bouton « Partager » (`views/widgets/stones/share_button.dart`). Android et iOS, navigateur compris : le menu de partage ;
+  ailleurs, ou s'il échoue : l'adresse est copiée. Sur le web, elle part de la page ouverte ; une version native a besoin de
+  `--dart-define=WEB_ADDRESS=https://…`, sinon pas de bouton (donc pas dans les tests, sauf
+  `setupLocator(stoneSharing: StoneSharing(site: …))`). Rien d'attendu entre l'appui et `openSheet` : le navigateur refuserait.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `CommunityModel` (lecture des pierres et des tendances, panne,
   relecture) est commun à l'accueil et à la recherche par ressenti ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.

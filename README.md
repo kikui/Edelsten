@@ -84,6 +84,9 @@ Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent
 sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`.
 
 Chaque pierre a son adresse web (`…/#/stones/ruby` pour le rubis) : on peut recharger sa fiche ou en envoyer le lien.
+« Partager », sur la fiche, ouvre le partage du téléphone ; sur un ordinateur, il copie l'adresse. Une version pour Android ou
+iOS ne connaît pas l'adresse web de l'appli : la donner à la compilation (`--dart-define=WEB_ADDRESS=https://…`), sinon le
+bouton n'y est pas.
 
 Sur chaque fiche, l'onglet « Ressentis » montre ce que d'autres ressentent avec la pierre : on dit le sien (des mots d'une
 liste commune, plus un texte libre) et on vote « pareil pour moi ». La communauté livrée est un exemple inventé
