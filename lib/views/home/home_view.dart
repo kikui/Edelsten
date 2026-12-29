@@ -54,7 +54,19 @@ class HomeView extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.white70),
                           ),
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white54),
+                              padding: const EdgeInsets.all(14),
+                            ),
+                            icon: const Icon(Icons.search),
+                            label: const Text('Chercher par ressenti'),
+                            onPressed: () =>
+                                _open(context, model, RoutesNames.feelings),
+                          ),
+                          const SizedBox(height: 24),
                           ..._trends(context, model),
                         ],
                       ),
@@ -83,16 +95,7 @@ class HomeView extends StatelessWidget {
       return const [Center(child: CircularProgressIndicator())];
     }
     if (model.failed) {
-      return [
-        const MessageText('Tendances indisponibles.'),
-        Center(
-          child: TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            onPressed: model.load,
-            child: const Text('Réessayer'),
-          ),
-        ),
-      ];
+      return [RetryMessage('Tendances indisponibles.', onRetry: model.load)];
     }
     if (model.trends.isEmpty) {
       return const [
@@ -106,81 +109,12 @@ class HomeView extends StatelessWidget {
       ),
       const SizedBox(height: 10),
       for (final trend in model.trends)
-        HomeTrendCard(
+        StoneTrendCard(
           key: ValueKey(trend.stone.id),
           trend: trend,
           onTap: () => _open(context, model, RoutesNames.stone, trend.stone),
         ),
-      Text(
-        [
-          if (model.isSample) 'Communauté d’exemple : ressentis inventés.',
-          'Des impressions personnelles, pas des conseils de santé.',
-        ].join('\n'),
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
+      CommunityNotice(isSample: model.isSample),
     ];
-  }
-}
-
-/// Une pierre et son ressenti le plus partagé ; ouvre sa fiche.
-class HomeTrendCard extends StatelessWidget {
-  const HomeTrendCard({super.key, required this.trend, required this.onTap});
-
-  final HomeTrend trend;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: const Color(0xFF10213B),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        // Lue d'un bloc : la pierre, son mot, combien de personnes.
-        child: MergeSemantics(
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox.square(
-                        dimension: 64,
-                        child: StoneImage(trend.stone.defaultPicture),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            trend.stone.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          TrendBar(trend: trend.top, total: trend.people),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -21,6 +21,7 @@ class AppRouter {
       RoutesNames.inComing => const InComingView(),
       RoutesNames.home => const HomeView(),
       RoutesNames.stones => const StonesView(),
+      RoutesNames.feelings => const FeelingSearchView(),
       RoutesNames.favoritesStones => const StonesFavoritesView(),
       RoutesNames.stone =>
         stone == null ? const StonesView() : StoneView(uuidStone: stone.id),

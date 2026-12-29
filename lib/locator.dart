@@ -24,6 +24,7 @@ void setupLocator({
   );
   locator.registerLazySingleton(() => FavoritesService());
   locator.registerFactory(() => HomeModel());
+  locator.registerFactory(() => FeelingSearchModel());
   locator.registerFactory(() => FavoritesModel());
   locator.registerFactory(() => StonesModel());
   locator.registerFactory(() => StoneModel());

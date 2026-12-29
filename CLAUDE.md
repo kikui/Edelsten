@@ -41,6 +41,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   personne n'est pas une tendance (`shared`). Les écrans les demandent toujours à `FeelingRepository.getTrends()` (toutes
   les pierres d'un coup), jamais en les recomptant : une version en ligne doit y compter chaque personne une fois par
   pierre, ce que `StoneTrends.count` ne peut que supposer (il ne connaît que le nombre de votes).
+- `core/stone_ranking.dart` : classe les pierres sur un mot (le plus de personnes, puis la plus grande part, puis le
+  nom) ; l'accueil et la recherche par ressenti passent par là.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
@@ -51,12 +53,17 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.
-- `core/viewmodels/` : un `ChangeNotifier` par écran ; `StoneListModel` est commun à la liste et aux favoris (chargement,
+- `core/viewmodels/` : un `ChangeNotifier` par écran ; `CommunityModel` (lecture des pierres et des tendances, panne,
+  relecture) est commun à l'accueil et à la recherche par ressenti ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
   rappel des filtres actifs) servent à la liste et aux favoris.
 - `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
+- `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
+  mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
+  trouve aussi, à la différence des tendances.
+- Partout où la communauté dit ce qu'elle ressent : `CommunityNotice` (exemple inventé, pas des conseils de santé).
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés (`trend_bar.dart` : une tendance).
   La fiche a cinq onglets : Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque donnée),
   Histoires, Photos (crédit), Sources.

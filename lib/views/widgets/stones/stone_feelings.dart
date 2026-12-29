@@ -2,8 +2,7 @@ import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/stone/feeling_form_view.dart';
-import 'package:edelsten/views/widgets/common/message_text.dart';
-import 'package:edelsten/views/widgets/common/trend_bar.dart';
+import 'package:edelsten/views/widgets/common/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ce que la communauté ressent avec une pierre.
@@ -38,15 +37,9 @@ class FeelingsStoneWidget extends StatelessWidget {
     }
     if (model.failed) {
       return SingleChildScrollView(
-        child: Column(
-          children: [
-            const MessageText('Ressentis indisponibles.'),
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
-              onPressed: () => model.load(stoneId),
-              child: const Text('Réessayer'),
-            ),
-          ],
+        child: RetryMessage(
+          'Ressentis indisponibles.',
+          onRetry: () => model.load(stoneId),
         ),
       );
     }
@@ -81,14 +74,7 @@ class FeelingsStoneWidget extends StatelessWidget {
               onPressed: () => _write(context),
             ),
           ),
-        Text(
-          [
-            if (model.isSample) 'Communauté d’exemple : ressentis inventés.',
-            'Des impressions personnelles, pas des conseils de santé.',
-          ].join('\n'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-        ),
+        CommunityNotice(isSample: model.isSample),
         const SizedBox(height: 12),
         if (model.feelings.isEmpty)
           const MessageText('Personne n’a encore dit son ressenti.'),

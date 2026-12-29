@@ -114,7 +114,7 @@ void main() {
     test('l\'accueil classe les pierres et ignore les mots isolés', () async {
       final model = HomeModel();
       await model.load();
-      expect(model.trends.map((t) => (t.stone.id, t.top.word, t.people)), [
+      expect(model.trends.map((t) => (t.stone.id, t.trend.word, t.people)), [
         ('ruby', FeelingWord.energie, 10),
       ]);
       // Seule à le dire, puis une pierre inconnue du catalogue : rien.
@@ -152,7 +152,7 @@ void main() {
     final model = HomeModel();
     await model.load();
     expect(model.trends, hasLength(HomeModel.shownTrends));
-    final people = model.trends.map((trend) => trend.top.people).toList();
+    final people = model.trends.map((trend) => trend.trend.people).toList();
     expect(people, [...people]..sort((a, b) => b.compareTo(a)));
   });
 }

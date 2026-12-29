@@ -59,6 +59,10 @@ class StoneTrends {
   /// Tous les mots choisis, le plus partagé d'abord.
   final List<WordTrend> words;
 
+  /// Ce que [word] compte sur la pierre, ou null si personne ne l'a choisi.
+  WordTrend? of(FeelingWord word) =>
+      words.where((trend) => trend.word == word).firstOrNull;
+
   /// Les tendances : un mot choisi par une seule personne n'en est pas une.
   Iterable<WordTrend> get shared => words.where((trend) => trend.people > 1);
 }

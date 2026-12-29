@@ -29,7 +29,8 @@ class TrendBar extends StatelessWidget {
                 ),
               ),
               Text(
-                '${trend.people} personnes sur $total',
+                '${trend.people} ${trend.people > 1 ? 'personnes' : 'personne'} '
+                'sur $total',
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ],

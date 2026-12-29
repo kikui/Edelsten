@@ -4,7 +4,6 @@ import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
-import 'package:edelsten/views/home/home.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +40,7 @@ void main() {
     setUpWith(sampleFeelings);
     await start(tester, const Size(400, 1100));
     expect(find.textContaining('ressentis inventés'), findsOneWidget);
-    expect(find.byType(HomeTrendCard), findsOneWidget);
+    expect(find.byType(StoneTrendCard), findsOneWidget);
     expect(find.text('8 personnes sur 10'), findsOneWidget);
 
     await tester.tap(find.text('Rubis'));
@@ -69,7 +68,7 @@ void main() {
     feelings.working = true;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.byType(HomeTrendCard), findsOneWidget);
+    expect(find.byType(StoneTrendCard), findsOneWidget);
   });
 
   testWidgets('sans aucun ressenti, l\'accueil invite à commencer', (
@@ -98,7 +97,7 @@ void main() {
     await start(tester, const Size(320, 480));
     expect(tester.takeException(), isNull);
     expect(find.text('Ouvrir le grimoire').hitTestable(), findsOneWidget);
-    await tester.scrollUntilVisible(find.byType(HomeTrendCard), 100);
+    await tester.scrollUntilVisible(find.byType(StoneTrendCard), 100);
     expect(tester.takeException(), isNull);
   });
 }

@@ -92,6 +92,9 @@ Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
 
+« Chercher par ressenti », sur l'accueil, fait le chemin inverse : on choisit un effet (calme, courage, sommeil…) et les
+pierres où le plus de personnes l'ont ressenti viennent d'abord.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
 l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
 git, avant décembre 2026.
