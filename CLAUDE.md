@@ -14,24 +14,34 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `assets/data/stones.json` : le catalogue livré, une liste d'objets aux champs de `Stone` (`id` en minuscules, sans
-  accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage : alphabétique.
-  `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le catalogue illisible, le test le voit).
-  `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la famille ; reprendre une valeur déjà
-  utilisée quand elle convient, chaque valeur différente devient un choix du filtre.
-  Formules en chiffres simples (`SiO2`) : un indice ou du grec ferait télécharger une police à la version web.
+- `assets/data/stones.json` : le catalogue livré (57 pierres), une liste d'objets aux champs de `Stone` (`id` en
+  minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
+  alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
+  catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
+  famille (Silicates, Oxydes, Carbonates, Sulfures, Éléments natifs, Phosphates, Borates, Halogénures, Roches, Matières
+  organiques) ; chaque valeur différente devient un choix du filtre.
+  Formules en chiffres simples (`SiO2`) et aucun caractère hors latin : un indice ou du grec ferait télécharger une
+  police à la version web.
+- Sources : chaque fiche a ses `sources` (`title`, `url` de la version lue avec `oldid`, `fields` qu'elle affirme) ;
+  chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
+  avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
+- Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
+  CC BY-SA), avec `author`, `license` et `url` dans `pictures`.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
-- `core/models/` : objets simples (`Stone`, `History`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
+- `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
   `HardnessLevel`).
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris sur l'appareil (`shared_preferences`, `localStorage` sur le web).
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
+- `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
+  par `setupLocator(linkOpener: …)`.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
   rappel des filtres actifs) servent à la liste et aux favoris.
-- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés.
+- `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés. La fiche a quatre onglets :
+  Résumé (renvois « [1] » après chaque donnée), Histoires, Photos (crédit), Sources.
 - `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
   liste si la page est rechargée dans le navigateur.
 
@@ -40,8 +50,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
 - Ni compte, ni commentaires, ni serveur : hors de la v1. L'ancienne version Firebase est dans l'historique git
   (`bc5c1d5`).
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (champs remplis, identifiants uniques, images présentes).
-- Tests : `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un
-  catalogue inventé (`FakeBundle`) et un stockage en panne (`FlakyUsers`) ; finir par `locator.reset()`.
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 50 pierres, champs remplis, sources, photos libres
+  et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
+- Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
+  `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
+  au choix (`FakeBundle`) et un stockage en panne (`FlakyUsers`) ; finir par `locator.reset()`.
 - L'écran « Notes » (`InComingView`) est encore vide.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
+- Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.

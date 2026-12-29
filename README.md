@@ -78,6 +78,11 @@ flutter build web --no-web-resources-cdn      # version web dans build/web
 
 La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
 
+Le catalogue compte 57 pierres. Sur chaque fiche, chaque donnée renvoie à la page d'où elle vient (onglet « Sources »).
+Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent sous licence
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Les photos viennent de Wikimedia Commons, chacune
+sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
 l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
 git, avant décembre 2026.
