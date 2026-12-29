@@ -1,0 +1,8 @@
+{
+  "FIREBASE_API_KEY": "essai",
+  "FIREBASE_APP_ID": "1:1:web:1",
+  "FIREBASE_SENDER_ID": "1",
+  "FIREBASE_PROJECT_ID": "demo-edelsten",
+  "FIREBASE_AUTH_DOMAIN": "demo-edelsten.example",
+  "FIREBASE_EMULATORS": "127.0.0.1"
+}
