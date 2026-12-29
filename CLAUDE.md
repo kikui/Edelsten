@@ -9,17 +9,21 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   minute ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
-- Mettre en ligne : `flutter build web` sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
+- Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
+  vérifie ce site sur l'émulateur, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
+  publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
+  `firebase/config.json` et `npx firebase login --no-localhost`.
+- Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
   1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code ; puis 0,13 Mo pour ouvrir la
-  liste, et environ 30 ko par pierre défilée. 360 Mo par jour, l'offre gratuite de Firebase, font donc environ
-  300 premières visites. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  liste, et environ 30 ko par pierre défilée. L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
+  8 000 premières visites par mois ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
-- Essayer la version en ligne sans projet Firebase : `npm run emulators` dans `firebase/` (ports 8085 et 9099), et compiler
-  avec `--dart-define-from-file=firebase/config.json`, où `FIREBASE_PROJECT_ID` vaut `demo-edelsten`, `FIREBASE_EMULATORS`
-  vaut `127.0.0.1` et les autres valeurs n'importe quoi. L'appli charge le SDK Firebase depuis `www.gstatic.com`.
+- Essayer la version en ligne sans projet Firebase : `sh tool/publier.sh --essai`, puis `npm run site` dans `firebase/`
+  (http://127.0.0.1:5005, plus les ports 8085 et 9099). Ou `npm run emulators`, et compiler avec
+  `--dart-define-from-file=firebase/config.essai.json`. L'appli charge le SDK Firebase depuis `www.gstatic.com`.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
   Xcode sous la main). La version vérifiée est le web.
 
@@ -119,6 +123,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     règles quelle correction vérifier. Une requête (30 au plus) plus mon avis, seulement à l'ouverture de l'onglet Résumé.
   - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
     (`oldid`) : ne pas y inventer de fait.
+- `firebase/firebase.json`, partie `hosting` : photos gardées 7 jours par le navigateur, tout le reste redemandé à chaque visite
+  (`no-cache` : une réponse vide si rien n'a changé), car Flutter donne toujours les mêmes noms à ses fichiers. Une photo
+  remplacée sous le même nom met donc jusqu'à 7 jours à changer chez ceux qui l'ont vue. Le site doit être sous `firebase/` :
+  l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
+  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
   documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
   pierre ou un mot = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.

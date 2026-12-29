@@ -76,8 +76,9 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
-Pour mettre en ligne, compiler plutôt avec `flutter build web` seul : le moteur de Flutter et la police viennent alors des
-serveurs de Google, et une première ouverture ne prend qu'environ 1 Mo à l'hébergeur au lieu de 3.
+Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web` seul : le moteur de Flutter et la
+police viennent alors des serveurs de Google, et une première ouverture ne prend qu'environ 1 Mo à l'hébergeur au lieu de 3.
+Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase ».
 
 La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
 
@@ -144,3 +145,27 @@ cd firebase
 npm ci
 npm test
 ```
+
+## Mettre en ligne chez Firebase
+
+Une fois le projet créé et `firebase/config.json` rempli (ci-dessus, étapes 1 et 3), se connecter une première fois :
+
+```sh
+cd firebase
+npm ci
+npx firebase login --no-localhost
+```
+
+Puis, à chaque version :
+
+```sh
+sh tool/publier.sh
+```
+
+La commande teste l'appli et les règles, compile, vérifie le site sur l'émulateur, publie les règles, les index et le site
+(`https://<identifiant>.web.app`), puis le vérifie en ligne. Si une étape échoue avant la publication, rien n'est publié.
+`sh tool/publier.sh --essai` fait tout sauf publier, sans projet ni compte. Il faut Java 25 ou plus
+(`sh firebase/installer-java.sh`).
+
+L'offre gratuite donne 10 Go de téléchargements par mois, soit environ 8 000 premières visites. Au-delà, Firebase coupe le site
+jusqu'au mois suivant. Dans la console, limiter le nombre de versions gardées évite de remplir les 10 Go de stockage.
