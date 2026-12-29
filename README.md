@@ -76,12 +76,6 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
-Sans configuration Firebase, l'application démarre mais n'a ni catalogue ni comptes. Pour la brancher sur un projet
-Firebase, donner ses valeurs à la compilation :
-
-```sh
-flutter run --dart-define=FIREBASE_API_KEY=… --dart-define=FIREBASE_APP_ID=… \
-  --dart-define=FIREBASE_SENDER_ID=… --dart-define=FIREBASE_PROJECT_ID=…
-```
-
-Les règles de la base et leurs tests sont dans `firebase/`.
+Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris restent sur
+l'appareil. Ni compte, ni serveur. La première version en ligne (Firebase, comptes, commentaires) est dans l'historique
+git, avant décembre 2026.

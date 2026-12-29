@@ -14,24 +14,26 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `main.dart` : démarre Firebase s'il est configuré, `setupLocator()` (get_it), puis l'appli. L'utilisateur connecté est
-  fourni à tout l'arbre par un `StreamProvider<User?>`.
-- `core/models/` : objets simples, sans import de Firebase. Les favoris sont des identifiants de pierres.
-- `core/repositories/` : seul endroit qui parle à Firestore et Firebase Auth (avec `firebase_setup.dart`, et le code
-  d'erreur lu par `login_model.dart`). La base est lue au premier usage, et peut être passée au constructeur.
-- `core/services/authentication_service.dart` : l'utilisateur courant et son flux.
+- `assets/data/stones.json` : le catalogue livré, une liste d'objets aux champs de `Stone` (`id` en minuscules, sans
+  accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage : alphabétique.
+- `main.dart` : `setupLocator()` (get_it), puis l'appli.
+- `core/models/` : objets simples (`Stone`, `History`).
+- `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
+  `UserRepository` garde les favoris sur l'appareil (`shared_preferences`, `localStorage` sur le web).
+- `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, favoris).
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés.
-- `routes/app_router.dart` : routes nommées ; `/stone` et `/comments` prennent une `Stone` en argument, et retombent sur
-  la liste si la page est rechargée dans le navigateur.
+- `routes/app_router.dart` : routes nommées ; `/stone` prend une `Stone` en argument, et retombe sur la
+  liste si la page est rechargée dans le navigateur.
 
 ## À savoir
 
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
-- Tests : `test/support/fake_data.dart` monte une base en mémoire (`fake_cloud_firestore`) et l'injecte par
-  `setupLocator(...)` ; finir par `locator.reset()`. Cette fausse base ne sait pas mettre une référence de document dans
-  `FieldValue.arrayUnion`.
-- Firebase : aucune clé dans le code, valeurs par `--dart-define` (voir README). Sans elles, l'appli démarre et affiche
-  « Catalogue indisponible ». Cap de la v1 : se passer de Firebase, avec un catalogue livré dans l'appli.
+- Ni compte, ni commentaires, ni serveur : hors de la v1. L'ancienne version Firebase est dans l'historique git
+  (`bc5c1d5`).
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (champs remplis, identifiants uniques, images présentes).
+- Tests : `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un
+  catalogue inventé (`FakeBundle`) et un stockage en panne (`FlakyUsers`) ; finir par `locator.reset()`.
+- L'écran « Notes » (`InComingView`) est encore vide.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
