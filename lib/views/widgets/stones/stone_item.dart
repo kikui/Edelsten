@@ -55,11 +55,15 @@ class StoneListItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    stone.overview,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white),
+                  // En grand texte, le résumé cède la place plutôt que de
+                  // déborder.
+                  Flexible(
+                    child: Text(
+                      stone.overview,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
               ),

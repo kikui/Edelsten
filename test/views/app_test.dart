@@ -245,4 +245,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(height(), closed);
   });
+
+  testWidgets('la liste tient sur un petit téléphone en gros texte', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    useSize(tester, const Size(320, 568));
+    await openStones(tester);
+    expect(find.byType(StoneListItem), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 }
