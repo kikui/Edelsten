@@ -4,3 +4,5 @@ node_modules/
 .firebaserc
 # Les valeurs du projet Firebase, jamais dans le dépôt.
 config.json
+# La version web à publier, refaite par tool/publier.sh.
+public/

@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-edelsten \"node --test --test-reporter=spec\"",
-    "emulators": "firebase emulators:start --only firestore,auth --project demo-edelsten"
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-edelsten",
+    "verifier-site": "firebase emulators:exec --only hosting --project demo-edelsten \"node --test --test-reporter=spec verifier-site.js\"",
+    "site": "firebase emulators:start --only hosting,firestore,auth --project demo-edelsten"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
