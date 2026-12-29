@@ -102,12 +102,19 @@ class FeelingsModel extends BaseModel {
     } catch (_) {
       return false;
     }
-    feelings = [
-      for (final other in feelings)
-        if (other.id != feeling.id) other,
-    ];
-    notifyListeners();
+    _remove(feeling);
     await _loadTrends();
+    return true;
+  }
+
+  /// Signalé, il disparaît tout de suite de mon écran.
+  Future<bool> report(Feeling feeling) async {
+    try {
+      await _feelingRepo.report(feeling);
+    } catch (_) {
+      return false;
+    }
+    _remove(feeling);
     return true;
   }
 
@@ -127,6 +134,14 @@ class FeelingsModel extends BaseModel {
     } finally {
       _voting.remove(feeling.id);
     }
+  }
+
+  void _remove(Feeling feeling) {
+    feelings = [
+      for (final other in feelings)
+        if (other.id != feeling.id) other,
+    ];
+    notifyListeners();
   }
 
   void _replace(Feeling feeling) {

@@ -74,6 +74,26 @@ void main() {
       expect(await votes(), all.first.votes);
     });
 
+    test(
+      'un ressenti signalé ne m\'est plus montré, et compte encore',
+      () async {
+        final first = repository();
+        final before = (await first.getTrends())['ruby']!.people;
+        final [reported, other] = await first.getFeelings('ruby');
+        await first.report(reported);
+        for (final feelings in [first, repository()]) {
+          expect((await feelings.getFeelings('ruby')).single.id, other.id);
+          expect((await feelings.getTrends())['ruby']!.people, before);
+        }
+        final mine = await first.publish(
+          stoneId: 'ruby',
+          author: 'Essai',
+          words: {FeelingWord.joie},
+        );
+        await expectLater(first.report(mine), throwsStateError);
+      },
+    );
+
     test('des ressentis illisibles ne sont jamais écrasés', () async {
       final store = SharedPreferencesAsync();
       await store.setString(SampleFeelingRepository.mineKey, 'abîmé');

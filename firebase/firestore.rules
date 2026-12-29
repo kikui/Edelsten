@@ -3,11 +3,13 @@ rules_version = '2';
 // Les ressentis en ligne. L'appli n'a pas de serveur : ces règles sont seules
 // à garantir qu'une personne ne compte qu'une fois. Tests : `npm test`.
 //
-//   stones/{pierre}/feelings/{id}  un ressenti, lisible par tous, sans l'identifiant de son auteur
+//   stones/{pierre}/feelings/{id}  un ressenti, lisible par tous, sans l'identifiant de son auteur ;
+//                                  signalé par 3 personnes, il est `hidden` : seuls son auteur et ses votants le lisent
 //   stones/{pierre}/voices/{uid}   ma voix sur la pierre, lisible par moi seul :
 //       choices : ressenti écrit ou voté → ses mots (« calme,joie »)
 //       mine    : le ressenti que j'ai écrit
 //       voted   : le dernier ressenti dont j'ai changé le vote
+//       reported : ceux que j'ai signalés, dans l'ordre
 //   trends/all                     les tendances de toutes les pierres, en une seule lecture :
 //       stones  : pierre → { people, words: mot → personnes }
 //       stone   : la dernière pierre changée
@@ -52,6 +54,16 @@ service cloud.firestore {
     }
     function one(yes) {
       return yes ? 1 : 0;
+    }
+
+    // Les motifs de lib/core/text_filter.dart, à recopier tels quels (vérifié
+    // par le même test) ; exemples : moderation.examples.json. L'appli voit en
+    // plus les insultes maquillées.
+    function isClean(text) {
+      return !text.matches('(?s).*((^|[^a-zà-ÿœ])(con+ards?|con+as+es?|encul[eé](r|e?s?)|salop(es?|ards?)|salauds?|putes?|p[eé]tas+es?|poufias+es?|p[eé]d[eé]s?|pds?|tarlouzes?|tafioles?|gouines?|b[aâ]tards?|bougnoule?s?|n[eéè]gres?|youpins?|bamboulas?|trous? du cul|(ta|vos) gueules?|va te faire (foutre|voir)|nique (ta|tes|votre|vos)|fdp|ntm|tg|(t.es|tu es|vous [eê]tes|gros|sale|petit|pauvre|bande de|esp[eè]ce de) cons?|(suicide|tue|pends)[ -]toi|fuck|fucking|motherfuckers?|bitch|bitches|assholes?|niggers?|niggas?|faggots?|whores?|cunts?)([^a-zà-ÿœ]|$)).*')
+        && !text.matches('(?s).*(@ ?[a-z0-9]|[({] ?at ?[)}]|arobase).*')
+        && !text.matches('(?s).*(://|www[.]|[a-z0-9-][.](com|fr|net|org|info|eu|io|be|ch|co|biz|shop|xyz|online|store|link|ly|gg|app|tv|ru)([^a-zà-ÿœ]|$)|(^|[^a-z0-9])(t|wa|m)[.]me/| (point|dot) (com|fr|net|org)([^a-z]|$)).*')
+        && !text.matches('(?s).*((^|[^0-9])(0|([+]|00) ?33[ .()0-]*)[ ._-]*[1-9]([ ._-]*[0-9]){8}([^0-9]|$)|[+] ?[1-9]([ .()-]*[0-9]){7,13}|(^|[^0-9])[2-9][0-9]{2}[ .-][0-9]{3}[ .-][0-9]{4}([^0-9]|$)).*');
     }
 
     // Les tendances de la pierre suivent exactement ma voix.
@@ -104,18 +116,21 @@ service cloud.firestore {
     match /stones/{stoneId} {
 
       match /feelings/{id} {
-        allow get: if true;
+        allow get: if resource == null
+          || !resource.data.hidden
+          || request.auth != null && id in before(voicePath(stoneId)).get('choices', {});
         // Une page ne lit que les premiers : l'offre gratuite compte chaque lecture.
-        allow list: if request.query.limit <= 30;
+        allow list: if request.query.limit <= 30 && resource.data.hidden == false;
         allow create: if request.auth != null
           && isStone(stoneId)
           && id.matches('^[A-Za-z0-9]{20}$')
           && isFeeling(request.resource.data)
           && after(voicePath(stoneId)).get('mine', null) == id;
-        // Seul le nombre de votes change, avec la voix de qui vote.
+        // Seuls les votes ou les signalements changent, avec la voix de la personne.
         allow update: if request.auth != null
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
-          && isVote(before(voicePath(stoneId)), after(voicePath(stoneId)));
+          && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+            ? isVote(before(voicePath(stoneId)), after(voicePath(stoneId)))
+            : isReport(before(voicePath(stoneId)), after(voicePath(stoneId))));
         allow delete: if request.auth != null
           && before(voicePath(stoneId)).get('mine', null) == id
           && after(voicePath(stoneId)).get('mine', null) != id;
@@ -123,7 +138,7 @@ service cloud.firestore {
         // Le texte et le pseudo sont limités dans l'appli en caractères vus à
         // l'écran, ici en unités plus petites (un émoji en compte plusieurs).
         function isFeeling(data) {
-          return data.keys().hasOnly(['author', 'words', 'text', 'date', 'votes'])
+          return data.keys().hasOnly(['author', 'words', 'text', 'date', 'votes', 'reports', 'hidden'])
             && data.author is string
             && data.author.trim().size() > 0
             && data.author.size() <= 80
@@ -134,13 +149,26 @@ service cloud.firestore {
             && data.text is string
             && data.text.size() <= 1000
             && data.date == request.time
-            && data.votes == 0;
+            && data.votes == 0
+            && data.reports == 0
+            && data.hidden == false
+            && isClean(data.author.lower())
+            && isClean(data.text.lower());
         }
         function isVote(old, new) {
           let had = id in old.get('choices', {});
           let has = id in new.get('choices', {});
           return had != has
+            && !(has && resource.data.hidden)
             && request.resource.data.votes == resource.data.votes + one(has) - one(had);
+        }
+        function isReport(old, new) {
+          return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports', 'hidden'])
+            && !resource.data.hidden
+            && !(id in old.get('reported', []))
+            && id in new.get('reported', [])
+            && request.resource.data.reports == resource.data.reports + 1
+            && request.resource.data.hidden == (request.resource.data.reports >= 3);
         }
       }
 
@@ -159,10 +187,23 @@ service cloud.firestore {
           let had = old.get('choices', {});
           let changed = new.choices.diff(had).affectedKeys();
           let mine = new.get('mine', null);
-          return new.keys().hasOnly(['choices', 'mine', 'voted'])
-            && (mine == old.get('mine', null)
+          return new.keys().hasOnly(['choices', 'mine', 'voted', 'reported'])
+            && (new.get('reported', []) != old.get('reported', [])
+              ? changed.size() == 0
+                && mine == old.get('mine', null)
+                && isMyReport(new.reported[new.reported.size() - 1], mine, old.get('reported', []), new.reported)
+              : mine == old.get('mine', null)
               ? isMyVote(new.voted, mine, had, new.choices, changed)
               : isMyFeeling(old.get('mine', null), mine, new.choices, changed));
+        }
+
+        // Un signalement à la fois, pour de bon, jamais sur mon propre ressenti.
+        function isMyReport(id, mine, old, new) {
+          return id != mine
+            && !(id in old)
+            && new == old.concat([id])
+            && getAfter(feelingPath(stoneId, id)).data.reports
+              == get(feelingPath(stoneId, id)).data.reports + 1;
         }
 
         // Un vote à la fois, jamais sur mon propre ressenti.

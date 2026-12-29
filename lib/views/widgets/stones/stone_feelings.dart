@@ -120,6 +120,31 @@ class FeelingCard extends StatelessWidget {
     }
   }
 
+  Future<void> _report(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await confirmLoss(
+      context,
+      title: 'Signaler ce ressenti ?',
+      content:
+          'Insulte, publicité, coordonnées de quelqu’un… Tu ne le verras plus. '
+          'Signalé par ${Feeling.maxReports} personnes, il est masqué pour '
+          'tout le monde.',
+      action: 'Signaler',
+      keep: 'Annuler',
+    );
+    if (!confirmed) return;
+    final reported = await model.report(feeling);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          reported
+              ? 'Ressenti signalé, merci.'
+              : 'Signalement impossible, réessaye.',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -148,8 +173,16 @@ class FeelingCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(feeling.text, style: const TextStyle(color: Colors.white)),
           ],
+          if (feeling.hidden) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Masqué après ${Feeling.maxReports} signalements : personne '
+              'd’autre ne le voit. Tu peux le supprimer et en écrire un autre.',
+              style: TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+          ],
           const SizedBox(height: 4),
-          feeling.mine ? _mineActions(context) : _voteButton(context),
+          feeling.mine ? _mineActions(context) : _othersActions(context),
         ],
       ),
     );
@@ -171,6 +204,23 @@ class FeelingCard extends StatelessWidget {
         ),
       ),
     ),
+  );
+
+  Widget _othersActions(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: _voteButton(context),
+        ),
+      ),
+      IconButton(
+        tooltip: 'Signaler ce ressenti',
+        color: Colors.white70,
+        icon: const Icon(Icons.flag_outlined),
+        onPressed: () => _report(context),
+      ),
+    ],
   );
 
   Widget _voteButton(BuildContext context) {

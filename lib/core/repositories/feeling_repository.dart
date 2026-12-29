@@ -10,12 +10,14 @@ abstract interface class FeelingRepository {
   /// Vrai si la communauté est inventée : les écrans doivent le dire.
   bool get isSample;
 
-  /// Les ressentis d'une pierre, dans un ordre quelconque.
+  /// Les ressentis d'une pierre, dans un ordre quelconque, sans ceux que j'ai
+  /// signalés ni ceux que les signalements ont masqués (sauf le mien).
   Future<List<Feeling>> getFeelings(String stoneId);
 
   /// Les tendances de toutes les pierres qui ont un ressenti, par identifiant
   /// de pierre, mes ressentis et mes votes compris. Une personne ne doit y
-  /// compter qu'une fois par pierre.
+  /// compter qu'une fois par pierre. Un ressenti masqué y compte encore : ses
+  /// mots viennent de la liste commune, seul son texte gênait.
   Future<Map<String, StoneTrends>> getTrends();
 
   /// Publie mon ressenti sur une pierre, à la place du précédent s'il existe.
@@ -31,4 +33,8 @@ abstract interface class FeelingRepository {
 
   /// Ajoute ou retire mon « pareil pour moi » sur le ressenti d'un autre.
   Future<void> setVote(Feeling feeling, {required bool voted});
+
+  /// Signale le ressenti d'un autre, une fois par personne et sans retour : je
+  /// ne le vois plus, et après [Feeling.maxReports] personnes, plus personne.
+  Future<void> report(Feeling feeling);
 }

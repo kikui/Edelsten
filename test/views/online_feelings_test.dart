@@ -47,5 +47,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Essai (toi)'), findsOneWidget);
     expect(firestore.dump(), contains('"calme"'));
+
+    // Masqué par les signalements : son auteur l'apprend, et peut le supprimer.
+    final feeling = (await firestore.collection('stones/quartz/feelings').get())
+        .docs
+        .single;
+    await feeling.reference.update({'reports': 3, 'hidden': true});
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const StoneView(uuidStone: 'quartz'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Masqué après 3 signalements'), findsOneWidget);
+    expect(find.byTooltip('Supprimer mon ressenti'), findsOneWidget);
   });
 }

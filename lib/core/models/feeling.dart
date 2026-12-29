@@ -13,10 +13,14 @@ class Feeling {
     this.votes = 0,
     this.voted = false,
     this.mine = false,
+    this.hidden = false,
   });
 
   static const int maxTextLength = 500;
   static const int maxAuthorLength = 20;
+
+  /// Signalé par autant de personnes différentes, il n'est plus montré.
+  static const int maxReports = 3;
 
   final String id;
   final String stoneId;
@@ -40,6 +44,9 @@ class Feeling {
   /// Vrai si c'est moi qui l'ai écrit : je peux le supprimer, pas le voter.
   final bool mine;
 
+  /// Vrai si les signalements l'ont masqué : son auteur seul le voit encore.
+  final bool hidden;
+
   /// Le même, avec ou sans mon vote.
   Feeling withVote(bool voted) => Feeling(
     id: id,
@@ -51,5 +58,6 @@ class Feeling {
     votes: votes + (voted ? 1 : 0) - (this.voted ? 1 : 0),
     voted: voted,
     mine: mine,
+    hidden: hidden,
   );
 }

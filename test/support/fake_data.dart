@@ -109,4 +109,7 @@ class FlakyFeelings implements FeelingRepository {
   @override
   Future<void> setVote(Feeling feeling, {required bool voted}) =>
       _try(() => _real.setVote(feeling, voted: voted));
+
+  @override
+  Future<void> report(Feeling feeling) => _try(() => _real.report(feeling));
 }

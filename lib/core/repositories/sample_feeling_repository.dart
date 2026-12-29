@@ -16,6 +16,7 @@ class SampleFeelingRepository implements FeelingRepository {
   static const String samplePath = 'assets/data/sample_feelings.json';
   static const String mineKey = 'myFeelings';
   static const String votesKey = 'myVotes';
+  static const String reportsKey = 'myReports';
 
   final AssetBundle _bundle;
   late final SharedPreferencesAsync _store = SharedPreferencesAsync();
@@ -62,12 +63,18 @@ class SampleFeelingRepository implements FeelingRepository {
           ),
       },
       votes: {...?await _store.getStringList(votesKey)},
+      reports: {...?await _store.getStringList(reportsKey)},
     );
   }
 
   @override
-  Future<List<Feeling>> getFeelings(String stoneId) async =>
-      (await _load()).feelings(stoneId);
+  Future<List<Feeling>> getFeelings(String stoneId) async {
+    final community = await _load();
+    return [
+      for (final feeling in community.feelings(stoneId))
+        if (!community.reports.contains(feeling.id)) feeling,
+    ];
+  }
 
   @override
   Future<Map<String, StoneTrends>> getTrends() async {
@@ -103,7 +110,7 @@ class SampleFeelingRepository implements FeelingRepository {
   @override
   Future<void> delete(Feeling feeling) => _setMine(feeling.stoneId, null);
 
-  // Dans les deux écritures, la mémoire change avant l'enregistrement : deux
+  // Dans toutes les écritures, la mémoire change avant l'enregistrement : deux
   // changements rapprochés ne s'écrasent pas. Un échec annule le sien.
 
   Future<void> _setMine(String stoneId, Feeling? feeling) async {
@@ -124,14 +131,28 @@ class SampleFeelingRepository implements FeelingRepository {
   }
 
   @override
-  Future<void> setVote(Feeling feeling, {required bool voted}) async {
-    final votes = (await _load()).votes;
-    final before = votes.contains(feeling.id);
-    void put(bool voted) =>
-        voted ? votes.add(feeling.id) : votes.remove(feeling.id);
-    put(voted);
+  Future<void> setVote(Feeling feeling, {required bool voted}) async =>
+      _mark((await _load()).votes, votesKey, feeling, voted);
+
+  /// La communauté est inventée : je suis seul à pouvoir signaler.
+  @override
+  Future<void> report(Feeling feeling) async {
+    if (feeling.mine) throw StateError('On ne signale pas le sien.');
+    await _mark((await _load()).reports, reportsKey, feeling, true);
+  }
+
+  Future<void> _mark(
+    Set<String> ids,
+    String key,
+    Feeling feeling,
+    bool marked,
+  ) async {
+    final before = ids.contains(feeling.id);
+    void put(bool marked) =>
+        marked ? ids.add(feeling.id) : ids.remove(feeling.id);
+    put(marked);
     try {
-      await _store.setStringList(votesKey, votes.toList());
+      await _store.setStringList(key, ids.toList());
     } catch (_) {
       put(before);
       rethrow;
@@ -174,11 +195,17 @@ class SampleFeelingRepository implements FeelingRepository {
 
 /// Tout ce que le dépôt garde en mémoire ; [mine] a une entrée par pierre.
 class _Community {
-  _Community({required this.others, required this.mine, required this.votes});
+  _Community({
+    required this.others,
+    required this.mine,
+    required this.votes,
+    required this.reports,
+  });
 
   final Map<String, List<Feeling>> others;
   final Map<String, Feeling> mine;
   final Set<String> votes;
+  final Set<String> reports;
 
   List<Feeling> feelings(String stoneId) => [
     ?mine[stoneId],

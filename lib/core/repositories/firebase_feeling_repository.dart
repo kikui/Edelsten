@@ -76,7 +76,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
     ).wait;
     final found = {
       for (final snapshot in [...voted.docs, ...recent.docs])
-        snapshot.id: snapshot.data(),
+        if (!voice.reported.contains(snapshot.id)) snapshot.id: snapshot.data(),
     };
     final mine = voice.mine;
     if (mine != null && !found.containsKey(mine)) {
@@ -141,6 +141,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
         'text': text,
         'date': FieldValue.serverTimestamp(),
         'votes': 0,
+        'reports': 0,
+        'hidden': false,
       });
       _saveVoice(
         transaction,
@@ -154,6 +156,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
             ref.id: names.join(','),
           },
           mine: ref.id,
+          reported: voice.reported,
         ),
       );
     });
@@ -186,7 +189,10 @@ class FirebaseFeelingRepository implements FeelingRepository {
         voiceRef,
         feeling.stoneId,
         before: voice,
-        after: _Voice(choices: {...voice.choices}..remove(feeling.id)),
+        after: _Voice(
+          choices: {...voice.choices}..remove(feeling.id),
+          reported: voice.reported,
+        ),
       );
     });
   }
@@ -215,8 +221,53 @@ class FirebaseFeelingRepository implements FeelingRepository {
         voiceRef,
         feeling.stoneId,
         before: voice,
-        after: _Voice(choices: choices, mine: voice.mine),
+        after: _Voice(
+          choices: choices,
+          mine: voice.mine,
+          reported: voice.reported,
+        ),
         voted: feeling.id,
+      );
+    });
+  }
+
+  @override
+  Future<void> report(Feeling feeling) async {
+    final (:firestore, :auth) = await _services();
+    final uid = await _signIn(auth);
+    await firestore.runTransaction((transaction) async {
+      final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
+      final feelingRef = _feelings(firestore, feeling.stoneId).doc(feeling.id);
+      final voice = _Voice.of((await transaction.get(voiceRef)).data());
+      if (voice.mine == feeling.id) {
+        throw StateError('On ne signale pas le sien.');
+      }
+      if (voice.reported.contains(feeling.id)) return;
+      final _Json? data;
+      try {
+        data = (await transaction.get(feelingRef)).data();
+      } on FirebaseException catch (error) {
+        // Masqué depuis que je l'ai lu : les règles ne me le montrent plus.
+        if (error.code == 'permission-denied') return;
+        rethrow;
+      }
+      // Supprimé, ou masqué alors que je l'avais voté.
+      if (data == null || data['hidden'] == true) return;
+      final reports = (data['reports'] as int) + 1;
+      transaction.update(feelingRef, {
+        'reports': reports,
+        'hidden': reports >= Feeling.maxReports,
+      });
+      _saveVoice(
+        transaction,
+        voiceRef,
+        feeling.stoneId,
+        before: voice,
+        after: _Voice(
+          choices: voice.choices,
+          mine: voice.mine,
+          reported: [...voice.reported, feeling.id],
+        ),
       );
     });
   }
@@ -235,6 +286,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
       'choices': after.choices,
       'mine': ?after.mine,
       'voted': ?voted,
+      if (after.reported.isNotEmpty) 'reported': after.reported,
     });
     final old = before.words;
     final words = after.words;
@@ -270,10 +322,13 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String stoneId, {
     required String by,
     required int limit,
-  }) => _feelings(
-    firestore,
-    stoneId,
-  ).orderBy(by, descending: true).limit(limit).get(_online);
+  }) => _feelings(firestore, stoneId)
+      // Les règles refusent une liste qui pourrait en contenir un masqué. Ce
+      // filtre et chaque tri ont leur index dans firestore.indexes.json.
+      .where('hidden', isEqualTo: false)
+      .orderBy(by, descending: true)
+      .limit(limit)
+      .get(_online);
 
   static DocumentReference<_Json> _voiceRef(
     FirebaseFirestore firestore,
@@ -305,18 +360,20 @@ class FirebaseFeelingRepository implements FeelingRepository {
       votes: data['votes'] as int,
       voted: !mine && voice.choices.containsKey(id),
       mine: mine,
+      hidden: data['hidden'] as bool,
     );
   }
 }
 
 /// Tout ce qu'une personne dit d'une pierre : le ressenti qu'elle a écrit et
-/// ceux qu'elle a votés.
+/// ceux qu'elle a votés ou signalés.
 class _Voice {
-  const _Voice({this.choices = const {}, this.mine});
+  const _Voice({this.choices = const {}, this.mine, this.reported = const []});
 
   factory _Voice.of(_Json? data) => _Voice(
     choices: {...?(data?['choices'] as Map?)?.cast<String, String>()},
     mine: data?['mine'] as String?,
+    reported: [...?(data?['reported'] as List?)?.cast<String>()],
   );
 
   /// Identifiant du ressenti → ses mots, séparés par des virgules.
@@ -324,6 +381,9 @@ class _Voice {
 
   /// Celui que j'ai écrit.
   final String? mine;
+
+  /// Ceux que j'ai signalés, dans l'ordre.
+  final List<String> reported;
 
   /// Chaque mot une fois : c'est ce qui compte dans les tendances.
   Set<String> get words => {

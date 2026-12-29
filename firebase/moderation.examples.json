@@ -1,0 +1,93 @@
+{
+  "comment": "Ce que le filtre refuse ou laisse passer, lu par les tests de l'appli et des règles. « disguised » : refusé par l'appli seule. Adresses inventées ; aucun numéro écrit : les tests remplacent chaque « # » par un chiffre.",
+  "refused": {
+    "insult": [
+      "Quel connard",
+      "CONNASSE !",
+      "t'es con",
+      "T’es con toi",
+      "espèce de con",
+      "bande de cons",
+      "un enculé",
+      "fils de pute",
+      "Va te faire foutre",
+      "nique ta mère",
+      "sale pédé",
+      "ta gueule",
+      "tg",
+      "suicide-toi",
+      "Bien.\nSalope",
+      "you bitch"
+    ],
+    "email": [
+      "Écris à lune@example.org",
+      "lune (at) example",
+      "lune arobase example",
+      "suis-moi @lune_example"
+    ],
+    "link": [
+      "https://example.org/pierres",
+      "va sur www.example",
+      "Boutique.example.com",
+      "mes-pierres.fr, viens",
+      "Des bijoux sur pierres-example.shop !",
+      "t.me/example",
+      "pierres point com"
+    ],
+    "phone": [
+      "0# ## ## ## ##",
+      "Appelle le 0#########.",
+      "0#.##.##.##.##",
+      "0#-##-##-##-##",
+      "+33 # ## ## ## ##",
+      "+33 (0)# ## ## ## ##",
+      "0033#########",
+      "0 # # # # # # # # #",
+      "5##-###-####",
+      "+44 #### ### ###"
+    ]
+  },
+  "disguised": {
+    "insult": [
+      "c0nn4rd",
+      "connnnard",
+      "p u t e",
+      "p.u.t.e",
+      "s-a-l-o-p-e",
+      "pu​te",
+      "ÉNCULÉ",
+      "putain de nêgre"
+    ],
+    "link": [
+      "www​.example"
+    ],
+    "phone": [
+      "0#\n##\n##\n##\n##"
+    ]
+  },
+  "accepted": [
+    "",
+    "Je dors mieux.",
+    "Une « nuit » calme 😌",
+    "Je l'ai depuis 2019, le 05/12/2024 à 10h30 j'ai arrêté le café.",
+    "Je dors bien.De mieux en mieux.Et toi ?",
+    "Mon député a une réputation, on dispute et on discute.",
+    "Conscience, concentration, confiance, conte et condition",
+    "Ma pierre noire, un peu sale, vient du Niger et du Monténégro.",
+    "J'habite à Condé, près de la Butte",
+    "Putain, quel calme !",
+    "C'est un cadeau de ma grand-mère, 50 € à Idar-Oberstein",
+    "3,5 à 4 sur l'échelle de Mohs, 2 650 kg/m3",
+    "10 minutes, 3 fois par jour, 7 jours sur 7",
+    "En 1 000 000 000 d'années...",
+    "Il y a d'abord un frisson, puis rien",
+    "L'eau est à 12.5 degrés",
+    "Je la mets sous l'oreiller/à côté du lit",
+    "Pique-nique avec ma chienne et ma tortue",
+    "Il se tue à la tâche, suicide social, je suis abruti de fatigue",
+    "Nuits de 8 h (22:30-6:30), 7/10",
+    "Marie-Lou 33",
+    "lune_75",
+    "J'ai du retard, je suis en retard"
+  ]
+}

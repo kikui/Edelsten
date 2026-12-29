@@ -4,6 +4,10 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 /// Une base en mémoire dont les transactions écrivent tout ou rien. Celles du
 /// paquet écrivent au fur et à mesure et ignorent `SetOptions(merge: true)`.
 class MemoryFirestore extends FakeFirebaseFirestore {
+  /// Vrai : une transaction ne peut pas lire un ressenti masqué, comme avec les
+  /// règles pour qui ne l'a ni écrit ni voté.
+  bool deniesHidden = false;
+
   @override
   Future<T> runTransaction<T>(
     TransactionHandler<T> transactionHandler, {
@@ -11,25 +15,34 @@ class MemoryFirestore extends FakeFirebaseFirestore {
     int maxAttempts = 5,
   }) async {
     final writes = batch();
-    final result = await transactionHandler(_Transaction(writes));
+    final result = await transactionHandler(_Transaction(writes, deniesHidden));
     await writes.commit();
     return result;
   }
 }
 
 class _Transaction implements Transaction {
-  _Transaction(this._writes);
+  _Transaction(this._writes, this._deniesHidden);
 
   final WriteBatch _writes;
+  final bool _deniesHidden;
   bool _written = false;
 
   @override
   Future<DocumentSnapshot<T>> get<T extends Object?>(
     DocumentReference<T> documentReference,
-  ) {
+  ) async {
     // Firestore le refuse aussi.
     if (_written) throw StateError('Lecture après une écriture.');
-    return documentReference.get();
+    final snapshot = await documentReference.get();
+    final data = snapshot.data();
+    if (_deniesHidden && data is Map && data['hidden'] == true) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+      );
+    }
+    return snapshot;
   }
 
   @override

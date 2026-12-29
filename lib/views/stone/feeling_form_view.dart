@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,7 +66,12 @@ class _FeelingFormViewState extends State<FeelingFormView> {
   @override
   Widget build(BuildContext context) {
     const title = TextStyle(fontWeight: FontWeight.bold);
-    final missing = _missing;
+    final textProblem = TextProblem.of(_text.text);
+    final authorProblem = TextProblem.of(_author.text);
+    final refused = textProblem != null || authorProblem != null;
+    final missing = refused
+        ? 'Corrige ce qui est en rouge pour publier.'
+        : _missing;
     final hint = _failed ? 'Publication impossible, réessaye.' : missing;
     return Scaffold(
       appBar: AppBar(
@@ -103,10 +109,12 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               maxLines: 8,
               maxLength: Feeling.maxTextLength,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
                 labelText: 'Avec tes mots (facultatif)',
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                errorText: textProblem?.message,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -114,11 +122,12 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               controller: _author,
               maxLength: Feeling.maxAuthorLength,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Pseudo',
+                errorText: authorProblem?.message,
                 helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
                 helperMaxLines: 2,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),

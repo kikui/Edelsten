@@ -136,6 +136,62 @@ void main() {
     expect(await bob.getFeelings('quartz'), hasLength(1));
   });
 
+  test('signalé par trois personnes, il est masqué pour tous', () async {
+    final ana = appOf('ana');
+    final feeling = await write(ana, {FeelingWord.calme});
+    final bob = appOf('bob', signedIn: false);
+    await bob.report(feeling);
+    await bob.report(feeling);
+    expect(await bob.getFeelings('quartz'), isEmpty);
+    // Une seule personne, même en insistant : les autres le voient toujours.
+    await appOf('cléo').report(feeling);
+    expect(await appOf('dan').getFeelings('quartz'), hasLength(1));
+
+    await appOf('dan').report(feeling);
+    expect(await appOf('eve').getFeelings('quartz'), isEmpty);
+    // Une page restée ouverte : il est déjà masqué, rien ne change.
+    firestore.deniesHidden = true;
+    await appOf('eve').report(feeling);
+    firestore.deniesHidden = false;
+    final data = await firestore
+        .doc('stones/quartz/feelings/${feeling.id}')
+        .get();
+    expect((data['reports'], data['hidden']), (3, true));
+    // Ses mots comptent encore, et son auteur peut le supprimer.
+    expect(await trends(), {'people': 1, 'calme': 1});
+    final mine = (await ana.getFeelings('quartz')).single;
+    expect((mine.mine, mine.hidden), (true, true));
+    await ana.delete(mine);
+    expect(await trends(), {'people': 0});
+  });
+
+  test('mes signalements survivent à mes votes et à mes ressentis', () async {
+    final bad = await write(appOf('ana'), {FeelingWord.calme});
+    final good = await write(appOf('bob'), {FeelingWord.joie});
+    final cleo = appOf('cléo');
+    await cleo.report(bad);
+    Future<void> stillReported() async => expect(
+      (await cleo.getFeelings('quartz')).map((feeling) => feeling.id),
+      isNot(contains(bad.id)),
+    );
+    await cleo.setVote(good, voted: true);
+    await stillReported();
+    final mine = await write(cleo, {FeelingWord.courage});
+    await stillReported();
+    await cleo.delete(mine);
+    await stillReported();
+    expect(await trends(), {'people': 3, 'calme': 1, 'joie': 2});
+  });
+
+  test('on ne signale pas le sien, ni un ressenti supprimé', () async {
+    final ana = appOf('ana');
+    final feeling = await write(ana, {FeelingWord.calme});
+    await expectLater(ana.report(feeling), throwsStateError);
+    await ana.delete(feeling);
+    await appOf('bob').report(feeling);
+    expect(await trends(), {'people': 0});
+  });
+
   test('sans mot, rien n\'est publié', () async {
     await expectLater(write(appOf('ana'), {}), throwsArgumentError);
     expect(await trends(), {'people': 0});
@@ -150,6 +206,8 @@ void main() {
           'text': '',
           'date': DateTime(2026, 1, day),
           'votes': votes,
+          'reports': 0,
+          'hidden': false,
         });
     for (var i = 0; i < 40; i++) {
       await add('voté$i', votes: 5 + i, day: 10);
@@ -163,6 +221,8 @@ void main() {
       'text': '',
       'date': DateTime(2026, 1, 30),
       'votes': 99,
+      'reports': 0,
+      'hidden': false,
     });
     await firestore.doc('stones/quartz/voices/ana').set({
       'choices': {'mien': 'calme'},
@@ -246,6 +306,10 @@ void main() {
         ).allMatches(rules))
           match[1],
       }, names);
+    });
+
+    test('même nombre de signalements', () {
+      expect(rules, contains('.reports >= ${Feeling.maxReports})'));
     });
 
     test('listes assez longues pour l\'appli', () {

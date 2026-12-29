@@ -14,13 +14,14 @@ final _accented = RegExp('[${_plain.keys.join()}]');
 final _combining = RegExp('[\u0300-\u036f]');
 final _separators = RegExp(r'[^a-z0-9]+');
 
-/// « Œil-de-tigre » → « oeil de tigre » : ni accent, ni majuscule, ni tiret.
-String searchKey(String text) => text
-    .toLowerCase()
+/// Un texte en minuscules, sans ses accents : « œil doré » → « oeil dore ».
+String withoutAccents(String text) => text
     .replaceAll(_combining, '')
-    .replaceAllMapped(_accented, (match) => _plain[match[0]]!)
-    .replaceAll(_separators, ' ')
-    .trim();
+    .replaceAllMapped(_accented, (match) => _plain[match[0]]!);
+
+/// « Œil-de-tigre » → « oeil de tigre » : ni accent, ni majuscule, ni tiret.
+String searchKey(String text) =>
+    withoutAccents(text.toLowerCase()).replaceAll(_separators, ' ').trim();
 
 /// Les pierres dont le nom contient tous les mots cherchés, dans leur ordre.
 List<Stone> searchByName(Iterable<Stone> stones, String query) {

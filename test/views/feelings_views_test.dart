@@ -134,6 +134,65 @@ void main() {
     expect(find.textContaining('Vote non enregistré'), findsOneWidget);
   });
 
+  testWidgets('un texte ou un pseudo refusé ne se publie pas', (tester) async {
+    await open(tester, 'quartz', const Size(400, 1100));
+    await tester.tap(find.text('Dire mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Calme'));
+    final publish = find.widgetWithText(FilledButton, 'Publier');
+    bool canPublish() => tester.widget<FilledButton>(publish).onPressed != null;
+    Future<void> type(Finder field, String text) async {
+      await tester.enterText(field, text);
+      await tester.pumpAndSettle();
+    }
+
+    final text = find.byType(TextField).first;
+    final author = find.byType(TextField).last;
+    await type(author, 'Essai');
+    expect(canPublish(), isTrue);
+    await type(text, 'Achète sur www.example.org');
+    expect(find.text('Pas de lien.'), findsOneWidget);
+    expect(canPublish(), isFalse);
+    await type(text, 'Je dors mieux.');
+    expect(canPublish(), isTrue);
+    await type(author, 'c0nnard');
+    expect(find.textContaining('Pas d’insulte'), findsOneWidget);
+    expect(canPublish(), isFalse);
+    await type(author, 'Essai');
+    await tester.tap(publish);
+    await tester.pumpAndSettle();
+    expect(find.text('Je dors mieux.'), findsOneWidget);
+    // Le mien ne se signale pas.
+    expect(find.byTooltip('Signaler ce ressenti'), findsNothing);
+  });
+
+  testWidgets('signaler un ressenti, après confirmation', (tester) async {
+    await open(tester, 'ruby', const Size(400, 1100));
+    Future<void> report(String answer) async {
+      await tester.tap(find.byTooltip('Signaler ce ressenti').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+    }
+
+    await report('Annuler');
+    expect(find.text('Elle me réveille.'), findsOneWidget);
+    feelings.working = false;
+    await report('Signaler');
+    expect(find.textContaining('Signalement impossible'), findsOneWidget);
+    expect(find.text('Elle me réveille.'), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(find.byType(FeelingsStoneWidget)))
+        .clearSnackBars();
+    await tester.pumpAndSettle();
+
+    feelings.working = true;
+    await report('Signaler');
+    expect(find.text('Ressenti signalé, merci.'), findsOneWidget);
+    expect(find.text('Elle me réveille.'), findsNothing);
+    await open(tester, 'ruby', const Size(400, 1100));
+    expect(find.byType(FeelingCard), findsOneWidget);
+  });
+
   testWidgets('ressentis illisibles : la fiche reste, on peut réessayer', (
     tester,
   ) async {
