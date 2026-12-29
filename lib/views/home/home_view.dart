@@ -77,12 +77,11 @@ class HomeView extends StatelessWidget {
                                 _open(context, model, RoutesNames.myFeelings),
                           ),
                           const SizedBox(height: 12),
-                          ..._trends(context, model),
-                          const SizedBox(height: 24),
                           QuoteOfDay(
                             quote: model.quote,
                             onResume: model.loadQuote,
                           ),
+                          ..._trends(context, model),
                         ],
                       ),
                     ),

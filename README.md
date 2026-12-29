@@ -101,7 +101,7 @@ pierres où le plus de personnes l'ont ressenti viennent d'abord.
 « Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés, à
 effacer un par un ou tous d'un coup.
 
-En bas de l'accueil, une phrase du jour sur les pierres ou la nature, tirée de 41 citations du domaine public livrées avec
+Sur l'accueil, une phrase du jour sur les pierres ou la nature, tirée de 41 citations du domaine public livrées avec
 l'appli (`assets/data/quotes.json`). L'auteur et l'œuvre ouvrent la page de Wikisource où elle a été lue.
 
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi

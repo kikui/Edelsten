@@ -108,7 +108,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   rappel des filtres actifs) servent à la liste et aux favoris.
 - `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
-  La phrase du jour (`QuoteOfDay`) vient après elles, et se relit quand l'appli revient au premier plan ; illisible, elle
+  La phrase du jour (`QuoteOfDay`) vient avant elles, courte pour les laisser visibles sans défiler, et se relit quand l'appli revient au premier plan ; illisible, elle
   ne s'affiche pas.
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
   mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se

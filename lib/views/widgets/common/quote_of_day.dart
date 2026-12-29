@@ -52,6 +52,7 @@ class _QuoteOfDayState extends State<QuoteOfDay> {
           ),
         ),
         LinkLine(label: '${quote.author}, ${quote.work}', url: quote.url),
+        const SizedBox(height: 12),
       ],
     );
   }
