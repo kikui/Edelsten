@@ -1,0 +1,192 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/core/viewmodels/viewmodel.dart';
+import 'package:edelsten/locator.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/fake_data.dart';
+import '../support/sample_feelings.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  tearDown(() => locator.reset());
+
+  SampleFeelingRepository repository() =>
+      SampleFeelingRepository(bundle: FakeBundle(sampleFeelings));
+
+  group('SampleFeelingRepository', () {
+    setUp(useMemoryStore);
+
+    test('un ressenti publié remplace le précédent et reste', () async {
+      final first = repository();
+      expect(await first.getFeelings('quartz'), isEmpty);
+      await first.publish(
+        stoneId: 'quartz',
+        author: 'Essai',
+        words: {FeelingWord.joie},
+      );
+      await first.publish(
+        stoneId: 'quartz',
+        author: 'Essai',
+        words: {FeelingWord.sommeil, FeelingWord.calme},
+        text: 'Une « nuit » calme',
+      );
+
+      final reopened = repository();
+      final mine = (await reopened.getFeelings('quartz')).single;
+      expect(mine.mine, isTrue);
+      expect(mine.author, 'Essai');
+      expect(mine.words, [FeelingWord.calme, FeelingWord.sommeil]);
+      expect(mine.text, 'Une « nuit » calme');
+      expect(await reopened.getFeelings('ruby'), hasLength(2));
+
+      await reopened.delete(mine);
+      expect(await repository().getFeelings('quartz'), isEmpty);
+    });
+
+    test('sans mot, rien n\'est publié', () async {
+      final feelings = repository();
+      await expectLater(
+        feelings.publish(stoneId: 'quartz', author: 'Essai', words: {}),
+        throwsArgumentError,
+      );
+      expect(await feelings.getFeelings('quartz'), isEmpty);
+    });
+
+    test('un vote compte une fois, se retire, et reste', () async {
+      Future<int> votes() async =>
+          (await repository().getFeelings('ruby')).first.votes;
+      final feelings = repository();
+      final all = await feelings.getFeelings('ruby');
+      // Deux votes lancés ensemble : aucun n'efface l'autre.
+      await Future.wait([
+        for (final feeling in all) feelings.setVote(feeling, voted: true),
+      ]);
+      await feelings.setVote(all.first, voted: true);
+      expect(await votes(), all.first.votes + 1);
+      expect(
+        (await repository().getFeelings('ruby')).every((f) => f.voted),
+        isTrue,
+      );
+      await feelings.setVote(all.first, voted: false);
+      expect(await votes(), all.first.votes);
+    });
+
+    test('des ressentis illisibles ne sont jamais écrasés', () async {
+      final store = SharedPreferencesAsync();
+      await store.setString(SampleFeelingRepository.mineKey, 'abîmé');
+      final feelings = repository();
+      await expectLater(feelings.getFeelings('ruby'), throwsFormatException);
+      await expectLater(
+        feelings.publish(
+          stoneId: 'ruby',
+          author: 'Essai',
+          words: {FeelingWord.joie},
+        ),
+        throwsFormatException,
+      );
+      expect(await store.getString(SampleFeelingRepository.mineKey), 'abîmé');
+
+      // Réparé : le même dépôt relit, sans relancer l'appli.
+      await store.setString(SampleFeelingRepository.mineKey, '{}');
+      expect(await feelings.getFeelings('ruby'), hasLength(2));
+    });
+  });
+
+  group('FeelingsModel', () {
+    late FlakyFeelings feelings;
+
+    setUp(() {
+      useMemoryStore();
+      feelings = FlakyFeelings(repository());
+      setupLocator(feelingRepository: feelings);
+    });
+
+    test('le mien d\'abord, puis les plus partagés', () async {
+      final model = FeelingsModel();
+      await model.load('ruby');
+      expect(model.feelings.map((f) => f.author), ['Beaucoup', 'Peu']);
+      expect(model.hasMine, isFalse);
+      expect(
+        await model.publish(
+          author: '  Essai ',
+          words: {FeelingWord.courage},
+          text: ' ',
+        ),
+        isTrue,
+      );
+      final again = FeelingsModel();
+      await again.load('ruby');
+      expect(again.feelings.map((f) => f.author), ['Essai', 'Beaucoup', 'Peu']);
+      expect(again.feelings.first.text, isEmpty);
+      expect(again.pseudo, 'Essai');
+    });
+
+    test('un échec remet tout comme avant', () async {
+      final model = FeelingsModel();
+      await model.load('ruby');
+      feelings.working = false;
+      final before = model.feelings.first;
+      final vote = model.toggleVote(before);
+      expect(model.feelings.first.votes, before.votes + 1);
+      expect(await vote, isFalse);
+      expect(model.feelings.first.votes, before.votes);
+      expect(
+        await model.publish(
+          author: 'Essai',
+          words: {FeelingWord.joie},
+          text: '',
+        ),
+        isFalse,
+      );
+      expect(model.hasMine, isFalse);
+      await model.load('ruby');
+      expect(model.failed, isTrue);
+    });
+
+    test('deux appuis rapides ne comptent qu\'un vote', () async {
+      final model = FeelingsModel();
+      await model.load('ruby');
+      final before = model.feelings.first;
+      await Future.wait([model.toggleVote(before), model.toggleVote(before)]);
+      expect(model.feelings.first.votes, before.votes + 1);
+      expect(
+        (await feelings.getFeelings('ruby'))
+            .singleWhere((f) => f.id == before.id)
+            .voted,
+        isTrue,
+      );
+    });
+  });
+
+  test('la communauté livrée est complète et lisible', () async {
+    useMemoryStore();
+    final repository = SampleFeelingRepository();
+    expect(repository.isSample, isTrue);
+    final used = <FeelingWord>{};
+    var count = 0;
+    for (final stone in await StoneRepository().getAllStones()) {
+      final feelings = await repository.getFeelings(stone.id);
+      expect(feelings, isNotEmpty, reason: stone.id);
+      expect(
+        feelings.map((f) => f.author).toSet(),
+        hasLength(feelings.length),
+        reason: '${stone.id} : un ressenti par personne',
+      );
+      for (final feeling in feelings) {
+        count++;
+        expect(feeling.words, isNotEmpty, reason: feeling.id);
+        expect(
+          feeling.author.length,
+          lessThanOrEqualTo(Feeling.maxAuthorLength),
+        );
+        expect(feeling.text.length, lessThanOrEqualTo(Feeling.maxTextLength));
+        used.addAll(feeling.words);
+      }
+    }
+    expect(used, FeelingWord.values.toSet());
+    expect(count, greaterThan(100));
+  });
+}

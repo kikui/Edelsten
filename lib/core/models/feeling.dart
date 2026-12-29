@@ -1,0 +1,55 @@
+import 'package:edelsten/core/models/feeling_word.dart';
+
+/// Ce qu'une personne dit ressentir avec une pierre : un seul par personne et
+/// par pierre, pour que les tendances comptent des personnes.
+class Feeling {
+  const Feeling({
+    required this.id,
+    required this.stoneId,
+    required this.author,
+    required this.words,
+    required this.date,
+    this.text = '',
+    this.votes = 0,
+    this.voted = false,
+    this.mine = false,
+  });
+
+  static const int maxTextLength = 500;
+  static const int maxAuthorLength = 20;
+
+  final String id;
+  final String stoneId;
+
+  /// Un simple pseudo.
+  final String author;
+
+  /// Au moins un, dans l'ordre de [FeelingWord].
+  final List<FeelingWord> words;
+  final DateTime date;
+
+  /// Facultatif.
+  final String text;
+
+  /// Combien de personnes ont dit « pareil pour moi », moi compris.
+  final int votes;
+
+  /// Vrai si j'ai voté « pareil pour moi ».
+  final bool voted;
+
+  /// Vrai si c'est moi qui l'ai écrit : je peux le supprimer, pas le voter.
+  final bool mine;
+
+  /// Le même, avec ou sans mon vote.
+  Feeling withVote(bool voted) => Feeling(
+    id: id,
+    stoneId: stoneId,
+    author: author,
+    words: words,
+    date: date,
+    text: text,
+    votes: votes + (voted ? 1 : 0) - (this.voted ? 1 : 0),
+    voted: voted,
+    mine: mine,
+  );
+}

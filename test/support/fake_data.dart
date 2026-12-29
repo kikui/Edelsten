@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -45,4 +47,44 @@ class FlakyUsers extends UserRepository {
   @override
   Future<void> saveFavorites(Set<String> stoneIds) async =>
       canWrite ? saved = stoneIds : throw StateError('plein');
+}
+
+/// Un dépôt de ressentis dont on déclenche les pannes.
+class FlakyFeelings implements FeelingRepository {
+  FlakyFeelings(this._real);
+
+  final FeelingRepository _real;
+  bool working = true;
+
+  Future<T> _try<T>(Future<T> Function() action) async =>
+      working ? await action() : throw StateError('en panne');
+
+  @override
+  bool get isSample => _real.isSample;
+
+  @override
+  Future<List<Feeling>> getFeelings(String stoneId) =>
+      _try(() => _real.getFeelings(stoneId));
+
+  @override
+  Future<Feeling> publish({
+    required String stoneId,
+    required String author,
+    required Set<FeelingWord> words,
+    String text = '',
+  }) => _try(
+    () => _real.publish(
+      stoneId: stoneId,
+      author: author,
+      words: words,
+      text: text,
+    ),
+  );
+
+  @override
+  Future<void> delete(Feeling feeling) => _try(() => _real.delete(feeling));
+
+  @override
+  Future<void> setVote(Feeling feeling, {required bool voted}) =>
+      _try(() => _real.setVote(feeling, voted: voted));
 }

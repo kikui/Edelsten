@@ -1,0 +1,28 @@
+import 'package:edelsten/core/models/feeling.dart';
+import 'package:edelsten/core/models/feeling_word.dart';
+
+/// Les ressentis de la communauté et mes votes. Les écrans ne connaissent que
+/// ce contrat : la communauté d'exemple se remplace dans `setupLocator`.
+///
+/// Toute méthode échoue par une exception, sans rien changer.
+abstract interface class FeelingRepository {
+  /// Vrai si la communauté est inventée : les écrans doivent le dire.
+  bool get isSample;
+
+  /// Les ressentis d'une pierre, dans un ordre quelconque.
+  Future<List<Feeling>> getFeelings(String stoneId);
+
+  /// Publie mon ressenti sur une pierre, à la place du précédent s'il existe.
+  Future<Feeling> publish({
+    required String stoneId,
+    required String author,
+    required Set<FeelingWord> words,
+    String text = '',
+  });
+
+  /// Supprime un ressenti que j'ai écrit.
+  Future<void> delete(Feeling feeling);
+
+  /// Ajoute ou retire mon « pareil pour moi » sur le ressenti d'un autre.
+  Future<void> setVote(Feeling feeling, {required bool voted});
+}

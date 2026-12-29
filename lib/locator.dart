@@ -1,3 +1,5 @@
+import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
@@ -11,13 +13,18 @@ final GetIt locator = GetIt.instance;
 void setupLocator({
   UserRepository? userRepository,
   StoneRepository? stoneRepository,
+  FeelingRepository? feelingRepository,
   LinkOpener? linkOpener,
 }) {
   locator.registerLazySingleton<LinkOpener>(() => linkOpener ?? openInBrowser);
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());
+  locator.registerLazySingleton<FeelingRepository>(
+    () => feelingRepository ?? SampleFeelingRepository(),
+  );
   locator.registerLazySingleton(() => FavoritesService());
   locator.registerFactory(() => FavoritesModel());
   locator.registerFactory(() => StonesModel());
   locator.registerFactory(() => StoneModel());
+  locator.registerFactory(() => FeelingsModel());
 }

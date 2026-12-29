@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// installation (ou un navigateur) vaut un utilisateur.
 class UserRepository {
   static const String favoritesKey = 'favorites';
+  static const String pseudoKey = 'pseudo';
 
   // Ouvert au premier usage : l'appli doit démarrer même sans stockage.
   late final SharedPreferencesAsync _store = SharedPreferencesAsync();
@@ -15,4 +16,9 @@ class UserRepository {
 
   Future<void> saveFavorites(Set<String> stoneIds) =>
       _store.setStringList(favoritesKey, stoneIds.toList());
+
+  /// Le dernier pseudo utilisé pour écrire, ou une chaîne vide.
+  Future<String> getPseudo() async => await _store.getString(pseudoKey) ?? '';
+
+  Future<void> savePseudo(String pseudo) => _store.setString(pseudoKey, pseudo);
 }
