@@ -112,8 +112,8 @@ une fois par personne.
 « Chercher par ressenti », sur l'accueil, fait le chemin inverse : on choisit un effet (calme, courage, sommeil…) et les
 pierres où le plus de personnes l'ont ressenti viennent d'abord.
 
-« Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés, à
-effacer un par un ou tous d'un coup.
+« Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés,
+ainsi que les corrections proposées et les approbations, à effacer un par un ou tous d'un coup.
 
 Sur l'accueil, une phrase du jour sur les pierres ou la nature, tirée de 41 citations du domaine public livrées avec
 l'appli (`assets/data/quotes.json`). L'auteur et l'œuvre ouvrent la page de Wikisource où elle a été lue.
