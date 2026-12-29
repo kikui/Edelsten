@@ -106,7 +106,7 @@ void main() {
     // Le retour du téléphone, puis la croix.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tap(tester, find.text('Garder'));
+    await tap(tester, find.text('Rester'));
     expect(find.text('Brouillon'), findsOneWidget);
     await tap(tester, find.byTooltip('Fermer'));
     await tap(tester, find.text('Quitter'));

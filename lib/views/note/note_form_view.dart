@@ -68,9 +68,10 @@ class _NoteFormViewState extends State<NoteFormView> {
     if (_saving) return;
     final abandoned = await confirmLoss(
       context,
-      title: 'Quitter sans enregistrer ?',
+      title: 'Quitter sans enregistrer\u00a0?',
       content: 'Ce que tu viens de changer sera perdu.',
       action: 'Quitter',
+      keep: 'Rester',
     );
     if (abandoned && mounted) Navigator.pop(context);
   }
