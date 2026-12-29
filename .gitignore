@@ -74,3 +74,5 @@
 
 # dependence node_modules 
 node_modules/
+# Généré par Flutter (chemins locaux)
+.flutter-plugins-dependencies

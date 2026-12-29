@@ -1,40 +1,31 @@
 name: edelsten
-description: A new Flutter application.
+description: Le grimoire des pierres précieuses et semi-précieuses.
+publish_to: none
 
 version: 1.0.0+1
 
 environment:
-  sdk: 
+  sdk: ^3.14.0
 
 dependencies:
+  cloud_firestore: ^7.3.0
+  firebase_auth: ^7.2.0
+  firebase_core: ^5.3.0
   flutter:
     sdk: flutter
-
-  firebase_core: ^0.4.0+9
-  firebase_auth: ^0.14.0+5
-  cloud_firestore: ^0.11.0+2
-  firebase_storage: ^3.0.6
-  provider: ^2.0.1
-  get_it: ^3.0.3
-  flushbar: ^1.9.1
-  sliding_up_panel: ^0.3.6
-  cached_network_image: ^1.1.2+1
-  transparent_image: ^1.0.0
-  cupertino_icons: ^0.1.2
-  firestore_mock: 
-  firestore_helpers:
-  rxdart: ^0.22.6
-  firebase_analytics: ^5.0.9
+  get_it: ^9.3.0
+  material_ui: ^1.14.0
+  provider: ^6.1.6
+  rxdart: ^0.28.0
 
 dev_dependencies:
+  fake_cloud_firestore: ^4.5.0
+  firebase_auth_mocks: ^0.16.0
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
-
 flutter:
-
   uses-material-design: true
-
-  # To add assets to your application, add an assets section, like this:
   assets:
-   - assets/images/
+    - assets/images/
