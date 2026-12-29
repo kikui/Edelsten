@@ -91,6 +91,7 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
+            runSpacing: 8,
             children: [
               for (final value in FeelingWord.values) _chip(model, value),
             ],
