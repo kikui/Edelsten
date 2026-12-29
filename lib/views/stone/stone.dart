@@ -1,3 +1,4 @@
+export 'correction_form_view.dart';
 export 'feeling_form_view.dart';
 export 'feeling_search_view.dart';
 export 'my_feelings_view.dart';

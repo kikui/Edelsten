@@ -1,6 +1,8 @@
+import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
@@ -16,6 +18,7 @@ void setupLocator({
   UserRepository? userRepository,
   StoneRepository? stoneRepository,
   FeelingRepository? feelingRepository,
+  CorrectionRepository? correctionRepository,
   NoteRepository? noteRepository,
   QuoteRepository? quoteRepository,
   LinkOpener? linkOpener,
@@ -26,6 +29,9 @@ void setupLocator({
   locator.registerLazySingleton<FeelingRepository>(
     () => feelingRepository ?? SampleFeelingRepository(),
   );
+  locator.registerLazySingleton<CorrectionRepository>(
+    () => correctionRepository ?? SampleCorrectionRepository(),
+  );
   locator.registerLazySingleton(() => noteRepository ?? NoteRepository());
   locator.registerLazySingleton(() => quoteRepository ?? QuoteRepository());
   locator.registerLazySingleton(() => FavoritesService());
@@ -35,6 +41,7 @@ void setupLocator({
   locator.registerFactory(() => StonesModel());
   locator.registerFactory(() => StoneModel());
   locator.registerFactory(() => FeelingsModel());
+  locator.registerFactory(() => CorrectionsModel());
   locator.registerFactory(() => MyFeelingsModel());
   locator.registerFactory(() => NotesModel());
 }

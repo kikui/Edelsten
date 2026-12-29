@@ -1,4 +1,5 @@
 export 'base_model.dart';
+export 'corrections_model.dart';
 export 'favorites_model.dart';
 export 'feeling_search_model.dart';
 export 'feelings_model.dart';

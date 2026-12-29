@@ -1,4 +1,5 @@
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/views/stone/stone.dart';
@@ -27,7 +28,7 @@ void main() {
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: FirebaseFeelingRepository(
-        connect: () async => (firestore: firestore, auth: auth),
+        OnlineConnection(() async => (firestore: firestore, auth: auth)),
       ),
     );
     await tester.pumpWidget(

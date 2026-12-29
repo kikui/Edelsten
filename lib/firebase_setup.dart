@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -16,11 +16,9 @@ const String _authDomain = String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
 /// Pour essayer l'appli sur les émulateurs : leur adresse, sans le port.
 const String _emulators = String.fromEnvironment('FIREBASE_EMULATORS');
 
-/// Les ressentis en ligne, ou null sans configuration : l'appli garde alors la
-/// communauté d'exemple. Rien n'est contacté avant la première lecture.
-FirebaseFeelingRepository? onlineFeelings([
-  Map<String, String> config = _config,
-]) {
+/// La communauté en ligne, ou null sans configuration : l'appli garde alors
+/// celle d'exemple. Rien n'est contacté avant la première lecture.
+OnlineConnection? onlineConnection([Map<String, String> config = _config]) {
   final missing = [
     for (final MapEntry(:key, :value) in config.entries)
       if (value.isEmpty) key,
@@ -30,7 +28,7 @@ FirebaseFeelingRepository? onlineFeelings([
   if (missing.isNotEmpty) {
     throw StateError('Configuration Firebase incomplète : $missing');
   }
-  return FirebaseFeelingRepository(connect: () => _connect(config));
+  return OnlineConnection(() => _connect(config));
 }
 
 Future<OnlineServices> _connect(Map<String, String> config) async {

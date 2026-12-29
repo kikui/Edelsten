@@ -3,9 +3,7 @@ import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
-typedef OnlineServices = ({FirebaseFirestore firestore, FirebaseAuth auth});
+import 'package:edelsten/core/services/online_connection.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -17,7 +15,7 @@ typedef _Json = Map<String, dynamic>;
 /// toutes les pierres, au plus [mostVoted] + [latest] + 2 pour une fiche, et
 /// pour mes ressentis, une par pierre où j'ai une voix plus une par ressenti.
 class FirebaseFeelingRepository implements FeelingRepository {
-  FirebaseFeelingRepository({required this._connect});
+  FirebaseFeelingRepository(this._connection);
 
   static const int mostVoted = 20;
 
@@ -27,42 +25,14 @@ class FirebaseFeelingRepository implements FeelingRepository {
   /// Jamais le cache : hors ligne, il répondrait « aucun ressenti ».
   static const GetOptions _online = GetOptions(source: Source.server);
 
-  final Future<OnlineServices> Function() _connect;
-  Future<OnlineServices>? _connecting;
-  Future<String>? _signingIn;
+  final OnlineConnection _connection;
 
   @override
   bool get isSample => false;
 
-  /// Une seule connexion ; ratée, elle sera réessayée.
-  Future<OnlineServices> _services() async {
-    final connecting = _connecting ??= _connect();
-    try {
-      return await connecting;
-    } catch (_) {
-      if (identical(_connecting, connecting)) _connecting = null;
-      rethrow;
-    }
-  }
-
-  /// Mon compte anonyme, créé la première fois que j'écris ou que je vote :
-  /// lire n'en demande pas.
-  Future<String> _signIn(FirebaseAuth auth) async {
-    if (auth.currentUser case final user?) return user.uid;
-    // Deux votes rapprochés ne doivent pas créer deux comptes.
-    final signingIn = _signingIn ??= auth.signInAnonymously().then(
-      (credential) => credential.user!.uid,
-    );
-    try {
-      return await signingIn;
-    } finally {
-      if (identical(_signingIn, signingIn)) _signingIn = null;
-    }
-  }
-
   @override
   Future<List<Feeling>> getFeelings(String stoneId) async {
-    final (:firestore, :auth) = await _services();
+    final (:firestore, :auth) = await _connection.services();
     final uid = auth.currentUser?.uid;
     final (voted, recent, voice) = await (
       _first(firestore, stoneId, by: 'votes', limit: mostVoted),
@@ -93,7 +63,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<List<Feeling>> getMine() async {
-    final (:firestore, :auth) = await _services();
+    final (:firestore, :auth) = await _connection.services();
     final uid = auth.currentUser?.uid;
     if (uid == null) return const [];
     // Les règles refusent la liste sans ce filtre, qui a son index dans
@@ -144,7 +114,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<Map<String, StoneTrends>> getTrends() async {
-    final (:firestore, auth: _) = await _services();
+    final (:firestore, auth: _) = await _connection.services();
     final data = (await _trendsRef(firestore).get(_online)).data();
     return {
       for (final MapEntry(key: stoneId, :value)
@@ -172,8 +142,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String text = '',
   }) async {
     if (words.isEmpty) throw ArgumentError.value(words, 'words', 'vide');
-    final (:firestore, :auth) = await _services();
-    final uid = await _signIn(auth);
+    final (:firestore, :auth) = await _connection.services();
+    final uid = await _connection.signIn();
     final feelings = _feelings(firestore, stoneId);
     final sorted = [
       for (final word in FeelingWord.values)
@@ -225,8 +195,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<void> delete(Feeling feeling) async {
-    final (:firestore, :auth) = await _services();
-    final uid = await _signIn(auth);
+    final (:firestore, :auth) = await _connection.services();
+    final uid = await _connection.signIn();
     await firestore.runTransaction((transaction) async {
       final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
       final voice = _Voice.of((await transaction.get(voiceRef)).data());
@@ -251,8 +221,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<void> setVote(Feeling feeling, {required bool voted}) async {
-    final (:firestore, :auth) = await _services();
-    final uid = await _signIn(auth);
+    final (:firestore, :auth) = await _connection.services();
+    final uid = await _connection.signIn();
     await firestore.runTransaction((transaction) async {
       final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
       final feelingRef = _feelings(firestore, feeling.stoneId).doc(feeling.id);
@@ -285,8 +255,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<void> report(Feeling feeling) async {
-    final (:firestore, :auth) = await _services();
-    final uid = await _signIn(auth);
+    final (:firestore, :auth) = await _connection.services();
+    final uid = await _connection.signIn();
     await firestore.runTransaction((transaction) async {
       final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
       final feelingRef = _feelings(firestore, feeling.stoneId).doc(feeling.id);

@@ -1,0 +1,185 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
+import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
+import 'package:edelsten/core/source_url.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_firestore.dart';
+
+/// Les règles ont leurs propres tests : `firebase/corrections.test.js`.
+void main() {
+  late MemoryFirestore firestore;
+  setUp(() => firestore = MemoryFirestore());
+
+  OnlineConnection connectionOf(String uid, {bool signedIn = true}) {
+    final auth = MockFirebaseAuth(
+      signedIn: signedIn,
+      mockUser: MockUser(uid: uid, isAnonymous: true),
+    );
+    return OnlineConnection(() async => (firestore: firestore, auth: auth));
+  }
+
+  FirebaseCorrectionRepository appOf(String uid, {bool signedIn = true}) =>
+      FirebaseCorrectionRepository(connectionOf(uid, signedIn: signedIn));
+
+  Future<Correction> propose(
+    FirebaseCorrectionRepository app, {
+    StoneField field = StoneField.hardness,
+  }) => app.propose(
+    stoneId: 'quartz',
+    field: field,
+    value: '7',
+    source: 'https://fr.wikipedia.org/wiki/Quartz',
+    author: 'Essai',
+  );
+
+  Future<Correction> only(FirebaseCorrectionRepository app) async =>
+      (await app.getCorrections('quartz')).single;
+
+  test('proposer, relire, supprimer', () async {
+    final ana = appOf('ana', signedIn: false);
+    expect(ana.isSample, isFalse);
+    expect(await ana.getCorrections('quartz'), isEmpty);
+    await propose(ana);
+    final mine = await only(ana);
+    expect((mine.mine, mine.value, mine.approvals), (true, '7', 0));
+    expect(mine.source, 'https://fr.wikipedia.org/wiki/Quartz');
+    expect((await only(appOf('bob'))).mine, isFalse);
+
+    await expectLater(propose(ana), throwsStateError);
+    await propose(ana, field: StoneField.colors);
+    expect(await ana.getCorrections('quartz'), hasLength(2));
+    await ana.delete(mine);
+    expect((await only(ana)).field, StoneField.colors);
+    // Déjà supprimée : rien à refaire.
+    await ana.delete(mine);
+    await propose(ana);
+  });
+
+  test('trois approbations la montrent sur la fiche', () async {
+    final correction = await propose(appOf('ana'));
+    for (final uid in ['bob', 'cléo', 'dan']) {
+      expect((await only(appOf(uid))).adopted, isFalse);
+      await appOf(uid).setApproval(correction, approved: true);
+      await appOf(uid).setApproval(correction, approved: true);
+    }
+    final bob = appOf('bob');
+    final seen = await only(bob);
+    expect((seen.approvals, seen.approved, seen.adopted), (3, true, true));
+    await bob.setApproval(seen, approved: false);
+    expect((await only(bob)).approvals, 2);
+  });
+
+  test(
+    'ni approuver, ni signaler la mienne ; ni supprimer une autre',
+    () async {
+      final ana = appOf('ana');
+      final mine = await propose(ana);
+      await expectLater(
+        ana.setApproval(mine, approved: true),
+        throwsStateError,
+      );
+      await expectLater(ana.report(mine), throwsStateError);
+      final bob = appOf('bob');
+      await expectLater(bob.delete(await only(bob)), throwsStateError);
+      expect((await only(ana)).approvals, 0);
+    },
+  );
+
+  test('signalée par trois personnes, seul son auteur la voit', () async {
+    final ana = appOf('ana');
+    final correction = await propose(ana);
+    final bob = appOf('bob');
+    await bob.setApproval(correction, approved: true);
+    await bob.report(correction);
+    await bob.report(correction);
+    expect(await bob.getCorrections('quartz'), isEmpty);
+    await appOf('cléo').report(correction);
+    expect(await appOf('dan').getCorrections('quartz'), hasLength(1));
+    await appOf('dan').report(correction);
+    expect(await appOf('eve').getCorrections('quartz'), isEmpty);
+    firestore.deniesHidden = true;
+    await appOf('eve').report(correction);
+    firestore.deniesHidden = false;
+    final mine = await only(ana);
+    expect((mine.mine, mine.hidden), (true, true));
+    await ana.delete(mine);
+    expect(await ana.getCorrections('quartz'), isEmpty);
+  });
+
+  test('supprimée pendant que je la lis', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    final correction = await propose(ana);
+    await bob.setApproval(correction, approved: true);
+    await ana.delete(correction);
+    await bob.setApproval(correction, approved: false);
+    await expectLater(
+      bob.setApproval(correction, approved: true),
+      throwsStateError,
+    );
+    await bob.report(correction);
+  });
+
+  test('un seul compte pour les ressentis et les corrections', () async {
+    final connection = connectionOf('ana', signedIn: false);
+    final [first, second] = await Future.wait([
+      connection.signIn(),
+      connection.signIn(),
+    ]);
+    expect(first, second);
+    await FirebaseFeelingRepository(
+      connection,
+    ).publish(stoneId: 'quartz', author: 'Essai', words: {FeelingWord.calme});
+    await propose(FirebaseCorrectionRepository(connection));
+    for (final path in ['voices', 'reviews']) {
+      final docs = await firestore.collection('stones/quartz/$path').get();
+      expect(docs.docs.single.id, first);
+    }
+  });
+
+  group('firebase/ suit l\'appli', () {
+    final rules = File('firebase/firestore.rules').readAsStringSync();
+
+    test('mêmes données', () {
+      final list = RegExp(r'function allFields\(\) \{\s*return \[(.*)\];')
+          .firstMatch(rules)!
+          .group(1)!;
+      expect(
+        [
+          for (final match in RegExp("'([a-zA-Z]+)'").allMatches(list))
+            match[1],
+        ],
+        [for (final field in StoneField.values) field.name],
+      );
+    });
+
+    test('mêmes sources', () {
+      expect(SourceUrl.pattern, isNot(matches(r"['\\]")));
+      expect(rules, contains("url.matches('^${SourceUrl.pattern}\$')"));
+      expect(rules, contains('url.size() <= ${Correction.maxSourceLength}'));
+    });
+
+    test('l\'index de la liste est à publier', () {
+      final indexes =
+          (jsonDecode(
+                File('firebase/firestore.indexes.json').readAsStringSync(),
+              ) as Map)['indexes']
+              as List;
+      final fields =
+          indexes.singleWhere(
+                (index) => (index as Map)['collectionGroup'] == 'corrections',
+              )['fields']
+              as List;
+      expect(
+        [for (final field in fields) (field as Map).values.join(' ')],
+        ['hidden ASCENDING', 'approvals DESCENDING', 'date DESCENDING'],
+      );
+    });
+  });
+}

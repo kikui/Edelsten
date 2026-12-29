@@ -1,0 +1,221 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/source_url.dart';
+import 'package:edelsten/core/text_filter.dart';
+import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Proposer une correction : la donnée, ce qu'il faudrait lire, la page qui le
+/// dit, un pseudo. Se ferme une fois publiée ; en cas d'échec, rien de tapé
+/// n'est perdu.
+class CorrectionFormView extends StatefulWidget {
+  const CorrectionFormView({
+    super.key,
+    required this.stone,
+    required this.model,
+  });
+
+  final Stone stone;
+  final CorrectionsModel model;
+
+  @override
+  State<CorrectionFormView> createState() => _CorrectionFormViewState();
+}
+
+class _CorrectionFormViewState extends State<CorrectionFormView> {
+  StoneField? _field;
+  final TextEditingController _value = TextEditingController();
+  final TextEditingController _source = TextEditingController();
+  late final TextEditingController _author = TextEditingController(
+    text: widget.model.pseudo,
+  );
+  bool _publishing = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _value.dispose();
+    _source.dispose();
+    _author.dispose();
+    super.dispose();
+  }
+
+  /// Ce que la fiche dit de la donnée choisie.
+  String get _current => _field?.of(widget.stone) ?? '';
+
+  /// Part du texte de la fiche : le plus souvent, un détail est à changer. Un
+  /// texte déjà modifié reste.
+  void _choose(StoneField field) {
+    final untouched = _value.text.trim() == _current;
+    setState(() {
+      _field = field;
+      if (untouched) _value.text = _current;
+    });
+  }
+
+  /// Ce qu'il reste à faire avant de publier, ou null.
+  String? get _missing {
+    if (_field == null) return 'Choisis la donnée à corriger.';
+    if (_value.text.trim().isEmpty) return 'Écris ce qu’il faudrait lire.';
+    if (_value.text.trim() == _current) {
+      return 'C’est ce que dit déjà la fiche.';
+    }
+    if (_source.text.trim().isEmpty) return 'Donne la page qui le dit.';
+    if (_author.text.trim().isEmpty) return 'Choisis un pseudo.';
+    return null;
+  }
+
+  Future<void> _publish() async {
+    setState(() {
+      _publishing = true;
+      _failed = false;
+    });
+    final published = await widget.model.propose(
+      field: _field!,
+      value: _value.text,
+      source: SourceUrl.parse(_source.text)!,
+      author: _author.text,
+    );
+    if (!mounted) return;
+    if (published) {
+      Navigator.pop(context);
+    } else {
+      setState(() {
+        _publishing = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final valueProblem = TextProblem.of(_value.text);
+    final authorProblem = TextProblem.of(_author.text);
+    final sourceRefused =
+        _source.text.trim().isNotEmpty && SourceUrl.parse(_source.text) == null;
+    final refused =
+        valueProblem != null || authorProblem != null || sourceRefused;
+    final missing = refused
+        ? 'Corrige ce qui est en rouge pour publier.'
+        : _missing;
+    final hint = _failed ? 'Publication impossible, réessaye.' : missing;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Fermer',
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(widget.stone.title),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text(
+              'Quelle donnée corriger ?',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final field in StoneField.values)
+                  ChoiceChip(
+                    label: Text(field.label),
+                    selected: _field == field,
+                    onSelected: widget.model.hasMine(field)
+                        ? null
+                        : (_) => _choose(field),
+                  ),
+              ],
+            ),
+            if (StoneField.values.any(widget.model.hasMine))
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'En gris : tu l’as déjà corrigée. Supprime ta correction pour '
+                  'en proposer une autre.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _value,
+              minLines: 2,
+              maxLines: 8,
+              maxLength: Correction.maxValueLength,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: 'Ce qu’il faudrait lire',
+                alignLabelWithHint: true,
+                errorText: valueProblem?.message,
+                helperText: 'Avec tes mots, sans recopier la page.',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _source,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: 'Source : l’adresse de la page',
+                hintText: 'https://fr.wikipedia.org/wiki/…',
+                errorText: sourceRefused
+                    ? 'Pas la page d’un site accepté.'
+                    : null,
+                helperText: 'Sites acceptés : ${SourceUrl.sites.join(', ')}.',
+                helperMaxLines: 8,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _author,
+              maxLength: Feeling.maxAuthorLength,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: 'Pseudo',
+                errorText: authorProblem?.message,
+                helperText: 'Montré avec ta correction. Évite ton vrai nom.',
+                helperMaxLines: 2,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (hint != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: _failed
+                      ? TextStyle(color: Theme.of(context).colorScheme.error)
+                      : null,
+                ),
+              ),
+            FilledButton(
+              style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
+              onPressed: missing != null || _publishing ? null : _publish,
+              child: const Text('Publier'),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                widget.model.isSample
+                    ? 'Pour l’instant, ta correction reste sur cet appareil.'
+                    : 'Visible par tout le monde. Tu pourras la supprimer, '
+                          'seulement depuis cet appareil.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

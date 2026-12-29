@@ -1,0 +1,290 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/models/correction.dart';
+import 'package:edelsten/core/models/feeling.dart';
+import 'package:edelsten/core/models/stone_field.dart';
+import 'package:edelsten/core/repositories/correction_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+/// Les corrections partagées en ligne. Comme pour les ressentis,
+/// `firebase/firestore.rules` décrit les documents et refuse toute écriture que
+/// ce dépôt ne ferait pas : changer l'un oblige à changer l'autre.
+///
+/// Une fiche coûte au plus [shown] lectures, plus mon avis et les miennes que
+/// la liste n'a pas ; une seule si personne n'a rien proposé et moi non plus.
+class FirebaseCorrectionRepository implements CorrectionRepository {
+  FirebaseCorrectionRepository(this._connection);
+
+  static const int shown = 30;
+
+  /// Jamais le cache : hors ligne, il répondrait « aucune correction ».
+  static const GetOptions _online = GetOptions(source: Source.server);
+
+  final OnlineConnection _connection;
+
+  @override
+  bool get isSample => false;
+
+  @override
+  Future<List<Correction>> getCorrections(String stoneId) async {
+    final (:firestore, :auth) = await _connection.services();
+    final uid = auth.currentUser?.uid;
+    final corrections = _corrections(firestore, stoneId);
+    final (list, review) = await (
+      // Les règles refusent une liste qui pourrait en contenir une masquée. Ce
+      // filtre et ces tris ont leur index dans firestore.indexes.json.
+      corrections
+          .where('hidden', isEqualTo: false)
+          .orderBy('approvals', descending: true)
+          .orderBy('date', descending: true)
+          .limit(shown)
+          .get(_online),
+      uid == null
+          ? Future.value(const _Review())
+          : _reviewRef(
+              firestore,
+              stoneId,
+              uid,
+            ).get(_online).then((snapshot) => _Review.of(snapshot.data())),
+    ).wait;
+    final found = {
+      for (final snapshot in list.docs)
+        if (!review.reported.contains(snapshot.id))
+          snapshot.id: snapshot.data(),
+    };
+    await Future.wait([
+      for (final id in review.mine.values)
+        if (!found.containsKey(id))
+          corrections.doc(id).get(_online).then((snapshot) {
+            if (snapshot.data() case final data?) found[id] = data;
+          }),
+    ]);
+    return [
+      for (final MapEntry(key: id, value: data) in found.entries)
+        ?_fromMap(stoneId, id, data, review),
+    ];
+  }
+
+  @override
+  Future<Correction> propose({
+    required String stoneId,
+    required StoneField field,
+    required String value,
+    required String source,
+    required String author,
+  }) async {
+    final (:firestore, auth: _) = await _connection.services();
+    final uid = await _connection.signIn();
+    final ref = _corrections(firestore, stoneId).doc();
+    await firestore.runTransaction((transaction) async {
+      final reviewRef = _reviewRef(firestore, stoneId, uid);
+      final review = _Review.of((await transaction.get(reviewRef)).data());
+      if (review.mine.containsKey(field.name)) {
+        throw StateError('Déjà proposée.');
+      }
+      transaction.set(ref, {
+        'field': field.name,
+        'value': value,
+        'source': source,
+        'author': author,
+        'date': FieldValue.serverTimestamp(),
+        'approvals': 0,
+        'reports': 0,
+        'hidden': false,
+      });
+      review.save(
+        transaction,
+        reviewRef,
+        ref.id,
+        mine: {...review.mine, field.name: ref.id},
+      );
+    });
+    return Correction(
+      id: ref.id,
+      stoneId: stoneId,
+      field: field,
+      value: value,
+      source: source,
+      author: author,
+      date: DateTime.now(),
+      mine: true,
+    );
+  }
+
+  @override
+  Future<void> delete(Correction correction) =>
+      _review(correction, (transaction, review, ref, reviewRef) async {
+        if (review.mine[correction.field.name] != correction.id) {
+          // Déjà supprimée, d'un autre onglet.
+          if (correction.mine) return;
+          throw StateError('Cette correction est à quelqu\'un d\'autre.');
+        }
+        transaction.delete(ref);
+        review.save(
+          transaction,
+          reviewRef,
+          correction.id,
+          mine: {...review.mine}..remove(correction.field.name),
+        );
+      });
+
+  @override
+  Future<void> setApproval(Correction correction, {required bool approved}) =>
+      _review(correction, (transaction, review, ref, reviewRef) async {
+        final id = correction.id;
+        if (review.mine.containsValue(id)) {
+          throw StateError('On n\'approuve pas la sienne.');
+        }
+        if (review.approved.contains(id) == approved) return;
+        final data = (await transaction.get(ref)).data();
+        // On peut retirer son approbation d'une correction supprimée, pas
+        // l'y ajouter.
+        if (data == null && approved) throw StateError('Correction supprimée.');
+        if (data != null) {
+          transaction.update(ref, {
+            'approvals': FieldValue.increment(approved ? 1 : -1),
+          });
+        }
+        review.save(
+          transaction,
+          reviewRef,
+          id,
+          approved: [
+            for (final other in review.approved)
+              if (other != id) other,
+            if (approved) id,
+          ],
+        );
+      });
+
+  @override
+  Future<void> report(Correction correction) => _review(correction, (
+    transaction,
+    review,
+    ref,
+    reviewRef,
+  ) async {
+    final id = correction.id;
+    if (review.mine.containsValue(id)) {
+      throw StateError('On ne signale pas la sienne.');
+    }
+    if (review.reported.contains(id)) return;
+    final _Json? data;
+    try {
+      data = (await transaction.get(ref)).data();
+    } on FirebaseException catch (error) {
+      // Masquée depuis que je l'ai lue : les règles ne me la montrent plus.
+      if (error.code == 'permission-denied') return;
+      rethrow;
+    }
+    // Supprimée, ou masquée alors que je l'avais approuvée.
+    if (data == null || data['hidden'] == true) return;
+    final reports = (data['reports'] as int) + 1;
+    transaction.update(ref, {
+      'reports': reports,
+      'hidden': reports >= Feeling.maxReports,
+    });
+    review.save(transaction, reviewRef, id, reported: [...review.reported, id]);
+  });
+
+  /// Une transaction sur une correction, après avoir relu mon avis.
+  Future<void> _review(
+    Correction correction,
+    Future<void> Function(
+      Transaction transaction,
+      _Review review,
+      DocumentReference<_Json> ref,
+      DocumentReference<_Json> reviewRef,
+    )
+    change,
+  ) async {
+    final (:firestore, auth: _) = await _connection.services();
+    final uid = await _connection.signIn();
+    final reviewRef = _reviewRef(firestore, correction.stoneId, uid);
+    await firestore.runTransaction((transaction) async {
+      final review = _Review.of((await transaction.get(reviewRef)).data());
+      await change(
+        transaction,
+        review,
+        _corrections(firestore, correction.stoneId).doc(correction.id),
+        reviewRef,
+      );
+    });
+  }
+
+  static CollectionReference<_Json> _corrections(
+    FirebaseFirestore firestore,
+    String stoneId,
+  ) => firestore.collection('stones/$stoneId/corrections');
+
+  static DocumentReference<_Json> _reviewRef(
+    FirebaseFirestore firestore,
+    String stoneId,
+    String uid,
+  ) => firestore.doc('stones/$stoneId/reviews/$uid');
+
+  /// Null si cette version de l'appli ne connaît pas la donnée corrigée.
+  static Correction? _fromMap(
+    String stoneId,
+    String id,
+    _Json data,
+    _Review review,
+  ) {
+    final field = StoneField.values.asNameMap()[data['field']];
+    if (field == null) return null;
+    return Correction(
+      id: id,
+      stoneId: stoneId,
+      field: field,
+      value: data['value'] as String,
+      source: data['source'] as String,
+      author: data['author'] as String,
+      date: (data['date'] as Timestamp).toDate(),
+      approvals: data['approvals'] as int,
+      approved: review.approved.contains(id),
+      mine: review.mine.containsValue(id),
+      hidden: data['hidden'] as bool,
+    );
+  }
+}
+
+/// Mon avis sur les corrections d'une pierre : celles que j'ai proposées,
+/// approuvées et signalées.
+class _Review {
+  const _Review({
+    this.mine = const {},
+    this.approved = const [],
+    this.reported = const [],
+  });
+
+  factory _Review.of(_Json? data) => _Review(
+    mine: {...?(data?['mine'] as Map?)?.cast<String, String>()},
+    approved: [...?(data?['approved'] as List?)?.cast<String>()],
+    reported: [...?(data?['reported'] as List?)?.cast<String>()],
+  );
+
+  /// Donnée corrigée → ma correction.
+  final Map<String, String> mine;
+  final List<String> approved;
+  final List<String> reported;
+
+  /// Enregistre ce qui change ; [last], la correction touchée, dit aux règles
+  /// laquelle vérifier.
+  void save(
+    Transaction transaction,
+    DocumentReference<_Json> ref,
+    String last, {
+    Map<String, String>? mine,
+    List<String>? approved,
+    List<String>? reported,
+  }) => transaction.set(ref, {
+    // Répété du chemin, pour retrouver un jour les miennes sur toutes les
+    // pierres, comme les voix.
+    'uid': ref.id,
+    'mine': mine ?? this.mine,
+    'approved': approved ?? this.approved,
+    'reported': reported ?? this.reported,
+    'last': last,
+  });
+}

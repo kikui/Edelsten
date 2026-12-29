@@ -1,5 +1,6 @@
 import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/models/feeling.dart';
+import 'package:edelsten/views/widgets/common/community_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Un ressenti à lire, avec [actions] en dessous.
@@ -9,53 +10,39 @@ class FeelingPanel extends StatelessWidget {
   final Feeling feeling;
   final Widget actions;
 
-  static const TextStyle _small = TextStyle(
-    color: Colors.white70,
-    fontSize: 12,
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white12,
-        borderRadius: BorderRadius.circular(16),
-        border: feeling.mine ? Border.all(color: Colors.white54) : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            feeling.gone
-                ? 'Ce ressenti ne se montre plus : supprimé ou signalé.'
-                : '${feeling.author}${feeling.mine ? ' (toi)' : ''}, '
-                      'le ${frenchDate(feeling.date)}',
-            style: _small,
-          ),
+    return CommunityPanel(
+      mine: feeling.mine,
+      children: [
+        Text(
+          feeling.gone
+              ? 'Ce ressenti ne se montre plus : supprimé ou signalé.'
+              : '${feeling.author}${feeling.mine ? ' (toi)' : ''}, '
+                    'le ${frenchDate(feeling.date)}',
+          style: CommunityPanel.small,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (final word in feeling.words) _word(word.label)],
+        ),
+        if (feeling.text.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [for (final word in feeling.words) _word(word.label)],
-          ),
-          if (feeling.text.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(feeling.text, style: const TextStyle(color: Colors.white)),
-          ],
-          if (feeling.hidden) ...[
-            const SizedBox(height: 8),
-            const Text(
-              'Masqué après ${Feeling.maxReports} signalements : personne '
-              'd’autre ne le voit. Tu peux le supprimer et en écrire un autre.',
-              style: _small,
-            ),
-          ],
-          const SizedBox(height: 4),
-          actions,
+          Text(feeling.text, style: const TextStyle(color: Colors.white)),
         ],
-      ),
+        if (feeling.hidden) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Masqué après ${Feeling.maxReports} signalements : personne '
+            'd’autre ne le voit. Tu peux le supprimer et en écrire un autre.',
+            style: CommunityPanel.small,
+          ),
+        ],
+        const SizedBox(height: 4),
+        actions,
+      ],
     );
   }
 

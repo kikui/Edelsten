@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
@@ -261,7 +262,7 @@ void main() {
         mockUser: MockUser(uid: uid, isAnonymous: true),
       );
       return FirebaseFeelingRepository(
-        connect: () async => (firestore: firestore, auth: auth),
+        OnlineConnection(() async => (firestore: firestore, auth: auth)),
       );
     }
 

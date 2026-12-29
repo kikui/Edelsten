@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
@@ -126,4 +127,54 @@ class FlakyFeelings implements FeelingRepository {
 
   @override
   Future<void> report(Feeling feeling) => _try(() => _real.report(feeling));
+}
+
+/// Un dépôt de corrections dont on déclenche les pannes.
+class FlakyCorrections implements CorrectionRepository {
+  FlakyCorrections(this._real);
+
+  final CorrectionRepository _real;
+  bool working = true;
+  int reads = 0;
+
+  Future<T> _try<T>(Future<T> Function() action) async =>
+      working ? await action() : throw StateError('en panne');
+
+  @override
+  bool get isSample => _real.isSample;
+
+  @override
+  Future<List<Correction>> getCorrections(String stoneId) {
+    reads++;
+    return _try(() => _real.getCorrections(stoneId));
+  }
+
+  @override
+  Future<Correction> propose({
+    required String stoneId,
+    required StoneField field,
+    required String value,
+    required String source,
+    required String author,
+  }) => _try(
+    () => _real.propose(
+      stoneId: stoneId,
+      field: field,
+      value: value,
+      source: source,
+      author: author,
+    ),
+  );
+
+  @override
+  Future<void> delete(Correction correction) =>
+      _try(() => _real.delete(correction));
+
+  @override
+  Future<void> setApproval(Correction correction, {required bool approved}) =>
+      _try(() => _real.setApproval(correction, approved: approved));
+
+  @override
+  Future<void> report(Correction correction) =>
+      _try(() => _real.report(correction));
 }

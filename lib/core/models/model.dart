@@ -1,3 +1,4 @@
+export 'correction.dart';
 export 'feeling.dart';
 export 'feeling_word.dart';
 export 'history.dart';
@@ -6,6 +7,7 @@ export 'quote.dart';
 export 'source.dart';
 export 'stone.dart';
 export 'stone_color.dart';
+export 'stone_field.dart';
 export 'stone_filters.dart';
 export 'stone_picture.dart';
 export 'stone_trends.dart';

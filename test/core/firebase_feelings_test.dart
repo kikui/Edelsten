@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/online_connection.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/firebase_setup.dart';
@@ -25,7 +26,7 @@ void main() {
       mockUser: MockUser(uid: uid, isAnonymous: true),
     );
     return FirebaseFeelingRepository(
-      connect: () async => (firestore: firestore, auth: auth),
+      OnlineConnection(() async => (firestore: firestore, auth: auth)),
     );
   }
 
@@ -291,9 +292,11 @@ void main() {
   test('une connexion ratée est réessayée', () async {
     var tries = 0;
     final app = FirebaseFeelingRepository(
-      connect: () async => ++tries == 1
-          ? throw StateError('hors ligne')
-          : (firestore: firestore, auth: MockFirebaseAuth()),
+      OnlineConnection(
+        () async => ++tries == 1
+            ? throw StateError('hors ligne')
+            : (firestore: firestore, auth: MockFirebaseAuth()),
+      ),
     );
     await expectLater(app.getTrends(), throwsStateError);
     expect(await app.getTrends(), isEmpty);
@@ -305,19 +308,19 @@ void main() {
     const full = {'FIREBASE_API_KEY': 'a', 'FIREBASE_PROJECT_ID': 'b'};
 
     test('absente : la communauté d\'exemple', () async {
-      expect(onlineFeelings(), isNull);
-      setupLocator(feelingRepository: onlineFeelings());
+      expect(onlineConnection(), isNull);
+      setupLocator();
       expect(locator<FeelingRepository>(), isA<SampleFeelingRepository>());
       await locator.reset();
     });
 
     test('complète : la version en ligne, sans rien contacter', () {
-      expect(onlineFeelings(full), isA<FirebaseFeelingRepository>());
+      expect(onlineConnection(full), isA<OnlineConnection>());
     });
 
     test('à moitié remplie : une erreur qui dit ce qui manque', () {
       expect(
-        () => onlineFeelings({...full, 'FIREBASE_API_KEY': ''}),
+        () => onlineConnection({...full, 'FIREBASE_API_KEY': ''}),
         throwsA(
           isStateError.having(
             (error) => error.message,

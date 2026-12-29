@@ -1,3 +1,4 @@
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
@@ -20,6 +21,9 @@ void main() {
     useMemoryStore();
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      correctionRepository: SampleCorrectionRepository(
+        bundle: FakeBundle('[]'),
+      ),
       linkOpener: (url) async {
         opened.add(url);
         return canOpen;

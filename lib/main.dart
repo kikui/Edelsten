@@ -1,3 +1,5 @@
+import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
+import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
@@ -7,7 +9,15 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  setupLocator(feelingRepository: onlineFeelings());
+  final online = onlineConnection();
+  setupLocator(
+    feelingRepository: online == null
+        ? null
+        : FirebaseFeelingRepository(online),
+    correctionRepository: online == null
+        ? null
+        : FirebaseCorrectionRepository(online),
+  );
   runApp(const MyApp());
 }
 

@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/view_state.dart';
+import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
 import 'package:edelsten/views/base_view.dart';
@@ -25,11 +26,15 @@ class StoneView extends StatelessWidget {
               : BaseView<FeelingsModel>(
                   // Au-dessus des onglets : en changer ne relit rien.
                   onModelReady: (feelings) => feelings.load(stone.id),
-                  builder: (context, feelings, child) => _StoneSheet(
-                    stone: stone,
-                    model: model,
-                    feelings: feelings,
-                  ),
+                  builder: (context, feelings, child) =>
+                      BaseView<CorrectionsModel>(
+                        builder: (context, corrections, child) => _StoneSheet(
+                          stone: stone,
+                          model: model,
+                          feelings: feelings,
+                          corrections: corrections,
+                        ),
+                      ),
                 ),
         );
       },
@@ -60,11 +65,13 @@ class _StoneSheet extends StatelessWidget {
     required this.stone,
     required this.model,
     required this.feelings,
+    required this.corrections,
   });
 
   final Stone stone;
   final StoneModel model;
   final FeelingsModel feelings;
+  final CorrectionsModel corrections;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +89,7 @@ class _StoneSheet extends StatelessWidget {
               stoneTitle: stone.title,
               model: feelings,
             ),
-            OverviewStoneWidget(stone: stone),
+            OverviewStoneWidget(stone: stone, corrections: corrections),
             HistoriesStoneWidget(stone: stone),
             PicturesStoneWidget(pictures: stone.pictures),
             SourcesStoneWidget(stone: stone),
