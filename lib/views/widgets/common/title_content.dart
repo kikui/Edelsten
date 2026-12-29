@@ -5,10 +5,14 @@ class TitleAndDescription extends StatelessWidget {
     super.key,
     required this.title,
     required this.content,
+    this.mark = '',
   });
 
   final String title;
   final String content;
+
+  /// Renvoi vers les sources, après le titre.
+  final String mark;
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +20,11 @@ class TitleAndDescription extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title.isNotEmpty)
-          Text(
-            title,
+          Text.rich(
+            TextSpan(
+              text: title,
+              children: [if (mark.isNotEmpty) sourceMark(mark)],
+            ),
             style: TextStyle(
               color: Theme.of(context).colorScheme.secondary,
               fontSize: 15,
@@ -28,3 +35,9 @@ class TitleAndDescription extends StatelessWidget {
     );
   }
 }
+
+/// Le renvoi « [1] » vers l'onglet Sources, discret.
+TextSpan sourceMark(String mark) => TextSpan(
+  text: ' $mark',
+  style: const TextStyle(color: Colors.white60, fontSize: 11),
+);

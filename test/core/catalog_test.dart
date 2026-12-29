@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,15 +9,27 @@ import 'package:flutter_test/flutter_test.dart';
 /// télécharger une police sur Internet par la version web.
 final _printable = RegExp(r'^[\u0020-\u017F‘’“”–—…]+$');
 
+/// Les licences de photo qu'on peut redistribuer avec un simple crédit.
+final _freeLicense = RegExp(
+  r'^(CC0|Domaine public|CC[ -]BY(-SA)?[ -]\d\.\d( \w\w)?)$',
+);
+
 /// Contrôle le vrai fichier livré : à faire passer après chaque ajout.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le catalogue livré est complet et cohérent', () async {
-    final stones = await StoneRepository().getAllStones();
-    expect(stones, isNotEmpty);
+  late List<Stone> stones;
+  setUpAll(() async => stones = await StoneRepository().getAllStones());
+
+  test('au moins 50 pierres, distinctes et dans l’ordre alphabétique', () {
+    expect(stones.length, greaterThanOrEqualTo(50));
     expect(stones.map((s) => s.id).toSet(), hasLength(stones.length));
-    expect(stones.map((s) => s.title).toSet(), hasLength(stones.length));
+    final names = [for (final stone in stones) searchKey(stone.title)];
+    expect(names.toSet(), hasLength(stones.length));
+    expect(names, [...names]..sort());
+  });
+
+  test('chaque fiche est complète', () {
     for (final stone in stones) {
       expect(stone.id, matches(RegExp(r'^[a-z0-9-]+$')));
       final texts = {
@@ -28,24 +42,68 @@ void main() {
         'cristallineSystem': stone.cristallineSystem,
         'chemicalComposition': stone.chemicalComposition,
         'countries': stone.countries.join(),
-        for (final history in stone.histories)
+        for (final history in stone.histories) ...{
           'histoire ${history.title}': history.description,
+          'titre de ${history.title}': history.title,
+          'époque de ${history.title}': history.period,
+        },
       };
       texts.forEach((field, text) {
         expect(text.trim(), isNotEmpty, reason: '${stone.id} : $field');
         expect(text, matches(_printable), reason: '${stone.id} : $field');
       });
+      expect(stone.histories, isNotEmpty, reason: '${stone.id} : histories');
       expect(stone.colors, isNotEmpty, reason: '${stone.id} : colors');
       expect(stone.colors.toSet(), hasLength(stone.colors.length));
       final hardness = stone.hardnessRange;
       expect(hardness, isNotNull, reason: '${stone.id} : hardness');
       expect(hardness!.min, inInclusiveRange(1, hardness.max));
       expect(hardness.max, lessThanOrEqualTo(10), reason: stone.id);
-      for (final picture in [stone.defaultPicture, ...stone.pictures]) {
-        if (picture.isEmpty) continue;
-        expect(picture, startsWith('assets/'), reason: stone.id);
-        expect(File(picture).existsSync(), isTrue, reason: picture);
+    }
+  });
+
+  test('chaque donnée a sa source', () {
+    for (final stone in stones) {
+      for (final field in Stone.sourcedFields) {
+        expect(
+          stone.marksFor(field),
+          isNotEmpty,
+          reason: '${stone.id} : $field',
+        );
+      }
+      for (final history in stone.histories) {
+        expect(
+          stone.marksForHistory(history),
+          isNotEmpty,
+          reason: '${stone.id} : ${history.title}',
+        );
+      }
+      for (final source in stone.sources) {
+        expect(source.title, matches(_printable), reason: stone.id);
+        final url = Uri.parse(source.url);
+        expect(url.scheme, 'https', reason: stone.id);
+        // La version de la page qui a été lue, pas celle du jour.
+        expect(url.queryParameters, contains('oldid'), reason: source.url);
+        expect(Stone.sourcedFields, containsAll(source.fields));
       }
     }
+  });
+
+  test('chaque photo est livrée, libre et créditée', () {
+    final used = <String>{};
+    for (final stone in stones) {
+      expect(stone.pictures, isNotEmpty, reason: stone.id);
+      for (final picture in stone.pictures) {
+        used.add(picture.file);
+        expect(File(picture.file).existsSync(), isTrue, reason: picture.file);
+        expect(picture.author, isNotEmpty, reason: stone.id);
+        expect(picture.license, matches(_freeLicense), reason: stone.id);
+        expect(picture.url, startsWith('https://'), reason: stone.id);
+      }
+    }
+    final shipped = Directory('assets/images/stones')
+        .listSync()
+        .map((file) => file.path);
+    expect(shipped.toSet(), used);
   });
 }

@@ -1,5 +1,7 @@
 import 'package:edelsten/core/models/history.dart';
+import 'package:edelsten/core/models/source.dart';
 import 'package:edelsten/core/models/stone_color.dart';
+import 'package:edelsten/core/models/stone_picture.dart';
 
 class Stone {
   const Stone({
@@ -13,10 +15,10 @@ class Stone {
     this.group = '',
     this.cristallineSystem = '',
     this.chemicalComposition = '',
-    this.defaultPicture = '',
     this.countries = const [],
     this.pictures = const [],
     this.histories = const [],
+    this.sources = const [],
   });
 
   /// Seuls `id` et `title` sont obligatoires.
@@ -35,12 +37,18 @@ class Stone {
         group: data['group'] as String? ?? '',
         cristallineSystem: data['cristallineSystem'] as String? ?? '',
         chemicalComposition: data['chemicalComposition'] as String? ?? '',
-        defaultPicture: data['defaultPicture'] as String? ?? '',
         countries: List<String>.from(data['countries'] as List? ?? const []),
-        pictures: List<String>.from(data['pictures'] as List? ?? const []),
+        pictures: [
+          for (final picture in data['pictures'] as List? ?? const [])
+            StonePicture.fromMap(picture as Map<String, dynamic>),
+        ],
         histories: [
           for (final history in data['histories'] as List? ?? const [])
             History.fromMap(history as Map<String, dynamic>),
+        ],
+        sources: [
+          for (final source in data['sources'] as List? ?? const [])
+            Source.fromMap(source as Map<String, dynamic>),
         ],
       );
 
@@ -59,11 +67,38 @@ class Stone {
   final String cristallineSystem;
   final String chemicalComposition;
 
-  /// Adresse web, ou chemin d'une image livrée (`assets/…`).
-  final String defaultPicture;
   final List<String> countries;
-  final List<String> pictures;
+
+  /// La première est celle de la liste et du haut de la fiche.
+  final List<StonePicture> pictures;
   final List<History> histories;
+  final List<Source> sources;
+
+  /// Les données qui doivent chacune avoir une source.
+  static const sourcedFields = [
+    'description',
+    'ethymology',
+    'colors',
+    'hardness',
+    'group',
+    'cristallineSystem',
+    'chemicalComposition',
+    'countries',
+  ];
+
+  String get defaultPicture => pictures.isEmpty ? '' : pictures.first.file;
+
+  /// Les renvois vers [sources] d'une donnée : « [1][2] », ou rien.
+  String marksFor(String field) => [
+    for (final (index, source) in sources.indexed)
+      if (source.fields.contains(field)) '[${index + 1}]',
+  ].join();
+
+  /// Le renvoi d'une histoire, ou rien.
+  String marksForHistory(History history) {
+    final index = sources.indexWhere((source) => source.url == history.source);
+    return index < 0 ? '' : '[${index + 1}]';
+  }
 
   /// Les bornes de [hardness], ou null si elle ne contient aucun nombre.
   ({double min, double max})? get hardnessRange {

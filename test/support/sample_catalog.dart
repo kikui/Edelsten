@@ -1,0 +1,53 @@
+import 'dart:convert';
+
+/// Cinq fiches d'exemple, au format du catalogue livré : les tests des écrans
+/// ne changent pas quand le vrai catalogue grandit.
+final String sampleCatalog = jsonEncode([
+  _stone('amethyst', 'Améthyste', ['violet'], '7', 'Silicates'),
+  _stone('emerald', 'Émeraude', ['vert'], '7,5 à 8', 'Silicates'),
+  _stone('obsidian', 'Obsidienne', ['noir', 'gris'], '5 à 5,5', 'Roches'),
+  _stone('quartz', 'Quartz', ['incolore', 'blanc'], '7', 'Silicates'),
+  {
+    ..._stone('ruby', 'Rubis', ['rouge'], '9', 'Oxydes'),
+    'chemicalComposition': 'Al2O3',
+    'countries': ['Birmanie', 'Mozambique'],
+    'histories': [
+      {
+        'title': 'Le premier laser',
+        'period': '1960',
+        'description': 'Le tout premier laser utilisait un rubis.',
+        'source': 'https://exemple.test/ruby',
+      },
+    ],
+  },
+]);
+
+Map<String, dynamic> _stone(
+  String id,
+  String title,
+  List<String> colors,
+  String hardness,
+  String group,
+) => {
+  'id': id,
+  'title': title,
+  'overview': 'Une pierre d’exemple',
+  'colors': colors,
+  'hardness': hardness,
+  'group': group,
+  'sources': [
+    {
+      'title': 'Page d’exemple',
+      'url': 'https://exemple.test/$id',
+      'fields': ['colors', 'hardness', 'group'],
+    },
+  ],
+  'pictures': [
+    {
+      'file': 'assets/images/stones/$id.jpg',
+      'author': 'Auteur d’exemple',
+      'license': 'CC0',
+      'url': 'https://exemple.test/photo/$id',
+    },
+  ],
+};

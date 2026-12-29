@@ -1,15 +1,16 @@
-import 'package:edelsten/core/models/history.dart';
+import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/views/widgets/common/message_text.dart';
 import 'package:edelsten/views/widgets/common/title_content.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HistoriesStoneWidget extends StatelessWidget {
-  const HistoriesStoneWidget({super.key, required this.histories});
+  const HistoriesStoneWidget({super.key, required this.stone});
 
-  final List<History> histories;
+  final Stone stone;
 
   @override
   Widget build(BuildContext context) {
+    final histories = stone.histories;
     if (histories.isEmpty) {
       return const Center(child: MessageText('Aucune histoire.'));
     }
@@ -25,6 +26,7 @@ class HistoriesStoneWidget extends StatelessWidget {
             history.period,
           ].where((text) => text.isNotEmpty).join(' - '),
           content: history.description,
+          mark: stone.marksForHistory(history),
         );
       },
     );

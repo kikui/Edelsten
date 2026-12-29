@@ -56,7 +56,7 @@ class _StoneSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: SlidingPanel(
         minHeight: height / 1.7,
         maxHeight: height * 3 / 4,
@@ -64,8 +64,9 @@ class _StoneSheet extends StatelessWidget {
         panel: TabBarView(
           children: [
             OverviewStoneWidget(stone: stone),
-            HistoriesStoneWidget(histories: stone.histories),
+            HistoriesStoneWidget(stone: stone),
             PicturesStoneWidget(pictures: stone.pictures),
+            SourcesStoneWidget(stone: stone),
           ],
         ),
         body: _background(context),
@@ -80,13 +81,14 @@ class _StoneSheet extends StatelessWidget {
       labelColor: accent,
       indicatorColor: accent,
       dividerColor: Colors.transparent,
-      labelStyle: const TextStyle(fontSize: 18),
-      isScrollable: true,
-      tabAlignment: TabAlignment.center,
+      // Quatre onglets, tous visibles même sur un petit téléphone.
+      labelStyle: const TextStyle(fontSize: 15),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
       tabs: const [
         Tab(text: 'Résumé'),
         Tab(text: 'Histoires'),
         Tab(text: 'Photos'),
+        Tab(text: 'Sources'),
       ],
     );
   }

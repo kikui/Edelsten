@@ -1,6 +1,7 @@
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
+import 'package:edelsten/core/services/link_opener.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
 import 'package:get_it/get_it.dart';
 
@@ -10,7 +11,9 @@ final GetIt locator = GetIt.instance;
 void setupLocator({
   UserRepository? userRepository,
   StoneRepository? stoneRepository,
+  LinkOpener? linkOpener,
 }) {
+  locator.registerLazySingleton<LinkOpener>(() => linkOpener ?? openInBrowser);
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());
   locator.registerLazySingleton(() => FavoritesService());

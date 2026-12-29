@@ -1,3 +1,4 @@
+import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/app_router.dart';
@@ -7,11 +8,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_data.dart';
+import '../support/sample_catalog.dart';
 
 void main() {
+  final opened = <Uri>[];
+  var canOpen = true;
+
   setUp(() {
+    opened.clear();
+    canOpen = true;
     useMemoryStore();
-    setupLocator();
+    setupLocator(
+      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      linkOpener: (url) async {
+        opened.add(url);
+        return canOpen;
+      },
+    );
   });
   tearDown(() => locator.reset());
 
@@ -49,7 +62,7 @@ void main() {
     expect(find.text('Al2O3'), findsOneWidget);
     await tester.tap(find.text('Histoires'));
     await tester.pumpAndSettle();
-    expect(find.text('Le premier laser - 1960'), findsOneWidget);
+    expect(find.text('Le premier laser - 1960 [1]'), findsOneWidget);
     await tester.tap(find.text('Photos'));
     await tester.pumpAndSettle();
     expect(find.byType(PicturesStoneWidget), findsOneWidget);
@@ -59,6 +72,28 @@ void main() {
     await tester.tap(find.byTooltip('Fermer la recherche'));
     await tester.pumpAndSettle();
     expect(find.text('Améthyste'), findsOneWidget);
+  });
+
+  testWidgets('chaque donnée renvoie à une source qu\'on peut ouvrir', (
+    tester,
+  ) async {
+    useSize(tester, const Size(400, 1400));
+    await openStones(tester);
+    await tester.tap(find.widgetWithText(StoneListItem, 'Rubis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dureté [1]'), findsOneWidget);
+    expect(find.text('Famille [1]'), findsOneWidget);
+
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('[1] Page d’exemple'));
+    await tester.tap(find.text('Auteur d’exemple, CC0'));
+    expect(opened.map((url) => url.path), ['/ruby', '/photo/ruby']);
+
+    canOpen = false;
+    await tester.tap(find.text('[1] Page d’exemple'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("Impossible d'ouvrir"), findsOneWidget);
   });
 
   testWidgets('une suggestion complète le nom', (tester) async {
@@ -91,7 +126,7 @@ void main() {
     await openStones(tester);
     await tester.tap(find.byTooltip('Filtrer'));
     await tester.pumpAndSettle();
-    // Aucune pierre livrée n'est rose : le choix n'est pas proposé.
+    // Aucune pierre du catalogue n'est rose : le choix n'est pas proposé.
     expect(find.widgetWithText(FilterChip, 'Rose'), findsNothing);
     await tester.tap(find.widgetWithText(FilterChip, 'Violet'));
     await tester.tap(find.widgetWithText(FilterChip, 'Rouge'));

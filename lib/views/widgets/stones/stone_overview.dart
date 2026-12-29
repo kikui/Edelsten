@@ -12,20 +12,26 @@ class OverviewStoneWidget extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _line(Icons.language, stone.countries.join(', ')),
+        _line(Icons.language, stone.countries.join(', '), 'countries'),
         const SizedBox(height: 10),
-        _line(Icons.brush, stone.ethymology),
+        _line(Icons.brush, stone.ethymology, 'ethymology'),
         const SizedBox(height: 10),
         _line(
           Icons.palette,
           stone.colors.map((color) => color.label).join(', '),
+          'colors',
         ),
         const SizedBox(height: 25),
         _pair(
-          TitleAndDescription(title: 'Famille', content: stone.group),
+          TitleAndDescription(
+            title: 'Famille',
+            content: stone.group,
+            mark: stone.marksFor('group'),
+          ),
           TitleAndDescription(
             title: 'Composition chimique',
             content: stone.chemicalComposition,
+            mark: stone.marksFor('chemicalComposition'),
           ),
         ),
         const SizedBox(height: 20),
@@ -33,21 +39,39 @@ class OverviewStoneWidget extends StatelessWidget {
           TitleAndDescription(
             title: 'Système cristallin',
             content: stone.cristallineSystem,
+            mark: stone.marksFor('cristallineSystem'),
           ),
-          TitleAndDescription(title: 'Dureté', content: stone.hardness),
+          TitleAndDescription(
+            title: 'Dureté',
+            content: stone.hardness,
+            mark: stone.marksFor('hardness'),
+          ),
         ),
         const SizedBox(height: 20),
-        Text(stone.description, style: const TextStyle(color: Colors.white)),
+        TitleAndDescription(
+          title: 'Aspect',
+          content: stone.description,
+          mark: stone.marksFor('description'),
+        ),
       ],
     );
   }
 
-  Widget _line(IconData icon, String text) => Row(
+  Widget _line(IconData icon, String text, String field) => Row(
     children: [
       Icon(icon, color: Colors.white),
       const SizedBox(width: 10),
       Expanded(
-        child: Text(text, style: const TextStyle(color: Colors.white)),
+        child: Text.rich(
+          TextSpan(
+            text: text,
+            children: [
+              if (stone.marksFor(field).isNotEmpty)
+                sourceMark(stone.marksFor(field)),
+            ],
+          ),
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
     ],
   );
