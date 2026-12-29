@@ -10,7 +10,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - `dart format lib test` avant de commiter.
-- Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 40 s, Java 25 ou plus). Sans Java :
+- Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
 - Essayer la version en ligne sans projet Firebase : `npm run emulators` dans `firebase/` (ports 8085 et 9099), et compiler
   avec `--dart-define-from-file=firebase/config.json`, où `FIREBASE_PROJECT_ID` vaut `demo-edelsten`, `FIREBASE_EMULATORS`
@@ -91,6 +91,21 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     être lues.
   - Compte anonyme créé au premier vote ou ressenti, pas avant. Données du navigateur effacées = compte perdu.
   - Un ressenti supprimé : ceux qui avaient voté « pareil pour moi » comptent encore.
+- `core/services/online_connection.dart` : la connexion à Firebase et le compte anonyme, une seule pour tous les dépôts en
+  ligne (sinon deux comptes). `main.dart` la donne aux dépôts Firebase ; absente, tout reste en communauté d'exemple.
+- Corrections des fiches (`Correction`, `CorrectionRepository`, versions `Sample…` et `Firebase…`) : une donnée
+  (`StoneField`, mêmes noms que `Stone.sourcedFields`, à ne plus renommer), ce qu'il faudrait lire, une source, un pseudo.
+  - Une par personne et par donnée, jamais modifiée : on la supprime et on recommence, sans garder ses approbations.
+  - À `Correction.minApprovals` (3) approbations, sans compter l'auteur, elle se montre sous la donnée livrée, qui reste
+    toujours affichée : trois comptes anonymes ne doivent pas pouvoir remplacer un fait relu. Reprise dans `stones.json`
+    avec le même texte, elle ne s'y répète pas.
+  - `core/source_url.dart` : sites acceptés comme source, seul endroit où un lien se publie. Ajouter un site = l'ajouter
+    aussi dans les règles (`isSource`) ; exemples lus par les deux suites : `firebase/sources.examples.json`.
+  - Même filtre de texte et mêmes 3 signalements que les ressentis.
+  - En ligne : `stones/{pierre}/corrections/{id}`, et mon avis privé `stones/{pierre}/reviews/{uid}`, dont `last` dit aux
+    règles quelle correction vérifier. Une requête (30 au plus) plus mon avis, seulement à l'ouverture de l'onglet Résumé.
+  - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
+    (`oldid`) : ne pas y inventer de fait.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
   documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
   pierre ou un mot = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.
@@ -117,6 +132,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   voté, pierre par pierre (`MyFeelingsModel`). Un vote dont le ressenti a été supprimé, masqué ou signalé par moi y reste
   à retirer, sans son texte (`Feeling.gone`). « Tout effacer » avance un par un, les règles n'acceptant qu'un changement à
   la fois, et continue si on quitte l'écran ; un échec garde ce qui reste.
+- `views/widgets/stones/stone_corrections.dart` : la correction approuvée sous une donnée, et la liste en bas du Résumé ;
+  `views/stone/correction_form_view.dart` : le formulaire. « Mes ressentis » ne montre pas encore mes corrections : elles
+  se suppriment depuis chaque fiche.
 - `views/widgets/stones/feeling_panel.dart` : un ressenti à lire, commun à la fiche et à « Mes ressentis ».
 - `views/note/` : `NotesView` sert à l'onglet « Notes » du grimoire et à la route `/notes`, qui prend une `Stone` en
   argument pour ne montrer que les notes de cette pierre (ouverte par `StoneNotesButton`, sur la fiche). `NoteFormView`
@@ -137,7 +155,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
 - Aucun projet Firebase n'existe encore : la version livrée garde les ressentis écrits sur l'appareil. L'ancienne version
   Firebase (2019) est dans l'historique git (`bc5c1d5`).
-- Limite connue : trois comptes anonymes d'une même personne suffisent à masquer un ressenti. En cas d'abus, le projet prévoit
+- Limite connue : trois comptes anonymes d'une même personne suffisent à masquer un ressenti, ou à approuver une correction. En cas d'abus, le projet prévoit
   d'exiger une connexion Google pour écrire.
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
@@ -148,7 +166,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
   au choix (`FakeBundle`), un stockage en panne (`FlakyUsers`) et des ressentis ou des notes en panne (`FlakyFeelings`,
   `FlakyNotes`) ;
-  finir par `locator.reset()`.
+  finir par `locator.reset()`. De même `FlakyCorrections` et `test/support/sample_corrections.dart`.
 - Pas de `Future` créé d'avance dans un dépôt (`Future.value()` en champ) : attendu depuis `testWidgets`, il bloque.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.

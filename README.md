@@ -93,6 +93,11 @@ conseils de santé.
 Personne ne relit : une insulte, une adresse mail, un lien ou un numéro de téléphone empêche de publier. « Signaler » fait
 disparaître un ressenti pour soi, et pour tout le monde après 3 signalements de personnes différentes.
 
+En bas de l'onglet « Résumé », on propose une correction : la donnée, ce qu'il faudrait lire, et la page qui le dit, sur un
+site de référence (Wikipédia, Mindat…). On approuve celles des autres ; à 3 approbations, une correction se montre sur la
+fiche, sous la donnée livrée. Le même filtre et les mêmes signalements s'appliquent. Les corrections livrées
+(`assets/data/sample_corrections.json`) ont des pseudos et des approbations inventés.
+
 Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes sur 20 ») : les trois premiers sur chaque
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
@@ -114,7 +119,7 @@ restent sur l'appareil. Ni compte, ni serveur.
 
 ## Partager les ressentis en ligne (facultatif)
 
-Avec un projet Firebase (l'offre gratuite Spark suffit), les ressentis et les votes sont partagés entre tous :
+Avec un projet Firebase (l'offre gratuite Spark suffit), les ressentis, les votes et les corrections sont partagés entre tous :
 
 1. dans la console Firebase, créer une base Firestore et activer la connexion anonyme ;
 2. publier les règles de sécurité et les index, sans lesquels les fiches restent illisibles : depuis `firebase/`,
