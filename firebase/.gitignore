@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.firebase/
+.firebaserc
+# Les valeurs du projet Firebase, jamais dans le dépôt.
+config.json

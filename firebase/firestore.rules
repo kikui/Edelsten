@@ -1,0 +1,196 @@
+rules_version = '2';
+
+// Les ressentis en ligne. L'appli n'a pas de serveur : ces règles sont seules
+// à garantir qu'une personne ne compte qu'une fois. Tests : `npm test`.
+//
+//   stones/{pierre}/feelings/{id}  un ressenti, lisible par tous, sans l'identifiant de son auteur
+//   stones/{pierre}/voices/{uid}   ma voix sur la pierre, lisible par moi seul :
+//       choices : ressenti écrit ou voté → ses mots (« calme,joie »)
+//       mine    : le ressenti que j'ai écrit
+//       voted   : le dernier ressenti dont j'ai changé le vote
+//   trends/all                     les tendances de toutes les pierres, en une seule lecture :
+//       stones  : pierre → { people, words: mot → personnes }
+//       stone   : la dernière pierre changée
+//
+// Ces trois documents changent ensemble, dans une même transaction : chaque
+// règle vérifie les autres avec getAfter().
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mêmes identifiants que assets/data/stones.json (test/core/firebase_feelings_test.dart le vérifie).
+    function isStone(stoneId) {
+      return stoneId.matches('^(agate|aquamarine|alexandrite|amazonite|amber|amethyst|apatite|aventurine|azurite|chalcedony|calcite|charoite|chrysoprase|citrine|carnelian|diamond|kyanite|emerald|fluorite|garnet|heliotrope|hematite|howlite|iolite|jadeite|jet|jasper|kunzite|labradorite|lapis-lazuli|larimar|malachite|morganite|nephrite|obsidian|tiger-eye|onyx|opal|peridot|moonstone|sunstone|pyrite|quartz|smoky-quartz|rose-quartz|rhodochrosite|rhodonite|ruby|sapphire|serpentine|sodalite|spinel|tanzanite|topaz|tourmaline|turquoise|zircon)$');
+    }
+
+    // Mêmes noms que l'enum FeelingWord (vérifié par le même test).
+    function allWords() {
+      return ['calme', 'energie', 'courage', 'sommeil', 'joie', 'confiance', 'concentration', 'creativite', 'douceur', 'reconfort', 'protection', 'ancrage', 'clarte', 'intuition'];
+    }
+
+    function feelingPath(stoneId, id) {
+      return /databases/$(database)/documents/stones/$(stoneId)/feelings/$(id);
+    }
+    function voicePath(stoneId) {
+      return /databases/$(database)/documents/stones/$(stoneId)/voices/$(request.auth.uid);
+    }
+    function trendsPath() {
+      return /databases/$(database)/documents/trends/all;
+    }
+    function before(path) {
+      return exists(path) ? get(path).data : {};
+    }
+    function after(path) {
+      return existsAfter(path) ? getAfter(path).data : {};
+    }
+
+    // Les mots d'une voix, chacun une fois.
+    function wordsOf(voice) {
+      let choices = voice.get('choices', {});
+      return choices.size() == 0
+        ? [].toSet()
+        : choices.values().join(',').split(',').toSet();
+    }
+    function one(yes) {
+      return yes ? 1 : 0;
+    }
+
+    // Les tendances de la pierre suivent exactement ma voix.
+    function isCounted(stoneId) {
+      let mineBefore = wordsOf(before(voicePath(stoneId)));
+      let mineAfter = wordsOf(after(voicePath(stoneId)));
+      let old = before(trendsPath()).get('stones', {}).get(stoneId, {});
+      let new = after(trendsPath()).get('stones', {}).get(stoneId, {});
+      return new.get('people', 0) == old.get('people', 0)
+          + one(mineAfter.size() > 0) - one(mineBefore.size() > 0)
+        && areCounted(old.get('words', {}), new.get('words', {}), mineBefore, mineAfter);
+    }
+    function isWordCounted(word, old, new, mineBefore, mineAfter) {
+      return new.get(word, 0) == old.get(word, 0)
+        + one(word in mineAfter) - one(word in mineBefore);
+    }
+    // Les règles n'ont pas de boucle.
+    function areCounted(old, new, b, a) {
+      return new.keys().hasOnly(allWords())
+        && isWordCounted('calme', old, new, b, a)
+        && isWordCounted('energie', old, new, b, a)
+        && isWordCounted('courage', old, new, b, a)
+        && isWordCounted('sommeil', old, new, b, a)
+        && isWordCounted('joie', old, new, b, a)
+        && isWordCounted('confiance', old, new, b, a)
+        && isWordCounted('concentration', old, new, b, a)
+        && isWordCounted('creativite', old, new, b, a)
+        && isWordCounted('douceur', old, new, b, a)
+        && isWordCounted('reconfort', old, new, b, a)
+        && isWordCounted('protection', old, new, b, a)
+        && isWordCounted('ancrage', old, new, b, a)
+        && isWordCounted('clarte', old, new, b, a)
+        && isWordCounted('intuition', old, new, b, a);
+    }
+
+    match /trends/all {
+      allow get: if true;
+      allow create, update: if request.auth != null && isTrendsChange(request.resource.data);
+
+      function isTrendsChange(new) {
+        let old = resource == null ? {} : resource.data.stones;
+        return new.keys().hasOnly(['stone', 'stones'])
+          && isStone(new.stone)
+          && new.stones.diff(old).affectedKeys().hasOnly([new.stone])
+          && new.stones[new.stone].keys().hasOnly(['people', 'words'])
+          && isCounted(new.stone);
+      }
+    }
+
+    match /stones/{stoneId} {
+
+      match /feelings/{id} {
+        allow get: if true;
+        // Une page ne lit que les premiers : l'offre gratuite compte chaque lecture.
+        allow list: if request.query.limit <= 30;
+        allow create: if request.auth != null
+          && isStone(stoneId)
+          && id.matches('^[A-Za-z0-9]{20}$')
+          && isFeeling(request.resource.data)
+          && after(voicePath(stoneId)).get('mine', null) == id;
+        // Seul le nombre de votes change, avec la voix de qui vote.
+        allow update: if request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+          && isVote(before(voicePath(stoneId)), after(voicePath(stoneId)));
+        allow delete: if request.auth != null
+          && before(voicePath(stoneId)).get('mine', null) == id
+          && after(voicePath(stoneId)).get('mine', null) != id;
+
+        // Le texte et le pseudo sont limités dans l'appli en caractères vus à
+        // l'écran, ici en unités plus petites (un émoji en compte plusieurs).
+        function isFeeling(data) {
+          return data.keys().hasOnly(['author', 'words', 'text', 'date', 'votes'])
+            && data.author is string
+            && data.author.trim().size() > 0
+            && data.author.size() <= 80
+            && data.words is list
+            && data.words.size() > 0
+            && data.words.hasOnly(allWords())
+            && data.words.toSet().size() == data.words.size()
+            && data.text is string
+            && data.text.size() <= 1000
+            && data.date == request.time
+            && data.votes == 0;
+        }
+        function isVote(old, new) {
+          let had = id in old.get('choices', {});
+          let has = id in new.get('choices', {});
+          return had != has
+            && request.resource.data.votes == resource.data.votes + one(has) - one(had);
+        }
+      }
+
+      match /voices/{uid} {
+        allow get: if isMe();
+        // Jamais supprimée : elle devient vide, sinon on pourrait recompter.
+        allow create, update: if isMe()
+          && isStone(stoneId)
+          && isVoice(request.resource.data, before(voicePath(stoneId)))
+          && isCounted(stoneId);
+
+        function isMe() {
+          return request.auth != null && request.auth.uid == uid;
+        }
+        function isVoice(new, old) {
+          let had = old.get('choices', {});
+          let changed = new.choices.diff(had).affectedKeys();
+          let mine = new.get('mine', null);
+          return new.keys().hasOnly(['choices', 'mine', 'voted'])
+            && (mine == old.get('mine', null)
+              ? isMyVote(new.voted, mine, had, new.choices, changed)
+              : isMyFeeling(old.get('mine', null), mine, new.choices, changed));
+        }
+
+        // Un vote à la fois, jamais sur mon propre ressenti.
+        function isMyVote(id, mine, had, choices, changed) {
+          return changed == [id].toSet()
+            && id != mine
+            && (id in choices
+              ? !(id in had)
+                && choices[id] == get(feelingPath(stoneId, id)).data.words.join(',')
+                && votesMoved(id, 1)
+              // Il a pu être supprimé depuis par son auteur.
+              : !existsAfter(feelingPath(stoneId, id)) || votesMoved(id, -1));
+        }
+        function votesMoved(id, by) {
+          return getAfter(feelingPath(stoneId, id)).data.votes
+            == get(feelingPath(stoneId, id)).data.votes + by;
+        }
+
+        // Écrit, supprimé, ou remplacé : jamais deux ressentis à moi.
+        function isMyFeeling(old, new, choices, changed) {
+          return changed.hasOnly([old, new])
+            && (old == null
+              || !(old in choices) && !existsAfter(feelingPath(stoneId, old)))
+            && (new == null
+              || !exists(feelingPath(stoneId, new))
+                && choices[new] == getAfter(feelingPath(stoneId, new)).data.words.join(','));
+        }
+      }
+    }
+  }
+}
