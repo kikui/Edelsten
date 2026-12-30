@@ -1,3 +1,4 @@
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Le cadre de ce qu'une personne a écrit ; entouré si c'est moi.
@@ -7,7 +8,7 @@ class CommunityPanel extends StatelessWidget {
   final bool mine;
   final List<Widget> children;
 
-  static const TextStyle small = TextStyle(color: Colors.white70, fontSize: 12);
+  static const TextStyle small = TextStyle(color: Palette.soft, fontSize: 12);
 
   @override
   Widget build(BuildContext context) => Container(

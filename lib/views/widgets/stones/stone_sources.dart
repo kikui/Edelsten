@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/link_line.dart';
 import 'package:edelsten/views/widgets/common/message_text.dart';
 import 'package:edelsten/views/widgets/common/title_content.dart';
@@ -23,7 +24,7 @@ class SourcesStoneWidget extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Données', style: accent),
+        Heading('Données', style: accent),
         for (final (index, source) in stone.sources.indexed)
           LinkLine(label: '[${index + 1}] ${source.title}', url: source.url),
         const SizedBox(height: 15),
@@ -34,7 +35,7 @@ class SourcesStoneWidget extends StatelessWidget {
         ),
         if (stone.pictures.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Text('Photos', style: accent),
+          Heading('Photos', style: accent),
           for (final picture in stone.pictures)
             LinkLine(
               label: '${picture.author}, ${picture.license}',

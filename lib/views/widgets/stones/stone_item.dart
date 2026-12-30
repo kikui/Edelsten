@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/stones/favory_button.dart';
+import 'package:edelsten/views/widgets/stones/photo_caption.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +13,10 @@ class StoneListItem extends StatelessWidget {
 
   final StoneListModel model;
   final Stone stone;
+
+  /// De combien agrandir la carte pour qu'un grand texte y tienne.
+  static double scaleOf(BuildContext context) =>
+      max(1, MediaQuery.textScalerOf(context).scale(20) / 20);
 
   void _open(BuildContext context) =>
       Navigator.pushNamed(context, RoutesNames.stone(stone.id));
@@ -26,56 +33,36 @@ class StoneListItem extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             StoneImage(stone.thumbnail),
-            // Voile sombre : le texte reste lisible sur une photo claire.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black87],
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: double.infinity,
+                child: ExcludeSemantics(
+                  child: PhotoCaption(
+                    title: stone.title,
+                    overview: stone.overview,
+                    titleSize: 20,
+                  ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    stone.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // En grand texte, le résumé cède la place plutôt que de
-                  // déborder.
-                  Flexible(
-                    child: Text(
-                      stone.overview,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: () => _open(context)),
+              child: MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  label: '${stone.title}, ${stone.overview}',
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(onTap: () => _open(context)),
+                  ),
+                ),
               ),
             ),
             Positioned(
               top: 5,
               right: 5,
               child: FavoryButton(
+                stoneTitle: stone.title,
                 isFavory: model.isFavory(stone.id),
                 onPressed: () => model.toggleFavory(stone.id),
               ),

@@ -77,6 +77,7 @@ class StoneSearchBar extends StatelessWidget {
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
               hintText: 'Nom de la pierre...',
+              hintMaxLines: 2,
               border: InputBorder.none,
             ),
             onSubmitted: (_) => onSubmitted(),

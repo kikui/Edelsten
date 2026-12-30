@@ -5,6 +5,9 @@ import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/widgets/common/palette.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -19,6 +22,9 @@ void main() {
         : FirebaseCorrectionRepository(online),
   );
   runApp(const MyApp());
+  // Sur le web, Flutter attend sinon qu'on trouve un bouton caché, en anglais,
+  // avant de parler aux lecteurs d'écran.
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
 }
 
 class MyApp extends StatelessWidget {
@@ -28,11 +34,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Edelsten',
+      // Ce que Flutter dit lui-même (« onglet 1 sur 5 », « fermer ») aussi.
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF182132),
-          primary: const Color(0xFF182132),
-          secondary: const Color(0xFFB61D4F),
+          seedColor: Palette.night,
+          primary: Palette.night,
+          secondary: Palette.rose,
+          onSecondary: Palette.night,
         ),
       ),
       initialRoute: RoutesNames.home,

@@ -118,7 +118,7 @@ class _NoteFormViewState extends State<NoteFormView> {
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
-                  labelText: 'Ta note',
+                  label: FittingLabel('Ta note'),
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(),
                 ),
@@ -129,11 +129,14 @@ class _NoteFormViewState extends State<NoteFormView> {
               if (_failed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    'Enregistrement impossible, réessaye.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      'Enregistrement impossible, réessaye.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                 ),

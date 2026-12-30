@@ -48,6 +48,7 @@ class StonesListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StoneListPage<StonesModel>(
+      title: 'Pierres',
       emptyMessage: 'Aucune pierre dans le catalogue.',
       builder: (model) =>
           StonesListViewWidget(stones: model.visibleStones, model: model),

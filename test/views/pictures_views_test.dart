@@ -94,6 +94,9 @@ void main() {
     Size size = const Size(400, 3000),
   ]) async {
     await pump(tester, StoneView(uuidStone: stoneId), size);
+    // En grand texte, les onglets défilent.
+    await tester.ensureVisible(find.text('Photos'));
+    await tester.pumpAndSettle();
     await tap(tester, find.text('Photos'));
   }
 

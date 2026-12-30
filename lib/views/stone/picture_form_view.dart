@@ -118,9 +118,9 @@ class _PictureFormViewState extends State<PictureFormView> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
+            const Heading(
               'Ajouter une photo de Wikimedia Commons',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: Heading.light,
             ),
             const SizedBox(height: 12),
             TextField(
@@ -131,12 +131,13 @@ class _PictureFormViewState extends State<PictureFormView> {
               readOnly: _busy && found != null,
               onChanged: (_) => _changeLink(),
               decoration: InputDecoration(
-                labelText: 'Le lien de la photo',
+                label: FittingLabel('Le lien de la photo'),
                 hintText: 'https://commons.wikimedia.org/wiki/File:…',
+                hintMaxLines: 3,
+                errorMaxLines: 6,
                 errorText: typed && file == null
                     ? 'Pas le lien d’une photo JPEG ou PNG de Commons.'
                     : _problem,
-                errorMaxLines: 4,
                 helperText:
                     'Une photo où l’on voit bien cette pierre. Licences '
                     'acceptées : CC0, domaine public, CC BY et CC BY-SA.',
@@ -167,6 +168,7 @@ class _PictureFormViewState extends State<PictureFormView> {
                       author: found.author,
                       license: found.license,
                     ),
+                    stoneTitle: widget.stone.title,
                   ),
                 ),
               ),
@@ -176,10 +178,11 @@ class _PictureFormViewState extends State<PictureFormView> {
                 maxLength: Feeling.maxAuthorLength,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Pseudo',
+                  label: FittingLabel('Pseudo'),
+                  errorMaxLines: 6,
                   errorText: authorProblem?.message,
                   helperText: 'Montré avec la photo. Évite ton vrai nom.',
-                  helperMaxLines: 2,
+                  helperMaxLines: 4,
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -187,12 +190,17 @@ class _PictureFormViewState extends State<PictureFormView> {
               if (hint != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    style: _failed
-                        ? TextStyle(color: Theme.of(context).colorScheme.error)
-                        : null,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      style: _failed
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               FilledButton(

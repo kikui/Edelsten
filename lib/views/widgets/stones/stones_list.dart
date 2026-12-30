@@ -17,7 +17,7 @@ class StonesListViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemExtent: 200,
+      itemExtent: 110 + 90 * StoneListItem.scaleOf(context),
       itemCount: stones.length,
       itemBuilder: (context, index) =>
           StoneListItem(model: model, stone: stones[index]),

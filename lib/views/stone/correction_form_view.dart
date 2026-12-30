@@ -2,6 +2,8 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/source_url.dart';
 import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:edelsten/views/widgets/common/fitting_label.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Proposer une correction : la donnée, ce qu'il faudrait lire, la page qui le
@@ -111,10 +113,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'Quelle donnée corriger ?',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            const Heading('Quelle donnée corriger ?', style: Heading.light),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -122,7 +121,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
               children: [
                 for (final field in StoneField.facts)
                   ChoiceChip(
-                    label: Text(field.label),
+                    label: FittingLabel(field.label),
                     selected: _field == field,
                     onSelected: widget.model.hasMine(field)
                         ? null
@@ -148,10 +147,12 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Ce qu’il faudrait lire',
+                label: FittingLabel('Ce qu’il faudrait lire'),
                 alignLabelWithHint: true,
+                errorMaxLines: 6,
                 errorText: valueProblem?.message,
                 helperText: 'Avec tes mots, sans recopier la page.',
+                helperMaxLines: 4,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -162,8 +163,10 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
               autocorrect: false,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Source : l’adresse de la page',
+                label: FittingLabel('Source : l’adresse de la page'),
                 hintText: 'https://fr.wikipedia.org/wiki/…',
+                hintMaxLines: 3,
+                errorMaxLines: 6,
                 errorText: sourceRefused
                     ? 'Pas la page d’un site accepté.'
                     : null,
@@ -178,10 +181,11 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
               maxLength: Feeling.maxAuthorLength,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Pseudo',
+                label: FittingLabel('Pseudo'),
+                errorMaxLines: 6,
                 errorText: authorProblem?.message,
                 helperText: 'Montré avec ta correction. Évite ton vrai nom.',
-                helperMaxLines: 2,
+                helperMaxLines: 4,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -189,12 +193,15 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
             if (hint != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  hint,
-                  textAlign: TextAlign.center,
-                  style: _failed
-                      ? TextStyle(color: Theme.of(context).colorScheme.error)
-                      : null,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    style: _failed
+                        ? TextStyle(color: Theme.of(context).colorScheme.error)
+                        : null,
+                  ),
                 ),
               ),
             FilledButton(

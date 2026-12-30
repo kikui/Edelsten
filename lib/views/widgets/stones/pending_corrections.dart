@@ -52,10 +52,7 @@ class _PendingCorrectionsState extends State<PendingCorrections>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24),
-        const Text(
-          'À approuver',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
+        const Heading('À approuver'),
         const SizedBox(height: 6),
         Text(
           [

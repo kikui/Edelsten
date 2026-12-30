@@ -3,6 +3,7 @@ export 'credited_picture.dart';
 export 'favory_button.dart';
 export 'feeling_panel.dart';
 export 'pending_corrections.dart';
+export 'photo_caption.dart';
 export 'share_button.dart';
 export 'stone_corrections.dart';
 export 'stone_feelings.dart';

@@ -1,3 +1,4 @@
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TitleAndDescription extends StatelessWidget {
@@ -16,22 +17,25 @@ class TitleAndDescription extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (title.isNotEmpty)
-          Text.rich(
-            TextSpan(
-              text: title,
-              children: [if (mark.isNotEmpty) sourceMark(mark)],
+    // Lus d'un bloc : « Dureté, 7 ».
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title.isNotEmpty)
+            Text.rich(
+              TextSpan(
+                text: title,
+                children: [if (mark.isNotEmpty) sourceMark(mark)],
+              ),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.secondary,
+                fontSize: 15,
+              ),
             ),
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.secondary,
-              fontSize: 15,
-            ),
-          ),
-        Text(content, style: const TextStyle(color: Colors.white)),
-      ],
+          Text(content, style: const TextStyle(color: Colors.white)),
+        ],
+      ),
     );
   }
 }
@@ -39,5 +43,5 @@ class TitleAndDescription extends StatelessWidget {
 /// Le renvoi « [1] » vers l'onglet Sources, discret.
 TextSpan sourceMark(String mark) => TextSpan(
   text: ' $mark',
-  style: const TextStyle(color: Colors.white60, fontSize: 11),
+  style: const TextStyle(color: Palette.soft, fontSize: 11),
 );

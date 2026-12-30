@@ -101,10 +101,10 @@ class MyFeelingsView extends StatelessWidget {
           child: Column(
             children: [
               const PageHeader(),
-              const Text(
+              const Heading(
                 'Mes ressentis',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 20),
+                style: Heading.page,
               ),
               Expanded(child: _content(context, model)),
             ],
@@ -116,7 +116,7 @@ class MyFeelingsView extends StatelessWidget {
 
   Widget _content(BuildContext context, MyFeelingsModel model) {
     if (model.state == ViewState.busy) {
-      return const Center(child: CircularProgressIndicator());
+      return const Loading();
     }
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -153,7 +153,7 @@ class MyFeelingsView extends StatelessWidget {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white70,
+              disabledForegroundColor: Palette.soft,
               side: const BorderSide(color: Colors.white54),
               padding: const EdgeInsets.all(14),
             ),
@@ -174,7 +174,7 @@ class MyFeelingsView extends StatelessWidget {
                       'données de l’appli, efface-les ici : sinon ils resteront '
                       'en ligne.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: Palette.soft, fontSize: 12),
           ),
           const SizedBox(height: 8),
           CommunityNotice(isSample: model.isSample),

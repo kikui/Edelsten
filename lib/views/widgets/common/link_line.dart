@@ -29,13 +29,17 @@ class LinkLine extends StatelessWidget {
       child: InkWell(
         onTap: () => _open(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              decoration: TextDecoration.underline,
-              decorationColor: Colors.white54,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: ConstrainedBox(
+            // Assez large pour un doigt : « CC0 ».
+            constraints: const BoxConstraints(minWidth: 44),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                decoration: TextDecoration.underline,
+                decorationColor: Colors.white54,
+              ),
             ),
           ),
         ),

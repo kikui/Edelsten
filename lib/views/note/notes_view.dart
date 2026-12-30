@@ -42,7 +42,7 @@ class NotesView extends StatelessWidget {
             ? null
             : FloatingActionButton.extended(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
-                foregroundColor: Colors.white,
+                foregroundColor: Theme.of(context).colorScheme.onSecondary,
                 icon: const Icon(Icons.edit),
                 label: const Text('Nouvelle note'),
                 onPressed: () => _write(context, model),
@@ -56,10 +56,10 @@ class NotesView extends StatelessWidget {
                 const SafeArea(bottom: false, child: SizedBox(height: 16)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
+                child: Heading(
                   stone == null ? 'Mes notes' : 'Mes notes : ${stone.title}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 20),
+                  style: Heading.page,
                 ),
               ),
               Expanded(child: _content(context, model)),
@@ -72,7 +72,7 @@ class NotesView extends StatelessWidget {
 
   Widget _content(BuildContext context, NotesModel model) {
     if (model.state == ViewState.busy) {
-      return const Center(child: CircularProgressIndicator());
+      return const Loading();
     }
     return ListView(
       // En bas, la place du bouton « Nouvelle note ».
@@ -95,7 +95,7 @@ class NotesView extends StatelessWidget {
             'Tes notes restent sur cet appareil : personne d’autre ne les voit, '
             'et effacer les données de l’appli les efface aussi.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+            style: TextStyle(color: Palette.soft, fontSize: 12),
           ),
           if (stone == null)
             TextButton.icon(

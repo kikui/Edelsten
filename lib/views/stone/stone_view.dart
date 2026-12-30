@@ -47,7 +47,7 @@ class StoneView extends StatelessWidget {
         final stone = model.stone;
         return Scaffold(
           body: model.state == ViewState.busy
-              ? const Center(child: CircularProgressIndicator())
+              ? const GradientBackground(child: Loading())
               : stone == null
               ? const _StoneNotFound()
               : BaseView<FeelingsModel>(
@@ -80,7 +80,9 @@ class _StoneNotFound extends StatelessWidget {
         children: [
           PageHeader(),
           Expanded(
-            child: Center(child: MessageText('Cette pierre est introuvable.')),
+            child: Center(
+              child: MessageText('Cette pierre est introuvable.', header: true),
+            ),
           ),
         ],
       ),
@@ -127,20 +129,28 @@ class _StoneSheet extends StatelessWidget {
           ],
         ),
         body: _background(context),
+        caption: _caption(),
       ),
     );
   }
 
   Widget _tabBar(BuildContext context) {
     final accent = Theme.of(context).colorScheme.secondary;
+    // Cinq onglets, tous visibles même sur un petit téléphone ; en grand texte,
+    // ils défilent plutôt que d'être coupés. 4,6 : la largeur de « Ressentis »
+    // pour un texte de taille 1.
+    const size = 13.0;
+    final needed = MediaQuery.textScalerOf(context).scale(size) * 4.6 + 4;
+    final scrolling = needed * 5 > MediaQuery.sizeOf(context).width;
     return TabBar(
       unselectedLabelColor: Colors.white,
       labelColor: accent,
       indicatorColor: accent,
       dividerColor: Colors.transparent,
-      // Cinq onglets, tous visibles même sur un petit téléphone.
-      labelStyle: const TextStyle(fontSize: 13),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+      isScrollable: scrolling,
+      tabAlignment: scrolling ? TabAlignment.start : null,
+      labelStyle: const TextStyle(fontSize: size),
+      labelPadding: EdgeInsets.symmetric(horizontal: scrolling ? 14 : 2),
       tabs: const [
         Tab(text: 'Ressentis'),
         Tab(text: 'Résumé'),
@@ -151,59 +161,55 @@ class _StoneSheet extends StatelessWidget {
     );
   }
 
-  Widget _background(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(color: primary),
-        StoneImage(stone.defaultPicture),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [primary.withValues(alpha: 0), primary],
-            ),
-          ),
-        ),
-        Column(
+  Widget _background(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: Theme.of(context).colorScheme.primary),
+      StoneImage(stone.defaultPicture),
+    ],
+  );
+
+  Widget _caption() => Column(
+    children: [
+      PageHeader(
+        action: Row(
+          spacing: 4,
           children: [
-            PageHeader(
-              action: Row(
-                children: [
-                  StoneNotesButton(stone: stone),
-                  ShareButton(stoneId: stone.id),
-                  FavoryButton(
-                    isFavory: model.isFavory,
-                    onPressed: model.toggleFavory,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              stone.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 30,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                stone.overview,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 20),
-              ),
+            StoneNotesButton(stone: stone),
+            ShareButton(stoneId: stone.id),
+            FavoryButton(
+              stoneTitle: stone.title,
+              isFavory: model.isFavory,
+              onPressed: model.toggleFavory,
             ),
           ],
         ),
-      ],
-    );
-  }
+      ),
+      Expanded(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              header: true,
+              child: PhotoCaption(
+                title: stone.title,
+                overview: stone.overview,
+                titleSize: 30,
+                overviewSize: 20,
+                overviewLines: 3,
+                centered: true,
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  32,
+                  20,
+                  SlidingPanel.radius + 10,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

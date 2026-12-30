@@ -86,7 +86,7 @@ class MyFeelingActions extends StatelessWidget {
           0 => 'Pas encore de « pareil pour moi »',
           1 => 'Pareil pour 1 personne',
           final votes => 'Pareil pour $votes personnes',
-        }, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        }, style: CommunityPanel.small),
       ),
       IconButton(
         tooltip: 'Supprimer mon ressenti',

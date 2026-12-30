@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/stone_trends.dart';
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// « Calme, 12 personnes sur 20 », avec la part en barre.
@@ -31,7 +32,7 @@ class TrendBar extends StatelessWidget {
               Text(
                 '${trend.people} ${trend.people > 1 ? 'personnes' : 'personne'} '
                 'sur $total',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: const TextStyle(color: Palette.soft, fontSize: 13),
               ),
             ],
           ),

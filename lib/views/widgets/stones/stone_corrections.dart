@@ -75,7 +75,7 @@ class CorrectionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        Heading(
           pictures ? 'Photos proposées' : 'Corrections proposées',
           style: TextStyle(
             color: Theme.of(context).colorScheme.secondary,
@@ -84,7 +84,7 @@ class CorrectionsSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (model.loading)
-          const Center(child: CircularProgressIndicator())
+          const Loading()
         else if (model.failed)
           RetryMessage(
             pictures
@@ -211,7 +211,9 @@ class CorrectionCard extends StatelessWidget {
             toggled: correction.approved,
             child: TextButton.icon(
               style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
+                foregroundColor: correction.approved
+                    ? Theme.of(context).colorScheme.onSecondary
+                    : Colors.white,
                 backgroundColor: correction.approved
                     ? Theme.of(context).colorScheme.secondary
                     : Colors.white10,
@@ -228,7 +230,7 @@ class CorrectionCard extends StatelessWidget {
       ),
       IconButton(
         tooltip: _reportLabel,
-        color: Colors.white70,
+        color: Palette.soft,
         icon: const Icon(Icons.flag_outlined),
         onPressed: () => _report(context),
       ),

@@ -1,6 +1,7 @@
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/locator.dart';
 import 'package:flutter/services.dart';
+import 'package:edelsten/views/widgets/common/page_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Envoie l'adresse web d'une fiche : par le partage du téléphone, sinon en la
@@ -40,6 +41,7 @@ class ShareButton extends StatelessWidget {
     if (address == null) return const SizedBox.shrink();
     return IconButton(
       tooltip: 'Partager',
+      style: PageHeader.button,
       icon: const Icon(Icons.share, color: Colors.white, size: 30),
       onPressed: () => _share(context, address),
     );

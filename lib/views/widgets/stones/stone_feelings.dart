@@ -39,7 +39,7 @@ class FeelingsStoneWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (model.state == ViewState.busy) {
-      return const Center(child: CircularProgressIndicator());
+      return const Loading();
     }
     if (model.failed) {
       return SingleChildScrollView(
@@ -55,10 +55,7 @@ class FeelingsStoneWidget extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         if (trends != null && shared.isNotEmpty) ...[
-          const Text(
-            'Les plus partagés',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
+          const Heading('Les plus partagés'),
           const SizedBox(height: 8),
           for (final trend in shared)
             Padding(
@@ -73,6 +70,7 @@ class FeelingsStoneWidget extends StatelessWidget {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
+                foregroundColor: Theme.of(context).colorScheme.onSecondary,
                 padding: const EdgeInsets.all(14),
               ),
               icon: const Icon(Icons.edit),
@@ -93,10 +91,7 @@ class FeelingsStoneWidget extends StatelessWidget {
         // En dernier : un vote peut les changer, sans rien déplacer au-dessus.
         if (model.close.isNotEmpty) ...[
           const SizedBox(height: 12),
-          const Text(
-            'Pierres au ressenti proche',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
+          const Heading('Pierres au ressenti proche'),
           const SizedBox(height: 8),
           for (final close in model.close)
             CloseStoneCard(
@@ -183,7 +178,7 @@ class FeelingCard extends StatelessWidget {
       ),
       IconButton(
         tooltip: 'Signaler ce ressenti',
-        color: Colors.white70,
+        color: Palette.soft,
         icon: const Icon(Icons.flag_outlined),
         onPressed: () => _report(context),
       ),
@@ -196,7 +191,9 @@ class FeelingCard extends StatelessWidget {
       toggled: voted,
       child: TextButton.icon(
         style: TextButton.styleFrom(
-          foregroundColor: Colors.white,
+          foregroundColor: voted
+              ? Theme.of(context).colorScheme.onSecondary
+              : Colors.white,
           backgroundColor: voted
               ? Theme.of(context).colorScheme.secondary
               : Colors.white10,

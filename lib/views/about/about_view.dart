@@ -22,10 +22,10 @@ class AboutView extends StatelessWidget {
         child: Column(
           children: [
             const PageHeader(),
-            const Text(
+            const Heading(
               'À propos',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontSize: 20),
+              style: Heading.page,
             ),
             Expanded(
               child: Center(

@@ -36,17 +36,17 @@ class HomeView extends StatelessWidget {
                           // Petit : les tendances doivent se voir sans défiler.
                           const SizedBox(height: 72, child: LogoWidget()),
                           const SizedBox(height: 16),
-                          const Text(
+                          const Heading(
                             'Ce que les pierres nous font ressentir',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white, fontSize: 20),
+                            style: Heading.page,
                           ),
                           const SizedBox(height: 8),
                           const Text(
                             'Choisis une pierre, dis ton ressenti, et vote '
                             '« pareil pour moi » sur ceux des autres.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white70),
+                            style: TextStyle(color: Palette.soft),
                           ),
                           const SizedBox(height: 16),
                           OutlinedButton.icon(
@@ -93,7 +93,8 @@ class HomeView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                       child: ButtonWidget(
-                        color: const Color(0xFF071938),
+                        color: Theme.of(context).colorScheme.secondary,
+                        textColor: Theme.of(context).colorScheme.onSecondary,
                         text: 'Ouvrir le grimoire',
                         onPressed: () => _open(context, RoutesNames.stones),
                       ),
@@ -125,7 +126,7 @@ class HomeView extends StatelessWidget {
 
   List<Widget> _trends(BuildContext context, HomeModel model) {
     if (model.state == ViewState.busy) {
-      return const [Center(child: CircularProgressIndicator())];
+      return const [Loading()];
     }
     if (model.failed) {
       return [RetryMessage('Tendances indisponibles.', onRetry: model.load)];
@@ -136,10 +137,7 @@ class HomeView extends StatelessWidget {
       ];
     }
     return [
-      const Text(
-        'Les ressentis les plus partagés',
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-      ),
+      const Heading('Les ressentis les plus partagés'),
       const SizedBox(height: 10),
       for (final trend in model.trends)
         StoneTrendCard(

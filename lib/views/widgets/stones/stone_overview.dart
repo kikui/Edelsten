@@ -68,7 +68,7 @@ class _OverviewStoneWidgetState extends State<OverviewStoneWidget> {
 
   Widget _line(IconData icon, StoneField field) => Row(
     children: [
-      Icon(icon, color: Colors.white),
+      Icon(icon, color: Colors.white, semanticLabel: field.label),
       const SizedBox(width: 10),
       Expanded(
         child: Column(

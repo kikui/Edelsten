@@ -37,14 +37,15 @@ class _PicturesStoneWidgetState extends State<PicturesStoneWidget> {
       children: [
         if (pictures.isEmpty && adopted.isEmpty)
           const Center(child: MessageText('Aucune photo.')),
-        for (final picture in pictures) CreditedPicture(picture),
+        for (final picture in pictures)
+          CreditedPicture(picture, stoneTitle: widget.stone.title),
         for (final correction in adopted) ...[
           const SizedBox(height: 12),
           Text(
             'Selon la communauté (${correction.approvals} approbations)',
             style: CommunityPanel.small,
           ),
-          CreditedPicture(correction.picture!),
+          CreditedPicture(correction.picture!, stoneTitle: widget.stone.title),
         ],
         const SizedBox(height: 20),
         CorrectionsSection(

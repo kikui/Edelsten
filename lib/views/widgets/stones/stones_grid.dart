@@ -17,8 +17,8 @@ class StonesGridViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 300,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 300 * StoneListItem.scaleOf(context),
         crossAxisSpacing: 20,
       ),
       itemCount: stones.length,

@@ -2,6 +2,7 @@ import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/viewmodels/notes_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/widgets/common/page_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sur une fiche : mes notes liées à cette pierre, avec leur nombre.
@@ -17,10 +18,11 @@ class StoneNotesButton extends StatelessWidget {
       onReturn: (model) => model.refresh(),
       builder: (context, model, child) => IconButton(
         tooltip: 'Mes notes sur cette pierre',
+        style: PageHeader.button,
         icon: Badge(
           isLabelVisible: model.notes.isNotEmpty,
           backgroundColor: Theme.of(context).colorScheme.secondary,
-          textColor: Colors.white,
+          textColor: Theme.of(context).colorScheme.onSecondary,
           label: Text('${model.notes.length}'),
           child: const Icon(Icons.book, color: Colors.white, size: 30),
         ),

@@ -8,6 +8,7 @@ class StonesFavoritesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StoneListPage<FavoritesModel>(
+      title: 'Favoris',
       emptyMessage: 'Aucune pierre en favori.',
       builder: (model) =>
           StonesGridViewWidget(stones: model.visibleStones, model: model),

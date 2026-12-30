@@ -1,6 +1,7 @@
 import 'package:edelsten/core/close_stones.dart';
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/stone_ranking.dart';
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:edelsten/views/widgets/common/trend_bar.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,7 @@ class CloseStoneCard extends StatelessWidget {
     child: Text(
       'En commun : '
       '${close.words.take(_shownWords).map((word) => word.label).join(', ')}',
-      style: const TextStyle(color: Colors.white70, fontSize: 13),
+      style: const TextStyle(color: Palette.soft, fontSize: 13),
     ),
   );
 }

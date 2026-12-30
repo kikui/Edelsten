@@ -1,6 +1,8 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
+import 'package:edelsten/views/widgets/common/fitting_label.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Écrire son ressenti : des mots de la liste commune, un texte libre, un
@@ -65,7 +67,6 @@ class _FeelingFormViewState extends State<FeelingFormView> {
 
   @override
   Widget build(BuildContext context) {
-    const title = TextStyle(fontWeight: FontWeight.bold);
     final textProblem = TextProblem.of(_text.text);
     final authorProblem = TextProblem.of(_author.text);
     final refused = textProblem != null || authorProblem != null;
@@ -86,7 +87,10 @@ class _FeelingFormViewState extends State<FeelingFormView> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('Que ressens-tu avec cette pierre ?', style: title),
+            const Heading(
+              'Que ressens-tu avec cette pierre ?',
+              style: Heading.light,
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -111,8 +115,9 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Avec tes mots (facultatif)',
+                label: FittingLabel('Avec tes mots (facultatif)'),
                 alignLabelWithHint: true,
+                errorMaxLines: 6,
                 errorText: textProblem?.message,
                 border: const OutlineInputBorder(),
               ),
@@ -123,10 +128,11 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               maxLength: Feeling.maxAuthorLength,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Pseudo',
+                label: FittingLabel('Pseudo'),
+                errorMaxLines: 6,
                 errorText: authorProblem?.message,
                 helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
-                helperMaxLines: 2,
+                helperMaxLines: 4,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -134,12 +140,15 @@ class _FeelingFormViewState extends State<FeelingFormView> {
             if (hint != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  hint,
-                  textAlign: TextAlign.center,
-                  style: _failed
-                      ? TextStyle(color: Theme.of(context).colorScheme.error)
-                      : null,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    style: _failed
+                        ? TextStyle(color: Theme.of(context).colorScheme.error)
+                        : null,
+                  ),
                 ),
               ),
             FilledButton(

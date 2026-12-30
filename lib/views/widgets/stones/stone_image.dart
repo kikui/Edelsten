@@ -7,11 +7,15 @@ class StoneImage extends StatelessWidget {
   const StoneImage(
     this.source, {
     super.key,
+    this.label,
     this.fit = BoxFit.cover,
     this.missing = const SizedBox.shrink(),
   });
 
   final String source;
+
+  /// Pour un lecteur d'écran ; null si le nom de la pierre est écrit à côté.
+  final String? label;
   final BoxFit fit;
   final Widget missing;
 
@@ -23,6 +27,8 @@ class StoneImage extends StatelessWidget {
           ? AssetImage(source)
           : NetworkImage(source) as ImageProvider,
       fit: fit,
+      semanticLabel: label,
+      excludeFromSemantics: label == null,
       errorBuilder: (_, _, _) => missing,
     );
   }

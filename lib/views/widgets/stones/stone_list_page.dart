@@ -11,10 +11,14 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
   const StoneListPage({
     super.key,
     required this.builder,
+    required this.title,
     required this.emptyMessage,
   });
 
   final Widget Function(T model) builder;
+
+  /// Pour un lecteur d'écran seulement : l'onglet choisi le montre déjà.
+  final String title;
   final String emptyMessage;
 
   @override
@@ -26,6 +30,12 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
         body: GradientBackground(
           child: Column(
             children: [
+              Semantics(
+                container: true,
+                header: true,
+                label: title,
+                child: const SizedBox(width: double.infinity, height: 1),
+              ),
               StoneSearchBar(model: model),
               ActiveFilters(model: model),
               Expanded(child: _content(model)),
@@ -38,7 +48,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
 
   Widget _content(T model) {
     if (model.state == ViewState.busy) {
-      return const Center(child: CircularProgressIndicator());
+      return const Loading();
     }
     final message =
         model.errorMessage ??

@@ -72,7 +72,7 @@ class NoteCard extends StatelessWidget {
                           Text(
                             frenchDate(note.updated),
                             style: const TextStyle(
-                              color: Colors.white70,
+                              color: Palette.soft,
                               fontSize: 12,
                             ),
                           ),

@@ -10,6 +10,7 @@ class SlidingPanel extends StatefulWidget {
     required this.header,
     required this.panel,
     required this.body,
+    this.caption = const SizedBox.shrink(),
   });
 
   final double minHeight;
@@ -17,6 +18,12 @@ class SlidingPanel extends StatefulWidget {
   final Widget header;
   final Widget panel;
   final Widget body;
+
+  /// Sur [body], dans ce que le panneau en laisse voir. Va [radius] sous lui,
+  /// jusque dans ses coins arrondis.
+  final Widget caption;
+
+  static const double radius = 30;
 
   @override
   State<SlidingPanel> createState() => _SlidingPanelState();
@@ -29,6 +36,9 @@ class _SlidingPanelState extends State<SlidingPanel>
     vsync: this,
     duration: const Duration(milliseconds: 200),
   );
+
+  double get _height =>
+      widget.minHeight + (widget.maxHeight - widget.minHeight) * _opening.value;
 
   void _drag(DragUpdateDetails details) {
     final range = widget.maxHeight - widget.minHeight;
@@ -54,16 +64,20 @@ class _SlidingPanelState extends State<SlidingPanel>
     return Stack(
       children: [
         Positioned.fill(child: widget.body),
+        AnimatedBuilder(
+          animation: _opening,
+          builder: (context, child) => Positioned.fill(
+            bottom: _height - SlidingPanel.radius,
+            child: child!,
+          ),
+          child: widget.caption,
+        ),
         Align(
           alignment: Alignment.bottomCenter,
           child: AnimatedBuilder(
             animation: _opening,
-            builder: (context, child) => SizedBox(
-              height:
-                  widget.minHeight +
-                  (widget.maxHeight - widget.minHeight) * _opening.value,
-              child: child,
-            ),
+            builder: (context, child) =>
+                SizedBox(height: _height, child: child),
             child: _panel(),
           ),
         ),
@@ -75,7 +89,9 @@ class _SlidingPanelState extends State<SlidingPanel>
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(SlidingPanel.radius),
+        ),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -98,7 +114,7 @@ class _SlidingPanelState extends State<SlidingPanel>
                     child: InkWell(
                       onTap: _toggle,
                       child: const SizedBox(
-                        height: 24,
+                        height: 44,
                         width: double.infinity,
                         child: Center(
                           child: SizedBox(

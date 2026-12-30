@@ -70,7 +70,7 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
 
   List<Widget> _content(BuildContext context, FeelingSearchModel model) {
     if (model.state == ViewState.busy) {
-      return const [Center(child: CircularProgressIndicator())];
+      return const [Loading()];
     }
     if (model.failed) {
       return [RetryMessage('Ressentis indisponibles.', onRetry: model.load)];
@@ -83,10 +83,10 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          const Heading(
             'Que veux-tu ressentir ?',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 20),
+            style: Heading.page,
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -103,7 +103,7 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
               'Choisis un mot : les pierres où le plus de personnes le '
               'ressentent viennent d’abord.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: Palette.soft),
             )
           else if (results.isEmpty)
             MessageText(
@@ -111,13 +111,9 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
               key: _answer,
             )
           else ...[
-            Text(
+            Heading(
               '${results.length} ${results.length > 1 ? 'pierres' : 'pierre'} '
               'pour « ${word.label} »',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
             ),
             const SizedBox(height: 10),
             KeyedSubtree(key: _answer, child: _card(context, results.first)),

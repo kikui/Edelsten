@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/quote.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/link_line.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,10 +39,7 @@ class _QuoteOfDayState extends State<QuoteOfDay> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'La phrase du jour',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
+        const Heading('La phrase du jour'),
         const SizedBox(height: 6),
         Text(
           '« ${quote.text} »',

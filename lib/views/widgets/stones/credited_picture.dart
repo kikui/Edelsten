@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Une photo entière et son crédit.
 class CreditedPicture extends StatelessWidget {
-  const CreditedPicture(this.picture, {super.key});
+  const CreditedPicture(this.picture, {super.key, required this.stoneTitle});
 
   final StonePicture picture;
+  final String stoneTitle;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -17,6 +18,7 @@ class CreditedPicture extends StatelessWidget {
         aspectRatio: 4 / 3,
         child: StoneImage(
           picture.file,
+          label: 'Photo : $stoneTitle',
           fit: BoxFit.contain,
           missing: const Center(child: MessageText('Photo injoignable.')),
         ),

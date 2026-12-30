@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/name_search.dart';
+import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Choisir une pierre par son nom ; se ferme en rendant la pierre touchée.
@@ -35,7 +36,7 @@ class _StonePickerViewState extends State<StonePickerView> {
               child: TextField(
                 onChanged: (query) => setState(() => _query = query),
                 decoration: const InputDecoration(
-                  labelText: 'Nom de la pierre',
+                  label: FittingLabel('Nom de la pierre'),
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                 ),

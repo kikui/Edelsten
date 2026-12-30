@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Le nom d'une pierre, au-dessus de ce qui la concerne ; ouvre sa fiche.
@@ -13,7 +14,10 @@ class StoneLink extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
     child: TextButton.icon(
-      style: TextButton.styleFrom(foregroundColor: Colors.white),
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.white,
+        disabledForegroundColor: Palette.soft,
+      ),
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.chevron_right),
       label: Text(

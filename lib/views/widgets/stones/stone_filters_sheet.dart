@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ouvre le choix des filtres. La liste derrière suit chaque appui.
@@ -60,22 +61,23 @@ class StoneFiltersSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          // L'un sous l'autre si le texte est grand.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
             children: [
               TextButton(
                 onPressed: filters.count == 0 ? null : model.clearFilters,
                 child: const Text('Tout effacer'),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(switch (count) {
-                    0 => 'Aucune pierre',
-                    1 => 'Voir 1 pierre',
-                    _ => 'Voir $count pierres',
-                  }),
-                ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(switch (count) {
+                  0 => 'Aucune pierre',
+                  1 => 'Voir 1 pierre',
+                  _ => 'Voir $count pierres',
+                }),
               ),
             ],
           ),
@@ -96,7 +98,7 @@ class StoneFiltersSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Heading(title, style: Heading.light),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

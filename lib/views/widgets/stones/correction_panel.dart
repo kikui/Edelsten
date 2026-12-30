@@ -52,7 +52,7 @@ class CorrectionPanel extends StatelessWidget {
             style: white.copyWith(fontWeight: FontWeight.bold),
           ),
           if (correction.isPicture)
-            ProposedPicture(correction)
+            ProposedPicture(correction, stoneTitle: stone.title)
           else ...[
             Text(correction.value, style: white),
             const SizedBox(height: 6),
@@ -74,9 +74,10 @@ class CorrectionPanel extends StatelessWidget {
 /// Une photo proposée. Celle d'un autre ne se charge qu'en appuyant : personne
 /// ne l'a peut-être encore regardée.
 class ProposedPicture extends StatefulWidget {
-  const ProposedPicture(this.correction, {super.key});
+  const ProposedPicture(this.correction, {super.key, required this.stoneTitle});
 
   final Correction correction;
+  final String stoneTitle;
 
   @override
   State<ProposedPicture> createState() => _ProposedPictureState();
@@ -88,7 +89,7 @@ class _ProposedPictureState extends State<ProposedPicture> {
   @override
   Widget build(BuildContext context) {
     final picture = widget.correction.picture!;
-    if (_shown) return CreditedPicture(picture);
+    if (_shown) return CreditedPicture(picture, stoneTitle: widget.stoneTitle);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
