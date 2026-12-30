@@ -1,6 +1,7 @@
 #!/bin/sh
-# Met Edelsten en ligne chez Firebase : teste, compile, vérifie le site sur l'émulateur, puis publie les règles, les index et le
-# site, et revérifie le site en ligne. Une erreur avant la publication arrête tout : rien n'est alors publié.
+# Met Edelsten en ligne chez Firebase : teste, compile, vérifie le site sur l'émulateur, l'ouvre réseau coupé dans Chromium, puis
+# publie les règles, les index et le site, et revérifie le site en ligne. Une erreur avant la publication arrête tout : rien n'est
+# alors publié.
 #   sh tool/publier.sh           publie dans le projet de firebase/config.json
 #   sh tool/publier.sh --essai   fait tout sauf publier, avec le projet inventé de firebase/config.essai.json
 set -eu
@@ -37,6 +38,8 @@ command -v java >/dev/null || arret "Java manque : sh firebase/installer-java.sh
 
 etape "Outils Firebase"
 (cd firebase && npm ci)
+# Chromium, pour l'essai réseau coupé : installé dès maintenant, pour ne pas découvrir à la fin qu'il manque
+(cd firebase && npm run navigateur)
 if [ $# -eq 0 ]; then
   etape "Accès au projet $projet"
   (cd firebase && npx firebase hosting:sites:list --project "$projet" --non-interactive) ||
@@ -60,6 +63,10 @@ rm -rf firebase/public/canvaskit
 
 etape "Vérification du site sur l'émulateur"
 (cd firebase && PROJET="$projet" npm run verifier-site)
+
+etape "Ouverture réseau coupé, dans Chromium"
+(cd firebase && npm run essai-hors-ligne) ||
+  arret "L'essai réseau coupé a échoué (détail plus haut) : rien n'est publié. Voir « Sans réseau » dans CLAUDE.md."
 
 if [ $# -gt 0 ]; then
   etape "Essai réussi, rien n'est publié"

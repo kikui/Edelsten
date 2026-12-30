@@ -44,6 +44,7 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
   assert.equal(status, 0);
   assert.deepEqual(calls, [
     'npm ci',
+    'npm run navigateur',
     'npx firebase hosting:sites:list --project pierres-exemple --non-interactive',
     'flutter pub get',
     'flutter analyze',
@@ -51,13 +52,16 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
     'npm test',
     'flutter build web --web-content-hash --output=firebase/public --dart-define-from-file=firebase/config.json',
     'npm run verifier-site',
+    'npm run essai-hors-ligne',
     'npx firebase deploy --only firestore --project pierres-exemple --non-interactive',
     'npx firebase deploy --only hosting --project pierres-exemple --non-interactive',
     'node --test verifier-site.js',
   ]);
 });
 
-for (const failing of ['npm ci', 'sites:list', 'analyze', 'flutter test', 'npm test', 'flutter build', 'verifier-site']) {
+for (const failing of [
+  'npm ci', 'navigateur', 'sites:list', 'analyze', 'flutter test', 'npm test', 'flutter build', 'verifier-site', 'essai-hors-ligne',
+]) {
   test(`ne publie rien si « ${failing} » échoue`, (t) => {
     const { status, calls, deployed } = publish(t, { config: real, failing });
     assert.notEqual(status, 0);
@@ -85,7 +89,7 @@ test('--essai fait tout sauf publier, sans demander de projet', (t) => {
   assert.deepEqual(deployed, []);
   assert.ok(!calls.some((call) => call.startsWith('npx')));
   assert.ok(calls.some((call) => call.endsWith('firebase/config.essai.json')));
-  assert.equal(calls.at(-1), 'npm run verifier-site');
+  assert.equal(calls.at(-1), 'npm run essai-hors-ligne');
 });
 
 test('refuse une configuration absente, illisible, incomplète ou inventée, avant de rien lancer', (t) => {

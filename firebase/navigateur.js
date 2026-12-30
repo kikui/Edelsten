@@ -1,4 +1,4 @@
-// Outils de l'essai dans un navigateur (essai.navigateur.js) : des personnes, chacune avec son navigateur, sur le site compilé
+// Outils de l'essai dans un navigateur (essai.*.js) : des personnes, chacune avec son navigateur, sur le site compilé
 // et les émulateurs, et le compte des lectures que Firestore facturerait à chacune.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 
 const { hosting, firestore } = JSON.parse(readFileSync('firebase.json', 'utf8')).emulators;
-const site = `http://127.0.0.1:${hosting.port}`;
+export const site = `http://127.0.0.1:${hosting.port}`;
 const relayPort = 8087;
 
 /** Lectures par personne : ce que les réponses de Firestore contiennent, sans les règles, qui en coûtent d'autres. */
@@ -87,7 +87,7 @@ async function relay() {
  * Une personne : son navigateur, vide au départ, et des gestes nommés comme à l'écran. L'appli est dessinée : elle se manie par
  * ce qu'elle dit aux lecteurs d'écran, toujours présent sur le web (main.dart).
  */
-class Person {
+export class Person {
   constructor(name, page) {
     this.name = name;
     this.page = page;
@@ -115,6 +115,11 @@ class Person {
   /** Ce qui est à l'écran, tel qu'un lecteur d'écran le reçoit. */
   screen() {
     return this.page.locator('flt-semantics-host').ariaSnapshot({ timeout: 1000 }).catch(() => '(rien)');
+  }
+
+  /** De quoi comprendre un échec. */
+  async report() {
+    return `${this.name} voit :\n${await this.screen()}\net son navigateur a dit :\n${this.log.slice(-15).join('\n')}`;
   }
 
   /** Jusqu'en bas. */
@@ -217,7 +222,7 @@ export function scenario(...names) {
     } catch (error) {
       failed = true;
       for (const person of everyone) {
-        context.diagnostic(`${person.name} voit :\n${await person.screen()}\net son navigateur a dit :\n${person.log.slice(-15).join('\n')}`);
+        context.diagnostic(await person.report());
       }
       throw error;
     }

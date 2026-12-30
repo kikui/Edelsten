@@ -11,7 +11,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Sans `--web-content-hash`, l'appli ne s'ouvre pas sans réseau. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
-  vérifie ce site sur l'émulateur, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
+  vérifie ce site sur l'émulateur, l'ouvre réseau coupé dans Chromium, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
   publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
@@ -70,8 +70,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Première visite : l'appli, ses textes, les photos vues. Deuxième : toutes les vignettes, sauf en économie de données (à la
     première, chaque visiteur coûterait trois fois plus à l'hébergeur). Une grande photo jamais vue : la fiche montre la vignette.
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
-    Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau, sans qu'aucun test le voie : à réessayer dans
-    un navigateur, réseau coupé, après une montée de version.
+    Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
+  - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 30 s, sur `firebase/public` compilé avec n'importe quelle
+    configuration) : une visite dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes. `tool/publier.sh` le lance
+    et ne publie rien s'il échoue. À lancer aussi après une montée de version de Flutter ou de Firebase, ou un changement de
+    `web/`. Tout passe par un relais qui n'autorise que le site et Google : charger quelque chose d'un autre site pour
+    ouvrir l'appli = l'ajouter à `outside`, et au service worker.
   - `web/flutter_bootstrap.js` : le nôtre, pour que celui de Flutter n'enregistre pas son service worker à la place.
   - Rien de la communauté en ligne n'est gardé : elle passerait pour à jour. Tests : `firebase/hors-ligne.test.js`
     (`node --test hors-ligne.test.js`, sans émulateur).
