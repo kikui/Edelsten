@@ -220,6 +220,8 @@ final Map<String, _Open> _screens = {
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Énergie'));
   },
   'mes ressentis': (tester) => _go(tester, RoutesNames.myFeelings),
+  'sauver ses notes': (tester) => _go(tester, RoutesNames.backup),
+  'sauver ses notes en panne': (tester) => _go(tester, RoutesNames.backup),
   'à propos': (tester) => _go(tester, RoutesNames.about),
 };
 

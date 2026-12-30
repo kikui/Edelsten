@@ -5,7 +5,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Lancer, tester
 
-- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (environ deux
+- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (quelques
   minutes ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
@@ -15,7 +15,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
-  1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code ; puis 0,13 Mo pour ouvrir la
+  1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code (0,86 le 30/12/2026) ; puis 0,13 Mo pour ouvrir la
   liste, et environ 30 ko par pierre défilée. L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
   8 000 premières visites par mois ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
 - `dart format lib test` avant de commiter.

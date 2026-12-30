@@ -20,10 +20,10 @@ class BackupView extends StatelessWidget {
             const PageHeader(),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
+              child: Heading(
                 'Sauver mes notes et favoris',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 20),
+                style: Heading.page,
               ),
             ),
             Expanded(
@@ -42,7 +42,7 @@ class BackupView extends StatelessWidget {
 
   Widget _content(BackupModel model) {
     if (model.state == ViewState.busy) {
-      return const Center(child: CircularProgressIndicator());
+      return const Loading();
     }
     final message = model.message;
     return ListView(
@@ -98,7 +98,7 @@ class BackupView extends StatelessWidget {
               'Le fichier n’est pas protégé : qui l’ouvre peut lire tes notes. '
               'Il ne contient ni ton pseudo, ni tes ressentis, ni tes votes.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
+              style: TextStyle(color: Palette.soft, fontSize: 12),
             ),
           ),
         ],
@@ -115,7 +115,7 @@ class BackupView extends StatelessWidget {
       OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white70,
+          disabledForegroundColor: Palette.soft,
           side: const BorderSide(color: Colors.white54),
           padding: const EdgeInsets.all(14),
         ),
