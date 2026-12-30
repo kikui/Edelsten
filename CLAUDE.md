@@ -80,6 +80,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   pierre, ce que `StoneTrends.count` ne peut que supposer (il ne connaît que le nombre de votes).
 - `core/stone_ranking.dart` : classe les pierres sur un mot (le plus de personnes, puis la plus grande part, puis le
   nom) ; l'accueil et la recherche par ressenti passent par là.
+- `core/close_stones.dart` : les pierres au ressenti proche, en bas de l'onglet Ressentis (3 au plus). Part du ressenti en
+  commun : pour chaque mot partagé, la plus petite des deux parts de personnes, rapportée à la plus grande ; sous un tiers
+  (`minCloseness`), pas proches. Calculé par `FeelingsModel` sur les tendances qu'il vient de lire, sans autre lecture.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
@@ -204,6 +207,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `routes/app_router.dart` : routes nommées. Une fiche a son adresse, `/stones/<id>` (`RoutesNames.stone(id)`, sans argument) :
   elle se recharge et se partage. Sur le web, elle vient après `#` (`…/#/stones/ruby`) : n'importe quel hébergement de
   fichiers suffit, sans règle de réécriture. Changer l'`id` d'une pierre casse les liens déjà partagés.
+- D'une fiche à une pierre proche : la fiche s'empile, et reçoit en argument les pierres déjà ouvertes dessous
+  (`StoneView.previous`). Rouvrir l'une d'elles revient à sa fiche : deux fiches de la même pierre ne se diraient pas leurs votes.
 - Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
   `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
 

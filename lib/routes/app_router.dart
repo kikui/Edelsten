@@ -16,10 +16,15 @@ class AppRouter {
 
   static Widget _page(RouteSettings settings) {
     final stoneId = RoutesNames.stoneIdOf(settings.name);
-    if (stoneId != null) return StoneView(uuidStone: stoneId);
-    // Sur le web, recharger la page perd les arguments : retour à toutes les
-    // notes.
+    // Sur le web, recharger la page perd les arguments : les fiches d'avant ne
+    // sont plus dessous, et les notes reviennent à toutes les notes.
     final arguments = settings.arguments;
+    if (stoneId != null) {
+      return StoneView(
+        uuidStone: stoneId,
+        previous: arguments is List<String> ? arguments : const [],
+      );
+    }
     final stone = arguments is Stone ? arguments : null;
     return switch (settings.name) {
       RoutesNames.notes => NotesView(stone: stone),

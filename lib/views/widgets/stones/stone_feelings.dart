@@ -4,6 +4,7 @@ import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/stone/feeling_form_view.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
 import 'package:edelsten/views/widgets/stones/feeling_panel.dart';
+import 'package:edelsten/views/widgets/stones/stone_trend_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ce que la communauté ressent avec une pierre.
@@ -13,11 +14,15 @@ class FeelingsStoneWidget extends StatelessWidget {
     required this.stoneId,
     required this.stoneTitle,
     required this.model,
+    required this.onOpenStone,
   });
 
   final String stoneId;
   final String stoneTitle;
   final FeelingsModel model;
+
+  /// Ouvre la fiche d'une pierre au ressenti proche.
+  final void Function(String stoneId) onOpenStone;
 
   static const int _shownTrends = 3;
 
@@ -85,6 +90,21 @@ class FeelingsStoneWidget extends StatelessWidget {
             feeling: feeling,
             model: model,
           ),
+        // En dernier : un vote peut les changer, sans rien déplacer au-dessus.
+        if (model.close.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Text(
+            'Pierres au ressenti proche',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          for (final close in model.close)
+            CloseStoneCard(
+              key: ValueKey('close-${close.stone.id}'),
+              close: close,
+              onTap: () => onOpenStone(close.stone.id),
+            ),
+        ],
       ],
     );
   }

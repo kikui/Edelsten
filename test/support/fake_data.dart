@@ -86,6 +86,7 @@ class FlakyFeelings implements FeelingRepository {
 
   final FeelingRepository _real;
   bool working = true;
+  int trendReads = 0;
 
   Future<T> _try<T>(Future<T> Function() action) async =>
       working ? await action() : throw StateError('en panne');
@@ -101,7 +102,10 @@ class FlakyFeelings implements FeelingRepository {
   Future<List<Feeling>> getMine() => _try(_real.getMine);
 
   @override
-  Future<Map<String, StoneTrends>> getTrends() => _try(_real.getTrends);
+  Future<Map<String, StoneTrends>> getTrends() {
+    trendReads++;
+    return _try(_real.getTrends);
+  }
 
   @override
   Future<Feeling> publish({

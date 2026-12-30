@@ -1,5 +1,7 @@
+import 'package:edelsten/core/close_stones.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
@@ -9,6 +11,7 @@ import 'package:edelsten/locator.dart';
 /// avoir remis l'écran dans l'état d'avant.
 class FeelingsModel extends BaseModel {
   final FeelingRepository _feelingRepo = locator<FeelingRepository>();
+  final StoneRepository _stoneRepo = locator<StoneRepository>();
   final UserRepository _userRepo = locator<UserRepository>();
   final Set<String> _voting = {};
 
@@ -20,6 +23,10 @@ class FeelingsModel extends BaseModel {
 
   /// Null si elles sont illisibles : les ressentis se lisent sans elles.
   StoneTrends? trends;
+
+  /// Les pierres au ressenti proche, d'après les mêmes tendances : elles
+  /// arrivent pour toutes les pierres d'un coup, rien de plus n'est lu.
+  List<CloseStone> close = const [];
   int _trendReads = 0;
 
   /// Le dernier pseudo utilisé, proposé pour le prochain ressenti.
@@ -39,6 +46,7 @@ class FeelingsModel extends BaseModel {
       failed = true;
     }
     trends = null;
+    close = const [];
     await _loadTrends();
     try {
       pseudo = await _userRepo.getPseudo();
@@ -53,8 +61,11 @@ class FeelingsModel extends BaseModel {
     final read = ++_trendReads;
     try {
       final all = await _feelingRepo.getTrends();
+      // Le catalogue livré, déjà en mémoire.
+      final stones = await _stoneRepo.getAllStones();
       if (read != _trendReads) return;
       trends = all[_stoneId];
+      close = closeStones(_stoneId, stones, all);
       notifyListeners();
     } catch (_) {
       // Les tendances d'avant restent affichées.

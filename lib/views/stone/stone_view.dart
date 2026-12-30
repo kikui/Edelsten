@@ -3,14 +3,41 @@ import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
+import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoneView extends StatelessWidget {
-  const StoneView({super.key, required this.uuidStone});
+  const StoneView({
+    super.key,
+    required this.uuidStone,
+    this.previous = const [],
+  });
 
   final String uuidStone;
+
+  /// Les pierres des fiches ouvertes sous celle-ci, de proche en proche.
+  final List<String> previous;
+
+  /// Une pierre n'a qu'une fiche ouverte : y revenir plutôt que d'en empiler une
+  /// seconde, dont les votes manqueraient à la première.
+  void _openStone(BuildContext context, String stoneId) {
+    if (previous.contains(stoneId)) {
+      Navigator.popUntil(
+        context,
+        (open) =>
+            open.isFirst ||
+            RoutesNames.stoneIdOf(open.settings.name) == stoneId,
+      );
+    } else {
+      Navigator.pushNamed(
+        context,
+        RoutesNames.stone(stoneId),
+        arguments: [...previous, uuidStone],
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +60,7 @@ class StoneView extends StatelessWidget {
                           model: model,
                           feelings: feelings,
                           corrections: corrections,
+                          onOpenStone: (id) => _openStone(context, id),
                         ),
                       ),
                 ),
@@ -66,12 +94,14 @@ class _StoneSheet extends StatelessWidget {
     required this.model,
     required this.feelings,
     required this.corrections,
+    required this.onOpenStone,
   });
 
   final Stone stone;
   final StoneModel model;
   final FeelingsModel feelings;
   final CorrectionsModel corrections;
+  final void Function(String stoneId) onOpenStone;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +118,7 @@ class _StoneSheet extends StatelessWidget {
               stoneId: stone.id,
               stoneTitle: stone.title,
               model: feelings,
+              onOpenStone: onOpenStone,
             ),
             OverviewStoneWidget(stone: stone, corrections: corrections),
             HistoriesStoneWidget(stone: stone),

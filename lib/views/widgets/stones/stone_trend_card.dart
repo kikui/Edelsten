@@ -1,3 +1,5 @@
+import 'package:edelsten/core/close_stones.dart';
+import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/stone_ranking.dart';
 import 'package:edelsten/views/widgets/common/trend_bar.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
@@ -11,6 +13,47 @@ class StoneTrendCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  Widget build(BuildContext context) => _StoneCard(
+    stone: trend.stone,
+    onTap: onTap,
+    child: TrendBar(trend: trend.trend, total: trend.people),
+  );
+}
+
+/// Une pierre au ressenti proche, avec ce qu'elle a en commun ; ouvre sa fiche.
+class CloseStoneCard extends StatelessWidget {
+  const CloseStoneCard({super.key, required this.close, required this.onTap});
+
+  final CloseStone close;
+  final VoidCallback onTap;
+
+  static const int _shownWords = 3;
+
+  @override
+  Widget build(BuildContext context) => _StoneCard(
+    stone: close.stone,
+    onTap: onTap,
+    child: Text(
+      'En commun : '
+      '${close.words.take(_shownWords).map((word) => word.label).join(', ')}',
+      style: const TextStyle(color: Colors.white70, fontSize: 13),
+    ),
+  );
+}
+
+/// La photo et le nom d'une pierre, et [child] dessous.
+class _StoneCard extends StatelessWidget {
+  const _StoneCard({
+    required this.stone,
+    required this.onTap,
+    required this.child,
+  });
+
+  final Stone stone;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -18,7 +61,7 @@ class StoneTrendCard extends StatelessWidget {
         color: const Color(0xFF10213B),
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
-        // Lue d'un bloc : la pierre, son mot, combien de personnes.
+        // Lue d'un bloc : la pierre, puis ce qu'on y ressent.
         child: MergeSemantics(
           child: Semantics(
             button: true,
@@ -32,7 +75,7 @@ class StoneTrendCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: SizedBox.square(
                         dimension: 64,
-                        child: StoneImage(trend.stone.thumbnail),
+                        child: StoneImage(stone.thumbnail),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -41,7 +84,7 @@ class StoneTrendCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            trend.stone.title,
+                            stone.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -50,7 +93,7 @@ class StoneTrendCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          TrendBar(trend: trend.trend, total: trend.people),
+                          child,
                         ],
                       ),
                     ),
