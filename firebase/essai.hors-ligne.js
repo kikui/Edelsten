@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import net from 'node:net';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
-import { Person, site } from './navigateur.js';
+import { engine, launch, Person, site } from './navigateur.js';
 
 const outside = ['www.gstatic.com', 'fonts.gstatic.com'];
-const needed = (url) => url.startsWith(site) || outside.includes(new URL(url).hostname);
+/** Le manifeste (nom et icône de l'appli installée), que WebKit redemande à chaque page, ne sert pas à l'ouvrir. */
+const needed = (url) => (url.startsWith(site) && url !== `${site}/manifest.json`) || outside.includes(new URL(url).hostname);
 /** Une photo ou une vignette jamais vue n'est pas gardée : c'est voulu. */
 const picture = /\/images\/(stones|thumbnails)\//;
 
@@ -70,7 +70,7 @@ const arrive = async () => (visitor = new Person('Le visiteur', await context.ne
 
 before(async () => {
   relay = await network();
-  browser = await chromium.launch({ proxy: { server: relay.address } });
+  browser = await launch({ proxy: { server: relay.address } });
   context = await browser.newContext({ viewport: { width: 400, height: 1400 }, locale: 'fr-FR' });
   context.setDefaultTimeout(30_000);
   await arrive();
@@ -105,7 +105,8 @@ step('première visite : l’appli se garde sur l’appareil', async () => {
 const missing = [];
 step('le réseau est coupé', async () => {
   // Sinon le cache ordinaire du navigateur, qu'il vide quand il veut, cacherait un oubli du service worker
-  await (await context.newCDPSession(visitor.page)).send('Network.clearBrowserCache');
+  // (les autres moteurs n'ont pas de commande pour le vider)
+  if (engine === 'chromium') await (await context.newCDPSession(visitor.page)).send('Network.clearBrowserCache');
   relay.cut();
   await context.setOffline(true);
   // Le service worker ne garde pas ce fichier pour la page : s'il arrive, l'essai ne prouverait rien

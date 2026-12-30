@@ -1,14 +1,39 @@
 // Outils de l'essai dans un navigateur (essai.*.js) : des personnes, chacune avec son navigateur, sur le site compilé
 // et les émulateurs, et le compte des lectures que Firestore facturerait à chacune.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import http from 'node:http';
+import { homedir } from 'node:os';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
 
 const { hosting, firestore } = JSON.parse(readFileSync('firebase.json', 'utf8')).emulators;
 export const site = `http://127.0.0.1:${hosting.port}`;
 const relayPort = 8087;
+
+/** Le moteur de l'essai : `NAVIGATEUR=firefox` ou `webkit` (celui de Safari) ; Chromium sans rien dire. */
+export const engine = process.env.NAVIGATEUR || 'chromium';
+
+/** Ouvre ce navigateur, avec les bibliothèques d'installer-navigateurs.sh s'il a servi. */
+export async function launch(options = {}) {
+  const folder = `${homedir()}/navigateurs`;
+  const lib = `${folder}/usr/lib/x86_64-linux-gnu`;
+  let env = process.env;
+  if (engine !== 'chromium' && existsSync(folder)) {
+    // Playwright ne regarde que les bibliothèques du système. Lu à son chargement, d'où l'import tardif
+    process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
+    env = {
+      ...process.env,
+      LD_LIBRARY_PATH: lib,
+      GIO_EXTRA_MODULES: `${lib}/gio/modules`,
+      __EGL_VENDOR_LIBRARY_DIRS: `${folder}/usr/share/glvnd/egl_vendor.d`,
+      LIBGL_ALWAYS_SOFTWARE: '1',
+      // Un conteneur sans droits n'en laisse pas créer un second, et Firefox plante ; il n'ouvre ici que notre site
+      MOZ_DISABLE_CONTENT_SANDBOX: '1',
+    };
+  }
+  const { default: playwright } = await import('playwright');
+  return playwright[engine].launch({ ...options, env });
+}
 
 /** Lectures par personne : ce que les réponses de Firestore contiennent, sans les règles, qui en coûtent d'autres. */
 const reads = new Map();
@@ -59,7 +84,8 @@ async function relay() {
           const session = new URL(request.url, site).searchParams.get('SID') ?? '';
           if (!targets.has(session)) targets.set(session, new Set());
           answer.on('data', listenCounter(who, targets.get(session)));
-        } else if (request.url.includes(':batchGet')) {
+        } else if (request.url.includes(':batchGet') && request.method === 'POST') {
+          // Firefox demande d'abord la permission (OPTIONS), à laquelle la réponse est vide
           const chunks = [];
           answer.on('data', (chunk) => chunks.push(chunk));
           answer.on('end', () => {
@@ -149,6 +175,11 @@ export class Person {
     await this.page.keyboard.type(text);
   }
 
+  /** Attend qu'un champ se choisisse tout seul : WebKit le fait un instant après l'avoir montré, et y taper avant se perdrait. */
+  async focused(label) {
+    await this.page.getByRole('textbox', { name: label }).and(this.page.locator(':focus')).waitFor();
+  }
+
   /** Combien de lectures coûte [action], réponses tardives comprises. */
   async cost(action) {
     const before = reads.get(this.name) ?? 0;
@@ -167,11 +198,20 @@ async function people(names) {
   await fetch(`http://127.0.0.1:${firestore.port}/emulator/v1/projects/demo-edelsten/databases/(default)/documents`, { method: 'DELETE' });
   // Tout juste lancé, l'émulateur met plus de 10 s à lire ses règles, et l'appli se croirait hors ligne
   await fetch(`http://127.0.0.1:${firestore.port}/v1/projects/demo-edelsten/databases/(default)/documents/trends/all`);
-  const browser = await chromium.launch();
+  const browser = await launch();
   const all = [];
   for (const name of names) {
-    const context = await browser.newContext({ viewport: { width: 400, height: 1400 }, locale: 'fr-FR' });
+    const context = await browser.newContext({
+      viewport: { width: 400, height: 1400 },
+      locale: 'fr-FR',
+      // Dans WebKit, les demandes d'une page qui en a un échappent au relais, donc au compte (essai.hors-ligne.js l'essaie)
+      serviceWorkers: engine === 'webkit' ? 'block' : 'allow',
+    });
     context.setDefaultTimeout(20_000);
+    // Le bandeau de l'émulateur couvre les onglets du bas ; il n'existe pas en ligne
+    await context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+      document.head.appendChild(document.createElement('style')).textContent = '.firebase-emulator-warning { display: none; }';
+    }));
     await context.route(`http://127.0.0.1:${firestore.port}/**`, (route) => {
       const request = route.request();
       return route.continue({
