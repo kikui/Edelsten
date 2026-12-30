@@ -11,6 +11,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   de 560 à 650, 221 s d'attente au lieu de 240 à 280. À la fin, deux lignes « All tests passed! », une par moitié.
   - Pas un fichier qui importe les autres : ils partageraient `locator` et le stockage en mémoire.
   - Jamais deux `--experimental-faster-testing` à la fois dans le même dossier : ils s'écrasent (code 245). Le script en copie un.
+  - « The Dart compiler exited unexpectedly » alors qu'aucun test n'échoue : la mémoire manque sans doute (vu deux fois avec 4 Go). Lancer
+    les moitiés l'une après l'autre (2,8 Go au plus) : `flutter test --no-pub --experimental-faster-testing --timeout 30s
+    --reporter failures-only --total-shards 2 --shard-index 0`, puis `1`.
   - Si Flutter retire l'option ou qu'un doute survient : `flutter test --timeout 30s`, la commande stable, que `tool/publier.sh` garde.
 - Un seul fichier : `flutter test --timeout 30s test/core/search_test.dart`. L'option arrête un `test` qui attend sans fin, pas un
   `testWidgets`, qui bloque alors jusqu'à 10 minutes, dans les deux modes.
