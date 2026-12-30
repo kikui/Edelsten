@@ -236,7 +236,7 @@ export const together = (persons, action) => Promise.all(persons.map(action));
 export const list = async (path) =>
   ((await database(path)).documents ?? []).map(({ fields }) =>
     Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, Object.values(value)[0]])));
-/** Les tendances du quartz. */
+/** Les tendances du quartz, mots et chakras ensemble. */
 export const trends = async () => {
   const stones = (await database('/trends/all')).fields?.stones.mapValue.fields ?? {};
   const { people: count, words } = stones.quartz?.mapValue.fields ?? {};
@@ -248,9 +248,9 @@ export const trends = async () => {
 };
 
 /** Dire son ressenti, depuis la fiche. */
-export async function write(person, words, text) {
+export async function write(person, words, text, chakras = []) {
   await person.button('Dire mon ressenti').click();
-  for (const word of words) await person.page.getByRole('checkbox', { name: word }).click();
+  for (const word of [...words, ...chakras]) await person.page.getByRole('checkbox', { name: word }).click();
   await person.type(/Avec tes mots/, text);
   await person.type('Pseudo', person.name);
   await person.button('Publier').click();

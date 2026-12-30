@@ -25,10 +25,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Essayer la version en ligne sans projet Firebase : `sh tool/publier.sh --essai`, puis `npm run site` dans `firebase/`
   (http://127.0.0.1:5005, plus les ports 8085 et 9099). Ou `npm run emulators`, et compiler avec
   `--dart-define-from-file=firebase/config.essai.json`. L'appli charge le SDK Firebase depuis `www.gstatic.com`.
-- Essai de bout en bout, à quatre personnes dans Chromium : `npm run essai` dans `firebase/` (2 à 4 min), sur le site compilé dans
+- Essai de bout en bout, à quatre personnes dans Chromium : `npm run essai` dans `firebase/` (4 à 6 min), sur le site compilé dans
   `firebase/public` avec `config.essai.json` (`npx playwright install --only-shell chromium` la première fois). `essai.ressentis.js` et
   `essai.corrections.js` : écrire, voter, signaler, corriger, effacer, souvent en même temps, et le plafond de lectures de
-  chaque écran ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
+  chaque écran ; `essai.chakras.js` ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
+  doivent y rester (il échoue si l'une est renommée ou supprimée) ; un seul : `npx firebase emulators:exec` comme dans
+  `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
@@ -188,7 +190,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     tapés à la main. Remplaçable dans les tests par `setupLocator(commonsLookup: …)`. Les règles ne peuvent pas vérifier
     qu'ils sont vrais : restent les approbations et les signalements.
   - Non approuvée, la photo d'un autre ne se charge que si on appuie sur « Voir la photo » : Commons a aussi des images
-    choquantes.
+    choquantes. La mienne se montre d'emblée, sauf approuvée : la fiche l'a déjà juste au-dessus. Proposée deux fois au même
+    moment, une photo approuvée ne se montre qu'une fois (`adoptedPictures`).
   - Un en-tête `Content-Security-Policy` chez l'hébergeur doit autoriser `https://commons.wikimedia.org` (`connect-src`) et
     `https://thumb.wikimedia.org` (`connect-src` et `img-src`).
 - `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
