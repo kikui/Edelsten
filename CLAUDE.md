@@ -195,6 +195,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## À savoir
 
+- Icônes (web, Android dont l'adaptative, iOS) : toutes faites par `node tool/icones.mjs` d'après `assets/images/logo.png`,
+  sur fond blanc (le bleu marine du logo disparaîtrait sur celui de l'appli). Ne pas les retoucher à la main :
+  changer le script ou le logo, le relancer, puis `test/icons_test.dart` (tailles, transparence, zones sûres).
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
 - Aucun projet Firebase n'existe encore : la version livrée garde les ressentis écrits sur l'appareil. L'ancienne version
   Firebase (2019) est dans l'historique git (`bc5c1d5`).
