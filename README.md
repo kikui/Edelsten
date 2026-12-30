@@ -114,6 +114,9 @@ Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
 
+Sous les ressentis d'une pierre, jusqu'à trois pierres au ressenti proche, avec les mots en commun, mènent d'une fiche à
+l'autre.
+
 « À approuver », en bas de l'accueil, réunit les corrections et les photos les plus récentes qui attendent encore des
 approbations, toutes pierres confondues : on les approuve ou les signale sans ouvrir chaque fiche.
 
