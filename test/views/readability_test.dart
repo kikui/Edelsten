@@ -1,0 +1,329 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/quote_repository.dart';
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
+import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/core/services/stone_sharing.dart';
+import 'package:edelsten/locator.dart';
+import 'package:edelsten/main.dart';
+import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_data.dart';
+import '../support/readability.dart';
+import '../support/sample_catalog.dart';
+import '../support/sample_corrections.dart';
+import '../support/sample_feelings.dart';
+
+/// Chaque écran se lit-il par tous ? Contraste, textes agrandis deux fois, taille
+/// et nom des boutons, titres. Un écran nouveau s'ajoute à [_screens].
+void main() {
+  late FlakyFeelings feelings;
+  late FlakyCorrections corrections;
+  late FlakyNotes notes;
+
+  setUpAll(loadRoboto);
+
+  setUp(() {
+    useMemoryStore(favorites: ['ruby']);
+    feelings = FlakyFeelings(
+      SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
+    );
+    corrections = FlakyCorrections(
+      SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
+    );
+    notes = FlakyNotes();
+    setupLocator(
+      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      feelingRepository: feelings,
+      correctionRepository: corrections,
+      noteRepository: notes,
+      quoteRepository: QuoteRepository(
+        bundle: FakeBundle(sampleQuotes(['Une phrase'])),
+      ),
+      stoneSharing: StoneSharing(site: Uri.parse('https://exemple.test/')),
+    );
+  });
+  tearDown(() => locator.reset());
+
+  /// À appeler dans le test : ce que `setUp` attend y bloquerait.
+  Future<void> fill() async {
+    // De quoi montrer aussi ce que j'ai écrit, voté et approuvé.
+    await notes.save(text: 'Ma note sur le rubis', stoneId: 'ruby');
+    await feelings.publish(
+      stoneId: 'ruby',
+      author: 'Essai',
+      words: {FeelingWord.energie},
+      text: 'Mon texte',
+    );
+    final others = (await feelings.getFeelings('ruby')).where((f) => !f.mine);
+    await feelings.setVote(others.first, voted: true);
+    await corrections.propose(
+      stoneId: 'ruby',
+      field: StoneField.group,
+      value: 'Autre famille',
+      source: 'https://fr.wikipedia.org/wiki/Exemple',
+      author: 'Essai',
+    );
+    await corrections.setApproval(
+      (await corrections.getCorrections('ruby')).firstWhere((c) => c.adopted),
+      approved: true,
+    );
+  }
+
+  void breakAll() {
+    feelings.working = false;
+    corrections.working = false;
+    notes.working = false;
+  }
+
+  for (final (label, size, scale) in const [
+    ('téléphone', Size(390, 844), 1.0),
+    ('petit téléphone, texte doublé', Size(320, 568), 2.0),
+    ('téléphone couché', Size(700, 360), 1.0),
+  ]) {
+    for (final MapEntry(key: name, value: open) in _screens.entries) {
+      testWidgets('$name ($label)', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await fill();
+        if (name.contains('en panne')) breakAll();
+        await _start(tester, size, scale);
+        await open(tester);
+        await _settle(tester);
+        await _check(
+          tester,
+          cropping: scale > 1,
+          // Mêmes couleurs couché que debout : seule la place change.
+          colors: size.height > size.width,
+        );
+        semantics.dispose();
+      });
+    }
+  }
+
+  testWidgets('une pierre de la liste se dit d\'un bloc, son favori à part', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _start(tester, const Size(390, 844), 1);
+    await _go(tester, RoutesNames.stones);
+    expect(
+      find.bySemanticsLabel('Améthyste, Une pierre d’exemple'),
+      findsOneWidget,
+    );
+    final favorite = tester.getSemantics(find.byType(FavoryButton).first);
+    expect(favorite.getSemanticsData().label, 'Améthyste');
+    expect(favorite.getSemanticsData().tooltip, 'Ajouter aux favoris');
+    semantics.dispose();
+  });
+
+  testWidgets('les données de la fiche se disent avec leur nom', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _start(tester, const Size(390, 2400), 1);
+    await _openTab(tester, 'Résumé');
+    expect(find.bySemanticsLabel(RegExp('Provenance')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(r'^Dureté.*\n9$')), findsOneWidget);
+    await _openTab(tester, 'Photos');
+    expect(find.bySemanticsLabel(RegExp('Photo : Rubis')), findsWidgets);
+    semantics.dispose();
+  });
+
+  testWidgets('ce que Flutter dit lui-même est en français', (tester) async {
+    await _start(tester, const Size(390, 844), 1);
+    final context = tester.element(find.byType(LogoWidget));
+    expect(MaterialLocalizations.of(context).closeButtonTooltip, 'Fermer');
+  });
+}
+
+typedef _Open = Future<void> Function(WidgetTester tester);
+
+final Map<String, _Open> _screens = {
+  'accueil': (_) async {},
+  'accueil en panne': (_) async {},
+  'liste des pierres': (tester) => _go(tester, RoutesNames.stones),
+  'liste, recherche ouverte': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Rechercher'));
+    await tester.enterText(find.byType(TextField), 'ru');
+  },
+  'filtres': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Filtrer'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'Rouge'));
+  },
+  'liste filtrée': (tester) async {
+    await _screens['filtres']!(tester);
+    await _tap(tester, find.widgetWithText(FilledButton, 'Voir 1 pierre'));
+  },
+  'favoris': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.text('Favoris'));
+  },
+  'notes': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.text('Notes'));
+  },
+  'notes en panne': (tester) => _go(tester, RoutesNames.notes),
+  'écrire une note': (tester) async {
+    await _go(tester, RoutesNames.notes);
+    await _tap(tester, find.text('Ma note sur le rubis'));
+  },
+  'choisir une pierre': (tester) async {
+    await _screens['écrire une note']!(tester);
+    await _tap(tester, find.widgetWithText(InputChip, 'Rubis'));
+  },
+  'supprimer une note': (tester) async {
+    await _go(tester, RoutesNames.notes);
+    await _tap(tester, find.byTooltip('Supprimer la note'));
+  },
+  for (final tab in ['Ressentis', 'Résumé', 'Histoires', 'Photos', 'Sources'])
+    'fiche, $tab': (tester) => _openTab(tester, tab),
+  'fiche agrandie': (tester) async {
+    await _openTab(tester, 'Ressentis');
+    await _tap(tester, find.bySemanticsLabel('Agrandir ou réduire la fiche'));
+  },
+  'fiche en panne': (tester) => _openTab(tester, 'Résumé'),
+  'fiche introuvable': (tester) => _go(tester, RoutesNames.stone('absente')),
+  'dire son ressenti': (tester) async {
+    await _go(tester, RoutesNames.stone('quartz'));
+    await _tap(tester, find.text('Dire mon ressenti'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'Calme'));
+    await _type(tester, 'Avec tes mots (facultatif)', 'www.exemple.test');
+  },
+  'proposer une correction': (tester) async {
+    await _openTab(tester, 'Résumé');
+    await _tap(tester, find.text('Proposer une correction'));
+    await _type(tester, 'Source : l’adresse de la page', 'exemple');
+  },
+  'proposer une photo': (tester) async {
+    await _openTab(tester, 'Photos');
+    await _tap(tester, find.text('Proposer une photo'));
+    await _type(tester, 'Le lien de la photo', 'exemple');
+  },
+  'chercher par ressenti': (tester) => _go(tester, RoutesNames.feelings),
+  'chercher par ressenti, mot choisi': (tester) async {
+    await _go(tester, RoutesNames.feelings);
+    await _tap(tester, find.widgetWithText(ChoiceChip, 'Énergie'));
+  },
+  'mes ressentis': (tester) => _go(tester, RoutesNames.myFeelings),
+  'à propos': (tester) => _go(tester, RoutesNames.about),
+};
+
+/// Coupés exprès, et lisibles en entier en ouvrant la pierre ou la note.
+const _shortened = {'Une pierre d’exemple', 'Ma note sur le rubis'};
+
+Future<void> _start(WidgetTester tester, Size size, double scale) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(
+    DefaultAssetBundle(bundle: WhitePhotos(), child: const MyApp()),
+  );
+  await _settle(tester);
+}
+
+/// Attend aussi les images, que l'horloge des tests n'avance pas.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 30)),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _go(WidgetTester tester, String route) async {
+  tester.state<NavigatorState>(find.byType(Navigator).first).pushNamed(route);
+  await _settle(tester);
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      100,
+      scrollable: _mainScrollable(tester)!,
+    );
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openTab(WidgetTester tester, String tab) async {
+  if (find.byType(TabBar).evaluate().isEmpty) {
+    await _go(tester, RoutesNames.stone('ruby'));
+  }
+  await _tap(tester, find.widgetWithText(Tab, tab));
+}
+
+Future<void> _type(WidgetTester tester, String label, String text) async {
+  final field = find.widgetWithText(TextField, label);
+  await tester.scrollUntilVisible(
+    field,
+    100,
+    scrollable: _mainScrollable(tester)!,
+  );
+  await tester.enterText(field, text);
+}
+
+/// Ce qui défile de haut en bas à l'écran, le plus haut s'il y en a plusieurs.
+Finder? _mainScrollable(WidgetTester tester) {
+  Finder? tallest;
+  var height = 0.0;
+  final all = find.byWidgetPredicate(
+    (widget) =>
+        widget is Scrollable && widget.axisDirection == AxisDirection.down,
+  );
+  for (var i = 0; i < all.evaluate().length; i++) {
+    final found = tester.getSize(all.at(i)).height;
+    if (found > height) (tallest, height) = (all.at(i), found);
+  }
+  return tallest;
+}
+
+/// Contrôle l'écran ouvert, de haut en bas.
+Future<void> _check(
+  WidgetTester tester, {
+  required bool cropping,
+  required bool colors,
+}) async {
+  final problems = <String>{};
+  final titles = <String>{};
+  final finder = _mainScrollable(tester);
+  final position = finder == null
+      ? null
+      : tester.state<ScrollableState>(finder).position;
+  position?.jumpTo(0);
+  for (var step = 0; step < 40; step++) {
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+    if (colors) problems.addAll(await contrastProblems(tester));
+    if (cropping) {
+      problems.addAll(
+        croppedTexts()
+            .where((text) => !_shortened.contains(text))
+            .map((text) => 'coupé : « $text »'),
+      );
+    }
+    titles.addAll(headings(tester));
+    problems.addAll(buttonProblems(tester));
+    if (position == null || position.pixels >= position.maxScrollExtent) break;
+    position.jumpTo(
+      (position.pixels + position.viewportDimension * 0.7).clamp(
+        0,
+        position.maxScrollExtent,
+      ),
+    );
+  }
+  expect(problems, isEmpty);
+  if (find.byType(AlertDialog).evaluate().isEmpty) {
+    expect(titles, isNotEmpty, reason: 'aucun titre pour un lecteur d\'écran');
+  }
+}
