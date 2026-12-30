@@ -85,6 +85,8 @@ class _FeelingFormViewState extends State<FeelingFormView> with DraftKeeper {
   }
 
   Future<void> _publish() async {
+    // Sur un téléphone, le clavier cacherait la suite.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _publishing = true;
       _failed = false;
@@ -224,7 +226,7 @@ class _FeelingFormViewState extends State<FeelingFormView> with DraftKeeper {
                   padding: const EdgeInsets.all(16),
                 ),
                 onPressed: missing != null || _publishing ? null : _publish,
-                child: const Text('Publier'),
+                child: Text(_publishing ? 'Publication…' : 'Publier'),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 8),

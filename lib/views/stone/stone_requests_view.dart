@@ -98,6 +98,8 @@ class _RequestsState extends State<_Requests> with DraftKeeper {
 
   Future<void> _ask() async {
     final name = StoneRequest.clean(_typed.text);
+    // Sur un téléphone, le clavier reviendrait cacher les demandes.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _sending = true;
       _result = null;
@@ -279,7 +281,9 @@ class _RequestsState extends State<_Requests> with DraftKeeper {
               style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
               onPressed: ready ? _ask : null,
               child: Text(
-                request == null || request.supported
+                _sending
+                    ? 'Envoi…'
+                    : request == null || request.supported
                     ? 'Demander cette pierre'
                     : 'Soutenir cette demande',
               ),

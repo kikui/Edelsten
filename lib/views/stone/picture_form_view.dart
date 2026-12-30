@@ -66,6 +66,8 @@ class _PictureFormViewState extends State<PictureFormView> with DraftKeeper {
 
   Future<void> _search() async {
     final link = _link.text;
+    // Sur un téléphone, le clavier cacherait la photo trouvée.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _busy = true;
       _problem = null;
@@ -95,6 +97,8 @@ class _PictureFormViewState extends State<PictureFormView> with DraftKeeper {
   }
 
   Future<void> _publish() async {
+    // Sur un téléphone, le clavier cacherait la suite.
+    FocusManager.instance.primaryFocus?.unfocus();
     final (:file, :author, :license) = _found!;
     setState(() {
       _busy = _publishing = true;
@@ -243,7 +247,7 @@ class _PictureFormViewState extends State<PictureFormView> with DraftKeeper {
                     padding: const EdgeInsets.all(16),
                   ),
                   onPressed: missing != null || _busy ? null : _publish,
-                  child: const Text('Publier'),
+                  child: Text(_publishing ? 'Publication…' : 'Publier'),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

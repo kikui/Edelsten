@@ -47,7 +47,7 @@ class HomeView extends StatelessWidget {
                         const SizedBox(height: 8),
                         const Text(
                           'Choisis une pierre, dis ton ressenti, et vote '
-                          '« pareil pour moi » sur ceux des autres.',
+                          '«\u00a0pareil pour moi\u00a0» sur ceux des autres.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Palette.soft),
                         ),

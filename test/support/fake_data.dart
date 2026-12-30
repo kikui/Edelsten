@@ -137,6 +137,9 @@ class FlakyFeelings implements FeelingRepository {
   bool latestWorking = true;
   int latestReads = 0;
 
+  /// Un réseau lent : publier attend qu'on l'ouvre.
+  Completer<void>? publishGate;
+
   Future<T> _try<T>(Future<T> Function() action) async =>
       working ? await action() : throw error;
 
@@ -174,15 +177,16 @@ class FlakyFeelings implements FeelingRepository {
     required Set<FeelingWord> words,
     Set<Chakra> chakras = const {},
     String text = '',
-  }) => _try(
-    () => _real.publish(
+  }) => _try(() async {
+    await publishGate?.future;
+    return _real.publish(
       stoneId: stoneId,
       author: author,
       words: words,
       chakras: chakras,
       text: text,
-    ),
-  );
+    );
+  });
 
   @override
   Future<void> delete(Feeling feeling) => _try(() => _real.delete(feeling));

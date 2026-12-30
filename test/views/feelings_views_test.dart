@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:ui' show SemanticsFlags, Tristate;
 
+import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -50,7 +52,7 @@ void main() {
       find.text('Dire mon ressenti'),
       find.descendant(
         of: find.byType(FeelingsStoneWidget),
-        matching: find.byType(ListView),
+        matching: find.byType(CustomScrollView),
       ),
       const Offset(0, -60),
     );
@@ -193,6 +195,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pareil pour moi (7)'), findsNothing);
     expect(find.textContaining('vient d’être supprimé'), findsOneWidget);
+  });
+
+  testWidgets('sur un petit téléphone, la carte votée reste sous le doigt', (
+    tester,
+  ) async {
+    await locator.reset();
+    setupLocator(
+      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      feelingRepository: SampleFeelingRepository(
+        bundle: FakeBundle(sampleRecurring),
+      ),
+    );
+    await open(tester, 'emerald', const Size(360, 640));
+    final vote = find.text('Pareil pour moi (0)');
+    await tester.dragUntilVisible(
+      vote,
+      find.byType(CustomScrollView),
+      const Offset(0, -60),
+    );
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(vote);
+    await tester.tap(vote);
+    await tester.pumpAndSettle();
+    // « Sommeil » devient une tendance : une barre de plus au-dessus.
+    final voted = find.descendant(
+      of: find.ancestor(
+        of: find.textContaining('Dino'),
+        matching: find.byType(FeelingCard),
+      ),
+      matching: find.text('Pareil pour moi (1)'),
+    );
+    expect(tester.getTopLeft(voted), before);
+    await tester.tap(voted);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(vote), before);
+  });
+
+  testWidgets('publier ferme le clavier et dit que ça part', (tester) async {
+    await open(tester, 'quartz', const Size(400, 1400));
+    await tester.tap(find.text('Dire mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Calme'));
+    await tester.enterText(find.byType(TextField).last, 'Essai');
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    final gate = feelings.publishGate = Completer<void>();
+    await tester.tap(find.text('Publier'));
+    await tester.pump();
+    expect(find.text('Publication…'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Essai (toi), le ${frenchDate(DateTime.now())}'),
+      findsOne,
+    );
   });
 
   testWidgets('un texte ou un pseudo refusé ne se publie pas', (tester) async {
