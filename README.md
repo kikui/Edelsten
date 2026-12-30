@@ -82,7 +82,7 @@ Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase »
 
 La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
 
-Le catalogue compte 57 pierres. Sur chaque fiche, chaque donnée renvoie à la page d'où elle vient (onglet « Sources »).
+Le catalogue compte 70 pierres. Sur chaque fiche, chaque donnée renvoie à la page d'où elle vient (onglet « Sources »).
 Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent sous licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Les photos viennent de Wikimedia Commons, chacune
 sous sa licence libre, avec son auteur dans la fiche et dans `assets/data/stones.json`. Les listes en montrent une version
