@@ -178,7 +178,7 @@ class _CompareViewState extends State<CompareView> {
         for (final trend in shared)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: TrendBar(trend: trend, total: trends.people),
+            child: TrendBar(trend: trend, total: trends.people, twoLines: true),
           ),
       ],
     );
