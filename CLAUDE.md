@@ -141,8 +141,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Écrire, voter, signaler, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
     être lues.
   - Lever ses propres exceptions après la transaction, jamais dedans : sur le web, elles ressortent sous un autre type.
-  - Signaler écrit un compte exact, que les règles comparent à celui du moment : à plusieurs en même temps, l'un est refusé, et
-    Firestore ne réessaie pas un refus. `retryReport` recommence donc, pour les ressentis comme pour les corrections.
+  - Les règles jugent l'état du moment, une transaction part de ce qu'elle a lu : signaler à plusieurs en même temps, ou retirer
+    son vote pendant que l'auteur supprime, finit en refus, que Firestore ne réessaie pas. Toute écriture qui touche au texte
+    d'un autre passe donc par `retryRefused`, qui relit et recommence.
   - Un texte disparu depuis que je l'ai lu (`GoneException`) quitte l'écran, qui le dit, au lieu de proposer de réessayer.
   - Compte anonyme créé au premier vote ou ressenti, pas avant. Données du navigateur effacées = compte perdu.
   - Un ressenti supprimé : ceux qui avaient voté « pareil pour moi » comptent encore.

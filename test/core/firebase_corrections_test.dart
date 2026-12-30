@@ -172,6 +172,14 @@ void main() {
     firestore.overtakers.add(() => ref.update({'reports': 1}));
     await appOf('bob').report(correction);
     expect((await ref.get())['reports'], 2);
+
+    final bob = appOf('bob');
+    final cleo = appOf('cléo');
+    await cleo.setApproval(correction, approved: true);
+    firestore.overtakers.add(ref.delete);
+    await cleo.setApproval(correction, approved: false);
+    expect(await cleo.getMine(), isEmpty);
+    await bob.report(correction);
   });
 
   test('les miennes et mes approbations, sur toutes les pierres', () async {

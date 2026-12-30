@@ -171,7 +171,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
     TransactionHandler<void> change,
   ) async {
     try {
-      await firestore.runTransaction(change);
+      await retryRefused(() => firestore.runTransaction(change));
     } finally {
       _changes++;
       _trends = null;
@@ -318,7 +318,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
   Future<void> report(Feeling feeling) async {
     final (:firestore, :auth) = await _connection.services();
     final uid = await _connection.signIn();
-    await retryReport(
+    await retryRefused(
       () => firestore.runTransaction((transaction) async {
         final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
         final feelingRef = _feelings(

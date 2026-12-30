@@ -18,16 +18,22 @@ Future<Map<String, dynamic>?> readShown(
   }
 }
 
-/// Signaler écrit le nouveau compte, que les règles comparent à celui du moment.
-/// Deux personnes à la fois : la seconde est refusée, et Firestore ne réessaie
-/// pas un refus. Chaque refus veut dire qu'un signalement de plus est passé, et
-/// au dernier le texte est masqué : pas besoin de plus d'essais.
-Future<void> retryReport(Future<void> Function() report) async {
+/// Lance une transaction, et la recommence si les règles la refusent. Elles
+/// jugent l'état du moment, elle partait de ce qu'elle a lu : si quelqu'un a
+/// signalé ou supprimé le même texte entre les deux, elle est refusée, et
+/// Firestore ne réessaie pas un refus. Relire suffit alors. Un même texte ne peut
+/// être signalé que [Feeling.maxReports] fois avant d'être masqué : pas besoin de
+/// plus d'essais.
+Future<void> retryRefused(Future<void> Function() transaction) async {
   for (var left = Feeling.maxReports; ; left--) {
     try {
-      return await report();
+      return await transaction();
     } on FirebaseException catch (error) {
-      if (error.code != 'permission-denied' || left == 0) rethrow;
+      final refused = const {
+        'permission-denied',
+        'not-found',
+      }.contains(error.code);
+      if (!refused || left == 0) rethrow;
     }
   }
 }

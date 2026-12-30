@@ -313,28 +313,26 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
 
   @override
   Future<void> report(Correction correction) async {
-    await retryReport(
-      () => _review(correction, (transaction, review, ref, reviewRef) async {
-        final id = correction.id;
-        if (review.mine.containsValue(id)) {
-          throw StateError('On ne signale pas la sienne.');
-        }
-        if (review.reported.contains(id)) return;
-        final data = await readShown(transaction, ref);
-        if (data == null) return;
-        final reports = (data['reports'] as int) + 1;
-        transaction.update(ref, {
-          'reports': reports,
-          'hidden': reports >= Feeling.maxReports,
-        });
-        review.save(
-          transaction,
-          reviewRef,
-          id,
-          reported: [...review.reported, id],
-        );
-      }),
-    );
+    await _review(correction, (transaction, review, ref, reviewRef) async {
+      final id = correction.id;
+      if (review.mine.containsValue(id)) {
+        throw StateError('On ne signale pas la sienne.');
+      }
+      if (review.reported.contains(id)) return;
+      final data = await readShown(transaction, ref);
+      if (data == null) return;
+      final reports = (data['reports'] as int) + 1;
+      transaction.update(ref, {
+        'reports': reports,
+        'hidden': reports >= Feeling.maxReports,
+      });
+      review.save(
+        transaction,
+        reviewRef,
+        id,
+        reported: [...review.reported, id],
+      );
+    });
     _forgetPending(correction);
   }
 
@@ -352,15 +350,17 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     final (:firestore, auth: _) = await _connection.services();
     final uid = await _connection.signIn();
     final reviewRef = _reviewRef(firestore, correction.stoneId, uid);
-    await firestore.runTransaction((transaction) async {
-      final review = _Review.of((await transaction.get(reviewRef)).data());
-      await change(
-        transaction,
-        review,
-        _corrections(firestore, correction.stoneId).doc(correction.id),
-        reviewRef,
-      );
-    });
+    await retryRefused(
+      () => firestore.runTransaction((transaction) async {
+        final review = _Review.of((await transaction.get(reviewRef)).data());
+        await change(
+          transaction,
+          review,
+          _corrections(firestore, correction.stoneId).doc(correction.id),
+          reviewRef,
+        );
+      }),
+    );
   }
 
   static CollectionReference<_Json> _corrections(

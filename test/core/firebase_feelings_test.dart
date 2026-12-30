@@ -205,6 +205,19 @@ void main() {
     );
   });
 
+  test('retirer son vote pendant que l\'auteur supprime', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    final feeling = await write(ana, {FeelingWord.calme});
+    await bob.setVote(feeling, voted: true);
+    firestore.overtakers.add(
+      () => firestore.doc('stones/quartz/feelings/${feeling.id}').delete(),
+    );
+    await bob.setVote(feeling, voted: false);
+    expect(await bob.getMine(), isEmpty);
+    expect(await trends(), {'people': 1, 'calme': 1});
+  });
+
   test('les tendances sont gardées une minute, sauf si j\'écris', () async {
     var now = DateTime(2026);
     final auth = MockFirebaseAuth(
