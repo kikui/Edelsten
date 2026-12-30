@@ -19,6 +19,13 @@ abstract interface class CorrectionRepository {
   /// montre plus ([Correction.gone]).
   Future<List<Correction>> getMine();
 
+  /// Celles des autres qui attendent encore des approbations, sur toutes les
+  /// pierres, sans celles que j'ai approuvées ou signalées : les plus récentes
+  /// d'abord, [maxPending] au plus.
+  Future<List<Correction>> getPending();
+
+  static const int maxPending = 10;
+
   /// Propose une correction. Échoue si j'en ai déjà une sur cette donnée : la
   /// supprimer d'abord, ses approbations ne valaient que pour elle. [license] :
   /// seulement pour une photo ([Correction.license]).

@@ -80,6 +80,19 @@ class SampleCorrectionRepository implements CorrectionRepository {
   }
 
   @override
+  Future<List<Correction>> getPending() async {
+    final community = await _load();
+    final pending = [
+      for (final correction in community.others)
+        if (!correction.adopted &&
+            !community.approvals.contains(correction.id) &&
+            !community.reports.contains(correction.id))
+          correction,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return pending.take(CorrectionRepository.maxPending).toList();
+  }
+
+  @override
   Future<Correction> propose({
     required String stoneId,
     required StoneField field,

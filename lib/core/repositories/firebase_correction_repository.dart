@@ -14,16 +14,26 @@ typedef _Json = Map<String, dynamic>;
 /// Une fiche coûte au plus [shown] lectures, plus mon avis et les miennes que
 /// la liste n'a pas ; une seule si personne n'a rien proposé et moi non plus.
 /// [getMine] : une par pierre où j'ai un avis, plus une par correction proposée
-/// ou approuvée.
+/// ou approuvée. [getPending] : 20 au plus, puis rien pendant [pendingKept].
 class FirebaseCorrectionRepository implements CorrectionRepository {
-  FirebaseCorrectionRepository(this._connection);
+  FirebaseCorrectionRepository(this._connection, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   static const int shown = 30;
+
+  /// L'accueil s'ouvre et se rouvre sans cesse : il ne relit pas à chaque fois.
+  static const Duration pendingKept = Duration(minutes: 10);
 
   /// Jamais le cache : hors ligne, il répondrait « aucune correction ».
   static const GetOptions _online = GetOptions(source: Source.server);
 
   final OnlineConnection _connection;
+  final DateTime Function() _now;
+
+  ({DateTime readAt, List<Correction> corrections})? _pending;
+
+  /// Change à chaque avis donné : une lecture commencée avant est périmée.
+  int _changes = 0;
 
   @override
   bool get isSample => false;
@@ -88,6 +98,81 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         ),
     ]);
     return [for (final corrections in found) ...corrections];
+  }
+
+  @override
+  Future<List<Correction>> getPending() async {
+    if (_pending case final kept?
+        when _now().difference(kept.readAt) < pendingKept) {
+      return kept.corrections;
+    }
+    final changes = _changes;
+    final (:firestore, :auth) = await _connection.services();
+    final uid = auth.currentUser?.uid;
+    // Les règles refusent la liste sans ce filtre sur `hidden` ni cette limite.
+    // Son index, sur tout le groupe, est dans firestore.indexes.json.
+    final list = await firestore
+        .collectionGroup('corrections')
+        .where('hidden', isEqualTo: false)
+        .where(
+          'approvals',
+          whereIn: [for (var i = 0; i < Correction.minApprovals; i++) i],
+        )
+        .orderBy('date', descending: true)
+        .limit(CorrectionRepository.maxPending)
+        .get(_online);
+    String stoneOf(DocumentSnapshot<_Json> snapshot) =>
+        snapshot.reference.parent.parent!.id;
+    final stoneIds = {for (final snapshot in list.docs) stoneOf(snapshot)};
+    final reviews = uid == null
+        ? const <String, _Review>{}
+        : Map.fromEntries(
+            await Future.wait([
+              for (final stoneId in stoneIds)
+                _reviewRef(firestore, stoneId, uid)
+                    .get(_online)
+                    .then(
+                      (snapshot) =>
+                          MapEntry(stoneId, _Review.of(snapshot.data())),
+                    ),
+            ]),
+          );
+    final corrections = <Correction>[];
+    for (final snapshot in list.docs) {
+      final stoneId = stoneOf(snapshot);
+      final review = reviews[stoneId] ?? const _Review();
+      final correction = _fromMap(
+        stoneId,
+        snapshot.id,
+        snapshot.data(),
+        review,
+      );
+      if (correction != null &&
+          !correction.mine &&
+          !correction.approved &&
+          !review.reported.contains(correction.id)) {
+        corrections.add(correction);
+      }
+    }
+    if (changes == _changes) {
+      _pending = (readAt: _now(), corrections: corrections);
+    }
+    return corrections;
+  }
+
+  /// Retire de la liste gardée ce que je viens d'approuver ou de signaler, sans
+  /// la relire.
+  void _forgetPending(Correction correction) {
+    _changes++;
+    if (_pending case final kept?) {
+      _pending = (
+        readAt: kept.readAt,
+        corrections: [
+          for (final other in kept.corrections)
+            if (other.id != correction.id) other,
+        ],
+      );
+    }
   }
 
   /// Les corrections que j'ai proposées et approuvées sur une pierre.
@@ -183,63 +268,73 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       });
 
   @override
-  Future<void> setApproval(Correction correction, {required bool approved}) =>
-      _review(correction, (transaction, review, ref, reviewRef) async {
-        final id = correction.id;
-        if (review.mine.containsValue(id)) {
-          throw StateError('On n\'approuve pas la sienne.');
-        }
-        if (review.approved.contains(id) == approved) return;
-        final data = (await transaction.get(ref)).data();
-        // On peut retirer son approbation d'une correction supprimée, pas
-        // l'y ajouter.
-        if (data == null && approved) throw StateError('Correction supprimée.');
-        if (data != null) {
-          transaction.update(ref, {
-            'approvals': FieldValue.increment(approved ? 1 : -1),
-          });
-        }
-        review.save(
-          transaction,
-          reviewRef,
-          id,
-          approved: [
-            for (final other in review.approved)
-              if (other != id) other,
-            if (approved) id,
-          ],
-        );
-      });
+  Future<void> setApproval(
+    Correction correction, {
+    required bool approved,
+  }) async {
+    await _review(correction, (transaction, review, ref, reviewRef) async {
+      final id = correction.id;
+      if (review.mine.containsValue(id)) {
+        throw StateError('On n\'approuve pas la sienne.');
+      }
+      if (review.approved.contains(id) == approved) return;
+      final data = (await transaction.get(ref)).data();
+      // On peut retirer son approbation d'une correction supprimée, pas
+      // l'y ajouter.
+      if (data == null && approved) throw StateError('Correction supprimée.');
+      if (data != null) {
+        transaction.update(ref, {
+          'approvals': FieldValue.increment(approved ? 1 : -1),
+        });
+      }
+      review.save(
+        transaction,
+        reviewRef,
+        id,
+        approved: [
+          for (final other in review.approved)
+            if (other != id) other,
+          if (approved) id,
+        ],
+      );
+    });
+    _forgetPending(correction);
+    // Mon approbation retirée, elle attend de nouveau : à relire.
+    if (!approved) _pending = null;
+  }
 
   @override
-  Future<void> report(Correction correction) => _review(correction, (
-    transaction,
-    review,
-    ref,
-    reviewRef,
-  ) async {
-    final id = correction.id;
-    if (review.mine.containsValue(id)) {
-      throw StateError('On ne signale pas la sienne.');
-    }
-    if (review.reported.contains(id)) return;
-    final _Json? data;
-    try {
-      data = (await transaction.get(ref)).data();
-    } on FirebaseException catch (error) {
-      // Masquée depuis que je l'ai lue : les règles ne me la montrent plus.
-      if (error.code == 'permission-denied') return;
-      rethrow;
-    }
-    // Supprimée, ou masquée alors que je l'avais approuvée.
-    if (data == null || data['hidden'] == true) return;
-    final reports = (data['reports'] as int) + 1;
-    transaction.update(ref, {
-      'reports': reports,
-      'hidden': reports >= Feeling.maxReports,
+  Future<void> report(Correction correction) async {
+    await _review(correction, (transaction, review, ref, reviewRef) async {
+      final id = correction.id;
+      if (review.mine.containsValue(id)) {
+        throw StateError('On ne signale pas la sienne.');
+      }
+      if (review.reported.contains(id)) return;
+      final _Json? data;
+      try {
+        data = (await transaction.get(ref)).data();
+      } on FirebaseException catch (error) {
+        // Masquée depuis que je l'ai lue : les règles ne me la montrent plus.
+        if (error.code == 'permission-denied') return;
+        rethrow;
+      }
+      // Supprimée, ou masquée alors que je l'avais approuvée.
+      if (data == null || data['hidden'] == true) return;
+      final reports = (data['reports'] as int) + 1;
+      transaction.update(ref, {
+        'reports': reports,
+        'hidden': reports >= Feeling.maxReports,
+      });
+      review.save(
+        transaction,
+        reviewRef,
+        id,
+        reported: [...review.reported, id],
+      );
     });
-    review.save(transaction, reviewRef, id, reported: [...review.reported, id]);
-  });
+    _forgetPending(correction);
+  }
 
   /// Une transaction sur une correction, après avoir relu mon avis.
   Future<void> _review(

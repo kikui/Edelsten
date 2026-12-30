@@ -1,4 +1,5 @@
 import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/models/stone_field.dart';
 import 'package:edelsten/core/models/stone_picture.dart';
 
@@ -92,6 +93,11 @@ class Correction {
   }
 
   bool get adopted => !hidden && approvals >= minApprovals;
+
+  /// Vrai si la fiche livrée le dit déjà, ou a déjà cette photo.
+  bool isShipped(Stone stone) => isPicture
+      ? stone.hasPicture(CommonsFile.parse(source))
+      : value == field.of(stone);
 
   /// La même, avec ou sans mon approbation.
   Correction withApproval(bool approved) => Correction(

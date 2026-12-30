@@ -1,3 +1,4 @@
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/history.dart';
 import 'package:edelsten/core/models/source.dart';
 import 'package:edelsten/core/models/stone_color.dart';
@@ -73,6 +74,11 @@ class Stone {
   final List<StonePicture> pictures;
   final List<History> histories;
   final List<Source> sources;
+
+  /// Vrai si cette photo de Commons est déjà livrée ; null : pas une photo.
+  bool hasPicture(CommonsFile? photo) =>
+      photo != null &&
+      pictures.any((picture) => CommonsFile.parse(picture.url) == photo);
 
   /// Les données qui doivent chacune avoir une source.
   static const sourcedFields = [

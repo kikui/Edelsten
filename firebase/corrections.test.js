@@ -73,6 +73,29 @@ describe('lire', () => {
     await assertFails(getDocs(query(all, limit(20))));
   });
 
+  test('celles à approuver, sur toutes les pierres, dix au plus', async () => {
+    await propose('ana', 'a');
+    await propose('ana', 'r', {}, 'ruby');
+    await propose('bob', 'b');
+    await propose('cléo', 'c');
+    for (const [index, uid] of ['dan', 'eve', 'fay'].entries()) {
+      await approve(uid, 'b');
+      await report(uid, 'c', index + 1, { approved: ['b'] });
+    }
+    // La requête de l'accueil, sans compte.
+    const pending = (count, ...filters) => query(
+      collectionGroup(db(), 'corrections'), ...filters,
+      where('approvals', 'in', [0, 1, 2]), orderBy('date', 'desc'), limit(count),
+    );
+    const visible = where('hidden', '==', false);
+    const found = await assertSucceeds(getDocs(pending(10, visible)));
+    assert.deepEqual(found.docs.map((correction) => correction.ref.path), [
+      `stones/ruby/corrections/${id('r')}`, `stones/quartz/corrections/${id('a')}`,
+    ]);
+    await assertFails(getDocs(pending(11, visible)));
+    await assertFails(getDocs(pending(10)));
+  });
+
   test('un avis ne se lit que par le sien', async () => {
     await propose('ana', 'a');
     await assertSucceeds(getDoc(reviewRef(db('ana'), 'ana')));

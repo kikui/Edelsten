@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
@@ -25,8 +26,13 @@ void main() {
     return OnlineConnection(() async => (firestore: firestore, auth: auth));
   }
 
+  var now = DateTime(2026);
+
   FirebaseCorrectionRepository appOf(String uid, {bool signedIn = true}) =>
-      FirebaseCorrectionRepository(connectionOf(uid, signedIn: signedIn));
+      FirebaseCorrectionRepository(
+        connectionOf(uid, signedIn: signedIn),
+        now: () => now,
+      );
 
   Future<Correction> propose(
     FirebaseCorrectionRepository app, {
@@ -204,6 +210,83 @@ void main() {
     ]);
   });
 
+  group('à approuver, sur toutes les pierres', () {
+    Future<List<String>> pending(FirebaseCorrectionRepository app) async => [
+      for (final correction in await app.getPending()) correction.id,
+    ];
+
+    /// Celles d'Ana, de la plus ancienne à la plus récente.
+    Future<List<Correction>> anas(List<(String, StoneField)> targets) async {
+      final ana = appOf('ana');
+      final proposed = <Correction>[];
+      for (final (day, (stoneId, field)) in targets.indexed) {
+        final correction = await propose(ana, stoneId: stoneId, field: field);
+        await firestore
+            .doc('stones/$stoneId/corrections/${correction.id}')
+            .update({'date': Timestamp.fromDate(DateTime(2026, 1, day + 1))});
+        proposed.add(correction);
+      }
+      return proposed;
+    }
+
+    test('les plus récentes, sans les miennes ni celles traitées', () async {
+      final [old, recent, adopted, masked] = await anas([
+        ('quartz', StoneField.hardness),
+        ('ruby', StoneField.hardness),
+        ('ruby', StoneField.colors),
+        ('ruby', StoneField.group),
+      ]);
+      for (final uid in ['cléo', 'dan', 'eve']) {
+        await appOf(uid).setApproval(adopted, approved: true);
+        await appOf(uid).report(masked);
+      }
+      expect(await pending(appOf('ana')), isEmpty);
+      expect(await pending(appOf('zoé', signedIn: false)), [recent.id, old.id]);
+      final read = await appOf('bob').getPending();
+      expect(read.map((correction) => correction.stoneId), ['ruby', 'quartz']);
+
+      await appOf('bob').setApproval(recent, approved: true);
+      expect(await pending(appOf('bob')), [old.id]);
+      await appOf('bob').report(old);
+      expect(await pending(appOf('bob')), isEmpty);
+      expect(await pending(appOf('cléo')), [recent.id, old.id]);
+    });
+
+    test('dix au plus', () async {
+      await anas([
+        for (final stoneId in ['quartz', 'ruby'])
+          for (final field in StoneField.facts.take(6)) (stoneId, field),
+      ]);
+      expect(await pending(appOf('bob')), hasLength(10));
+    });
+
+    test('gardées dix minutes, mais mes avis comptent tout de suite', () async {
+      final [first, second] = await anas([
+        ('quartz', StoneField.hardness),
+        ('ruby', StoneField.hardness),
+      ]);
+      final bob = appOf('bob');
+      expect(await pending(bob), [second.id, first.id]);
+      final [third] = await anas([('ruby', StoneField.group)]);
+      expect(await pending(bob), [second.id, first.id]);
+      await bob.setApproval(second, approved: true);
+      expect(await pending(bob), [first.id]);
+      // Retirée, elle attend de nouveau : tout est relu.
+      await bob.setApproval(second, approved: false);
+      expect(
+        await pending(bob),
+        unorderedEquals([first.id, second.id, third.id]),
+      );
+      await bob.report(first);
+      expect(await pending(bob), isNot(contains(first.id)));
+
+      await appOf('ana').delete(third);
+      expect(await pending(bob), contains(third.id));
+      now = now.add(FirebaseCorrectionRepository.pendingKept);
+      expect(await pending(bob), [second.id]);
+    });
+  });
+
   test('un seul compte pour les ressentis et les corrections', () async {
     final connection = connectionOf('ana', signedIn: false);
     final [first, second] = await Future.wait([
@@ -254,21 +337,27 @@ void main() {
       );
     });
 
-    test('l\'index de la liste est à publier', () {
+    test('les index des listes sont à publier', () {
       final indexes =
           (jsonDecode(
                 File('firebase/firestore.indexes.json').readAsStringSync(),
               ) as Map)['indexes']
               as List;
-      final fields =
-          indexes.singleWhere(
-                (index) => (index as Map)['collectionGroup'] == 'corrections',
-              )['fields']
-              as List;
-      expect(
-        [for (final field in fields) (field as Map).values.join(' ')],
-        ['hidden ASCENDING', 'approvals DESCENDING', 'date DESCENDING'],
-      );
+      // Sur une fiche, puis sur l'accueil.
+      for (final scope in ['COLLECTION', 'COLLECTION_GROUP']) {
+        final index = indexes.cast<Map>().singleWhere(
+          (index) =>
+              index['collectionGroup'] == 'corrections' &&
+              index['queryScope'] == scope,
+        );
+        expect(
+          [
+            for (final field in index['fields'] as List)
+              (field as Map).values.join(' '),
+          ],
+          ['hidden ASCENDING', 'approvals DESCENDING', 'date DESCENDING'],
+        );
+      }
     });
   });
 }
