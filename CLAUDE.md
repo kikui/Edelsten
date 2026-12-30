@@ -256,8 +256,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - À approuver, sur l'accueil (`getPending`, `PendingModel`) : les 10 plus récentes de toutes les pierres, une requête sur le
     groupe de collections `corrections`, moins les miennes et celles que j'ai déjà approuvées ou signalées. 20 lectures au
     plus (10, plus mon avis sur chaque pierre), gardées 10 minutes ; mes avis donnés entre-temps s'en retirent sans relire.
-    Par date et non par approbations : une proposition que personne ne veut resterait sinon toujours en tête. Limite connue :
-    qui a déjà donné son avis sur les 10 dernières ne voit pas les plus anciennes ici, seulement sur leur fiche.
+    Par date et non par approbations : une proposition que personne ne veut resterait sinon toujours en tête.
+    - Les plus anciennes, à la demande (`getPending(older: true)`, « Voir les plus anciennes ») : les 10 suivantes à chaque appui, 20 lectures
+      au plus, souvent moins, mon avis sur une pierre déjà rencontrée n'étant pas relu (`_treated` retient ce que j'ai fait depuis).
+      Tout ce qui est lu reste au retour sur l'accueil, 10 minutes de plus à chaque appui. Même index et même règle que la première page.
+    - Une page peut ne contenir que des propositions déjà traitées : l'écran le dit et garde le bouton, sans lire la suite de lui-même.
+    - Le curseur est le document, pas sa date (deux peuvent avoir la même). La base en mémoire des tests applique la requête dans l'ordre
+      où on l'écrit : `limit` après `startAfterDocument`.
   - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
     (`oldid`) : ne pas y inventer de fait. Ses photos existent sur Commons, avec leur vrai auteur et leur vraie licence.
 - Pierres demandées (`StoneRequest`, `RequestRepository`, versions `Sample…` et `Firebase…` ; écran `stone_requests_view.dart`, route
@@ -361,6 +366,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     l'écran, au milieu de la liste, fait tourner Tab en rond (« Ouvrir le grimoire » n'était plus atteint).
 - `views/widgets/stones/latest_feelings.dart`, « Les derniers ressentis », plus bas, puis `pending_corrections.dart`,
   « À approuver » : trois cartes puis les autres à la demande (`FirstItems`), à voter, approuver ou signaler sur place.
+  - `FirstItems.end` : ce qui suit une liste, une fois dépliée (« Voir les plus anciennes ») : jamais deux boutons l'un sous l'autre.
   - La liste de l'accueil ne les construit, donc ne lit, qu'à leur approche : ne pas la passer en `Column`. Pour la même
     raison, ils attendent les tendances, et les derniers ressentis gardent la hauteur d'un écran tant qu'ils ne sont pas lus.
   - Tendances illisibles : pas de derniers ressentis, le même message s'afficherait deux fois.
