@@ -31,9 +31,18 @@
     {"author": "Marmotte_7", "words": ["concentration", "clarte"], "text": "Sur mon bureau, elle me rappelle de faire une chose à la fois.", "date": "2026-09-02", "votes": 10},
     {"author": "Sentier42", "words": ["calme", "douceur"], "text": "Son violet m’apaise, même de loin.", "date": "2026-06-01", "votes": 23}
   ],
+  "andalusite": [
+    {"author": "Fougere", "words": ["ancrage", "confiance"], "text": "Je la tourne vers la fenêtre et elle change de couleur. Ça me rappelle de changer de point de vue.", "date": "2026-07-19", "votes": 6},
+    {"author": "Racine", "words": ["protection"], "date": "2026-10-02", "votes": 4}
+  ],
   "apatite": [
     {"author": "Nuage_lent", "words": ["creativite", "energie"], "text": "Je la pose à côté de mon carnet quand je cherche des idées.", "date": "2026-04-11", "votes": 19},
     {"author": "Tisane_du_soir", "words": ["concentration"], "date": "2026-11-24", "votes": 7}
+  ],
+  "aragonite": [
+    {"author": "Mousse_et_lichen", "words": ["ancrage", "calme"], "text": "Posée sur l’étagère, elle me donne envie de ralentir.", "date": "2026-05-22", "votes": 11},
+    {"author": "Grain_de_sable", "words": ["ancrage"], "date": "2026-08-30", "votes": 5},
+    {"author": "Orage_doux", "words": ["reconfort"], "text": "Ses pointes ont l’air fragiles, et je me sens moins seule à l’être.", "date": "2026-11-08", "votes": 9}
   ],
   "aventurine": [
     {"author": "Tisane_du_soir", "words": ["joie", "confiance"], "text": "Ma pierre des jours où tout commence.", "date": "2026-10-16", "votes": 10},
@@ -52,9 +61,19 @@
     {"author": "Mousse_et_lichen", "words": ["energie", "joie"], "text": "La mienne est orange, un vrai rayon de soleil sur l’étagère.", "date": "2026-04-17", "votes": 9},
     {"author": "Racine", "words": ["clarte"], "date": "2026-04-03", "votes": 0}
   ],
+  "celestine": [
+    {"author": "Nuage_lent", "words": ["calme", "sommeil"], "text": "Un petit bout de ciel sur ma table de chevet.", "date": "2026-04-18", "votes": 21},
+    {"author": "Lune_rousse", "words": ["calme", "douceur"], "text": "Je la regarde le soir et mes pensées se posent.", "date": "2026-06-27", "votes": 16},
+    {"author": "Brume_du_matin", "words": ["sommeil"], "date": "2026-09-12", "votes": 8},
+    {"author": "Encre_violette", "words": ["intuition"], "date": "2026-11-21", "votes": 3}
+  ],
   "charoite": [
     {"author": "Ecume", "words": ["courage", "intuition"], "text": "Je l’ai choisie dans une période de grands changements.", "date": "2026-10-15", "votes": 10},
     {"author": "Vent_d_ouest", "words": ["sommeil"], "text": "Je la regarde le soir, ses volutes me font rêver.", "date": "2026-08-25", "votes": 1}
+  ],
+  "chrysocolla": [
+    {"author": "Ecume", "words": ["calme", "douceur"], "text": "On dirait une carte vue du ciel, avec des lagons.", "date": "2026-08-05", "votes": 10},
+    {"author": "Luciole", "words": ["confiance"], "text": "Je la prends avec moi quand je dois parler devant du monde.", "date": "2026-05-29", "votes": 7}
   ],
   "chrysoprase": [
     {"author": "Pomme_de_pin", "words": ["joie", "douceur"], "text": "Un vert pomme qui me met de bonne humeur.", "date": "2026-08-29", "votes": 6},
@@ -66,6 +85,10 @@
     {"author": "Marmotte_7", "words": ["confiance", "energie"], "text": "Je la glisse dans mon sac avant un rendez-vous important.", "date": "2026-04-11", "votes": 6},
     {"author": "Racine", "words": ["creativite"], "text": "J’écris plus volontiers quand elle est au soleil devant moi.", "date": "2026-09-22", "votes": 18}
   ],
+  "coral": [
+    {"author": "Vent_d_ouest", "words": ["energie", "protection"], "text": "Un petit brin hérité de ma grand-mère, je ne le quitte pas en voyage.", "date": "2026-07-06", "votes": 12},
+    {"author": "Sentier42", "words": ["energie"], "date": "2026-10-25", "votes": 4}
+  ],
   "carnelian": [
     {"author": "Le_ramasseur", "words": ["energie", "courage"], "text": "Je la prends avant de courir, c’est devenu un porte-bonheur.", "date": "2026-05-10", "votes": 14},
     {"author": "Encre_violette", "words": ["courage"], "text": "Elle m’a accompagnée le jour où j’ai osé demander.", "date": "2026-07-21", "votes": 23},
@@ -75,6 +98,10 @@
   "diamond": [
     {"author": "Sentier42", "words": ["clarte"], "text": "Celui de ma grand-mère. Je pense à elle, et tout paraît plus simple.", "date": "2026-05-17", "votes": 8},
     {"author": "Le_ramasseur", "words": ["confiance"], "date": "2026-03-07", "votes": 7}
+  ],
+  "dioptase": [
+    {"author": "Encre_violette", "words": ["joie", "clarte"], "text": "Ce vert me réveille mieux qu’un café.", "date": "2026-06-11", "votes": 9},
+    {"author": "Galet_bleu", "words": ["reconfort"], "date": "2026-09-28", "votes": 3}
   ],
   "kyanite": [
     {"author": "Encre_violette", "words": ["calme", "clarte"], "text": "Ses lames bleues me font penser à de l’eau gelée. Très apaisant.", "date": "2026-06-02", "votes": 9},
@@ -143,10 +170,24 @@
     {"author": "Luciole", "words": ["calme", "douceur"], "text": "Des vagues dans une pierre. Je souffle un grand coup et ça va mieux.", "date": "2026-04-11", "votes": 8},
     {"author": "PetitCaillou", "words": ["joie"], "date": "2026-06-25", "votes": 7}
   ],
+  "lepidolite": [
+    {"author": "Tisane_du_soir", "words": ["calme", "sommeil"], "text": "Elle est de mes soirées de lecture, juste avant d’éteindre.", "date": "2026-03-30", "votes": 18},
+    {"author": "PetitCaillou", "words": ["calme", "reconfort"], "text": "Toutes ces petites écailles qui brillent, ça m’occupe les yeux quand je m’inquiète.", "date": "2026-08-22", "votes": 14},
+    {"author": "Marmotte_7", "words": ["sommeil"], "date": "2026-11-03", "votes": 7}
+  ],
+  "magnetite": [
+    {"author": "Le_ramasseur", "words": ["ancrage", "energie"], "text": "Je m’amuse à lui faire attraper des trombones, et me voilà concentré.", "date": "2026-04-24", "votes": 8},
+    {"author": "Cabane", "words": ["ancrage"], "date": "2026-09-07", "votes": 6}
+  ],
   "malachite": [
     {"author": "Fougere", "words": ["courage", "energie"], "text": "Elle me pousse à bouger quand je tourne en rond.", "date": "2026-08-20", "votes": 7},
     {"author": "Racine", "words": ["protection"], "date": "2026-03-01", "votes": 7},
     {"author": "Grain_de_sable", "words": ["creativite"], "text": "Je pourrais dessiner ses cercles pendant des heures.", "date": "2026-04-13", "votes": 22}
+  ],
+  "moldavite": [
+    {"author": "Orage_doux", "words": ["energie", "intuition"], "text": "Savoir qu’elle est née d’une météorite me donne des frissons.", "date": "2026-07-14", "votes": 17},
+    {"author": "Lune_rousse", "words": ["energie"], "text": "La première fois, je l’ai trouvée presque trop vive.", "date": "2026-10-19", "votes": 11},
+    {"author": "Sentier42", "words": ["courage"], "date": "2026-05-08", "votes": 5}
   ],
   "morganite": [
     {"author": "PetitCaillou", "words": ["douceur"], "text": "Elle me rappelle une personne que j’aime.", "date": "2026-09-15", "votes": 23}
@@ -178,6 +219,10 @@
   "peridot": [
     {"author": "Galet_bleu", "words": ["joie", "energie"], "text": "Un vert de printemps, léger.", "date": "2026-08-29", "votes": 15},
     {"author": "Cabane", "words": ["reconfort"], "date": "2026-11-20", "votes": 6}
+  ],
+  "pearl": [
+    {"author": "Pomme_de_pin", "words": ["douceur", "confiance"], "text": "Je porte celles de ma mère les jours importants.", "date": "2026-06-20", "votes": 13},
+    {"author": "Ecume", "words": ["douceur"], "date": "2026-12-01", "votes": 2}
   ],
   "moonstone": [
     {"author": "Racine", "words": ["sommeil", "douceur"], "text": "Sa lueur me fait penser à une veilleuse.", "date": "2026-05-06", "votes": 18},
@@ -224,6 +269,11 @@
     {"author": "Luciole", "words": ["calme", "concentration"], "text": "Elle m’invite au silence.", "date": "2026-05-13", "votes": 9},
     {"author": "Lune_rousse", "words": ["confiance"], "date": "2026-10-26", "votes": 3}
   ],
+  "selenite": [
+    {"author": "Brume_du_matin", "words": ["clarte", "calme"], "text": "Quand la lumière passe à travers, la pièce me paraît plus tranquille.", "date": "2026-05-13", "votes": 20},
+    {"author": "Nuage_lent", "words": ["clarte"], "text": "Je la pose devant moi pour faire le vide avant d’écrire.", "date": "2026-08-16", "votes": 12},
+    {"author": "Fougere", "words": ["sommeil", "douceur"], "date": "2026-10-30", "votes": 6}
+  ],
   "serpentine": [
     {"author": "PetitCaillou", "words": ["calme"], "text": "Je la trouve reposante, un peu mystérieuse.", "date": "2026-09-20", "votes": 16}
   ],
@@ -233,6 +283,9 @@
   ],
   "spinel": [
     {"author": "Tisane_du_soir", "words": ["energie", "joie"], "text": "Petite mais pleine de vie.", "date": "2026-10-02", "votes": 7}
+  ],
+  "staurolite": [
+    {"author": "Racine", "words": ["ancrage", "protection"], "text": "Trouvée en me promenant, elle est restée dans ma poche depuis.", "date": "2026-09-20", "votes": 8}
   ],
   "tanzanite": [
     {"author": "Luciole", "words": ["intuition", "calme"], "text": "Entre bleu et violet, je m’y perds volontiers.", "date": "2026-08-11", "votes": 3}
@@ -250,6 +303,10 @@
     {"author": "PetitCaillou", "words": ["protection", "joie"], "text": "Ma bague de voyage, elle a vu du pays.", "date": "2026-04-13", "votes": 9},
     {"author": "Ecume", "words": ["calme"], "date": "2026-03-21", "votes": 2},
     {"author": "Tisane_du_soir", "words": ["confiance"], "text": "Je me sens moi-même quand je la porte.", "date": "2026-05-06", "votes": 14}
+  ],
+  "variscite": [
+    {"author": "Mousse_et_lichen", "words": ["calme", "joie"], "text": "Un vert de printemps, même en novembre.", "date": "2026-11-12", "votes": 7},
+    {"author": "Pomme_de_pin", "words": ["reconfort"], "date": "2026-07-28", "votes": 3}
   ],
   "zircon": [
     {"author": "Le_ramasseur", "words": ["clarte"], "date": "2026-09-24", "votes": 2}

@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // Mêmes identifiants que assets/data/stones.json (test/core/firebase_feelings_test.dart le vérifie).
     function isStone(stoneId) {
-      return stoneId.matches('^(agate|aquamarine|alexandrite|amazonite|amber|amethyst|apatite|aventurine|azurite|chalcedony|calcite|charoite|chrysoprase|citrine|carnelian|diamond|kyanite|emerald|fluorite|garnet|heliotrope|hematite|howlite|iolite|jadeite|jet|jasper|kunzite|labradorite|lapis-lazuli|larimar|malachite|morganite|nephrite|obsidian|tiger-eye|onyx|opal|peridot|moonstone|sunstone|pyrite|quartz|smoky-quartz|rose-quartz|rhodochrosite|rhodonite|ruby|sapphire|serpentine|sodalite|spinel|tanzanite|topaz|tourmaline|turquoise|zircon)$');
+      return stoneId.matches('^(agate|aquamarine|alexandrite|amazonite|amber|amethyst|andalusite|apatite|aragonite|aventurine|azurite|chalcedony|calcite|celestine|charoite|chrysocolla|chrysoprase|citrine|coral|carnelian|diamond|dioptase|kyanite|emerald|fluorite|garnet|heliotrope|hematite|howlite|iolite|jadeite|jet|jasper|kunzite|labradorite|lapis-lazuli|larimar|lepidolite|magnetite|malachite|moldavite|morganite|nephrite|obsidian|tiger-eye|onyx|opal|peridot|pearl|moonstone|sunstone|pyrite|quartz|smoky-quartz|rose-quartz|rhodochrosite|rhodonite|ruby|sapphire|selenite|serpentine|sodalite|spinel|staurolite|tanzanite|topaz|tourmaline|turquoise|variscite|zircon)$');
     }
 
     // Mêmes noms que l'enum FeelingWord (vérifié par le même test).
