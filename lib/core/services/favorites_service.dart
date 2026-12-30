@@ -38,6 +38,17 @@ class FavoritesService {
     }
   }
 
+  /// Ajoute les pierres qui manquent, et rend leur nombre. Repart de ce qui
+  /// est enregistré : un autre onglet a pu y ajouter les siennes. En cas
+  /// d'échec, lance l'erreur sans rien changer.
+  Future<int> addAll(Set<String> stoneIds) async {
+    final saved = await _userRepository.getFavorites();
+    final all = {...saved, ...stoneIds};
+    if (all.length > saved.length) await _userRepository.saveFavorites(all);
+    _stoneIds = all;
+    return all.length - saved.length;
+  }
+
   void _flip(Set<String> stoneIds, String stoneId) {
     if (!stoneIds.remove(stoneId)) stoneIds.add(stoneId);
   }

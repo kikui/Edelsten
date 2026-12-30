@@ -39,6 +39,34 @@ class NoteRepository {
   Future<void> delete(String id) =>
       _change((notes) => notes.removeWhere((note) => note.id == id));
 
+  /// Ajoute les notes d'un autre appareil qui manquent ici, sans toucher à
+  /// celles qui y sont. [added] : combien ; [conflicts] : combien, parmi elles,
+  /// existaient avec un autre contenu, et sont donc là en deux versions.
+  Future<({int added, int conflicts})> addMissing(List<Note> others) async {
+    var added = 0;
+    var conflicts = 0;
+    await _change((notes) {
+      // Comparées par contenu : une version gardée en double a changé d'`id`,
+      // et reprendre deux fois le même fichier ne doit rien ajouter.
+      final known = {for (final note in notes) (note.text, note.stoneId)};
+      for (final other in others) {
+        if (known.contains((other.text, other.stoneId))) continue;
+        final conflict = notes.any((note) => note.id == other.id);
+        notes.add(
+          Note(
+            id: conflict ? _newId(DateTime.now(), notes) : other.id,
+            text: other.text,
+            updated: other.updated,
+            stoneId: other.stoneId,
+          ),
+        );
+        added++;
+        if (conflict) conflicts++;
+      }
+    });
+    return (added: added, conflicts: conflicts);
+  }
+
   /// Une écriture à la fois : deux changements rapprochés se suivent.
   Future<void> _change(void Function(List<Note> notes) change) {
     final previous = _lastWrite;

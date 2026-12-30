@@ -97,6 +97,13 @@ class NotesView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
+          if (stone == null)
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              icon: const Icon(Icons.save_alt),
+              label: const Text('Les sauver ou les reprendre'),
+              onPressed: () => Navigator.pushNamed(context, RoutesNames.backup),
+            ),
         ],
       ],
     );

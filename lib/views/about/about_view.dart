@@ -46,7 +46,7 @@ class AboutView extends StatelessWidget {
                             'mesure d’audience.',
                           ),
                           ..._published(isSample),
-                          ..._kept(),
+                          ..._kept(context),
                           ..._erase(context, isSample),
                           ..._moderation(),
                           ..._origins(context),
@@ -91,17 +91,26 @@ class AboutView extends StatelessWidget {
     ],
   ];
 
-  static List<Widget> _kept() => const [
-    _Title('Ce qui reste sur ton appareil'),
-    _Paragraph('Tes notes et tes favoris : l’appli ne les envoie jamais.'),
-    _Paragraph(
+  static List<Widget> _kept(BuildContext context) => [
+    const _Title('Ce qui reste sur ton appareil'),
+    const _Paragraph(
+      'Tes notes et tes favoris : l’appli ne les envoie jamais. Pour les avoir '
+      'sur un autre appareil, sauve-les dans un fichier et reprends-le là-bas.',
+    ),
+    const _Paragraph(
       'Ton dernier pseudo, pour te le proposer la fois suivante. Il ne part '
       'qu’avec un texte que tu publies.',
     ),
-    _Paragraph(
+    const _Paragraph(
       'La version web peut charger son moteur d’affichage et sa police depuis '
       'les serveurs de Google. Les photos proposées par la communauté viennent '
       'de ceux de Wikimedia Commons.',
+    ),
+    const SizedBox(height: 12),
+    _Action(
+      icon: Icons.save_alt,
+      label: 'Sauver ou reprendre mes notes et mes favoris',
+      onPressed: () => Navigator.pushNamed(context, RoutesNames.backup),
     ),
   ];
 
@@ -114,7 +123,8 @@ class AboutView extends StatelessWidget {
     const _Paragraph(
       '2. Ensuite, vide les données de l’appli dans les réglages du téléphone, '
       'ou celles du site dans ton navigateur : tes notes, tes favoris et ton '
-      'pseudo partent aussi, sans retour possible.',
+      'pseudo partent aussi, sans retour possible. Un fichier où tu les as '
+      'sauvés reste, lui, là où tu l’as rangé.',
     ),
     if (!isSample) ...const [
       _Paragraph(

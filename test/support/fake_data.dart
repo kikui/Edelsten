@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:edelsten/core/models/model.dart';
@@ -5,6 +6,7 @@ import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
+import 'package:edelsten/core/services/backup_files.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -78,6 +80,44 @@ class FlakyNotes extends NoteRepository {
 
   @override
   Future<void> delete(String id) => _try(() => super.delete(id));
+
+  @override
+  Future<({int added, int conflicts})> addMissing(List<Note> others) =>
+      _try(() => super.addMissing(others));
+}
+
+/// Un seul fichier, qu'on écrit puis qu'on choisit.
+class FakeBackupFiles extends BackupFiles {
+  String? name;
+
+  /// Null : on renonce à choisir.
+  String? content;
+  bool working = true;
+
+  /// Faux : on referme le menu sans rien ranger.
+  bool accepted = true;
+
+  @override
+  Future<bool> save(String name, String content, {Rect? origin}) async {
+    if (!working) throw StateError('en panne');
+    if (!accepted) return false;
+    this.name = name;
+    this.content = content;
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> pick() async {
+    if (!working) throw StateError('en panne');
+    final content = this.content;
+    return content == null ? null : utf8.encode(content);
+  }
+}
+
+/// Un vieux navigateur, qui ne dit pas qu'on a renoncé à choisir.
+class NeverPicked extends FakeBackupFiles {
+  @override
+  Future<Uint8List?> pick() => Completer<Uint8List?>().future;
 }
 
 /// Un dépôt de ressentis dont on déclenche les pannes.

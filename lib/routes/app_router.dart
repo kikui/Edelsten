@@ -1,6 +1,7 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/about/about.dart';
+import 'package:edelsten/views/backup/backup.dart';
 import 'package:edelsten/views/home/home.dart';
 import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stone.dart';
@@ -33,6 +34,7 @@ class AppRouter {
       RoutesNames.feelings => const FeelingSearchView(),
       RoutesNames.myFeelings => const MyFeelingsView(),
       RoutesNames.about => const AboutView(),
+      RoutesNames.backup => const BackupView(),
       RoutesNames.favoritesStones => const StonesFavoritesView(),
       _ => Scaffold(
         body: Center(child: Text('Page introuvable : ${settings.name}')),
