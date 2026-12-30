@@ -7,7 +7,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp,
-  setDoc, setLogLevel, Timestamp, updateDoc, where, writeBatch,
+  setDoc, setLogLevel, startAfter, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 setLogLevel('silent');
@@ -94,6 +94,29 @@ describe('lire', () => {
     ]);
     await assertFails(getDocs(pending(11, visible)));
     await assertFails(getDocs(pending(10)));
+  });
+
+  test('les plus anciennes : la suite de la même liste, dix au plus', async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      for (let i = 0; i < 13; i++) {
+        // Deux par deux au même instant : le curseur ne doit en sauter aucune.
+        await setDoc(correctionRef(context.firestore(), `s${i}`, i % 2 ? 'ruby' : 'quartz'), {
+          ...correction(), date: new Date(Date.UTC(2026, 0, 1 + Math.floor(i / 2))),
+        });
+      }
+    });
+    const page = (count, ...after) => query(
+      collectionGroup(db(), 'corrections'), where('hidden', '==', false),
+      where('approvals', 'in', [0, 1, 2]), orderBy('date', 'desc'), ...after, limit(count),
+    );
+    const first = (await assertSucceeds(getDocs(page(10)))).docs;
+    const last = first.at(-1);
+    await assertFails(getDocs(page(11, startAfter(last))));
+    // Supprimée entre-temps, la dernière lue garde sa place.
+    await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), last.ref.path)));
+    const rest = (await assertSucceeds(getDocs(page(10, startAfter(last))))).docs;
+    assert.equal(rest.length, 3);
+    assert.equal(new Set([...first, ...rest].map((found) => found.ref.path)).size, 13);
   });
 
   test('un avis ne se lit que par le sien', async () => {

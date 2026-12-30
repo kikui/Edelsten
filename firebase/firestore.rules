@@ -218,7 +218,7 @@ service cloud.firestore {
       allow list: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
-    // L'accueil : ce qui attend des approbations, toutes pierres confondues.
+    // L'accueil : ce qui attend des approbations, toutes pierres confondues, puis les plus anciennes, dix à la fois.
     match /{path=**}/corrections/{id} {
       allow list: if request.query.limit <= 10 && resource.data.hidden == false;
     }

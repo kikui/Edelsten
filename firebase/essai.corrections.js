@@ -76,6 +76,21 @@ step('une pierre très commentée garde son plafond de lectures', async (context
   assert.ok(overview <= 31, `résumé : ${overview}`);
   // Jusqu'à 33 : tendances, 6 ressentis et 10 propositions, et ce que j'en ai dit sur chaque pierre. Ici, une seule pierre
   assert.ok(home <= 19, `accueil : ${home}`);
+
+  // Les plus anciennes : la page suivante seulement, mon avis sur cette pierre étant déjà lu
+  const show = async (button) => {
+    await dan.scrollTo(button);
+    await button.click();
+  };
+  await show(dan.button(/Voir les 7 autres$/));
+  for (const next of [29, 19]) {
+    const older = await dan.cost(async () => {
+      await show(dan.button('Voir les plus anciennes'));
+      await dan.text(new RegExp(`9,${next}(?!\\d)`)).waitFor();
+    });
+    context.diagnostic(`les plus anciennes, à partir de la ${next}e : ${older} lectures`);
+    assert.equal(older, 10);
+  }
 });
 
 step('tout effacer en même temps', async (context, ...everyone) => {
