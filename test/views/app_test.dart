@@ -5,6 +5,7 @@ import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -246,6 +247,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(height(), closed + 200);
     await tester.drag(find.text('Poignée'), const Offset(0, 150));
+    await tester.pumpAndSettle();
+    expect(height(), closed);
+  });
+
+  testWidgets('lire plus bas agrandit le panneau, tirer du haut le réduit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SlidingPanel(
+          minHeight: 200,
+          maxHeight: 400,
+          header: const SizedBox(height: 40),
+          panel: ListView(
+            key: const Key('panneau'),
+            children: [
+              for (var line = 1; line <= 40; line++)
+                SizedBox(height: 50, child: Text('Ligne $line')),
+            ],
+          ),
+          body: const SizedBox.expand(),
+        ),
+      ),
+    );
+    final panel = find.byKey(const Key('panneau'));
+    double height() => tester.getSize(panel).height;
+    final closed = height();
+    // La molette ne change rien.
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(mouse.hover(tester.getCenter(panel)));
+    await tester.sendEventToBinding(mouse.scroll(const Offset(0, 100)));
+    await tester.pumpAndSettle();
+    expect(height(), closed);
+    await tester.drag(panel, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(height(), closed + 200);
+    // Revenir en haut ne le réduit pas, tirer encore si.
+    await tester.drag(panel, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 1'), findsOneWidget);
+    expect(height(), closed + 200);
+    await tester.drag(panel, const Offset(0, 100));
     await tester.pumpAndSettle();
     expect(height(), closed);
   });

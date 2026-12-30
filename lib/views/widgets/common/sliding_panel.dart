@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Un panneau posé en bas de [body], qu'on agrandit ou réduit en tirant (ou en
-/// touchant) sa poignée.
+/// touchant) sa poignée, ou au doigt : lire plus bas l'agrandit, tirer encore
+/// une fois revenu en haut le réduit.
 class SlidingPanel extends StatefulWidget {
   const SlidingPanel({
     super.key,
@@ -55,6 +56,32 @@ class _SlidingPanelState extends State<SlidingPanel>
     final velocity = details.primaryVelocity ?? 0;
     final open = velocity.abs() > 300 ? velocity < 0 : _opening.value > 0.5;
     _opening.animateTo(open ? 1 : 0);
+  }
+
+  /// Sans cela, un petit téléphone ne laisserait que quelques lignes à lire à qui
+  /// ne pense pas à la poignée. Le doigt seulement : ni la molette, ni un
+  /// défilement que l'appli fait elle-même.
+  bool _follow(ScrollNotification scroll) {
+    if (scroll.metrics.axis != Axis.vertical) return false;
+    final (details, delta) = switch (scroll) {
+      ScrollUpdateNotification(:final dragDetails, :final scrollDelta) => (
+        dragDetails,
+        scrollDelta ?? 0,
+      ),
+      OverscrollNotification(:final dragDetails, :final overscroll) => (
+        dragDetails,
+        overscroll,
+      ),
+      _ => (null, 0.0),
+    };
+    if (details == null) return false;
+    if (delta > 0) {
+      _opening.animateTo(1);
+    } else if (delta < 0 &&
+        (scroll is OverscrollNotification || scroll.metrics.outOfRange)) {
+      _opening.animateTo(0);
+    }
+    return false;
   }
 
   void _toggle() => _opening.animateTo(_opening.value > 0.5 ? 0 : 1);
@@ -139,7 +166,12 @@ class _SlidingPanelState extends State<SlidingPanel>
                 ],
               ),
             ),
-            Expanded(child: widget.panel),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _follow,
+                child: widget.panel,
+              ),
+            ),
           ],
         ),
       ),
