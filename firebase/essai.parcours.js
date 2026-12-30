@@ -128,8 +128,8 @@ step('chercher dans ses notes, sans accent, par le texte puis par la pierre', as
   await look(ana);
   await ana.button('Effacer la recherche').click();
   await ana.text('Aucune note trouvée.').waitFor({ state: 'detached' });
-  // La loupe a pris la place de la croix, et mène au champ
-  await ana.button('Rechercher').click();
+  // La loupe a pris la place de la croix, et mène au champ. L'infobulle, ouverte sous la souris, répète son nom
+  await ana.button(/^Rechercher/).click();
   await ana.focused(label);
   await ana.page.keyboard.type('autre');
   await ana.text('1 note trouvée').waitFor();
