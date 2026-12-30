@@ -72,7 +72,8 @@ class CorrectionPanel extends StatelessWidget {
 }
 
 /// Une photo proposée. Celle d'un autre ne se charge qu'en appuyant : personne
-/// ne l'a peut-être encore regardée.
+/// ne l'a peut-être encore regardée. La mienne non plus une fois approuvée : la
+/// fiche la montre déjà, juste au-dessus.
 class ProposedPicture extends StatefulWidget {
   const ProposedPicture(this.correction, {super.key, required this.stoneTitle});
 
@@ -84,7 +85,7 @@ class ProposedPicture extends StatefulWidget {
 }
 
 class _ProposedPictureState extends State<ProposedPicture> {
-  late bool _shown = widget.correction.mine;
+  late bool _shown = widget.correction.mine && !widget.correction.adopted;
 
   @override
   Widget build(BuildContext context) {

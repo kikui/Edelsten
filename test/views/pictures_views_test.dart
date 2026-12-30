@@ -36,19 +36,19 @@ void main() {
   /// Ce que répond Commons, par nom de photo ; rien : panne.
   late Map<String, Object> commons;
 
+  /// Ce que la communauté propose, à changer avant d'ouvrir la fiche.
+  late FakeBundle proposals;
+  String propose(List<Object> pictures) =>
+      jsonEncode([...jsonDecode(sampleCorrections) as List, ...pictures]);
+
   setUp(() {
     useMemoryStore();
     commons = {};
+    proposals = FakeBundle(
+      propose([_photo('Presque', 'Lune', 2), _photo('Montree', 'Soleil', 3)]),
+    );
     corrections = FlakyCorrections(
-      SampleCorrectionRepository(
-        bundle: FakeBundle(
-          jsonEncode([
-            ...jsonDecode(sampleCorrections) as List,
-            _photo('Presque', 'Lune', 2),
-            _photo('Montree', 'Soleil', 3),
-          ]),
-        ),
-      ),
+      SampleCorrectionRepository(bundle: proposals),
     );
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
@@ -222,6 +222,78 @@ void main() {
     await paste(tester, '${_commons}Presque.jpg');
     await tap(tester, search);
     expect(find.textContaining('déjà proposée'), findsOneWidget);
+    // Déjà approuvée : il n'y a plus à l'approuver.
+    offer('Montree.jpg');
+    await paste(tester, '${_commons}Montree.jpg');
+    await tap(tester, search);
+    expect(find.textContaining('déjà sur la fiche'), findsOneWidget);
+  });
+
+  testWidgets('proposée par deux personnes, une photo se montre une fois', (
+    tester,
+  ) async {
+    proposals.json = propose([
+      _photo('Montree', 'Soleil', 3),
+      _photo('Montree', 'Étoile', 4),
+    ]);
+    await open(tester, 'ruby');
+    expect(find.text('Montrée sur la fiche.'), findsNWidgets(2));
+    expect(image('Montree'), findsOneWidget);
+    expect(find.text('Selon la communauté (4 approbations)'), findsOneWidget);
+  });
+
+  testWidgets('ma photo approuvée ne se montre pas deux fois', (tester) async {
+    Future<void> show(int approvals) async {
+      final mine = Correction(
+        id: 'mienne$approvals',
+        stoneId: 'ruby',
+        field: StoneField.picture,
+        value: 'Une photographe',
+        source: '${_commons}Mienne.jpg',
+        license: 'CC0',
+        author: 'Essai',
+        date: DateTime(2026, 5, 2),
+        approvals: approvals,
+        mine: true,
+      );
+      await pump(
+        tester,
+        Scaffold(body: ProposedPicture(mine, stoneTitle: 'Rubis')),
+      );
+    }
+
+    await show(2);
+    expect(image('Mienne'), findsOneWidget);
+    await show(3);
+    expect(image('Mienne'), findsNothing);
+    await tap(tester, find.text('Voir la photo'));
+    expect(image('Mienne'), findsOneWidget);
+  });
+
+  testWidgets('une photo du web dit qu\'elle arrive', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [
+              CreditedPicture(
+                StonePicture.commons(
+                  CommonsFile.named('Lente.jpg')!,
+                  author: 'Une photographe',
+                  license: 'CC0',
+                ),
+                stoneTitle: 'Rubis',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('La photo arrive…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    // Les tests n'ont pas de réseau.
+    expect(find.text('La photo arrive…'), findsNothing);
+    expect(find.text('Photo injoignable.'), findsOneWidget);
   });
 
   testWidgets('propositions illisibles : les photos livrées restent', (

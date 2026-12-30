@@ -23,6 +23,7 @@ class CreditedPicture extends StatelessWidget {
           label: 'Photo : $stoneTitle',
           fit: BoxFit.contain,
           missing: const Center(child: _MissingPicture()),
+          loading: const Center(child: MessageText('La photo arrive…')),
         ),
       ),
       PictureCredit(picture),

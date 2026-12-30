@@ -30,17 +30,26 @@ class CorrectionsModel extends CorrectionListModel {
   ];
 
   /// Les photos approuvées, à montrer après celles de la fiche, qui ne les a
-  /// pas déjà.
-  List<Correction> get adoptedPictures => [
-    for (final picture in pictures)
-      if (picture.adopted && !picture.isShipped(_stone!)) picture,
-  ]..sort(_byApprovals);
+  /// pas déjà. Chacune une fois : deux personnes ont pu la proposer au même
+  /// moment.
+  List<Correction> get adoptedPictures {
+    final adopted = [
+      for (final picture in pictures)
+        if (picture.adopted && !picture.isShipped(_stone!)) picture,
+    ]..sort(_byApprovals);
+    final seen = <String>{};
+    return [
+      for (final picture in adopted)
+        if (seen.add(picture.source)) picture,
+    ];
+  }
 
   /// La photo d'un lien collé, prête à proposer. Échoue comme [CommonsLookup],
   /// aussi si elle est déjà là.
   Future<CommonsPicture> findPicture(CommonsFile file) async {
     final found = await locator<CommonsLookup>()(file);
-    if (_stone!.hasPicture(found.file)) {
+    if (_stone!.hasPicture(found.file) ||
+        adoptedPictures.any((other) => other.source == found.file.url)) {
       throw const PictureProblem('Cette photo est déjà sur la fiche.');
     }
     if (pictures.any((other) => other.source == found.file.url)) {
