@@ -1,0 +1,246 @@
+import 'package:edelsten/core/licenses.dart';
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/locator.dart';
+import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Ce que l'appli publie, garde et montre, et d'où viennent ses contenus. À
+/// relire dès que l'un des quatre change : ce sont des promesses.
+class AboutView extends StatelessWidget {
+  const AboutView({super.key});
+
+  static const double _maxWidth = 640;
+
+  @override
+  Widget build(BuildContext context) {
+    // Avec la communauté d'exemple, rien ne quitte l'appareil.
+    final isSample = locator<FeelingRepository>().isSample;
+    return Scaffold(
+      body: GradientBackground(
+        child: Column(
+          children: [
+            const PageHeader(),
+            const Text(
+              'À propos',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 20),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _maxWidth),
+                  // Pas une liste paresseuse : la page est courte, et un
+                  // lecteur d'écran doit en trouver tous les titres.
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _Paragraph(
+                            'Edelsten est le grimoire des pierres et de ce '
+                            'qu’elles nous font ressentir. Sans publicité ni '
+                            'mesure d’audience.',
+                          ),
+                          ..._published(isSample),
+                          ..._kept(),
+                          ..._erase(context, isSample),
+                          ..._moderation(),
+                          ..._origins(context),
+                          const SizedBox(height: 24),
+                          CommunityNotice(isSample: isSample),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static List<Widget> _published(bool isSample) => [
+    const _Title('Ce qui est publié'),
+    if (isSample)
+      const _Paragraph(
+        'Rien pour l’instant. La communauté de cette version est un exemple '
+        'inventé : ce que tu écris, tes votes et tes signalements restent sur '
+        'cet appareil.',
+      )
+    else ...const [
+      _Paragraph(
+        'Tes ressentis et ce que tu proposes pour une fiche : tout le monde '
+        'les voit, avec ton pseudo et la date.',
+      ),
+      _Paragraph(
+        'Tes « pareil pour moi », tes approbations et tes signalements : les '
+        'autres n’en voient que l’effet, jamais qu’ils viennent de toi.',
+      ),
+      _Paragraph(
+        'Pas d’inscription : un compte anonyme, sans nom ni mail, est créé la '
+        'première fois que tu écris, votes ou signales. Il relie tout ce que '
+        'tu fais ici, sans que les autres le voient. Ces données sont gardées '
+        'chez Firebase, un service de Google.',
+      ),
+    ],
+  ];
+
+  static List<Widget> _kept() => const [
+    _Title('Ce qui reste sur ton appareil'),
+    _Paragraph('Tes notes et tes favoris : l’appli ne les envoie jamais.'),
+    _Paragraph(
+      'Ton dernier pseudo, pour te le proposer la fois suivante. Il ne part '
+      'qu’avec un texte que tu publies.',
+    ),
+    _Paragraph(
+      'La version web peut charger son moteur d’affichage et sa police depuis '
+      'les serveurs de Google.',
+    ),
+  ];
+
+  static List<Widget> _erase(BuildContext context, bool isSample) => [
+    const _Title('Tout effacer'),
+    const _Paragraph(
+      '1. Dans « Mes ressentis », « Tout effacer » supprime ce que tu as écrit '
+      'ou proposé, et retire tes votes et tes approbations.',
+    ),
+    const _Paragraph(
+      '2. Ensuite, vide les données de l’appli dans les réglages du téléphone, '
+      'ou celles du site dans ton navigateur : tes notes, tes favoris et ton '
+      'pseudo partent aussi, sans retour possible.',
+    ),
+    if (!isSample) ...const [
+      _Paragraph(
+        'Garde cet ordre : une fois ces données vidées, tu ne peux plus '
+        'supprimer ce que tu as publié.',
+      ),
+      _Paragraph(
+        'Restent en ligne le compte anonyme et tes signalements, sans ton '
+        'pseudo. Ceux qui ont voté « pareil pour moi » sur ton ressenti '
+        'comptent encore dans les tendances.',
+      ),
+    ],
+    const SizedBox(height: 12),
+    _Action(
+      icon: Icons.person_outline,
+      label: 'Ouvrir « Mes ressentis »',
+      onPressed: () => Navigator.pushNamed(context, RoutesNames.myFeelings),
+    ),
+  ];
+
+  static List<Widget> _moderation() => const [
+    _Title('La modération'),
+    _Paragraph('Personne ne relit : la communauté se gère elle-même.'),
+    _Paragraph(
+      'Un filtre refuse de publier les insultes, les adresses mail, les liens '
+      'et les numéros de téléphone. Une correction doit citer un site de '
+      'référence, comme Wikipédia ou Mindat.',
+    ),
+    _Paragraph(
+      '« Signaler » fait disparaître un texte pour toi, et pour tout le monde '
+      'après ${Feeling.maxReports} signalements de personnes différentes. Seul '
+      'son auteur le voit encore.',
+    ),
+    _Paragraph(
+      'Ce qu’on propose pour une fiche la rejoint à '
+      '${Correction.minApprovals} approbations, sans rien y remplacer.',
+    ),
+  ];
+
+  static List<Widget> _origins(BuildContext context) => [
+    const _Title('Les textes et les photos'),
+    const _Paragraph(
+      'Les fiches sont rédigées d’après Wikipédia et le Wiktionnaire, et se '
+      'partagent sous licence CC BY-SA 4.0. L’onglet « Sources » de chacune '
+      'cite les pages lues.',
+    ),
+    const _Paragraph(
+      'Les photos viennent de Wikimedia Commons. L’onglet « Photos » donne '
+      'l’auteur et la licence de chacune. Les listes en montrent une version '
+      'réduite, sous la même licence.',
+    ),
+    const _Paragraph(
+      'Les phrases du jour sont du domaine public, lues sur Wikisource : leur '
+      'auteur ouvre la page.',
+    ),
+    const _Paragraph('Lire les licences :'),
+    Wrap(
+      spacing: 20,
+      children: [
+        for (final MapEntry(key: name, value: url) in licenseUrls.entries)
+          LinkLine(label: name, url: url),
+      ],
+    ),
+    const SizedBox(height: 12),
+    _Action(
+      icon: Icons.code,
+      label: 'Logiciels utilisés et leurs licences',
+      onPressed: () =>
+          showLicensePage(context: context, applicationName: 'Edelsten'),
+    ),
+  ];
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  );
+}
+
+class _Paragraph extends StatelessWidget {
+  const _Paragraph(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(text, style: const TextStyle(color: Colors.white, height: 1.4)),
+  );
+}
+
+class _Action extends StatelessWidget {
+  const _Action({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: Colors.white,
+      side: const BorderSide(color: Colors.white54),
+      padding: const EdgeInsets.all(14),
+    ),
+    icon: Icon(icon),
+    label: Text(label),
+    onPressed: onPressed,
+  );
+}

@@ -60,15 +60,25 @@ class HomeView extends StatelessWidget {
                             onPressed: () =>
                                 _open(context, RoutesNames.feelings),
                           ),
-                          TextButton.icon(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.all(14),
-                            ),
-                            icon: const Icon(Icons.person_outline),
-                            label: const Text('Mes ressentis'),
-                            onPressed: () =>
-                                _open(context, RoutesNames.myFeelings),
+                          // Côte à côte pour laisser voir les tendances ;
+                          // l'un sous l'autre si le texte est grand.
+                          OverflowBar(
+                            alignment: MainAxisAlignment.center,
+                            overflowAlignment: OverflowBarAlignment.center,
+                            children: [
+                              _link(
+                                context,
+                                Icons.person_outline,
+                                'Mes ressentis',
+                                RoutesNames.myFeelings,
+                              ),
+                              _link(
+                                context,
+                                Icons.info_outline,
+                                'À propos',
+                                RoutesNames.about,
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           QuoteOfDay(
@@ -97,6 +107,21 @@ class HomeView extends StatelessWidget {
       ),
     );
   }
+
+  Widget _link(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String route,
+  ) => TextButton.icon(
+    style: TextButton.styleFrom(
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.all(14),
+    ),
+    icon: Icon(icon),
+    label: Text(label),
+    onPressed: () => _open(context, route),
+  );
 
   List<Widget> _trends(BuildContext context, HomeModel model) {
     if (model.state == ViewState.busy) {
