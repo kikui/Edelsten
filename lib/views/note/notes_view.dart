@@ -118,31 +118,41 @@ class NotesView extends StatelessWidget {
 
   Widget _searchField(NotesModel model) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
-      controller: model.search,
-      focusNode: model.searchFocus,
-      autocorrect: false,
-      textInputAction: TextInputAction.search,
-      onTapOutside: (_) => model.searchFocus.unfocus(),
-      decoration: InputDecoration(
-        label: FittingLabel(
-          stone == null ? 'Un mot, ou une pierre' : 'Un mot de ces notes',
-        ),
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: model.search.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Effacer la recherche',
-                icon: const Icon(Icons.close),
-                onPressed: model.clearSearch,
+    child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.search)),
+          Expanded(
+            child: TextField(
+              controller: model.search,
+              focusNode: model.searchFocus,
+              autocorrect: false,
+              textInputAction: TextInputAction.search,
+              onTapOutside: (_) => model.searchFocus.unfocus(),
+              decoration: InputDecoration(
+                label: FittingLabel(
+                  stone == null
+                      ? 'Un mot, ou une pierre'
+                      : 'Un mot de ces notes',
+                ),
+                border: InputBorder.none,
               ),
-        filled: true,
-        fillColor: Colors.white,
-        // Pas `OutlineInputBorder` : l'étiquette monterait sur le fond, illisible.
-        border: UnderlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
-        ),
+            ),
+          ),
+          // Pas de `tooltip` : dans un navigateur, l'infobulle déplace la page en se
+          // fermant, le champ ne serait plus choisi et la frappe se perdrait.
+          if (model.search.text.isNotEmpty)
+            IconButton(
+              icon: const Icon(
+                Icons.close,
+                semanticLabel: 'Effacer la recherche',
+              ),
+              onPressed: model.clearSearch,
+            ),
+        ],
       ),
     ),
   );
