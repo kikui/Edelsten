@@ -41,7 +41,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
-  CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Ajouter ou changer une photo = relancer
+  CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
+  `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
   `sh tool/vignettes.sh` (ffmpeg), qui refait `assets/images/thumbnails/<id>.webp` (640 px). Tout ce qui montre une pierre en
   petit ou en liste prend `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
   Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
