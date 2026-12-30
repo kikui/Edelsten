@@ -177,6 +177,7 @@ void main() {
   });
 
   test('avec la communauté livrée, presque chaque fiche en propose', () async {
+    useMemoryStore();
     final stones = await StoneRepository().getAllStones();
     final trends = await SampleFeelingRepository().getTrends();
     final alone = [

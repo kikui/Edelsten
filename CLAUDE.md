@@ -7,6 +7,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 - `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (quelques
   minutes ; sans l'option, un test qui attend sans fin bloque 10 minutes).
+  En deux moitiés à la fois : `--total-shards 2 --shard-index 0`, puis `1`.
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Sans `--web-content-hash`, l'appli ne s'ouvre pas sans réseau. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
