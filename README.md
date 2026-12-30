@@ -126,6 +126,10 @@ ainsi que les corrections et les photos proposées, et les approbations, à effa
 Sur l'accueil, une phrase du jour sur les pierres ou la nature, tirée de 41 citations du domaine public livrées avec
 l'appli (`assets/data/quotes.json`). L'auteur et l'œuvre ouvrent la page de Wikisource où elle a été lue.
 
+« À propos », sur l'accueil, dit ce qui est publié et ce qui reste sur l'appareil, comment tout effacer, comment marche la
+modération, d'où viennent les textes et les photos, et sous quelles licences. Ce qu'elle dit de la publication change selon
+que la communauté est l'exemple livré ou en ligne.
+
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
 

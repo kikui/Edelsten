@@ -184,6 +184,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   un échec garde ce qui reste.
 - `core/viewmodels/correction_list_model.dart` : approuver, signaler, supprimer, commun à la fiche et à l'accueil
   (`CorrectionCard` marche avec les deux).
+- `views/about/about_view.dart` (route `/about`, depuis l'accueil) : « À propos ». Un texte fixe, qui ne lit rien, en deux
+  versions : communauté d'exemple ou en ligne (`isSample`). Ce sont des promesses : changer ce qui est publié, gardé sur
+  l'appareil, effacé ou modéré, ou charger quelque chose d'un nouveau site = relire cette page. `core/licenses.dart` : le lien de
+  chaque licence des photos du catalogue (une licence nouvelle sans lien fait échouer `test/views/about_test.dart`).
 - `views/widgets/stones/stone_corrections.dart` : la correction approuvée sous une donnée, et la liste en bas du Résumé ;
   `views/stone/correction_form_view.dart` et `picture_form_view.dart` : les formulaires. `correction_panel.dart` : une correction
   ou une photo proposée, commune à la fiche et à « Mes ressentis ». `CorrectionsSection(pictures: true)` : la même liste, pour
