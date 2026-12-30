@@ -2,6 +2,7 @@
  {
   "id": "agate",
   "title": "Agate",
+  "added": "2026-12-29",
   "overview": "La calcédoine à bandes",
   "ethymology": "Du grec akhatês : les Anciens le rattachaient à la rivière Achates, en Sicile, mais l’origine du nom reste incertaine",
   "description": "Une variété de calcédoine reconnaissable à ses bandes de couleurs ou de tons différents, le plus souvent concentriques, parfois parallèles. Généralement translucide, elle prend au polissage un éclat vitreux. Beaucoup d’agates ternes vendues dans le commerce sont traitées pour raviver leur couleur.",
@@ -79,6 +80,7 @@
  {
   "id": "aquamarine",
   "title": "Aigue-marine",
+  "added": "2026-12-29",
   "overview": "Le béryl couleur d’eau de mer",
   "ethymology": "Du latin aqua marina, « eau de mer ».",
   "description": "Une variété de béryl bleu clair à vert pâle, transparente à translucide, à l’éclat vitreux. Sa teinte vient de traces de fer, et ses cristaux forment des prismes à six côtés.",
@@ -154,6 +156,7 @@
  {
   "id": "alexandrite",
   "title": "Alexandrite",
+  "added": "2026-12-29",
   "overview": "La pierre qui change de couleur",
   "ethymology": "Nommée en l’honneur du futur tsar Alexandre II de Russie ; le minéralogiste finlandais Nils Gustaf Nordenskiöld la lui a dédiée.",
   "description": "Une variété de chrysobéryl qui change de couleur avec l’éclairage : verte à vert bleuté à la lumière du jour, rouge à rouge pourpré sous une lampe à incandescence. Les belles pierres sont extrêmement rares.",
@@ -234,6 +237,7 @@
  {
   "id": "amazonite",
   "title": "Amazonite",
+  "added": "2026-12-29",
   "overview": "Le feldspath vert",
   "ethymology": "Du nom du fleuve Amazone, d’où l’on croyait autrefois tirer des pierres vertes, sans certitude qu’il s’agissait d’amazonite",
   "description": "Une variété verte à bleu-vert du microcline, un feldspath, translucide à opaque et d’éclat vitreux. Sa couleur viendrait notamment de petites quantités de plomb et d’eau.",
@@ -303,6 +307,7 @@
  {
   "id": "amber",
   "title": "Ambre",
+  "added": "2026-12-29",
   "overview": "La résine fossile",
   "ethymology": "De l’arabe anbar, qui désignait d’abord l’ambre gris, une substance issue du cachalot et employée en parfumerie",
   "description": "Une résine d’arbre fossilisée, le plus souvent jaune, orange ou brune, qui peut aller du blanchâtre au presque noir et, plus rarement, être rouge, verte ou bleue. L’ambre renferme parfois des animaux ou des végétaux piégés dans la résine. Il est si léger qu’il flotte sur l’eau très salée.",
@@ -387,6 +392,7 @@
  {
   "id": "amethyst",
   "title": "Améthyste",
+  "added": "2026-12-29",
   "overview": "Le quartz violet",
   "ethymology": "Du grec ancien améthustos, « qui n’est pas ivre »",
   "description": "Une variété de quartz violette, transparente à translucide, à l’éclat vitreux, dont la teinte vient de traces de fer. Ses cristaux forment typiquement des prismes à six faces terminés en pointe. Chauffée, elle change de couleur : c’est ainsi que l’on obtient des citrines.",
@@ -450,6 +456,7 @@
  {
   "id": "ammolite",
   "title": "Ammolite",
+  "added": "2026-12-30",
   "overview": "La nacre fossile des ammonites",
   "ethymology": "Contraction d’ammonite, avec le suffixe -lite, du grec líthos, « pierre »",
   "description": "Une gemme organique, faite de coquilles fossiles d’ammonites où domine l’aragonite, le minéral de la nacre. Ses reflets irisés, surtout rouges et verts, naissent de la lumière qui rebondit sur de fines lamelles empilées. La couche colorée fait moins d’un millimètre : dans la plupart des bijoux, elle est collée sur un support.",
@@ -516,6 +523,7 @@
  {
   "id": "andalusite",
   "title": "Andalousite",
+  "added": "2026-12-30",
   "overview": "Rouge, verte ou jaune selon l’angle",
   "ethymology": "De l’Andalousie, d’où Jean-Claude Delamétherie croyait venus ses échantillons ; ils provenaient en fait de la province de Guadalajara",
   "description": "Un silicate d’aluminium en cristaux allongés, à section presque carrée, d’éclat vitreux. Transparente à presque opaque, elle change de couleur selon l’angle : taillée, elle joue du rouge, du vert et du jaune. Une variété, la chiastolite, montre en coupe une croix sombre.",
@@ -602,6 +610,7 @@
  {
   "id": "apatite",
   "title": "Apatite",
+  "added": "2026-12-29",
   "overview": "La pierre qui trompe",
   "ethymology": "Du grec apatao, « tromper » : on la confondait souvent avec d’autres minéraux",
   "description": "Un groupe de phosphates de calcium aux couleurs variées : le plus souvent verte, l’apatite peut aussi être incolore, jaune, bleue à violette, rose ou brune. Transparente à translucide et d’éclat vitreux, elle forme le plus souvent des prismes à six côtés. Elle définit le degré 5 de l’échelle de Mohs.",
@@ -688,6 +697,7 @@
  {
   "id": "apophyllite",
   "title": "Apophyllite",
+  "added": "2026-12-30",
   "overview": "La pierre qui s’effeuille",
   "ethymology": "Du grec apophylliso, « qui s’effeuille » : elle se délite en feuillets sous l’effet du feu, des acides ou du frottement",
   "description": "Un nom commun à plusieurs minéraux très proches, des silicates en feuillets qui contiennent de l’eau. Le plus souvent blanche ou incolore, d’éclat vitreux à perlé, elle se loge dans les cavités du basalte et d’autres roches volcaniques. Chauffée, elle perd son eau et part en écailles.",
@@ -776,6 +786,7 @@
  {
   "id": "aragonite",
   "title": "Aragonite",
+  "added": "2026-12-30",
   "overview": "La jumelle instable de la calcite",
   "ethymology": "De Molina de Aragón, ville d’Espagne près de laquelle se trouve son gisement de référence",
   "description": "Un carbonate de calcium, de même formule que la calcite mais aux cristaux différents : avec le temps, elle se transforme en calcite. Ses prismes allongés, très souvent maclés, imitent un prisme à six faces ; elle forme aussi des masses fibreuses ou en forme de corail. C’est elle qui constitue la nacre des huîtres.",
@@ -862,6 +873,7 @@
  {
   "id": "aventurine",
   "title": "Aventurine",
+  "added": "2026-12-29",
   "overview": "La pierre aux paillettes scintillantes",
   "ethymology": "De l’italien a ventura, « par hasard », nom d’abord donné à un verre découvert par chance",
   "description": "Une pierre translucide à l’éclat vitreux, le plus souvent verte, mais aussi orange, brune, jaune, bleue ou grise. De petites inclusions en lamelles, comme un mica chromifère ou l’hématite, la font scintiller : c’est l’aventurescence.",
@@ -930,6 +942,7 @@
  {
   "id": "azurite",
   "title": "Azurite",
+  "added": "2026-12-29",
   "overview": "Le carbonate bleu du cuivre",
   "ethymology": "Formé sur « azur » ; le nom a été créé par François Sulpice Beudant en 1824",
   "description": "Un minéral de cuivre tendre, d’un bleu profond, transparent à translucide et d’éclat vitreux. On le trouve dans les mêmes gisements que la malachite, verte, mais il est en général moins abondant.",
@@ -1006,6 +1019,7 @@
  {
   "id": "barite",
   "title": "Barytine",
+  "added": "2026-12-30",
   "overview": "La pierre lourde",
   "ethymology": "Du grec barús, « lourd »",
   "description": "Un sulfate de baryum, en cristaux aplatis, parfois en lamelles, d’éclat vitreux. Sa densité la fait employer dans les boues des forages pétroliers et dans les bétons qui arrêtent les rayons gamma. Elle forme aussi des roses des sables, comme le gypse. Le baryum est toxique, mais la barytine se dissout si peu dans l’eau qu’elle ne présente pas de danger.",
@@ -1087,6 +1101,7 @@
  {
   "id": "benitoite",
   "title": "Bénitoïte",
+  "added": "2026-12-30",
   "overview": "Le bleu qu’on prit pour du saphir",
   "ethymology": "De la rivière San Benito, en Californie, près de laquelle se trouve son gisement de référence",
   "description": "Un silicate de baryum et de titane, rare, d’éclat vitreux. Ses cristaux, transparents à translucides, sont triangulaires ou aplatis. Selon l’angle, ils passent de l’incolore au bleu-mauve ; sous les ultraviolets, ils brillent en bleu. Seule la Californie en a donné d’assez beaux pour la joaillerie.",
@@ -1167,6 +1182,7 @@
  {
   "id": "bornite",
   "title": "Bornite",
+  "added": "2026-12-30",
   "overview": "Le minerai aux couleurs de paon",
   "ethymology": "D’Ignaz von Born, minéralogiste autrichien",
   "description": "Un sulfure de cuivre et de fer, important minerai de cuivre. Fraîchement cassée, elle est brune à rouge cuivre, d’éclat métallique ; en se ternissant, elle se couvre de reflets bleus à violets, d’où son surnom anglais de « minerai de paon ». Elle forme surtout des masses, rarement des cristaux.",
@@ -1323,6 +1339,7 @@
  {
   "id": "chalcedony",
   "title": "Calcédoine",
+  "added": "2026-12-29",
   "overview": "La silice aux cristaux invisibles",
   "ethymology": "Du latin chalcedonius, probablement tiré de Chalcédoine, ville d’Asie Mineure",
   "description": "Une forme de silice faite de cristaux trop petits pour être vus à l’œil nu, translucide, à l’éclat cireux. On la voit le plus souvent blanche à grise, bleutée ou brune, parfois en bandes. Elle tapisse souvent des cavités dans les roches.",
@@ -1394,6 +1411,7 @@
  {
   "id": "calcite",
   "title": "Calcite",
+  "added": "2026-12-29",
   "overview": "Le minéral du calcaire et du marbre",
   "ethymology": "De l’allemand Calcit, tiré du latin calx, « chaux » ; Johann Carl Freiesleben a donné ce nom en 1836",
   "description": "Un carbonate de calcium très courant, incolore ou blanc quand il est pur, que des impuretés peuvent teinter de jaune, d’orange, de rouge, de vert, de bleu, de brun ou de gris. Transparente à opaque, la calcite a un éclat vitreux à nacré. Sa variété transparente, le spath d’Islande, dédouble les images.",
@@ -1479,6 +1497,7 @@
  {
   "id": "celestine",
   "title": "Célestine",
+  "added": "2026-12-30",
   "overview": "Le cristal qui doit son nom au ciel",
   "ethymology": "Du latin caelestis, « céleste », pour la couleur bleue des premiers échantillons",
   "description": "Un sulfate de strontium en cristaux aplatis ou allongés, transparents à translucides, d’éclat vitreux à nacré. On la connaît pour son bleu pâle, mais elle est le plus souvent incolore. Les belles pièces sont en général trop tendres et trop fragiles pour être portées. Elle tapisse l’intérieur de certaines géodes.",
@@ -1647,6 +1666,7 @@
  {
   "id": "charoite",
   "title": "Charoïte",
+  "added": "2026-12-29",
   "overview": "La pierre violette de Sibérie",
   "ethymology": "Du nom de la Tchara, une rivière de la république de Sakha, en Russie",
   "description": "Un silicate rare, violet, lilas ou brun clair, qui se présente en masses ou en fibres. Translucide et d’éclat vitreux à nacré, la charoïte a une apparence très frappante.",
@@ -1713,6 +1733,7 @@
  {
   "id": "chrysoberyl",
   "title": "Chrysobéryl",
+  "added": "2026-12-30",
   "overview": "L’œil-de-chat des joailliers",
   "ethymology": "Du grec khrusos, « or », et bêrullos, « béryl »",
   "description": "Un oxyde de béryllium et d’aluminium, à ne pas confondre avec le béryl malgré son nom. Jaune-vert et d’éclat vitreux, il est l’une des gemmes les plus dures, entre la topaze et le corindon. Ses cristaux s’assemblent souvent en V ou en hexagone. Deux variétés sont célèbres : l’alexandrite, qui change de couleur, et la cymophane, ou œil-de-chat, traversée d’une bande de lumière.",
@@ -1790,6 +1811,7 @@
  {
   "id": "chrysocolla",
   "title": "Chrysocolle",
+  "added": "2026-12-30",
   "overview": "La « colle d’or » des orfèvres",
   "ethymology": "Du grec khrusos, « or », et kolla, « colle » : elle servait à souder les bijoux en or",
   "description": "Un silicate de cuivre hydraté, bleu à vert, né de la décomposition des minerais de cuivre. Translucide à opaque, il se présente en croûtes, en veines ou en masses arrondies, jamais en cristaux. On peut le confondre avec la turquoise. Pur, il est tendre et se craquelle : on le taille surtout associé à du quartz.",
@@ -1868,6 +1890,7 @@
  {
   "id": "chrysoprase",
   "title": "Chrysoprase",
+  "added": "2026-12-29",
   "overview": "La calcédoine vert pomme",
   "ethymology": "Du grec chrysós, « or », et práson, « poireau » : l’or pour l’éclat, le poireau pour la couleur.",
   "description": "Une variété de calcédoine dont le vert, souvent vert pomme, vient de traces de nickel. Ses cristaux sont trop fins pour être distingués, et on la taille souvent en cabochon.",
@@ -1932,6 +1955,7 @@
  {
   "id": "citrine",
   "title": "Citrine",
+  "added": "2026-12-29",
   "overview": "Le quartz jaune",
   "ethymology": "Du latin citrus (le citronnier), par le français citrin ou citron",
   "description": "Une variété jaune et transparente de quartz, à l’éclat vitreux, qui peut tirer sur l’orangé ou le vert. La citrine naturelle, souvent pâle, est rare : la plupart des pierres vendues sous ce nom sont des améthystes ou des quartz fumés chauffés.",
@@ -1995,6 +2019,7 @@
  {
   "id": "coral",
   "title": "Corail",
+  "added": "2026-12-30",
   "overview": "L’or rouge de la Méditerranée",
   "ethymology": "Du grec korallion, par le latin coralium ; pour Pline, de koura, « tonte », car on le ramassait au ciseau",
   "description": "Le squelette calcaire du corail rouge, un animal marin qui vit en colonies ramifiées et ne grandit que de un à deux millimètres par an. Mat à l’état naturel, il devient très brillant au polissage. Tendre et opaque, il se taille en cabochons ou en perles. L’espèce est surexploitée : elle a disparu de certains endroits.",
@@ -2078,6 +2103,7 @@
  {
   "id": "carnelian",
   "title": "Cornaline",
+  "added": "2026-12-29",
   "overview": "La calcédoine rouge",
   "ethymology": "Du latin cornum, la cornouille, un fruit rouge et translucide auquel la pierre ressemble",
   "description": "Une variété de calcédoine rouge brunâtre, translucide à opaque, à l’éclat cireux à résineux, colorée par des oxydes de fer. Sa teinte va de l’orange pâle à un ton presque noir. Beaucoup de pierres vendues sous ce nom sont en fait des agates teintées.",
@@ -2229,6 +2255,7 @@
  {
   "id": "copper",
   "title": "Cuivre natif",
+  "added": "2026-12-30",
   "overview": "Le métal rouge à l’état brut",
   "ethymology": "Du latin cyprium, « de Chypre », île connue pour ses gisements de cuivre",
   "description": "Du cuivre tel que la nature l’a formé, souvent très pur : un des rares métaux qu’on trouve ainsi. Rose à rouge sur une cassure fraîche, il s’assombrit vite, puis se couvre d’une patine verte ou bleu-vert. Il forme surtout des masses irrégulières, et rarement des cristaux. Il est tendre et se travaille au marteau.",
@@ -2313,6 +2340,7 @@
  {
   "id": "cuprite",
   "title": "Cuprite",
+  "added": "2026-12-30",
   "overview": "Le cuivre rubis",
   "ethymology": "Du latin cuprum, « cuivre »",
   "description": "Un oxyde de cuivre rouge sombre, parfois presque noir, aux reflets intérieurs rouges : on l’a surnommée « cuivre rubis ». Ses cristaux sont des cubes, des octaèdres ou des dodécaèdres ; une variété, la chalcotrichite, pousse en fins cheveux. Elle se change très souvent en malachite. Peu dure, elle sert rarement en bijouterie.",
@@ -2396,6 +2424,7 @@
  {
   "id": "danburite",
   "title": "Danburite",
+  "added": "2026-12-30",
   "overview": "Le cristal clair du Connecticut",
   "ethymology": "De Danbury, ville du Connecticut, où elle fut découverte",
   "description": "Un silicate de calcium et de bore, le plus souvent incolore comme le quartz, parfois jaune pâle à brun. Ses cristaux ressemblent à ceux de la topaze. Limpide, résistante et pleine de feux, elle se taille en bijouterie. Elle peut luire sous les ultraviolets ou quand on la chauffe.",
@@ -2475,6 +2504,7 @@
  {
   "id": "diamond",
   "title": "Diamant",
+  "added": "2026-12-29",
   "overview": "Le plus dur des minéraux naturels",
   "ethymology": "Du grec ancien adámas, « indomptable », passé en français par le bas latin diamas.",
   "description": "Du carbone cristallisé, souvent jaune, brun, gris ou incolore, plus rarement d’une autre couleur. C’est le matériau naturel le plus dur, et son éclat caractéristique est dit « adamantin ».",
@@ -2566,6 +2596,7 @@
  {
   "id": "diopside",
   "title": "Diopside",
+  "added": "2026-12-30",
   "overview": "Le pyroxène vert, parfois étoilé",
   "ethymology": "Du grec di, « deux », et opsis, « vue », pour les deux façons d’orienter son cristal",
   "description": "Un silicate de calcium et de magnésium, présent dans le manteau de la Terre et jusque dans des météorites. Souvent d’un vert terne, il devient d’un vert profond quand il contient du chrome. Taillés en cabochon, certains montrent une étoile à quatre branches, due à de fines inclusions de magnétite. Sa variété violane est violette à bleu pâle.",
@@ -2645,6 +2676,7 @@
  {
   "id": "dioptase",
   "title": "Dioptase",
+  "added": "2026-12-30",
   "overview": "Le vert qu’on prit pour l’émeraude",
   "ethymology": "Du grec dia, « à travers », et optazo, « je vois » : ses plans de clivage se voient à travers le cristal",
   "description": "Un silicate de cuivre plutôt rare, d’un vert émeraude intense à bleu-vert foncé, en cristaux transparents à translucides et d’éclat vitreux. Trop tendre et trop fragile pour se monter aisément en bijou, elle est surtout appréciée des collectionneurs pour sa couleur.",
@@ -2727,6 +2759,7 @@
  {
   "id": "kyanite",
   "title": "Disthène",
+  "added": "2026-12-29",
   "overview": "Aussi appelé cyanite ou kyanite",
   "ethymology": "Du grec « deux » et « force » ; son autre nom, cyanite, vient du grec ancien kyanos, « bleu sombre »",
   "description": "Un silicate d’aluminium le plus souvent bleu, fréquemment en cristaux aplatis comme des lames, transparents à translucides et d’éclat vitreux. Sa particularité : sa dureté change selon la direction dans laquelle on la mesure.",
@@ -2890,6 +2923,7 @@
  {
   "id": "emerald",
   "title": "Émeraude",
+  "added": "2026-12-29",
   "overview": "Le béryl vert",
   "ethymology": "Du grec ancien smáragdos, lui-même peut-être venu d’Orient",
   "description": "Une variété de béryl dont le vert vient de traces de chrome, de vanadium et parfois de fer. D’éclat vitreux, elle va du transparent à l’opaque. Elle contient très souvent des inclusions, poétiquement appelées son « jardin ».",
@@ -2955,6 +2989,7 @@
  {
   "id": "epidote",
   "title": "Épidote",
+  "added": "2026-12-30",
   "overview": "Le vert pistache des roches",
   "ethymology": "Du grec epídosis, « accroissement », car un côté du prisme est plus long que l’autre à sa base",
   "description": "Un silicate de calcium, d’aluminium et de fer, répandu dans les roches métamorphiques. Sa couleur typique est un vert pistache, mais elle va jusqu’au presque noir. Ses cristaux allongés et striés changent de teinte selon l’angle : vert, jaune ou brun. C’est elle qui verdit des pierres ornementales comme l’unakite.",
@@ -3042,6 +3077,7 @@
  {
   "id": "eudialyte",
   "title": "Eudialyte",
+  "added": "2026-12-30",
   "overview": "Le « sang des Samis »",
   "ethymology": "Du grec eu, « bien », et dialutos, « dissoluble », car elle se dissout facilement dans les acides",
   "description": "Un silicate de sodium, de calcium et de zirconium, assez rare, qui se forme dans des roches magmatiques alcalines. Sa couleur, rouge à magenta, vient du fer. On la surnomme « sang des Samis ». Elle donne rarement de beaux cristaux, et se taille peu : c’est surtout une pierre de collection. Elle est faiblement radioactive.",
@@ -3118,6 +3154,7 @@
  {
   "id": "fluorite",
   "title": "Fluorite",
+  "added": "2026-12-29",
   "overview": "Un des minéraux les plus colorés",
   "ethymology": "Du latin fluere, « couler » : le minéral sert de fondant en métallurgie",
   "description": "La fluorite, aussi appelée fluorine, est du fluorure de calcium. Incolore et transparente quand elle est pure, elle est souvent teintée de violet, de bleu, de vert ou de jaune par des impuretés, parfois en bandes. D’éclat vitreux, elle cristallise en cubes ou en octaèdres et se clive parfaitement.",
@@ -3277,6 +3314,7 @@
  {
   "id": "garnet",
   "title": "Grenat",
+  "added": "2026-12-29",
   "overview": "Une famille de pierres colorées",
   "ethymology": "Du latin granatus, de granum, « grain », peut-être en référence à la grenade.",
   "description": "Une famille de minéraux souvent rouge-brun, mais que l’on trouve aussi en jaune, orange, vert ou noir. Les grenats ont un éclat vitreux à résineux, et ceux de qualité gemme sont des pierres fines.",
@@ -3444,6 +3482,7 @@
  {
   "id": "heliotrope",
   "title": "Héliotrope",
+  "added": "2026-12-29",
   "overview": "La pierre de sang",
   "ethymology": "Du grec hêlios, « soleil », et trépein, « tourner » : plongée dans l’eau et tournée vers le soleil, la pierre était réputée montrer des traînées couleur de sang.",
   "description": "Une variété de calcédoine vert sombre, parsemée de taches rouges qui évoquent des gouttes de sang. Translucide à opaque, elle a un éclat vitreux.",
@@ -3523,6 +3562,7 @@
  {
   "id": "hematite",
   "title": "Hématite",
+  "added": "2026-12-29",
   "overview": "L’oxyde de fer à la trace rouge",
   "ethymology": "Du grec haima, « sang », à cause de la coloration rouge de certaines variétés",
   "description": "Un oxyde de fer opaque : ses cristaux, d’un noir brillant à gris argenté, ont un éclat métallique, tandis que ses amas terreux sont bruns à rouges. Toutes ses formes laissent une trace rouge rouille. C’est le minerai de fer le plus abondant.",
@@ -3684,6 +3724,7 @@
  {
   "id": "hiddenite",
   "title": "Hiddénite",
+  "added": "2026-12-30",
   "overview": "Le spodumène vert",
   "ethymology": "De William Earl Hidden, minéralogiste américain",
   "description": "La variété verte du spodumène, un silicate de lithium et d’aluminium dont la variété rose est la kunzite. Son vert pâle à émeraude est dû au chrome, comme celui de l’émeraude. D’éclat vitreux, elle change selon l’angle : verte d’un côté, incolore de l’autre.",
@@ -3757,6 +3798,7 @@
  {
   "id": "howlite",
   "title": "Howlite",
+  "added": "2026-12-29",
   "overview": "La pierre blanche veinée de gris",
   "ethymology": "En l’honneur de Henry How, chimiste canadien qui a découvert ce minéral",
   "description": "Un borate de calcium qui forme le plus souvent des nodules blancs, parcourus de fines veines grises ou noires, rappelant parfois des choux-fleurs. Ces nodules sont opaques, avec un éclat presque vitreux. Poreuse, la howlite se teint facilement, ce qui permet d’imiter la turquoise.",
@@ -3897,6 +3939,7 @@
  {
   "id": "iolite",
   "title": "Iolite",
+  "added": "2026-12-29",
   "overview": "La cordiérite bleu-violet",
   "ethymology": "Du grec ion, « violette », pour sa couleur",
   "description": "La variété transparente de la cordiérite, employée comme gemme. Son très fort pléochroïsme la fait passer du bleu saphir au bleu-violet, au gris jaunâtre ou au bleu clair selon l’angle de la lumière. Elle est bien plus tendre que le saphir, qu’elle remplace parfois à moindre prix.",
@@ -3970,6 +4013,7 @@
  {
   "id": "jadeite",
   "title": "Jadéite",
+  "added": "2026-12-29",
   "overview": "Le plus précieux des jades",
   "ethymology": "Via le français « jade », de l’espagnol piedra de ijada, « pierre du flanc » : on croyait qu’elle guérissait les maux de reins. Alexis Damour a nommé la jadéite en 1863",
   "description": "La plus précieuse des deux pierres appelées jade, le plus souvent verte ou blanche, mais parfois bleu-vert, rose ou lavande. Dense et très tenace, elle va de l’opaque au presque transparent, et sa couleur varie souvent au sein d’un même échantillon.",
@@ -4043,6 +4087,7 @@
  {
   "id": "jet",
   "title": "Jais",
+  "added": "2026-12-29",
   "overview": "Le bois fossile d’un noir brillant",
   "ethymology": "Du latin gagates, « pierre de Gages », en Lycie ; en français, on disait autrefois « jayet »",
   "description": "Une variété de lignite, noire ou brun foncé, issue de bois transformé sous une très forte pression. Compact et d’un éclat cireux à vitreux, le jais se taille à facettes et se polit, et il laisse un trait brun. Il peut contenir des inclusions de pyrite, couleur laiton.",
@@ -4118,6 +4163,7 @@
  {
   "id": "jasper",
   "title": "Jaspe",
+  "added": "2026-12-29",
   "overview": "La silice haute en couleurs",
   "ethymology": "Du latin iaspis, venu du grec íaspis, lui-même issu de langues sémitiques : le mot désigne une « pierre tachetée ».",
   "description": "Une pierre opaque, très riche en silice, le plus souvent rouge mais aussi jaune, brune ou verte, rarement bleue. Elle peut être tachetée ou rubanée, et prend un beau poli.",
@@ -4195,6 +4241,7 @@
  {
   "id": "kunzite",
   "title": "Kunzite",
+  "added": "2026-12-29",
   "overview": "Le spodumène rose",
   "ethymology": "Du nom du gemmologue américain George Frederick Kunz (1856-1932)",
   "description": "La variété rose à lilas du spodumène, taillée comme gemme quand elle est transparente. Elle doit sa couleur à des traces de manganèse et présente un fort pléochroïsme : sa teinte change selon l’angle de vue. Sa couleur peut pâlir au soleil.",
@@ -4269,6 +4316,7 @@
  {
   "id": "labradorite",
   "title": "Labradorite",
+  "added": "2026-12-29",
   "overview": "Le feldspath aux reflets changeants",
   "ethymology": "Du Labrador, au Canada, région de sa localité type",
   "description": "Un feldspath transparent à translucide, gris ou incolore, à l’éclat vitreux. Certaines pierres offrent un jeu de couleurs à l’éclat métallique, où dominent le bleu et le vert.",
@@ -4352,6 +4400,7 @@
  {
   "id": "lapis-lazuli",
   "title": "Lapis-lazuli",
+  "added": "2026-12-29",
   "overview": "La roche bleu outremer",
   "ethymology": "Du latin lapis, « pierre », et lazuli, « d’azur », un mot venu du persan par l’arabe",
   "description": "Une roche métamorphique opaque, d’un bleu entre l’azur et l’outremer, qui prend un très beau poli. Elle est souvent parsemée d’éclats ou de petites veines de pyrite à l’aspect doré.",
@@ -4431,6 +4480,7 @@
  {
   "id": "larimar",
   "title": "Larimar",
+  "added": "2026-12-29",
   "overview": "La pectolite bleue des Caraïbes",
   "ethymology": "De Larissa, prénom de la fille de Miguel Méndez, et de mar, « mer » en espagnol",
   "description": "Une variété rare et bleue de pectolite, dont les teintes vont du blanc bleuté au bleu foncé, parfois au vert. Translucide à opaque et d’éclat soyeux, elle est d’autant plus recherchée que son bleu est profond. Sensible à la lumière, elle perd sa couleur bleue au fil des années.",
@@ -4582,6 +4632,7 @@
  {
   "id": "lepidolite",
   "title": "Lépidolite",
+  "added": "2026-12-30",
   "overview": "Le mica lilas riche en lithium",
   "ethymology": "Du grec lepis, « écaille », et lithos, « pierre », pour son aspect écailleux",
   "description": "Un mica lilas ou rose, en cristaux aplatis ou en agrégats d’écailles, d’éclat vitreux à nacré. C’est le plus abondant des minéraux qui contiennent du lithium, mais il doit ses teintes roses et violettes à des traces de manganèse. Transparent à translucide, il est tendre et se clive parfaitement.",
@@ -4661,6 +4712,7 @@
  {
   "id": "magnetite",
   "title": "Magnétite",
+  "added": "2026-12-30",
   "overview": "La pierre noire qui attire le fer",
   "ethymology": "Du latin magnes, « aimant », tiré du nom de la Magnésie, une province de Grèce riche en magnétite",
   "description": "Un oxyde de fer noir et opaque, d’éclat métallique, le plus souvent en cristaux à huit faces. C’est l’un des principaux minerais de fer et, fer natif mis à part, le minéral le plus magnétique. Certains morceaux, les pierres d’aimant, sont naturellement aimantés et attirent de petits objets en fer.",
@@ -4741,6 +4793,7 @@
  {
   "id": "malachite",
   "title": "Malachite",
+  "added": "2026-12-29",
   "overview": "Le carbonate vert du cuivre",
   "ethymology": "Du grec molóchē, « la mauve », une plante, par le latin molochites",
   "description": "Un minéral d’un vert vif à presque noir, qui doit sa couleur au cuivre. Il est le plus souvent massif, en formes arrondies ou fibreuses, et opaque avec des bandes vertes. Il prend un beau poli.",
@@ -4820,6 +4873,7 @@
  {
   "id": "marcasite",
   "title": "Marcassite",
+  "added": "2026-12-30",
   "overview": "La jumelle fragile de la pyrite",
   "ethymology": "De l’arabe marqachita, devenu marchasita en latin médiéval, qui désignait la pyrite et les minéraux semblables",
   "description": "Un sulfure de fer de même composition que la pyrite, mais dont les atomes sont rangés autrement : elle est plus claire et plus cassante. Jaune pâle à presque blanche, d’éclat métallique, elle forme des crêtes de coq ou des fers de lance. L’humidité la décompose peu à peu. Les bijoux dits « en marcassite » sont en réalité en pyrite.",
@@ -4903,6 +4957,7 @@
  {
   "id": "moldavite",
   "title": "Moldavite",
+  "added": "2026-12-30",
   "overview": "Le verre vert né d’une météorite",
   "ethymology": "De la Moldau, ou Vltava, la rivière de Bohême près de laquelle on en a découvert un grand nombre",
   "description": "Un verre naturel vert forêt, vert olive ou bleu verdâtre, né il y a environ 15 millions d’années de la chute d’une météorite en Allemagne. La roche fondue fut projetée dans les airs, où elle se solidifia. Transparente à opaque, elle a une surface très sculptée et contient des bulles et des volutes. Il en circule des imitations.",
@@ -4975,6 +5030,7 @@
  {
   "id": "morganite",
   "title": "Morganite",
+  "added": "2026-12-29",
   "overview": "Le béryl rose",
   "ethymology": "Nommée en 1910 par le minéralogiste George Frederick Kunz en l’honneur du banquier et collectionneur américain J. P. Morgan.",
   "description": "Une variété de béryl rose à orangé, parfois rose saumon ou nuancée de violet. Elle a un éclat vitreux et contient rarement des inclusions.",
@@ -5055,6 +5111,7 @@
  {
   "id": "nephrite",
   "title": "Néphrite",
+  "added": "2026-12-29",
   "overview": "L’autre pierre appelée jade",
   "ethymology": "Du latin lapis nephriticus, tiré du grec « pierre du rein » : elle passait pour guérir les reins",
   "description": "L’un des deux minéraux appelés jade : une variété de trémolite ou d’actinote, translucide à opaque et souvent marbrée. Surtout verte ou grise, elle peut aussi être jaune, brune, noire ou blanche. On en fait des sculptures, des perles et des cabochons.",
@@ -5126,6 +5183,7 @@
  {
   "id": "obsidian",
   "title": "Obsidienne",
+  "added": "2026-12-29",
   "overview": "Le verre des volcans",
   "ethymology": "Du latin : Pline l’Ancien l’attribue à un certain Obsius, les linguistes au mot obsidio, « siège »",
   "description": "Une roche volcanique vitreuse, opaque à translucide, née d’une lave riche en silice. Le plus souvent grise ou noire, elle peut aussi être vert foncé ou rouge. Sa cassure, dite conchoïdale, donne des arêtes très tranchantes.",
@@ -5275,6 +5333,7 @@
  {
   "id": "tiger-eye",
   "title": "Œil-de-tigre",
+  "added": "2026-12-29",
   "overview": "La pierre aux reflets changeants",
   "ethymology": "Son reflet et sa teinte jaune-brun rappellent l’œil d’un tigre",
   "description": "Une pierre opaque aux tons jaune doré à brun rouge, à l’éclat soyeux. Elle est traversée d’un reflet mouvant, la chatoyance, dû à des fibres d’amphibole altérées mêlées au quartz.",
@@ -5341,6 +5400,7 @@
  {
   "id": "onyx",
   "title": "Onyx",
+  "added": "2026-12-29",
   "overview": "L’agate à bandes noires et blanches",
   "ethymology": "Du grec ancien onyx, « griffe » ou « ongle » : des bandes roses et blanches peuvent évoquer un ongle",
   "description": "Une variété d’agate, translucide, généralement rayée de noir et de blanc, ou de bandes claires et sombres d’une même couleur. La variante à bandes rouges ou brunes est appelée sardonyx. La plupart des « onyx noirs » vendus sont colorés artificiellement.",
@@ -5406,6 +5466,7 @@
  {
   "id": "opal",
   "title": "Opale",
+  "added": "2026-12-29",
   "overview": "La gemme aux jeux de couleurs",
   "ethymology": "Sans doute du sanskrit upala, « pierre précieuse », qui a donné le grec opallios et le latin opalus",
   "description": "De la silice contenant de l’eau, sans structure cristalline. L’opale précieuse lance des éclats colorés quand on la fait tourner dans la lumière, ce que ne fait pas l’opale commune. Transparente à opaque, elle peut avoir un fond blanc, noir ou de presque n’importe quelle couleur.",
@@ -5495,6 +5556,7 @@
  {
   "id": "peridot",
   "title": "Péridot",
+  "added": "2026-12-29",
   "overview": "L’olivine vert-jaune",
   "ethymology": "Origine incertaine : peut-être de l’arabe faridat, « pierre précieuse », ou du latin paederos, le nom d’une sorte d’opale.",
   "description": "La variété gemme de l’olivine, d’un vert tirant sur le jaune, parfois vert olive ou brunâtre. Transparent à translucide, il a un éclat vitreux à gras.",
@@ -5573,6 +5635,7 @@
  {
   "id": "pearl",
   "title": "Perle",
+  "added": "2026-12-30",
   "overview": "La gemme née dans un coquillage",
   "ethymology": "Du latin perna, « cuisse », nom d’un coquillage dont la forme rappelle un jambon",
   "description": "Une concrétion fabriquée par un mollusque, surtout l’huître perlière, qui entoure un corps étranger de couches de nacre. La lumière joue entre ces couches fines, d’où le lustre et les reflets irisés. Les perles naturelles sont très rares : la plupart de celles qu’on vend sont de culture. Même le vinaigre peut les dissoudre.",
@@ -5818,6 +5881,7 @@
  {
   "id": "moonstone",
   "title": "Pierre de lune",
+  "added": "2026-12-29",
   "overview": "Le feldspath aux reflets de lune",
   "ethymology": "Son éclat pâle rappelle la clarté de la lune",
   "description": "Une variété d’orthose, incolore à laiteuse, aux reflets argentés ou bleuâtres. Cette lueur, appelée adularescence, naît de la lumière dispersée entre de fines couches alternées d’orthose et d’albite. Son éclat est vitreux.",
@@ -5883,6 +5947,7 @@
  {
   "id": "sunstone",
   "title": "Pierre de soleil",
+  "added": "2026-12-29",
   "overview": "Le feldspath pailleté",
   "ethymology": "On l’appelle aussi héliolite, mot créé en 1801 par Jean-Claude Delamétherie à partir du grec hêlios, « soleil »",
   "description": "Un feldspath, transparent à opaque, qui scintille de paillettes quand on le regarde sous certains angles. Cet effet vient de minuscules écailles de cuivre, d’hématite ou de goethite enfermées dans la pierre.",
@@ -5948,6 +6013,7 @@
  {
   "id": "prehnite",
   "title": "Prehnite",
+  "added": "2026-12-30",
   "overview": "Les grappes vert tendre",
   "ethymology": "De Hendrik von Prehn, commandant hollandais au cap de Bonne-Espérance, que l’on croyait son découvreur",
   "description": "Un silicate de calcium et d’aluminium, vert clair à jaune, en boules, en grappes ou en stalactites ; ses cristaux isolés sont très rares. Vitreuse à nacrée, presque toujours translucide, elle tapisse les veines et les cavités des roches volcaniques. Taillée en cabochon, elle sert de substitut au jade.",
@@ -6028,6 +6094,7 @@
  {
   "id": "pyrite",
   "title": "Pyrite",
+  "added": "2026-12-29",
   "overview": "L’or des fous",
   "ethymology": "Du grec pyritês lithos, « pierre à feu » : elle produit des étincelles sous les chocs",
   "description": "Un sulfure de fer jaune laiton pâle, à l’éclat métallique, surnommé « l’or des fous » parce qu’il ressemble à l’or. La pyrite est opaque, forme souvent des cubes aux faces parfois striées et ternit en prenant des teintes plus sombres et irisées.",
@@ -6098,6 +6165,7 @@
  {
   "id": "quartz",
   "title": "Quartz",
+  "added": "2026-12-29",
   "overview": "Le cristal de roche",
   "ethymology": "De l’allemand Quarz, d’origine incertaine",
   "description": "L’un des minéraux les plus communs de la croûte terrestre, présent dans le granite, le grès et le sable. Incolore et transparent, à l’éclat vitreux, on l’appelle cristal de roche ; ses cristaux forment typiquement des prismes à six faces terminés en pointe. Plusieurs variétés colorées ont leur propre nom, comme l’améthyste ou la citrine.",
@@ -6171,6 +6239,7 @@
  {
   "id": "smoky-quartz",
   "title": "Quartz fumé",
+  "added": "2026-12-29",
   "overview": "Le quartz brun à noir",
   "ethymology": "Un nom descriptif : « quartz » indique l’espèce, « fumé » l’aspect de sa couleur",
   "description": "Une variété de quartz brune, grise ou noire, à l’éclat vitreux, qui va du presque transparent au presque opaque. Sa couleur vient d’un rayonnement naturel agissant sur des traces d’aluminium. La variété très sombre et opaque est appelée morion.",
@@ -6243,6 +6312,7 @@
  {
   "id": "rose-quartz",
   "title": "Quartz rose",
+  "added": "2026-12-29",
   "overview": "Un quartz rose et laiteux",
   "ethymology": "De « quartz » et « rose », d’après sa couleur",
   "description": "Une variété de quartz rose pâle, translucide, à l’éclat vitreux, qui se présente en masses et rarement en cristaux bien formés. Sa teinte vient d’inclusions microscopiques d’un minéral fibreux proche de la dumortiérite. Taillée en sphère ou en cabochon, elle peut montrer une étoile lumineuse.",
@@ -6309,6 +6379,7 @@
  {
   "id": "rhodochrosite",
   "title": "Rhodochrosite",
+  "added": "2026-12-29",
   "overview": "Le carbonate rose",
   "ethymology": "Du grec rhódon, « rose », et chrôsis, « coloration »",
   "description": "Un carbonate de manganèse le plus souvent rose à rouge, parfois rubané, transparent à translucide, à l’éclat vitreux à nacré. Assez tendre, il est employé en pierre décorative et en bijou, mais rarement taillé à facettes.",
@@ -6395,6 +6466,7 @@
  {
   "id": "rhodonite",
   "title": "Rhodonite",
+  "added": "2026-12-29",
   "overview": "Le silicate rose de manganèse",
   "ethymology": "Du grec rhódon, « rose »",
   "description": "Un silicate de manganèse d’un rose tirant souvent sur le brun à cause de l’oxydation en surface. Transparent à translucide, d’éclat vitreux à nacré, il forme surtout des masses compactes : ses cristaux sont rares.",
@@ -6481,6 +6553,7 @@
  {
   "id": "ruby",
   "title": "Rubis",
+  "added": "2026-12-29",
   "overview": "Le corindon rouge",
   "ethymology": "Du latin ruber, « rouge »",
   "description": "La variété rouge du corindon, colorée par des traces de chrome ; les corindons sans chrome sont les saphirs. Transparent à translucide, il est très dur : parmi les gemmes naturelles, seuls le diamant et la moissanite le dépassent.",
@@ -6547,6 +6620,7 @@
  {
   "id": "rutile",
   "title": "Rutile",
+  "added": "2026-12-30",
   "overview": "Les cheveux de Vénus du quartz",
   "ethymology": "Du latin rutilus, « rouge », pour le rouge profond de certains cristaux vus par transparence",
   "description": "Un oxyde de titane rouge sombre à noir, parfois jaune vif, d’éclat adamantin à métallique. Ses aiguilles traversent souvent le quartz, comme sur la photo : on les appelle « cheveux de Vénus » ou « flèches d’amour ». Minuscules, dans un rubis ou un saphir, elles y dessinent une étoile.",
@@ -6632,6 +6706,7 @@
  {
   "id": "sapphire",
   "title": "Saphir",
+  "added": "2026-12-29",
   "overview": "Le corindon, célèbre en bleu",
   "ethymology": "Du latin sapphirus, venu du grec sáppheiros, lui-même de l’hébreu sapir, qui désignait le lapis-lazuli.",
   "description": "La variété gemme du corindon de toute couleur sauf le rouge, le bleu étant la plus connue. Transparent à presque opaque, à l’éclat vitreux, il montre parfois une étoile à six branches.",
@@ -6785,6 +6860,7 @@
  {
   "id": "selenite",
   "title": "Sélénite",
+  "added": "2026-12-30",
   "overview": "Le gypse dont on fit des vitres",
   "ethymology": "Du grec selênitês, « pierre de lune » : on disait y voir l’éclat de la Lune",
   "description": "Une variété de gypse en cristaux nets, le plus souvent transparents et incolores, parfois teintés par des impuretés. Vitreuse à nacrée, elle est si tendre qu’un ongle la raye. Malgré son nom, elle ne contient pas de sélénium. On appelle souvent sélénite d’autres gypses, comme le spath satiné ou la rose des sables.",
@@ -6949,6 +7025,7 @@
  {
   "id": "serpentine",
   "title": "Serpentine",
+  "added": "2026-12-29",
   "overview": "La pierre qui évoque le serpent",
   "ethymology": "Du latin serpentinus, « qui ressemble à un serpent », pour sa teinte verdâtre et son aspect lisse ou écailleux",
   "description": "Un groupe de minéraux souvent verdâtres ou brunâtres, tachetés ou veinés, opaques à translucides, à l’éclat vitreux, soyeux ou gras. Leurs couleurs vont du blanc au gris, du jaune au vert et du brun au noir. Les variétés les plus belles et les plus durables, dites « nobles », servent de gemmes et de pierres à sculpter.",
@@ -7016,6 +7093,7 @@
  {
   "id": "smithsonite",
   "title": "Smithsonite",
+  "added": "2026-12-30",
   "overview": "Le carbonate de zinc aux mille teintes",
   "ethymology": "De James Smithson, minéralogiste britannique qui l’avait analysée, et fondateur de la Smithsonian Institution",
   "description": "Un carbonate de zinc, blanc ou incolore quand il est pur ; des impuretés le teintent de vert, de bleu, de rose, de jaune ou de brun. Rarement en cristaux bien formés, il se présente en masses arrondies, d’éclat vitreux à perlé. Peu dur, il se taille parfois en cabochon.",
@@ -7104,6 +7182,7 @@
  {
   "id": "sodalite",
   "title": "Sodalite",
+  "added": "2026-12-29",
   "overview": "La pierre bleue riche en sodium",
   "ethymology": "De « soda » (le sodium) et du grec lithos, « pierre », en référence à sa composition chimique",
   "description": "Une pierre souvent veinée de blanc, dont les variétés bleu indigo ou bleu gris sont largement employées en ornement. Massive, elle est opaque, tandis que ses cristaux sont le plus souvent transparents à translucides, avec un éclat vitreux à gras. C’est l’un des constituants du lapis-lazuli.",
@@ -7365,6 +7444,7 @@
  {
   "id": "spinel",
   "title": "Spinelle",
+  "added": "2026-12-29",
   "overview": "Longtemps pris pour le rubis",
   "ethymology": "Du latin spina, « épine », pour ses cristaux pointus aux arêtes très nettes ; le nom remonte à Georgius Agricola, en 1546.",
   "description": "Une pierre fine à l’éclat vitreux, transparente à opaque, aux couleurs très variées : rouge, rose, bleu, violet, vert ou noir. Ses cristaux sont souvent des octaèdres.",
@@ -7456,6 +7536,7 @@
  {
   "id": "staurolite",
   "title": "Staurolite",
+  "added": "2026-12-30",
   "overview": "La pierre en forme de croix",
   "ethymology": "Du grec stauros, « croix », pour ses cristaux souvent croisés",
   "description": "Un silicate brun-rouge à noir, le plus souvent opaque, appelé aussi staurotide ou pierre de croix. Deux cristaux s’y croisent souvent, l’un à travers l’autre, à angle droit ou en croix de Saint-André. On le trouve dans des roches métamorphiques, avec des grenats et des micas. Les pierres gemmes peuvent être taillées.",
@@ -7758,6 +7839,7 @@
  {
   "id": "tanzanite",
   "title": "Tanzanite",
+  "added": "2026-12-29",
   "overview": "La zoïsite bleu-violet",
   "ethymology": "Du nom de la Tanzanie, le pays où elle a été découverte ; il lui a été donné par le joaillier Tiffany & Co.",
   "description": "Une variété de zoïsite bleue à violette, souvent transparente, colorée par de petites quantités de vanadium. Son fort trichroïsme la fait paraître bleue, violette ou bordeaux selon l’orientation du cristal. La plupart des tanzanites du marché ont été chauffées.",
@@ -7830,6 +7912,7 @@
  {
   "id": "thulite",
   "title": "Thulite",
+  "added": "2026-12-30",
   "overview": "La zoïsite rose de Norvège",
   "ethymology": "De Thulé, l’île mythique du Nord, que l’on situait en Scandinavie",
   "description": "La variété rose de la zoïsite, colorée par un peu de manganèse. Translucide, d’éclat vitreux, elle est souvent en masse et mouchetée de calcite blanche. On en fait des bijoux et des objets sculptés.",
@@ -7909,6 +7992,7 @@
  {
   "id": "topaz",
   "title": "Topaze",
+  "added": "2026-12-29",
   "overview": "La pierre aux multiples teintes",
   "ethymology": "Généralement rattaché au grec Topázios, ancien nom d’une île de la mer Rouge où l’on extrayait une pierre jaune, qui n’était probablement pas notre topaze.",
   "description": "Pure, elle est incolore ; des impuretés la teintent de bleu pâle ou de brun doré à jaune orangé. Transparente, à l’éclat vitreux, elle est souvent chauffée ou irradiée pour obtenir d’autres couleurs.",
@@ -7987,6 +8071,7 @@
  {
   "id": "tourmaline",
   "title": "Tourmaline",
+  "added": "2026-12-29",
   "overview": "La pierre de toutes les couleurs",
   "ethymology": "Du cinghalais tōramalli, un nom qui désignait la cornaline.",
   "description": "Une famille de minéraux aux couleurs très variées, souvent noire, parfois bicolore comme la tourmaline « melon d’eau », rose et verte. Ses prismes allongés, à section triangulaire, ont un éclat vitreux.",
@@ -8071,6 +8156,7 @@
  {
   "id": "turquoise",
   "title": "Turquoise",
+  "added": "2026-12-29",
   "overview": "La pierre bleu-vert",
   "ethymology": "De l’ancien français turquois, « turc » : venue de Perse, elle fut d’abord apportée en Europe à travers l’Empire ottoman",
   "description": "Une pierre opaque, du bleu au vert, à l’éclat cireux à presque vitreux. Elle forme des masses, des nodules ou des veines, et laisse parfois voir un réseau de veinules brunes ou noires, la roche qui l’entoure.",
@@ -8142,6 +8228,7 @@
  {
   "id": "ulexite",
   "title": "Ulexite",
+  "added": "2026-12-30",
   "overview": "La pierre télévision",
   "ethymology": "De Georg Ludwig Ulex, chimiste allemand qui l’analysa le premier",
   "description": "Un borate de sodium et de calcium, léger et fragile, qui se dépose dans les lacs salés des régions arides. Il forme des boules cotonneuses ou des fibres soyeuses bien parallèles. Ces fibres conduisent la lumière : posée sur un texte, une plaque polie en montre l’image sur l’autre face. L’ulexite se dissout un peu dans l’eau chaude.",
@@ -8220,6 +8307,7 @@
  {
   "id": "variscite",
   "title": "Variscite",
+  "added": "2026-12-30",
   "overview": "La cousine verte de la turquoise",
   "ethymology": "De Variscia, nom historique du Vogtland, la région d’Allemagne où se trouve son gisement de référence",
   "description": "Un phosphate d’aluminium hydraté, assez rare, dont le vert vient d’un peu de chrome. Il forme des croûtes, des nodules et des remplissages de cavités, d’éclat vitreux à cireux. On le confond facilement avec la turquoise, en général moins verte ; celui du Nevada porte souvent un réseau noir en toile d’araignée.",
@@ -8306,6 +8394,7 @@
  {
   "id": "vesuvianite",
   "title": "Vésuvianite",
+  "added": "2026-12-30",
   "overview": "La pierre née au Vésuve",
   "ethymology": "Du Vésuve, en Italie, où elle fut découverte",
   "description": "Un silicate de calcium, d’aluminium et de magnésium, vert, brun, jaune ou bleu, aussi appelé idocrase. Ses cristaux, d’éclat vitreux à résineux, naissent dans des calcaires transformés par la chaleur. Une variété verte, la californite, imite le jade ; une autre, la cyprine, doit son bleu au cuivre.",
@@ -8485,6 +8574,7 @@
  {
   "id": "zircon",
   "title": "Zircon",
+  "added": "2026-12-29",
   "overview": "Le silicate de zirconium",
   "ethymology": "De l’allemand Zirkon, apparenté à l’arabe zarqūn, « cinabre » ; on le rattache aussi au persan zargun, « doré ».",
   "description": "Le zircon pur est incolore, mais sa couleur naturelle va du doré au rouge et au brun, et il peut aussi être vert, bleu ou noir. Ses pierres transparentes, à l’éclat adamantin, sont souvent confondues avec le diamant.",

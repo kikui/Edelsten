@@ -9,6 +9,7 @@ class Stone {
   const Stone({
     required this.id,
     required this.title,
+    this.added,
     this.overview = '',
     this.ethymology = '',
     this.description = '',
@@ -28,6 +29,7 @@ class Stone {
     : this(
         id: data['id'] as String,
         title: data['title'] as String,
+        added: _day(data['added'] as String?),
         overview: data['overview'] as String? ?? '',
         ethymology: data['ethymology'] as String? ?? '',
         description: data['description'] as String? ?? '',
@@ -54,8 +56,15 @@ class Stone {
         ],
       );
 
+  /// « 2026-12-29 » : un jour, sans heure ni fuseau.
+  static DateTime? _day(String? date) =>
+      date == null ? null : DateTime.parse('${date}T00:00:00Z');
+
   final String id;
   final String title;
+
+  /// Le jour de son entrée au catalogue, à minuit UTC.
+  final DateTime? added;
   final String overview;
   final String ethymology;
   final String description;

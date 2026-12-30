@@ -32,6 +32,15 @@ void main() {
     expect(names, [...names]..sort());
   });
 
+  test('chaque pierre a sa date d’entrée, jamais à venir', () {
+    // Un jour de marge : l'heure locale peut devancer UTC.
+    final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1));
+    for (final stone in stones) {
+      expect(stone.added, isNotNull, reason: stone.id);
+      expect(stone.added!.isBefore(tomorrow), isTrue, reason: stone.id);
+    }
+  });
+
   test('chaque fiche est complète', () {
     for (final stone in stones) {
       expect(stone.id, matches(RegExp(r'^[a-z0-9-]+$')));
