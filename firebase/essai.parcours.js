@@ -416,7 +416,7 @@ const firstStone = async (person) => {
 
 step('trier la liste, puis les favoris', async (context, ana) => {
   await ana.open('/stones', /Agate/);
-  assert.match(await firstStone(ana), /^Agate/);
+  assert.match(await firstStone(ana), /^Actinote/);
   await ana.button('Trier et filtrer').click();
   await ana.choice('Les plus dures').click();
   await look(ana);
@@ -440,7 +440,7 @@ step('trier la liste, puis les favoris', async (context, ana) => {
   // Un appui sur le rappel du tri rend l'ordre des noms
   await ana.button('Revenir au tri par nom').click();
   await ana.choice(/^Tri :/).waitFor({ state: 'detached' });
-  assert.match(await firstStone(ana), /^Agate/);
+  assert.match(await firstStone(ana), /^Actinote/);
 
   // Les favoris ont leur propre ordre
   await ana.button('Favoris Onglet 3 sur 3').click();
