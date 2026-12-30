@@ -60,6 +60,7 @@ class BackupView extends StatelessWidget {
               border: Border.all(color: Colors.white54),
             ),
             child: Semantics(
+              container: true,
               liveRegion: true,
               child: Text(message, style: const TextStyle(color: Colors.white)),
             ),

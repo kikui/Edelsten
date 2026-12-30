@@ -206,6 +206,7 @@ class _FeelingFormViewState extends State<FeelingFormView> with DraftKeeper {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       hint,

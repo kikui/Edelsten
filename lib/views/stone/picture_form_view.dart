@@ -225,6 +225,7 @@ class _PictureFormViewState extends State<PictureFormView> with DraftKeeper {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Semantics(
+                      container: true,
                       liveRegion: true,
                       child: Text(
                         hint,

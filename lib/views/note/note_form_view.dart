@@ -117,6 +117,7 @@ class _NoteFormViewState extends State<NoteFormView> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       'Enregistrement impossible, réessaye.',

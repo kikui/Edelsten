@@ -102,6 +102,24 @@ void main() {
     expect(panel('Sugilite'), findsOneWidget);
   });
 
+  testWidgets('la réponse s\'annonce à part du nom du champ', (tester) async {
+    await start(tester, RoutesNames.requests);
+    await type(tester, 'Pierre inventée');
+    await tap(tester, ask);
+    final answer = find.text('« Pierre inventée » est demandée, merci.');
+    expect(
+      tester.getSemantics(answer),
+      isSemantics(
+        label: '« Pierre inventée » est demandée, merci.',
+        isLiveRegion: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(EditableText)),
+      isSemantics(label: 'Nom de la pierre', isTextField: true),
+    );
+  });
+
   testWidgets('taper ferme l\'infobulle du bouton resté sous la souris', (
     tester,
   ) async {

@@ -257,10 +257,16 @@ class _RequestsState extends State<_Requests> with DraftKeeper {
                 border: const OutlineInputBorder(),
               ),
             ),
+            // Un bloc à part : un lecteur d'écran l'annonce, au lieu de le lire
+            // avec le nom du champ.
             if (message != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Semantics(liveRegion: true, child: Text(message)),
+                child: Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(message),
+                ),
               ),
             if (stone != null)
               TextButton(
