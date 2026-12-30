@@ -36,7 +36,12 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                 label: title,
                 child: const SizedBox(width: double.infinity, height: 1),
               ),
-              StoneSearchBar(model: model),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: isWideScreen(context) ? 640 : double.infinity,
+                ),
+                child: StoneSearchBar(model: model),
+              ),
               ActiveFilters(model: model),
               Expanded(child: _content(model)),
             ],

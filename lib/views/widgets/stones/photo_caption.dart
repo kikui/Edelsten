@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Le nom et le résumé d'une pierre, au bas de sa photo, sur un voile qui les
 /// garde lisibles même si elle est blanche. S'il manque de la place, un résumé
 /// agrandi reprend sa taille d'origine, puis perd des lignes, puis le nom
-/// rétrécit : rien ne déborde.
+/// rétrécit : rien ne déborde. À côté de la photo, le voile ne sert pas ([veiled]).
 class PhotoCaption extends StatelessWidget {
   const PhotoCaption({
     super.key,
@@ -17,6 +17,7 @@ class PhotoCaption extends StatelessWidget {
     this.overviewLines = 2,
     this.centered = false,
     this.padding = const EdgeInsets.fromLTRB(20, _fade, 20, 20),
+    this.veiled = true,
   });
 
   final String title;
@@ -29,11 +30,13 @@ class PhotoCaption extends StatelessWidget {
   /// En haut, au moins [_fade] : le voile n'y est pas encore entier.
   final EdgeInsets padding;
 
+  final bool veiled;
+
   static const double _fade = 32;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: const _Veil(),
+    painter: veiled ? const _Veil() : null,
     child: Padding(
       padding: padding,
       child: LayoutBuilder(

@@ -25,6 +25,12 @@ class SlidingPanel extends StatefulWidget {
 
   static const double radius = 30;
 
+  static const Gradient gradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF080B12), Color(0xFF445269)],
+  );
+
   @override
   State<SlidingPanel> createState() => _SlidingPanelState();
 }
@@ -92,11 +98,7 @@ class _SlidingPanelState extends State<SlidingPanel>
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(SlidingPanel.radius),
         ),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF080B12), Color(0xFF445269)],
-        ),
+        gradient: SlidingPanel.gradient,
       ),
       child: Material(
         type: MaterialType.transparency,

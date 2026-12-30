@@ -263,6 +263,16 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
   `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
 
+## Sur un écran d'ordinateur
+
+- `isWideScreen` (`views/widgets/common/wide_screen.dart`) : au moins 900 de large et 500 de haut, donc jamais un téléphone,
+  même couché. Seule question à poser pour ranger un écran autrement ; sous ces tailles, rien ne change.
+- Liste : une grille (`StonesListViewWidget`), des cartes de 400 de large au plus. Fiche : `SideBySide` à la place de
+  `SlidingPanel`, photo entière à gauche avec son nom dessous, onglets à droite. Les deux partagent les mêmes onglets et le
+  même en-tête (`stone_view.dart`). Les autres écrans sont ceux du téléphone, élargis.
+- `test/views/wide_screen_test.dart` contrôle les deux présentations et la frontière entre elles ; un écran rangé autrement
+  s'ajoute à `_wideScreens` de `readability_test.dart`.
+
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit

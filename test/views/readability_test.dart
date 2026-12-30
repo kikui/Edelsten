@@ -98,8 +98,12 @@ void main() {
     ('téléphone', Size(390, 844), 1.0),
     ('petit téléphone, texte doublé', Size(320, 568), 2.0),
     ('téléphone couché', Size(700, 360), 1.0),
+    ('ordinateur', Size(1366, 768), 1.0),
+    ('petite fenêtre, texte doublé', Size(900, 500), 2.0),
   ]) {
     for (final MapEntry(key: name, value: open) in _screens.entries) {
+      // Les autres écrans y sont les mêmes que sur un téléphone.
+      if (size.width >= 900 && !_wideScreens.contains(name)) continue;
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
         await fill();
@@ -119,12 +123,15 @@ void main() {
     }
   }
 
-  for (final MapEntry(key: name, value: open) in _screens.entries) {
-    testWidgets('$name (au clavier)', (tester) async {
+  for (final (name, size) in [
+    for (final name in _screens.keys) (name, const Size(390, 844)),
+    for (final name in _wideScreens) (name, const Size(1366, 768)),
+  ]) {
+    testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       await fill();
       if (name.contains('en panne')) breakAll();
-      await _start(tester, const Size(390, 844), 1);
-      await open(tester);
+      await _start(tester, size, 1);
+      await _screens[name]!(tester);
       await _settle(tester);
       final finder = _mainScrollable(tester);
       final list = finder == null
@@ -285,6 +292,19 @@ final Map<String, _Open> _screens = {
   'sauver ses notes': (tester) => _go(tester, RoutesNames.backup),
   'sauver ses notes en panne': (tester) => _go(tester, RoutesNames.backup),
   'à propos': (tester) => _go(tester, RoutesNames.about),
+};
+
+/// Ceux qui se rangent autrement sur un écran large.
+const _wideScreens = {
+  'liste des pierres',
+  'liste, recherche ouverte',
+  'liste filtrée',
+  'fiche, Ressentis',
+  'fiche, Résumé',
+  'fiche, Histoires',
+  'fiche, Photos',
+  'fiche, Sources',
+  'fiche hors connexion',
 };
 
 /// Coupés exprès, et lisibles en entier en ouvrant la pierre ou la note.

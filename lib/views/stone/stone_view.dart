@@ -107,41 +107,51 @@ class _StoneSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
+    final size = MediaQuery.sizeOf(context);
+    // Au-dessus des deux présentations : l'onglet choisi reste choisi quand la
+    // fenêtre change de taille.
     return DefaultTabController(
       length: 5,
-      child: SlidingPanel(
-        minHeight: height / 1.7,
-        maxHeight: height * 3 / 4,
-        header: _tabBar(context),
-        panel: TabBarView(
-          children: [
-            FeelingsStoneWidget(
-              stoneId: stone.id,
-              stoneTitle: stone.title,
-              model: feelings,
-              onOpenStone: onOpenStone,
+      child: isWideScreen(context)
+          ? SideBySide(
+              picture: _besideText(),
+              header: _tabBar(context, SideBySide.panelWidth(context)),
+              panel: _tabs(),
+            )
+          : SlidingPanel(
+              minHeight: size.height / 1.7,
+              maxHeight: size.height * 3 / 4,
+              header: _tabBar(context, size.width),
+              panel: _tabs(),
+              body: _background(context),
+              caption: _caption(),
             ),
-            OverviewStoneWidget(stone: stone, corrections: corrections),
-            HistoriesStoneWidget(stone: stone),
-            PicturesStoneWidget(stone: stone, corrections: corrections),
-            SourcesStoneWidget(stone: stone),
-          ],
-        ),
-        body: _background(context),
-        caption: _caption(),
-      ),
     );
   }
 
-  Widget _tabBar(BuildContext context) {
+  Widget _tabs() => TabBarView(
+    children: [
+      FeelingsStoneWidget(
+        stoneId: stone.id,
+        stoneTitle: stone.title,
+        model: feelings,
+        onOpenStone: onOpenStone,
+      ),
+      OverviewStoneWidget(stone: stone, corrections: corrections),
+      HistoriesStoneWidget(stone: stone),
+      PicturesStoneWidget(stone: stone, corrections: corrections),
+      SourcesStoneWidget(stone: stone),
+    ],
+  );
+
+  Widget _tabBar(BuildContext context, double width) {
     final accent = Theme.of(context).colorScheme.secondary;
     // Cinq onglets, tous visibles même sur un petit téléphone ; en grand texte,
     // ils défilent plutôt que d'être coupés. 4,6 : la largeur de « Ressentis »
     // pour un texte de taille 1.
     const size = 13.0;
     final needed = MediaQuery.textScalerOf(context).scale(size) * 4.6 + 4;
-    final scrolling = needed * 5 > MediaQuery.sizeOf(context).width;
+    final scrolling = needed * 5 > width;
     return TabBar(
       unselectedLabelColor: Colors.white,
       labelColor: accent,
@@ -166,51 +176,87 @@ class _StoneSheet extends StatelessWidget {
     children: [
       ColoredBox(color: Theme.of(context).colorScheme.primary),
       // Hors connexion, la vignette vue dans la liste est souvent déjà là.
-      StoneImage(stone.defaultPicture, missing: StoneImage(stone.thumbnail)),
+      _photo(BoxFit.cover),
     ],
+  );
+
+  Widget _photo(BoxFit fit) => StoneImage(
+    stone.defaultPicture,
+    fit: fit,
+    missing: StoneImage(stone.thumbnail, fit: fit),
+  );
+
+  /// Sur un écran large : la photo entière, son nom dessous plutôt que dessus.
+  Widget _besideText() => LayoutBuilder(
+    builder: (context, space) => Column(
+      children: [
+        _header(),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SizedBox.expand(child: _photo(BoxFit.contain)),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: space.maxHeight * 0.4),
+          child: _name(
+            veiled: false,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _caption() => Column(
     children: [
-      PageHeader(
-        action: Row(
-          spacing: 4,
-          children: [
-            StoneNotesButton(stone: stone),
-            ShareButton(stoneId: stone.id),
-            FavoryButton(
-              stoneTitle: stone.title,
-              isFavory: model.isFavory,
-              onPressed: model.toggleFavory,
-            ),
-          ],
-        ),
-      ),
+      _header(),
       Expanded(
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: SizedBox(
-            width: double.infinity,
-            child: Semantics(
-              header: true,
-              child: PhotoCaption(
-                title: stone.title,
-                overview: stone.overview,
-                titleSize: 30,
-                overviewSize: 20,
-                overviewLines: 3,
-                centered: true,
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  32,
-                  20,
-                  SlidingPanel.radius + 10,
-                ),
-              ),
+          child: _name(
+            veiled: true,
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              32,
+              20,
+              SlidingPanel.radius + 10,
             ),
           ),
         ),
       ),
     ],
+  );
+
+  Widget _header() => PageHeader(
+    action: Row(
+      spacing: 4,
+      children: [
+        StoneNotesButton(stone: stone),
+        ShareButton(stoneId: stone.id),
+        FavoryButton(
+          stoneTitle: stone.title,
+          isFavory: model.isFavory,
+          onPressed: model.toggleFavory,
+        ),
+      ],
+    ),
+  );
+
+  Widget _name({required bool veiled, required EdgeInsets padding}) => SizedBox(
+    width: double.infinity,
+    child: Semantics(
+      header: true,
+      child: PhotoCaption(
+        title: stone.title,
+        overview: stone.overview,
+        titleSize: 30,
+        overviewSize: 20,
+        overviewLines: 3,
+        centered: true,
+        veiled: veiled,
+        padding: padding,
+      ),
+    ),
   );
 }

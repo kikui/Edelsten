@@ -1,8 +1,10 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:edelsten/views/widgets/stones/stone_item.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Une pierre par ligne sur un téléphone, plusieurs sur un écran large.
 class StonesListViewWidget extends StatelessWidget {
   const StonesListViewWidget({
     super.key,
@@ -15,12 +17,27 @@ class StonesListViewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const padding = EdgeInsets.symmetric(horizontal: 20);
+    final scale = StoneListItem.scaleOf(context);
+    Widget item(BuildContext context, int index) =>
+        StoneListItem(model: model, stone: stones[index]);
+    if (isWideScreen(context)) {
+      return GridView.builder(
+        padding: padding,
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 400 * scale,
+          mainAxisExtent: 170 + 90 * scale,
+          crossAxisSpacing: 20,
+        ),
+        itemCount: stones.length,
+        itemBuilder: item,
+      );
+    }
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemExtent: 110 + 90 * StoneListItem.scaleOf(context),
+      padding: padding,
+      itemExtent: 110 + 90 * scale,
       itemCount: stones.length,
-      itemBuilder: (context, index) =>
-          StoneListItem(model: model, stone: stones[index]),
+      itemBuilder: item,
     );
   }
 }
