@@ -277,6 +277,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
   Future<void> setVote(Feeling feeling, {required bool voted}) async {
     final (:firestore, :auth) = await _connection.services();
     final uid = await _connection.signIn();
+    // Levée dans la transaction, l'exception ne ressortirait pas telle quelle sur
+    // le web.
+    var gone = false;
     await _write(firestore, (transaction) async {
       final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
       final feelingRef = _feelings(firestore, feeling.stoneId).doc(feeling.id);
@@ -286,7 +289,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
       final data = voted
           ? await readShown(transaction, feelingRef)
           : (await transaction.get(feelingRef)).data();
-      if (data == null && voted) throw const GoneException();
+      gone = data == null && voted;
+      if (gone) return;
       if (data != null) {
         transaction.update(feelingRef, {
           'votes': FieldValue.increment(voted ? 1 : -1),
@@ -307,6 +311,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
         voted: feeling.id,
       );
     });
+    if (gone) throw const GoneException();
   }
 
   @override

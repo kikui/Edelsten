@@ -207,7 +207,9 @@ void main() {
 
   test('les tendances sont gardées une minute, sauf si j\'écris', () async {
     var now = DateTime(2026);
-    final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'bob', isAnonymous: true));
+    final auth = MockFirebaseAuth(
+      mockUser: MockUser(uid: 'bob', isAnonymous: true),
+    );
     final bob = FirebaseFeelingRepository(
       OnlineConnection(() async => (firestore: firestore, auth: auth)),
       now: () => now,

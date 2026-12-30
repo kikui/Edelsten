@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 
 /// Une base en mémoire dont les transactions écrivent tout ou rien. Celles du
@@ -19,7 +20,13 @@ class MemoryFirestore extends FakeFirebaseFirestore {
     int maxAttempts = 5,
   }) async {
     final writes = batch();
-    final result = await transactionHandler(_Transaction(writes, deniesHidden));
+    final T result;
+    try {
+      result = await transactionHandler(_Transaction(writes, deniesHidden));
+    } on GoneException {
+      // Sur le web, elle ressort sous un autre type : personne ne la reconnaît.
+      throw StateError('À lever après la transaction.');
+    }
     if (overtakers.isNotEmpty) {
       await overtakers.removeAt(0)();
       throw FirebaseException(

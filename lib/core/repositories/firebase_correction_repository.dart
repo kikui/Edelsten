@@ -273,12 +273,10 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     Correction correction, {
     required bool approved,
   }) async {
-    final change = _review(correction, (
-      transaction,
-      review,
-      ref,
-      reviewRef,
-    ) async {
+    // Levée dans la transaction, l'exception ne ressortirait pas telle quelle sur
+    // le web.
+    var gone = false;
+    await _review(correction, (transaction, review, ref, reviewRef) async {
       final id = correction.id;
       if (review.mine.containsValue(id)) {
         throw StateError('On n\'approuve pas la sienne.');
@@ -289,7 +287,8 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       final data = approved
           ? await readShown(transaction, ref)
           : (await transaction.get(ref)).data();
-      if (data == null && approved) throw const GoneException();
+      gone = data == null && approved;
+      if (gone) return;
       if (data != null) {
         transaction.update(ref, {
           'approvals': FieldValue.increment(approved ? 1 : -1),
@@ -306,13 +305,8 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         ],
       );
     });
-    try {
-      await change;
-    } on GoneException {
-      _forgetPending(correction);
-      rethrow;
-    }
     _forgetPending(correction);
+    if (gone) throw const GoneException();
     // Mon approbation retirée, elle attend de nouveau : à relire.
     if (!approved) _pending = null;
   }
