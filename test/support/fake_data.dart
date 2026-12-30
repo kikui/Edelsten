@@ -279,6 +279,9 @@ class FlakyRequests implements RequestRepository {
   Future<List<StoneRequest>> getMine() => _try(_real.getMine);
 
   @override
+  Future<Set<String>> getAsked() => _try(_real.getAsked);
+
+  @override
   Future<StoneRequest> support(String name) => _try(() => _real.support(name));
 
   @override

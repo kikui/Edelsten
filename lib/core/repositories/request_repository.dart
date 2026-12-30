@@ -20,6 +20,10 @@ abstract interface class RequestRepository {
   /// Celles que je soutiens.
   Future<List<StoneRequest>> getMine();
 
+  /// Les identifiants de celles que je soutiens, tels que cet appareil les a
+  /// retenus : ne demande jamais rien en ligne.
+  Future<Set<String>> getAsked();
+
   /// Demande une pierre, ou soutient la demande qui existe déjà à ce nom, et la
   /// rend. Échoue par une [GoneException] si elle est masquée ou si je l'ai
   /// signalée, et autrement si j'en soutiens déjà [StoneRequest.maxSupported].

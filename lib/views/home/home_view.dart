@@ -89,6 +89,13 @@ class HomeView extends StatelessWidget {
                           onResume: model.loadQuote,
                         ),
                         ..._trends(context, model),
+                        // Même si la communauté est illisible : elles sont
+                        // livrées avec l'appli.
+                        if (model.state != ViewState.busy)
+                          NewStonesSection(
+                            key: const PageStorageKey('new'),
+                            stones: model.recent,
+                          ),
                         const SizedBox(height: 16),
                         _link(
                           context,

@@ -1,5 +1,6 @@
 import 'package:edelsten/core/close_stones.dart';
 import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/new_stones.dart';
 import 'package:edelsten/core/stone_ranking.dart';
 import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:edelsten/views/widgets/common/trend_bar.dart';
@@ -62,6 +63,45 @@ class CloseStoneCard extends StatelessWidget {
       style: const TextStyle(color: Palette.soft, fontSize: 13),
     ),
   );
+}
+
+/// Une pierre entrée récemment au catalogue, et si je l'avais demandée ; ouvre
+/// sa fiche.
+class NewStoneCard extends StatelessWidget {
+  const NewStoneCard({super.key, required this.newStone, required this.onTap});
+
+  final NewStone newStone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (:stone, :asked) = newStone;
+    return _StoneCard(
+      stone: stone,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            stone.overview,
+            style: const TextStyle(color: Palette.soft, fontSize: 13),
+          ),
+          if (asked)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Tu l’avais demandée',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.secondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// La photo et le nom d'une pierre, et [child] dessous.

@@ -34,6 +34,24 @@ final String sampleCatalog = jsonEncode([
   },
 ]);
 
+/// Le même, où chaque pierre est entrée il y a tant de jours ; sans date, celles
+/// que [daysAgo] ne dit pas.
+String datedCatalog(Map<String, int> daysAgo) {
+  final now = DateTime.now();
+  final today = DateTime.utc(now.year, now.month, now.day);
+  return jsonEncode([
+    for (final stone in jsonDecode(sampleCatalog) as List)
+      {
+        ...stone as Map<String, dynamic>,
+        if (daysAgo[stone['id']] case final days?)
+          'added': today
+              .subtract(Duration(days: days))
+              .toIso8601String()
+              .substring(0, 10),
+      },
+  ]);
+}
+
 Map<String, dynamic> _stone(
   String id,
   String title,

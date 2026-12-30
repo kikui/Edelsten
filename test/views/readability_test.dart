@@ -24,6 +24,15 @@ import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
 import '../support/sample_requests.dart';
 
+/// Quatre nouvelles pierres, dont le rubis, demandé par `fill`.
+final _withNew = datedCatalog({
+  'amethyst': 90,
+  'emerald': 3,
+  'obsidian': 2,
+  'quartz': 1,
+  'ruby': 1,
+});
+
 /// Chaque écran se lit-il par tous ? Contraste, textes agrandis deux fois, taille
 /// et nom des boutons, titres, parcours au clavier. Un écran nouveau s'ajoute à [_screens].
 void main() {
@@ -32,6 +41,7 @@ void main() {
   late FlakyRequests requests;
   late FlakyNotes notes;
 
+  late FakeBundle catalog;
   late NetworkStatus network;
   late AppInstall install;
 
@@ -49,10 +59,11 @@ void main() {
       SampleRequestRepository(bundle: FakeBundle(sampleRequests)),
     );
     notes = FlakyNotes();
+    catalog = FakeBundle(sampleCatalog);
     network = NetworkStatus();
     install = AppInstall();
     setupLocator(
-      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      stoneRepository: StoneRepository(bundle: catalog),
       feelingRepository: feelings,
       correctionRepository: corrections,
       requestRepository: requests,
@@ -135,6 +146,7 @@ void main() {
         await fill();
         if (name.contains('en panne')) breakAll();
         if (name.contains('hors connexion')) goOffline();
+        if (name.contains('nouvelles')) catalog.json = _withNew;
         if (name.contains('installer')) install.value = InstallWay.shareMenu;
         if (name.contains('offre épuisée')) exhaust();
         await _start(tester, size, scale);
@@ -158,6 +170,7 @@ void main() {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       await fill();
       if (name.contains('en panne')) breakAll();
+      if (name.contains('nouvelles')) catalog.json = _withNew;
       if (name.contains('installer')) install.value = InstallWay.shareMenu;
       await _start(tester, size, 1);
       await _screens[name]!(tester);
@@ -248,6 +261,7 @@ final Map<String, _Open> _screens = {
   'accueil en panne': (_) async {},
   'accueil hors connexion': (_) async {},
   'accueil, installer': (_) async {},
+  'accueil, nouvelles pierres': (_) async {},
   'installer sur iPhone': (tester) =>
       _tap(tester, find.text('Mettre sur l’écran d’accueil')),
   'à propos, installer': (tester) => _go(tester, RoutesNames.about),
@@ -400,6 +414,7 @@ const _wideScreens = {
   'comparer, choisir',
   'comparer',
   'accueil',
+  'accueil, nouvelles pierres',
   'favoris',
   'notes',
   'écrire une note',

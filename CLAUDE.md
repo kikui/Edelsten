@@ -72,6 +72,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   code dans cette norme (Groenland, Nouvelle-Calédonie…) reste un choix à lui.
   Formules en chiffres simples (`SiO2`) et aucun caractère hors latin : un indice ou du grec ferait télécharger une
   police à la version web.
+  `added` : le jour d'entrée au catalogue (« 2026-12-30 »), à mettre sur toute pierre ajoutée, sans jamais changer celui des autres.
 - Sources : chaque fiche a ses `sources` (`title`, `url` de la version lue avec `oldid`, `fields` qu'elle affirme) ;
   chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
@@ -248,7 +249,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - En ligne : `requests/{nom}` et, privé, `supporters/{uid}`. L'écran : 31 lectures au plus ; « Mes ressentis », 11 de plus au plus.
   - Une pierre qui entre au catalogue : la retirer de `assets/data/sample_requests.json` (`test/core/requests_test.dart` échoue
     sinon), et effacer sa demande en ligne (`npx firebase firestore:delete requests/<nom>`) : l'appli la cache, mais elle prendrait
-    une des 20 places lues. Ceux qui la demandaient voient alors « Elle est entrée dans le grimoire ».
+    une des 20 places lues. Ceux qui la demandaient voient alors « Elle est entrée dans le grimoire »,
+    et l'accueil la leur montre en tête des nouvelles.
 - Photos proposées : une `Correction` de plus, sur `StoneField.picture` (donc même avis, mêmes règles, mêmes requêtes, « Mes
   ressentis » compris), où `value` est l'auteur de la photo, `source` sa page sur Commons, et `license` en plus. Une par
   personne et par pierre. `StoneField.facts` : les données seules, sans la photo.
@@ -315,7 +317,14 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
   La phrase du jour (`QuoteOfDay`) vient avant elles, courte pour les laisser visibles sans défiler, et se relit quand l'appli revient au premier plan ; illisible, elle
   ne s'affiche pas.
-- `views/widgets/stones/latest_feelings.dart`, « Les derniers ressentis », sous les tendances, puis `pending_corrections.dart`,
+- « Nouvelles dans le grimoire » (`new_stones_section.dart`, sous les tendances) : les pierres entrées depuis moins de 60 jours
+  (`core/new_stones.dart`), 6 au plus, celles que j'avais demandées en tête et toutes montrées. Jamais celles de la première
+  date, le catalogue de départ. Entrées le même jour, elles se montrent à tour de rôle, un jour après l'autre.
+  - Aucune lecture en ligne : `RequestRepository.getAsked` rend mes demandes retenues sur l'appareil, recopiées par la version Firebase
+    chaque fois qu'elle les lit ou les change. Demandées depuis un autre appareil, elles n'y sont pas (autre compte anonyme de toute façon).
+  - Dépliée, elle le reste par sa `PageStorageKey`, pas par `AutomaticKeepAliveClientMixin` : une section gardée construite hors de
+    l'écran, au milieu de la liste, fait tourner Tab en rond (« Ouvrir le grimoire » n'était plus atteint).
+- `views/widgets/stones/latest_feelings.dart`, « Les derniers ressentis », plus bas, puis `pending_corrections.dart`,
   « À approuver » : trois cartes puis les autres à la demande (`FirstItems`), à voter, approuver ou signaler sur place.
   - La liste de l'accueil ne les construit, donc ne lit, qu'à leur approche : ne pas la passer en `Column`. Pour la même
     raison, ils attendent les tendances, et les derniers ressentis gardent la hauteur d'un écran tant qu'ils ne sont pas lus.

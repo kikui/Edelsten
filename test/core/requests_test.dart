@@ -12,6 +12,7 @@ import 'package:edelsten/core/viewmodels/viewmodel.dart';
 import 'package:edelsten/locator.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_data.dart';
 import '../support/fake_firestore.dart';
@@ -148,9 +149,11 @@ void main() {
           isTrue,
         );
         await expectLater(reopened.report(asked), throwsStateError);
+        expect(await makers[kind]!('ana').getAsked(), {'seraphinite'});
         await reopened.withdraw(asked);
         await reopened.withdraw(asked);
         expect(await reopened.getMine(), isEmpty);
+        expect(await makers[kind]!('ana').getAsked(), isEmpty);
         expect(
           (await makers[kind]!('ana').getRequests()).map((r) => r.name),
           isNot(contains('Séraphinite')),
@@ -199,6 +202,25 @@ void main() {
 
     Future<StoneRequest> only(RequestRepository app) async =>
         (await app.getRequests()).single;
+
+    test('mes demandes se savent sans se connecter', () async {
+      await appOf('ana').support('Lazulite');
+      final offline = FirebaseRequestRepository(
+        OnlineConnection(() => fail('aucune lecture en ligne')),
+      );
+      expect(await offline.getAsked(), {'lazulite'});
+    });
+
+    test('un autre onglet a tout changé : relire l\'écran suffit', () async {
+      await appOf('ana').support('Lazulite');
+      await SharedPreferencesAsync().remove(FirebaseRequestRepository.askedKey);
+      expect(await appOf('ana').getAsked(), isEmpty);
+      await appOf('ana').getRequests();
+      expect(await appOf('ana').getAsked(), {'lazulite'});
+      await SharedPreferencesAsync().remove(FirebaseRequestRepository.askedKey);
+      await appOf('ana').getMine();
+      expect(await appOf('ana').getAsked(), {'lazulite'});
+    });
 
     test('à plusieurs, puis la dernière personne la supprime', () async {
       final asked = await appOf('ana').support('Lazulite');

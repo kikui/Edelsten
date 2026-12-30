@@ -4,6 +4,7 @@ import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/stone_request.dart';
 import 'package:edelsten/core/repositories/request_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -19,7 +20,12 @@ class FirebaseRequestRepository implements RequestRepository {
   /// Jamais le cache : hors ligne, il répondrait « aucune demande ».
   static const GetOptions _online = GetOptions(source: Source.server);
 
+  /// Mes soutiens, recopiés sur l'appareil chaque fois qu'ils sont lus ou
+  /// changés : l'accueil les connaît ainsi sans rien lire.
+  static const String askedKey = 'askedStones';
+
   final OnlineConnection _connection;
+  late final SharedPreferencesAsync _store = SharedPreferencesAsync();
 
   @override
   bool get isSample => false;
@@ -42,7 +48,7 @@ class FirebaseRequestRepository implements RequestRepository {
           .get(_online),
       uid == null
           ? Future.value(const _Support())
-          : _readSupport(firestore, uid),
+          : _readMySupport(firestore, uid),
     ).wait;
     final found = {
       for (final snapshot in list.docs)
@@ -63,15 +69,32 @@ class FirebaseRequestRepository implements RequestRepository {
       _connection.ask((firestore, auth) async {
         final uid = auth.currentUser?.uid;
         if (uid == null) return const [];
-        final support = await _readSupport(firestore, uid);
+        final support = await _readMySupport(firestore, uid);
         return _readAll(firestore, support, support.supported);
       });
 
-  static Future<_Support> _readSupport(
+  @override
+  Future<Set<String>> getAsked() async => {
+    ...?await _store.getStringList(askedKey),
+  };
+
+  Future<_Support> _readMySupport(
     FirebaseFirestore firestore,
     String uid,
-  ) async =>
-      _Support.of((await _supportRef(firestore, uid).get(_online)).data());
+  ) async {
+    final support = _Support.of(
+      (await _supportRef(firestore, uid).get(_online)).data(),
+    );
+    await _remember(support);
+    return support;
+  }
+
+  /// Un appareil qui ne garde rien n'empêche pas de demander une pierre.
+  Future<void> _remember(_Support support) async {
+    try {
+      await _store.setStringList(askedKey, support.supported);
+    } catch (_) {}
+  }
 
   static Future<List<StoneRequest>> _readAll(
     FirebaseFirestore firestore,
@@ -92,7 +115,7 @@ class FirebaseRequestRepository implements RequestRepository {
     await _change(id, (transaction, support, ref, supportRef) async {
       // Repart de zéro à chaque essai.
       found = null;
-      if (support.reported.contains(id)) return;
+      if (support.reported.contains(id)) return support;
       final already = support.supported.contains(id);
       if (!already && support.supported.length >= StoneRequest.maxSupported) {
         throw StateError('Trop de demandes.');
@@ -102,14 +125,14 @@ class FirebaseRequestRepository implements RequestRepository {
         data = (await transaction.get(ref)).data();
       } on FirebaseException catch (error) {
         // Masquée : les règles ne me la montrent pas.
-        if (error.code == 'permission-denied') return;
+        if (error.code == 'permission-denied') return support;
         rethrow;
       }
       if (already) {
         found = _fromMap(data, support, id);
-        return;
+        return support;
       }
-      if (data?['hidden'] == true) return;
+      if (data?['hidden'] == true) return support;
       if (data == null) {
         transaction.set(ref, {
           'name': name,
@@ -123,7 +146,7 @@ class FirebaseRequestRepository implements RequestRepository {
         transaction.update(ref, {'supports': FieldValue.increment(1)});
         found = _fromMap(data, support, id).withSupport(true);
       }
-      support.save(
+      return support.save(
         transaction,
         supportRef,
         id,
@@ -139,7 +162,7 @@ class FirebaseRequestRepository implements RequestRepository {
   Future<void> withdraw(StoneRequest request) =>
       _change(request.id, (transaction, support, ref, supportRef) async {
         // Déjà retiré, d'un autre onglet.
-        if (!support.supported.contains(ref.id)) return;
+        if (!support.supported.contains(ref.id)) return support;
         final data = (await transaction.get(ref)).data();
         if (data != null) {
           // Masquée, elle reste : supprimée, on pourrait la publier de nouveau.
@@ -149,7 +172,7 @@ class FirebaseRequestRepository implements RequestRepository {
             transaction.update(ref, {'supports': FieldValue.increment(-1)});
           }
         }
-        support.save(
+        return support.save(
           transaction,
           supportRef,
           ref.id,
@@ -166,15 +189,15 @@ class FirebaseRequestRepository implements RequestRepository {
         if (support.supported.contains(ref.id)) {
           throw StateError('Je la soutiens.');
         }
-        if (support.reported.contains(ref.id)) return;
+        if (support.reported.contains(ref.id)) return support;
         final data = await readShown(transaction, ref);
-        if (data == null) return;
+        if (data == null) return support;
         final reports = (data['reports'] as int) + 1;
         transaction.update(ref, {
           'reports': reports,
           'hidden': reports >= Feeling.maxReports,
         });
-        support.save(
+        return support.save(
           transaction,
           supportRef,
           ref.id,
@@ -182,10 +205,11 @@ class FirebaseRequestRepository implements RequestRepository {
         );
       });
 
-  /// Une transaction sur une demande, après avoir relu mes soutiens.
+  /// Une transaction sur une demande, après avoir relu mes soutiens. [change]
+  /// rend ce qu'ils deviennent.
   Future<void> _change(
     String id,
-    Future<void> Function(
+    Future<_Support> Function(
       Transaction transaction,
       _Support support,
       DocumentReference<_Json> ref,
@@ -194,10 +218,11 @@ class FirebaseRequestRepository implements RequestRepository {
     change,
   ) => _connection.ask((firestore, _) async {
     final supportRef = _supportRef(firestore, await _connection.signIn());
+    _Support? changed;
     await retryRefused(
       () => firestore.runTransaction((transaction) async {
         final support = _Support.of((await transaction.get(supportRef)).data());
-        await change(
+        changed = await change(
           transaction,
           support,
           _requestRef(firestore, id),
@@ -205,6 +230,7 @@ class FirebaseRequestRepository implements RequestRepository {
         );
       }),
     );
+    if (changed case final changed?) await _remember(changed);
   });
 
   static DocumentReference<_Json> _requestRef(
@@ -251,16 +277,23 @@ class _Support {
   final List<String> reported;
 
   /// Enregistre ce qui change ; [last], la demande touchée, dit aux règles
-  /// laquelle vérifier.
-  void save(
+  /// laquelle vérifier. Rend ce qui est enregistré.
+  _Support save(
     Transaction transaction,
     DocumentReference<_Json> ref,
     String last, {
     List<String>? supported,
     List<String>? reported,
-  }) => transaction.set(ref, {
-    'supported': supported ?? this.supported,
-    'reported': reported ?? this.reported,
-    'last': last,
-  });
+  }) {
+    final saved = _Support(
+      supported: supported ?? this.supported,
+      reported: reported ?? this.reported,
+    );
+    transaction.set(ref, {
+      'supported': saved.supported,
+      'reported': saved.reported,
+      'last': last,
+    });
+    return saved;
+  }
 }

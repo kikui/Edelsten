@@ -4,6 +4,7 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/sample_request_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
@@ -19,20 +20,26 @@ import '../support/sample_feelings.dart';
 void main() {
   late FlakyFeelings feelings;
   late FlakyCorrections corrections;
+  late FlakyRequests requests;
   late FakeBundle quotes;
   late DateTime now;
   final opened = <Uri>[];
 
-  void setUpWith(String json, {String proposals = '[]'}) {
+  void setUpWith(String json, {String proposals = '[]', String? catalog}) {
     useMemoryStore();
     corrections = FlakyCorrections(
       SampleCorrectionRepository(bundle: FakeBundle(proposals)),
     );
     feelings = FlakyFeelings(SampleFeelingRepository(bundle: FakeBundle(json)));
     setupLocator(
-      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      stoneRepository: StoneRepository(
+        bundle: FakeBundle(catalog ?? sampleCatalog),
+      ),
       feelingRepository: feelings,
       correctionRepository: corrections,
+      requestRepository: requests = FlakyRequests(
+        SampleRequestRepository(bundle: FakeBundle('[]')),
+      ),
       quoteRepository: QuoteRepository(bundle: quotes, now: () => now),
       linkOpener: (url) async {
         opened.add(url);
@@ -279,6 +286,104 @@ void main() {
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
     expect(find.byType(CorrectionCard), findsOneWidget);
+  });
+
+  /// Quatre nouvelles pierres, de la plus récente à la plus ancienne : rubis,
+  /// quartz, obsidienne, émeraude.
+  final dated = datedCatalog({
+    'amethyst': 90,
+    'emerald': 4,
+    'obsidian': 3,
+    'quartz': 2,
+    'ruby': 1,
+  });
+
+  List<String> newOnes(WidgetTester tester) => [
+    for (final card in tester.widgetList<NewStoneCard>(
+      find.byType(NewStoneCard),
+    ))
+      card.newStone.stone.title,
+  ];
+
+  testWidgets('les nouvelles pierres, puis la fiche de l\'une d\'elles', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, catalog: dated);
+    await start(tester, const Size(400, 2400));
+    expect(find.text('Nouvelles dans le grimoire'), findsOneWidget);
+    expect(newOnes(tester), ['Rubis', 'Quartz', 'Obsidienne']);
+    expect(find.text('Tu l’avais demandée'), findsNothing);
+    await tester.tap(find.text('Voir l’autre nouvelle pierre'));
+    await tester.pumpAndSettle();
+    expect(newOnes(tester).last, 'Émeraude');
+
+    await tester.tap(find.widgetWithText(NewStoneCard, 'Quartz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelles dans le grimoire'), findsNothing);
+    expect(find.byTooltip('Retour'), findsOneWidget);
+  });
+
+  testWidgets('celle que j\'avais demandée passe en tête, et le dit', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, catalog: dated);
+    final asked = await requests.support('emeraude');
+    await start(tester, const Size(400, 2400));
+    expect(newOnes(tester), ['Émeraude', 'Rubis', 'Quartz']);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(NewStoneCard, 'Émeraude'),
+        matching: find.text('Tu l’avais demandée'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Tu l’avais demandée'), findsOneWidget);
+
+    // Demande retirée ailleurs : l'accueil le sait au retour.
+    await requests.withdraw(asked);
+    await tester.tap(find.widgetWithText(NewStoneCard, 'Rubis'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(newOnes(tester), ['Rubis', 'Quartz', 'Obsidienne']);
+  });
+
+  testWidgets('communauté et demandes illisibles : les nouvelles restent', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, catalog: dated);
+    feelings.working = false;
+    requests.working = false;
+    await start(tester, const Size(400, 2400));
+    expect(find.text('Tendances indisponibles.'), findsOneWidget);
+    expect(newOnes(tester), hasLength(3));
+  });
+
+  testWidgets('dépliées, elles le restent quand on descend puis remonte', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, catalog: dated);
+    await start(tester, const Size(400, 600));
+    final more = find.text('Voir l’autre nouvelle pierre');
+    await tester.scrollUntilVisible(more, 100);
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewStoneCard), findsNothing);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(NewStoneCard, 'Émeraude'),
+      -100,
+    );
+    expect(more, findsNothing);
+  });
+
+  testWidgets('aucune pierre récente : rien', (tester) async {
+    setUpWith(sampleFeelings, catalog: datedCatalog({'amethyst': 1}));
+    await start(tester, const Size(400, 2400));
+    expect(find.text('Nouvelles dans le grimoire'), findsNothing);
   });
 
   testWidgets('en panne : le grimoire reste ouvert, on peut réessayer', (

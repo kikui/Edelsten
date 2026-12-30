@@ -38,8 +38,8 @@ abstract class CommunityModel extends BaseModel {
   }
 
   Future<void> _read() async {
-    final byStone = await _feelingRepo.getTrends();
+    // Livrées avec l'appli : lues même si la communauté est injoignable.
     stones = await _stoneRepo.getAllStones();
-    trendsByStone = byStone;
+    trendsByStone = await _feelingRepo.getTrends();
   }
 }

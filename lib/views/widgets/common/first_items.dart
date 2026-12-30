@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Les [shown] premiers d'une liste, puis les autres à la demande.
+/// Les [shown] premiers d'une liste, puis les autres à la demande. Sous une
+/// `PageStorageKey`, reste dépliée même reconstruite après un défilement.
 class FirstItems extends StatefulWidget {
   const FirstItems({
     super.key,
@@ -20,7 +21,8 @@ class FirstItems extends StatefulWidget {
 }
 
 class _FirstItemsState extends State<FirstItems> {
-  bool _all = false;
+  late bool _all =
+      PageStorage.maybeOf(context)?.readState(context) as bool? ?? false;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,10 @@ class _FirstItemsState extends State<FirstItems> {
               foregroundColor: Colors.white,
               padding: const EdgeInsets.all(14),
             ),
-            onPressed: () => setState(() => _all = true),
+            onPressed: () {
+              setState(() => _all = true);
+              PageStorage.maybeOf(context)?.writeState(context, true);
+            },
             child: Text(widget.more(others)),
           ),
       ],

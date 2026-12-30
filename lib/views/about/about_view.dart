@@ -111,6 +111,10 @@ class AboutView extends StatelessWidget {
     ),
     if (!isSample) ...const [
       _Paragraph(
+        'La liste des pierres que tu demandes, pour te dire sur l’accueil quand '
+        'l’une d’elles entre dans le grimoire.',
+      ),
+      _Paragraph(
         'L’offre gratuite qui fait vivre la communauté a une limite par jour. '
         'Une fois atteinte, on ne peut plus rien lire ni publier avant le '
         'lendemain : l’appli dit quand revenir.',

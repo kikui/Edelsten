@@ -78,6 +78,9 @@ class SampleRequestRepository implements RequestRepository {
   }
 
   @override
+  Future<Set<String>> getAsked() async => {...(await _load()).mine.keys};
+
+  @override
   Future<StoneRequest> support(String name) async {
     final community = await _load();
     final (:others, :mine, :reports) = community;
