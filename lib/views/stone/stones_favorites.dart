@@ -10,8 +10,14 @@ class StonesFavoritesView extends StatelessWidget {
     return StoneListPage<FavoritesModel>(
       title: 'Favoris',
       emptyMessage: 'Aucune pierre en favori.',
-      builder: (model) =>
-          StonesGridViewWidget(stones: model.visibleStones, model: model),
+      builder: (model) => StonesGridViewWidget(
+        stones: model.visibleStones,
+        model: model,
+        // Pendant une recherche ou un filtre, la place va aux pierres.
+        header: model.canRecur && !model.searching && model.filters.count == 0
+            ? FavoritesSummary(model: model)
+            : null,
+      ),
     );
   }
 }

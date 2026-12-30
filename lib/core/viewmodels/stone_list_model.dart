@@ -54,9 +54,26 @@ abstract class StoneListModel extends BaseModel {
   /// Celui qui attend les tendances, ou null : la liste garde [order] d'ici là.
   StoneOrder? pendingOrder;
 
-  /// Lues une seule fois par écran, et seulement pour ranger par ressentis.
+  /// Lues une seule fois par écran, et seulement s'il en a besoin.
   Map<String, StoneTrends>? _trends;
   Future<Map<String, StoneTrends>>? _reading;
+
+  /// Null tant que [readTrends] n'a pas réussi.
+  @protected
+  Map<String, StoneTrends>? get trends => _trends;
+
+  /// Demandées deux fois avant la réponse : la même lecture sert. Un échec se
+  /// retente à la demande suivante.
+  @protected
+  Future<void> readTrends() async {
+    if (_trends != null) return;
+    try {
+      _trends = await (_reading ??= _feelingRepo.getTrends());
+    } catch (_) {
+      _reading = null;
+      rethrow;
+    }
+  }
 
   /// Vrai si la communauté est inventée.
   bool get isSample => _feelingRepo.isSample;
@@ -69,10 +86,8 @@ abstract class StoneListModel extends BaseModel {
       pendingOrder = wanted;
       notifyListeners();
       try {
-        // Choisi deux fois avant la réponse : la même lecture sert.
-        _trends = await (_reading ??= _feelingRepo.getTrends());
+        await readTrends();
       } catch (_) {
-        _reading = null;
         if (pendingOrder != wanted) return true;
         pendingOrder = null;
         notifyListeners();

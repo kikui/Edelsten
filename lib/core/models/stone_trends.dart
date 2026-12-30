@@ -71,6 +71,9 @@ class StoneTrends {
         return byPeople != 0 ? byPeople : a.$1.index.compareTo(b.$1.index);
       });
 
+  /// Combien de tendances une fiche montre, de chaque sorte.
+  static const int shown = 3;
+
   final String stoneId;
 
   /// Combien de personnes ont donné leur avis sur la pierre.

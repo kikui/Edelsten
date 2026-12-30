@@ -107,3 +107,32 @@ step('supprimer son ressenti retire aussi ses chakras, tout effacer en même tem
   await together(everyone, eraseAll);
   assert.deepEqual(await trends(), { people: 0 });
 });
+
+step('les favoris disent ce qui revient, sans lire plus que les tendances', async (context, ana, bob, cleo) => {
+  const stones = [quartz, '/stones/ruby'];
+  for (const stone of stones) {
+    await together([ana, cleo], async (person) => {
+      await person.open(stone, 'Dire mon ressenti');
+      await write(person, ['Calme'], `Encore ${person.name}`, ['Cœur']);
+    });
+  }
+  for (const stone of stones) {
+    await bob.open(stone, /Encore ana/);
+    await bob.button('Ajouter aux favoris').click();
+    await bob.button('Retirer des favoris').waitFor();
+  }
+  // Page neuve : l'accueil, ouvert dessous, et la liste n'ont rien gardé
+  const opened = await bob.cost(() => bob.open('/stones', 'Chercher une pierre'));
+  const cost = await bob.cost(async () => {
+    await bob.button('Favoris Onglet 3 sur 3').click();
+    await bob.text('Ce qui revient dans tes favoris').waitFor();
+    await bob.text('Calme · 2 pierres').waitFor();
+    await bob.text('Cœur · 2 pierres').waitFor();
+  });
+  context.diagnostic(`liste : ${opened} lectures, puis favoris : ${cost}`);
+  assert.ok(cost <= 1, `ouvrir les favoris : ${cost} lectures`);
+  await look(bob, 'favoris');
+  await bob.page.setViewportSize({ width: 390, height: 844 });
+  await look(bob, 'favoris-telephone');
+  await together([ana, cleo], eraseAll);
+});

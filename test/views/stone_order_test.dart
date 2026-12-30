@@ -76,10 +76,16 @@ void main() {
   testWidgets('les favoris : par ressentis, dits par la carte', (tester) async {
     final semantics = tester.ensureSemantics();
     await openStones(tester);
-    await tap(tester, find.text('Favoris'));
     final before = feelings.trendReads;
+    await tap(tester, find.text('Favoris'));
     await choose(tester, 'Les plus ressenties');
-    expect(find.textContaining('ressentis inventés'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining('ressentis inventés'),
+      ),
+      findsOneWidget,
+    );
     await tap(tester, find.text('Voir 2 pierres'));
     expect(first(tester), 'Rubis');
     expect(
@@ -87,6 +93,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Aucun ressenti'), findsOneWidget);
+    // Une seule pour le résumé et pour le tri.
     expect(feelings.trendReads, before + 1);
     semantics.dispose();
   });

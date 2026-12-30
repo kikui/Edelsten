@@ -31,8 +31,6 @@ class FeelingsStoneWidget extends StatefulWidget {
 }
 
 class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
-  static const int _shownTrends = 3;
-
   /// Ce qui répond au choix : combien de ressentis en parlent, et le premier.
   final GlobalKey _answer = GlobalKey();
 
@@ -168,8 +166,8 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
   List<Widget> _trends() {
     final trends = _model.trends;
     if (trends == null) return const [];
-    final words = trends.shared.take(_shownTrends).toList();
-    final chakras = trends.sharedChakras.take(_shownTrends).toList();
+    final words = trends.shared.take(StoneTrends.shown).toList();
+    final chakras = trends.sharedChakras.take(StoneTrends.shown).toList();
     return [
       if (words.isNotEmpty) ...[
         const Heading('Les plus partagés'),

@@ -6,6 +6,7 @@ import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/sample_request_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
@@ -43,6 +44,7 @@ void main() {
   late FlakyNotes notes;
 
   late FakeBundle catalog;
+  late FakeBundle community;
   late NetworkStatus network;
   late AppInstall install;
 
@@ -50,9 +52,8 @@ void main() {
 
   setUp(() {
     useMemoryStore(favorites: ['ruby']);
-    feelings = FlakyFeelings(
-      SampleFeelingRepository(bundle: FakeBundle(sampleChakras)),
-    );
+    community = FakeBundle(sampleChakras);
+    feelings = FlakyFeelings(SampleFeelingRepository(bundle: community));
     corrections = FlakyCorrections(
       SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
     );
@@ -107,6 +108,16 @@ void main() {
     await requests.support('Rubis');
   }
 
+  /// D'autres favoris, pour que des ressentis reviennent de l'un à l'autre.
+  Future<void> recur() async {
+    community.json = sampleRecurring;
+    await locator<UserRepository>().saveFavorites({
+      'amethyst',
+      'emerald',
+      'ruby',
+    });
+  }
+
   void breakAll() {
     feelings.working = false;
     corrections.working = false;
@@ -144,6 +155,7 @@ void main() {
       if (size.width >= 900 && !_wideScreens.contains(name)) continue;
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
+        if (name.contains('qui reviennent')) await recur();
         await fill();
         if (name.contains('en panne')) breakAll();
         if (name.contains('hors connexion')) goOffline();
@@ -169,6 +181,7 @@ void main() {
     for (final name in _wideScreens) (name, const Size(1366, 768)),
   ]) {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
+      if (name.contains('qui reviennent')) await recur();
       await fill();
       if (name.contains('en panne')) breakAll();
       if (name.contains('nouvelles')) catalog.json = _withNew;
@@ -311,6 +324,8 @@ final Map<String, _Open> _screens = {
     await _go(tester, RoutesNames.stones);
     await _tap(tester, find.text('Favoris'));
   },
+  'favoris qui reviennent': (tester) => _screens['favoris']!(tester),
+  'favoris qui reviennent, en panne': (tester) => _screens['favoris']!(tester),
   'notes': (tester) async {
     await _go(tester, RoutesNames.stones);
     await _tap(tester, find.text('Notes'));
@@ -448,6 +463,7 @@ const _wideScreens = {
   'accueil',
   'accueil, nouvelles pierres',
   'favoris',
+  'favoris qui reviennent',
   'notes',
   'notes, recherche',
   'écrire une note',
