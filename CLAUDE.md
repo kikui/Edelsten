@@ -5,8 +5,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Lancer, tester
 
-- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (moins d'une
-  minute ; sans l'option, un test qui attend sans fin bloque 10 minutes).
+- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (environ deux
+  minutes ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
@@ -222,6 +222,24 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`StoneView.previous`). Rouvrir l'une d'elles revient à sa fiche : deux fiches de la même pierre ne se diraient pas leurs votes.
 - Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
   `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
+
+## Lisible par tous
+
+- `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
+  avec le texte doublé, et couché. Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
+  l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
+  désactivé, le texte tapé dans un champ, les bordures.
+- Couleurs : `views/widgets/common/palette.dart`. Le rose est clair, donc avec un texte `Palette.night` dessus
+  (`colorScheme.onSecondary`), jamais blanc. Texte secondaire : `Palette.soft`, pas `Colors.white70` (trop pâle sur un
+  panneau). Sur une photo : `PhotoCaption` pour un texte, `PageHeader.button` pour un bouton.
+- Titres : `Heading`, pas un `Text` en gras : un lecteur d'écran saute de l'un à l'autre. Attente : `Loading`. Étiquette d'un
+  champ : `label: FittingLabel(…)`, pas `labelText`, que Flutter coupe en grand texte ; donner aussi `helperMaxLines`, `errorMaxLines`.
+- `StoneImage` se tait pour un lecteur d'écran, sauf avec `label`. Un bouton répété dans une liste dit aussi sa pierre
+  (`FavoryButton.stoneTitle`).
+- `SlidingPanel.caption` : ce qui se pose sur la photo, dans la place que le panneau laisse ; elle suit son ouverture.
+- `main.dart` : sur le web, le lecteur d'écran est servi d'office (sinon il faut trouver un bouton caché, en anglais), et
+  les mots de Flutter lui-même sont en français.
 
 ## À savoir
 
