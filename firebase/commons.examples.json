@@ -1,0 +1,24 @@
+{
+  "comment": "Les pages et les licences de photo qu'on peut proposer ou non, lues par les tests de l'appli et des règles. Les photos sont inventées.",
+  "accepted": [
+    "https://commons.wikimedia.org/wiki/File:Quartz.jpg",
+    "https://commons.wikimedia.org/wiki/File:Quartz%2C_(Br%C3%A9sil)_-_1.JPG",
+    "https://commons.wikimedia.org/wiki/File:Quartz_l%27essai.v2.png",
+    "https://commons.wikimedia.org/wiki/File:Quartz.jpeg"
+  ],
+  "refused": [
+    "http://commons.wikimedia.org/wiki/File:Quartz.jpg",
+    "https://commons.wikimedia.org/wiki/File:Quartz.jpg?x=1",
+    "https://commons.wikimedia.org/wiki/File:Quartz.jpg/autre.jpg",
+    "https://commons.wikimedia.org/wiki/File:Quartz.pdf",
+    "https://commons.wikimedia.org/wiki/File:.jpg@example.org",
+    "https://commons.wikimedia.org/wiki/Quartz.jpg",
+    "https://commons.wikimedia.org.example.org/wiki/File:Quartz.jpg",
+    "https://example.org/wiki/File:Quartz.jpg",
+    "https://example.org/?https://commons.wikimedia.org/wiki/File:Quartz.jpg",
+    "https://fr.wikipedia.org/wiki/Quartz",
+    "javascript:alert(1)//commons.wikimedia.org/wiki/File:Quartz.jpg"
+  ],
+  "licenses": ["CC0", "Domaine public", "CC BY 2.0", "CC BY-SA 4.0", "CC BY-SA 2.0 br"],
+  "refusedLicenses": ["", "GFDL", "FAL", "CC BY-NC 2.0", "CC BY-ND 4.0", "CC BY-SA", "Tous droits réservés", "CC BY 4.0 www.example"]
+}
