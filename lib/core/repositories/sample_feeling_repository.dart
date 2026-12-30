@@ -24,6 +24,10 @@ class SampleFeelingRepository implements FeelingRepository {
 
   Future<_Community>? _loading;
 
+  /// Par pierre ouverte, ceux que [getMore] n'a pas encore rendus, les plus
+  /// votés d'abord.
+  final Map<String, List<Feeling>> _left = {};
+
   @override
   bool get isSample => true;
 
@@ -71,10 +75,48 @@ class SampleFeelingRepository implements FeelingRepository {
   @override
   Future<List<Feeling>> getFeelings(String stoneId) async {
     final community = await _load();
-    return [
+    final all = [
       for (final feeling in community.feelings(stoneId))
         if (!community.reports.contains(feeling.id)) feeling,
     ];
+    // Les mêmes premiers qu'en ligne, où chaque lecture compte.
+    final byVotes = [...all]..sort((a, b) => b.votes.compareTo(a.votes));
+    final byDate = [...all]..sort((a, b) => b.date.compareTo(a.date));
+    final first = {
+      for (final feeling in [
+        ...byVotes.take(FeelingRepository.mostVoted),
+        ...byDate.take(FeelingRepository.mostRecent),
+        ...all.where((feeling) => feeling.mine),
+      ])
+        feeling.id,
+    };
+    _left[stoneId] = [
+      for (final feeling in byVotes)
+        if (!first.contains(feeling.id)) feeling,
+    ];
+    return [
+      for (final feeling in all)
+        if (first.contains(feeling.id)) feeling,
+    ];
+  }
+
+  @override
+  bool mayHaveMore(String stoneId, {Enum? about}) =>
+      _left[stoneId]?.any((feeling) => feeling.isAbout(about)) ?? false;
+
+  @override
+  Future<List<Feeling>> getMore(String stoneId, {Enum? about}) async {
+    final left = _left[stoneId] ?? const <Feeling>[];
+    final more = [
+      ...left
+          .where((feeling) => feeling.isAbout(about))
+          .take(FeelingRepository.page),
+    ];
+    _left[stoneId] = [
+      for (final feeling in left)
+        if (!more.contains(feeling)) feeling,
+    ];
+    return more;
   }
 
   @override

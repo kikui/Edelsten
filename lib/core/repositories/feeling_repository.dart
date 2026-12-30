@@ -12,9 +12,26 @@ abstract interface class FeelingRepository {
   /// Vrai si la communauté est inventée : les écrans doivent le dire.
   bool get isSample;
 
-  /// Les ressentis d'une pierre, dans un ordre quelconque, sans ceux que j'ai
-  /// signalés ni ceux que les signalements ont masqués (sauf le mien).
+  /// Les premiers ressentis d'une pierre, dans un ordre quelconque : les
+  /// [mostVoted] plus votés, les [mostRecent] derniers et le mien. Sans ceux que
+  /// j'ai signalés ni ceux que les signalements ont masqués (sauf le mien).
   Future<List<Feeling>> getFeelings(String stoneId);
+
+  static const int mostVoted = 20;
+
+  /// Sans eux, un nouveau ne serait jamais vu sur une pierre très commentée.
+  static const int mostRecent = 10;
+
+  /// D'autres, que ni [getFeelings] ni cette méthode n'ont encore rendus depuis
+  /// la dernière ouverture de la pierre, les plus votés d'abord : [page] au plus.
+  /// Avec [about], un mot ou un chakra, seulement ceux qui en parlent. Aucun :
+  /// il n'en reste pas.
+  Future<List<Feeling>> getMore(String stoneId, {Enum? about});
+
+  static const int page = 10;
+
+  /// Faux quand on sait, sans rien lire, que [getMore] n'aurait rien à rendre.
+  bool mayHaveMore(String stoneId, {Enum? about});
 
   /// Ceux que j'ai écrits et ceux que j'ai votés « pareil pour moi », sur toutes
   /// les pierres, dans un ordre quelconque. Tout ce qui me fait compter dans les

@@ -37,12 +37,14 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
   /// Un par tendance, mot ou chakra : de quoi y revenir au clavier.
   final Map<Enum, FocusNode> _trendNodes = {};
   final FocusNode _showAllNode = FocusNode();
+  final FocusNode _moreNode = FocusNode();
 
   FeelingsModel get _model => widget.model;
 
   @override
   void dispose() {
     _showAllNode.dispose();
+    _moreNode.dispose();
     for (final node in _trendNodes.values) {
       node.dispose();
     }
@@ -88,6 +90,28 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
       _trendNodes[_model.word ?? _model.chakra]?.requestFocus();
     }
     _model.showAll();
+  }
+
+  Future<void> _readMore() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final read = await _model.readMore();
+    if (!mounted) return;
+    if (!read) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            failureText(
+              'Impossible de lire les autres',
+              isSample: _model.isSample,
+            ),
+          ),
+        ),
+      );
+    } else if (_moreNode.hasFocus) {
+      // Les nouveaux prennent la place du bouton, qui descend ou s'en va : au
+      // clavier, on repart juste avant eux.
+      _moreNode.previousFocus();
+    }
   }
 
   @override
@@ -170,6 +194,31 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
 
   List<Widget> _rest(List<Widget> cards) => [
     ...cards.skip(1),
+    if (_model.mayHaveMore)
+      TextButton(
+        key: const ValueKey('more'),
+        focusNode: _moreNode,
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.all(14),
+        ),
+        // Pas désactivé pendant la lecture : il perdrait le clavier.
+        onPressed: _readMore,
+        child: Text(_model.readingMore ? 'Lecture…' : 'En voir d’autres'),
+      )
+    else if (_model.hasReadMore)
+      Padding(
+        key: const ValueKey('end'),
+        padding: const EdgeInsets.all(14),
+        child: Semantics(
+          liveRegion: true,
+          child: const Text(
+            'Il n’y en a pas d’autres.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Palette.soft),
+          ),
+        ),
+      ),
     // En dernier : un vote peut les changer, sans rien déplacer au-dessus.
     if (_model.close.isNotEmpty) ...[
       const SizedBox(height: 12),
@@ -273,9 +322,13 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
       ),
       if (count == 0) ...[
         const SizedBox(height: 4),
-        const Text(
-          'La tendance compte aussi des ressentis que la fiche ne montre pas.',
-          style: TextStyle(color: Palette.soft, fontSize: 13),
+        Text(
+          _model.mayHaveMore
+              ? 'La fiche ne montre pas encore tous les ressentis : appuie sur '
+                    '« En voir d’autres ».'
+              : 'La tendance compte aussi des ressentis que la fiche ne montre '
+                    'pas.',
+          style: const TextStyle(color: Palette.soft, fontSize: 13),
         ),
       ],
       Align(

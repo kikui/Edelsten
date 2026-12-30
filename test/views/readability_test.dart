@@ -156,6 +156,7 @@ void main() {
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
         if (name.contains('qui reviennent')) await recur();
+        if (name.contains('la suite')) community.json = sampleMany;
         await fill();
         if (name.contains('en panne')) breakAll();
         if (name.contains('hors connexion')) goOffline();
@@ -182,6 +183,7 @@ void main() {
   ]) {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       if (name.contains('qui reviennent')) await recur();
+      if (name.contains('la suite')) community.json = sampleMany;
       await fill();
       if (name.contains('en panne')) breakAll();
       if (name.contains('nouvelles')) catalog.json = _withNew;
@@ -354,6 +356,14 @@ final Map<String, _Open> _screens = {
   'fiche, chakra touché': (tester) async {
     await _openTab(tester, 'Ressentis');
     await _tap(tester, find.text('Cœur (9 personnes)'));
+  },
+  'fiche, la suite': (tester) async {
+    await _openTab(tester, 'Ressentis');
+    await _tap(tester, find.text('Sommeil').first);
+  },
+  'fiche, la suite lue': (tester) async {
+    await _screens['fiche, la suite']!(tester);
+    await _tap(tester, find.text('En voir d’autres'));
   },
   'fiche agrandie': (tester) async {
     await _openTab(tester, 'Ressentis');

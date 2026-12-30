@@ -462,4 +462,107 @@ void main() {
       expect(isChosen(trend), isTrue);
     });
   });
+
+  group('plus de 30 ressentis', () {
+    setUp(() async {
+      await locator.reset();
+      feelings = FlakyFeelings(
+        SampleFeelingRepository(bundle: FakeBundle(sampleMany)),
+      );
+      setupLocator(
+        stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+        feelingRepository: feelings,
+      );
+    });
+
+    final more = find.text('En voir d’autres');
+    final cards = find.byType(FeelingCard, skipOffstage: false);
+    const tall = Size(400, 20000);
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('dix de plus à chaque appui, à la suite, jusqu\'au bout', (
+      tester,
+    ) async {
+      await open(tester, 'ruby', tall);
+      expect(cards, findsNWidgets(30));
+      final last = tester.getTopLeft(cards.last);
+      final id = tester.widget<FeelingCard>(cards.last).feeling.id;
+      await tap(tester, more);
+      expect(cards, findsNWidgets(40));
+      expect(tester.getTopLeft(cards.at(29)), last);
+      expect(tester.widget<FeelingCard>(cards.at(29)).feeling.id, id);
+      await tap(tester, more);
+      expect(cards, findsNWidgets(45));
+      expect(more, findsNothing);
+      expect(find.text('Il n’y en a pas d’autres.'), findsOneWidget);
+      expect(feelings.moreReads, 2);
+    });
+
+    testWidgets('une tendance sans ressenti montré trouve les siens', (
+      tester,
+    ) async {
+      await open(tester, 'ruby', tall);
+      final trend = find.descendant(
+        of: find.byType(TrendBar),
+        matching: find.text('Sommeil'),
+      );
+      await tap(tester, trend);
+      expect(cards, findsNothing);
+      expect(find.textContaining('appuie sur'), findsOneWidget);
+      expect(feelings.moreReads, 0);
+      await tap(tester, more);
+      expect(cards, findsNWidgets(2));
+      expect(
+        find.text('2 ressentis sur 32 parlent de « Sommeil »'),
+        findsOneWidget,
+      );
+      expect(more, findsNothing);
+      // Sans choix, il en reste.
+      await tap(tester, find.text('Tout montrer'));
+      expect(cards, findsNWidgets(32));
+      expect(more, findsOneWidget);
+    });
+
+    testWidgets('illisible : le bouton reste, et marche ensuite', (
+      tester,
+    ) async {
+      await open(tester, 'ruby', tall);
+      feelings.working = false;
+      await tap(tester, more);
+      expect(find.textContaining('Impossible de lire'), findsOneWidget);
+      expect(cards, findsNWidgets(30));
+      feelings.working = true;
+      await tap(tester, more);
+      expect(cards, findsNWidgets(40));
+    });
+
+    testWidgets('au clavier, la suite commence aux nouveaux', (tester) async {
+      tester.view.physicalSize = tall;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: FocusRing(child: StoneView(uuidStone: 'ruby')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Focus.of(tester.element(more)).requestFocus();
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(cards, findsNWidgets(40));
+      expect(isChosen(cards.at(29)), isTrue);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(isChosen(cards.at(30)), isTrue);
+    });
+
+    testWidgets('aucun ressenti : pas de bouton', (tester) async {
+      await open(tester, 'quartz', const Size(400, 1600));
+      expect(more, findsNothing);
+      expect(find.text('Il n’y en a pas d’autres.'), findsNothing);
+    });
+  });
 }

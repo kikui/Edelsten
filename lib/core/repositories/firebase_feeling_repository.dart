@@ -15,19 +15,13 @@ typedef _Json = Map<String, dynamic>;
 ///
 /// L'offre gratuite compte chaque lecture : une seule pour les tendances de
 /// toutes les pierres, puis rien pendant [trendsKept] ; pour une fiche, une par
-/// ressenti plus ma voix, au plus [mostVoted] + [latest] + 2 ; pour mes
-/// ressentis, une par pierre où j'ai une voix plus une par ressenti ; pour les
+/// ressenti plus ma voix, 32 au plus, puis 10 à chaque page demandée
+/// ([getMore]) ; pour mes ressentis, une par pierre où j'ai une voix plus une par ressenti ; pour les
 /// derniers écrits, 12 au plus (6, plus ma voix sur chaque pierre), puis rien
 /// pendant [latestKept].
 class FirebaseFeelingRepository implements FeelingRepository {
   FirebaseFeelingRepository(this._connection, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
-
-  static const int mostVoted = 20;
-
-  /// Lus en plus sur une pierre qui a plus de [mostVoted] ressentis : sans eux,
-  /// un nouveau n'y serait jamais vu.
-  static const int latest = 10;
 
   /// L'accueil et chaque fiche les demandent : passer de l'un à l'autre ne les
   /// relit pas à chaque fois.
@@ -49,6 +43,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   ({DateTime readAt, List<Feeling> feelings})? _latest;
 
+  /// Où j'en suis dans les ressentis de chaque pierre ouverte.
+  final Map<String, _Reading> _readings = {};
+
   /// Change à chaque écriture : ce qui a été demandé avant est périmé.
   int _changes = 0;
 
@@ -60,7 +57,12 @@ class FirebaseFeelingRepository implements FeelingRepository {
     return _connection.ask((firestore, auth) async {
       final uid = auth.currentUser?.uid;
       final (voted, voice) = await (
-        _first(firestore, stoneId, by: 'votes', limit: mostVoted),
+        _first(
+          firestore,
+          stoneId,
+          by: 'votes',
+          limit: FeelingRepository.mostVoted,
+        ),
         uid == null
             ? Future.value(const _Voice())
             : _voiceRef(
@@ -71,9 +73,15 @@ class FirebaseFeelingRepository implements FeelingRepository {
       ).wait;
       // Tous déjà lus, sauf sur les pierres les plus commentées : les relire par
       // date compterait double.
-      final recent = voted.docs.length < mostVoted
+      final all = voted.docs.length < FeelingRepository.mostVoted;
+      final recent = all
           ? null
-          : await _first(firestore, stoneId, by: 'date', limit: latest);
+          : await _first(
+              firestore,
+              stoneId,
+              by: 'date',
+              limit: FeelingRepository.mostRecent,
+            );
       final found = {
         for (final snapshot in [...voted.docs, ...?recent?.docs])
           if (!voice.reported.contains(snapshot.id))
@@ -87,10 +95,51 @@ class FirebaseFeelingRepository implements FeelingRepository {
         ).doc(mine).get(_online)).data();
         if (data != null) found[mine] = data;
       }
+      _readings[stoneId] = _Reading(voice)
+        ..seen.addAll([...found.keys, ...voice.reported])
+        ..add(null, voted.docs, last: all);
       return [
         for (final MapEntry(key: id, value: data) in found.entries)
           ?_fromMap(stoneId, id, data, voice),
       ];
+    });
+  }
+
+  @override
+  bool mayHaveMore(String stoneId, {Enum? about}) =>
+      _readings[stoneId]?.mayHaveMore(about) ?? false;
+
+  /// Par votes, à la suite des plus votés déjà lus : ne s'y répètent que les
+  /// derniers écrits et ce qu'un autre choix a déjà fait lire. Une page qui n'a
+  /// rien d'autre ne montrerait rien : la suivante est lue aussitôt.
+  @override
+  Future<List<Feeling>> getMore(String stoneId, {Enum? about}) async {
+    final reading = _readings[stoneId];
+    if (reading == null) return const [];
+    return _connection.ask((firestore, _) async {
+      final more = <Feeling>[];
+      while (more.isEmpty && reading.mayHaveMore(about)) {
+        final found = (await _first(
+          firestore,
+          stoneId,
+          by: 'votes',
+          limit: FeelingRepository.page,
+          about: about,
+          after: reading.lastAbout(about),
+        )).docs;
+        reading.add(about, found, last: found.length < FeelingRepository.page);
+        for (final snapshot in found) {
+          if (!reading.seen.add(snapshot.id)) continue;
+          final feeling = _fromMap(
+            stoneId,
+            snapshot.id,
+            snapshot.data(),
+            reading.voice,
+          );
+          if (feeling != null) more.add(feeling);
+        }
+      }
+      return more;
     });
   }
 
@@ -303,6 +352,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
           'chakras': [for (final chakra in sortedChakras) chakra.name],
       };
       final ref = feelings.doc();
+      // Sinon il reviendrait plus bas, comme celui d'un autre.
+      _readings[stoneId]?.seen.add(ref.id);
       await _write(firestore, (transaction) async {
         final voiceRef = _voiceRef(firestore, stoneId, uid);
         final voice = _Voice.of((await transaction.get(voiceRef)).data());
@@ -530,13 +581,25 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String stoneId, {
     required String by,
     required int limit,
-  }) => _feelings(firestore, stoneId)
-      // Les règles refusent une liste qui pourrait en contenir un masqué. Ce
-      // filtre et chaque tri ont leur index dans firestore.indexes.json.
-      .where('hidden', isEqualTo: false)
-      .orderBy(by, descending: true)
-      .limit(limit)
-      .get(_online);
+    Enum? about,
+    DocumentSnapshot<_Json>? after,
+  }) {
+    // Les règles refusent une liste qui pourrait en contenir un masqué. Ces
+    // filtres et chaque tri ont leur index dans firestore.indexes.json.
+    Query<_Json> query = _feelings(
+      firestore,
+      stoneId,
+    ).where('hidden', isEqualTo: false);
+    if (about != null) {
+      query = query.where(_fieldOf(about), arrayContains: about.name);
+    }
+    query = query.orderBy(by, descending: true);
+    if (after != null) query = query.startAfterDocument(after);
+    return query.limit(limit).get(_online);
+  }
+
+  /// Où un ressenti garde ce mot ou ce chakra.
+  static String _fieldOf(Enum about) => about is Chakra ? 'chakras' : 'words';
 
   static DocumentReference<_Json> _voiceRef(
     FirebaseFirestore firestore,
@@ -580,6 +643,62 @@ class FirebaseFeelingRepository implements FeelingRepository {
       mine: mine,
       hidden: data['hidden'] as bool,
     );
+  }
+}
+
+/// Ce qui est déjà lu des ressentis d'une pierre, pour lire la suite.
+class _Reading {
+  _Reading(this.voice);
+
+  /// La mienne à l'ouverture. Ce que je vote ou signale ensuite est déjà lu.
+  final _Voice voice;
+
+  /// Tous ceux déjà lus, même signalés ou illisibles : ils ne reviennent pas.
+  final Set<String> seen = {};
+
+  /// Par choix (null : tous), le dernier lu et si c'était la fin.
+  final Map<Enum?, DocumentSnapshot<_Json>> _last = {};
+  final Set<Enum?> _ended = {};
+
+  /// Du plus voté au moins voté, sans trou : ceux lus sans choix.
+  final List<DocumentSnapshot<_Json>> _ranked = [];
+
+  void add(
+    Enum? about,
+    List<DocumentSnapshot<_Json>> found, {
+    required bool last,
+  }) {
+    if (found.isNotEmpty) _last[about] = found.last;
+    if (about == null) _ranked.addAll(found);
+    if (last) _ended.add(about);
+  }
+
+  bool mayHaveMore(Enum? about) =>
+      !_ended.contains(null) && !_ended.contains(about);
+
+  /// Après lequel reprendre : le moins voté de ceux qui parlent de [about], lu
+  /// pour ce choix ou sans choix. Null : aucun encore, on part du début.
+  DocumentSnapshot<_Json>? lastAbout(Enum? about) {
+    final own = _last[about];
+    if (about == null) return own;
+    final field = FirebaseFeelingRepository._fieldOf(about);
+    final ranked = _ranked
+        .where(
+          (snapshot) => (snapshot.data()![field] as List? ?? const []).contains(
+            about.name,
+          ),
+        )
+        .lastOrNull;
+    if (own == null || ranked == null) return own ?? ranked;
+    return _compare(own, ranked) > 0 ? own : ranked;
+  }
+
+  /// Dans l'ordre de Firestore : à égalité de votes, par identifiant, à l'envers.
+  static int _compare(DocumentSnapshot<_Json> a, DocumentSnapshot<_Json> b) {
+    final byVotes = (b.data()!['votes'] as int).compareTo(
+      a.data()!['votes'] as int,
+    );
+    return byVotes != 0 ? byVotes : b.id.compareTo(a.id);
   }
 }
 

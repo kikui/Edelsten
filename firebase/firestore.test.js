@@ -8,8 +8,8 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, increment, limit,
-  orderBy, query, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, where, writeBatch,
+  collection, collectionGroup, deleteDoc, deleteField, doc, documentId, getDoc, getDocs, increment, limit,
+  orderBy, query, serverTimestamp, setDoc, setLogLevel, startAfter, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 // Sinon chaque refus attendu remplit l'écran.
@@ -94,6 +94,12 @@ describe('lire', () => {
     const shown = query(all, where('hidden', '==', false));
     await assertSucceeds(getDocs(query(shown, orderBy('votes', 'desc'), limit(20))));
     await assertSucceeds(getDocs(query(shown, orderBy('date', 'desc'), limit(10))));
+    // La suite, pour tous ou pour une tendance touchée.
+    const after = [orderBy('votes', 'desc'), orderBy(documentId(), 'desc'), startAfter(3, id('z')), limit(10)];
+    await assertSucceeds(getDocs(query(shown, ...after)));
+    await assertSucceeds(getDocs(query(shown, where('words', 'array-contains', 'calme'), ...after)));
+    await assertSucceeds(getDocs(query(shown, where('chakras', 'array-contains', 'coeur'), ...after)));
+    await assertFails(getDocs(query(all, where('words', 'array-contains', 'calme'), ...after)));
     await assertFails(getDocs(query(shown, limit(31))));
     await assertFails(getDocs(query(all, orderBy('votes', 'desc'), limit(20))));
     await assertFails(getDocs(all));

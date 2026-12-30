@@ -74,6 +74,10 @@ class Feeling {
   /// l'auteur, la date et le texte sont vides. Seulement dans `getMine`.
   final bool gone;
 
+  /// S'il parle de [about], un mot ou un chakra ; de tout, sans [about].
+  bool isAbout(Enum? about) =>
+      about == null || words.contains(about) || chakras.contains(about);
+
   /// Le même, avec ou sans mon vote.
   Feeling withVote(bool voted) => Feeling(
     id: id,

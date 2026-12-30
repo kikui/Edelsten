@@ -40,17 +40,49 @@ class FeelingsModel extends FeelingListModel {
   /// De même pour un chakra. Jamais en même temps que [word].
   Chakra? chakra;
 
-  bool get isFiltered => word != null || chakra != null;
+  Enum? get _about => word ?? chakra;
+
+  bool get isFiltered => _about != null;
 
   /// Parmi [feelings], donc sans rien lire de plus : ceux qui parlent de [word]
-  /// ou de [chakra], tous sans choix. En ligne, la fiche ne lit pas tous les
-  /// ressentis : une tendance peut n'en avoir aucun ici.
+  /// ou de [chakra], tous sans choix. La fiche ne lit pas tous les ressentis
+  /// d'emblée : une tendance peut n'en avoir aucun ici avant [readMore].
   List<Feeling> get shown => [
     for (final feeling in feelings)
-      if ((word == null || feeling.words.contains(word)) &&
-          (chakra == null || feeling.chakras.contains(chakra)))
-        feeling,
+      if (feeling.isAbout(_about)) feeling,
   ];
+
+  /// S'il peut en rester à lire, parmi ceux qui parlent de ce qui est choisi.
+  bool get mayHaveMore => feelingRepo.mayHaveMore(_stoneId, about: _about);
+
+  bool readingMore = false;
+
+  /// Vrai dès qu'on a demandé la suite : l'écran dit alors quand c'est fini.
+  bool hasReadMore = false;
+  int _loads = 0;
+
+  /// Lit la page suivante de ce qui est choisi, et la met à la suite : rien ne
+  /// bouge au-dessus. Faux si elle est illisible.
+  Future<bool> readMore() async {
+    // Une page à la fois : un double appui en lirait deux.
+    if (readingMore) return true;
+    readingMore = true;
+    notifyListeners();
+    final load = _loads;
+    try {
+      final more = await feelingRepo.getMore(_stoneId, about: _about);
+      if (load == _loads) {
+        feelings = [...feelings, ...more.where((feeling) => !has(feeling))];
+        hasReadMore = true;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      readingMore = false;
+      notifyListeners();
+    }
+  }
 
   /// Choisit [value] ; le choisir de nouveau l'enlève.
   void toggle(FeelingWord value) {
@@ -77,6 +109,8 @@ class FeelingsModel extends FeelingListModel {
     word = null;
     chakra = null;
     failed = false;
+    hasReadMore = false;
+    _loads++;
     setState(ViewState.busy);
     try {
       feelings = _ordered(await feelingRepo.getFeelings(stoneId));

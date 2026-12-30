@@ -17,6 +17,26 @@ void main() {
       SampleFeelingRepository(bundle: FakeBundle(sampleFeelings));
 
   group('SampleFeelingRepository', () {
+    test('30 d\'abord, les autres par 10, ou ceux d\'une tendance', () async {
+      final feelings = SampleFeelingRepository(bundle: FakeBundle(sampleMany));
+      Future<List<String>> more([Enum? about]) async => [
+        for (final feeling in await feelings.getMore('ruby', about: about))
+          feeling.author,
+      ];
+      expect(feelings.mayHaveMore('ruby'), isFalse);
+      expect(await feelings.getFeelings('ruby'), hasLength(30));
+      expect(feelings.mayHaveMore('ruby'), isTrue);
+      expect(await more(FeelingWord.sommeil), ['R20', 'R12']);
+      expect(feelings.mayHaveMore('ruby', about: FeelingWord.sommeil), isFalse);
+      expect(await more(Chakra.coeur), ['R15']);
+      expect(await more(), [
+        for (final i in [24, 23, 22, 21, 19, 18, 17, 16, 14, 13]) 'R$i',
+      ]);
+      expect(await more(), ['R11', 'R10']);
+      expect(feelings.mayHaveMore('ruby'), isFalse);
+      expect(await more(), isEmpty);
+    });
+
     setUp(useMemoryStore);
 
     test('un ressenti publié remplace le précédent et reste', () async {

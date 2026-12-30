@@ -46,6 +46,24 @@ final String sampleRecurring = jsonEncode({
   ],
 });
 
+/// 45 ressentis sur le rubis : la fiche en montre d'abord 30, les 20 plus votés
+/// (« R44 » à « R25 ») et les 10 derniers (« R0 » à « R9 »). « Sommeil » n'est
+/// que dans « R12 » et « R20 », le chakra du cœur que dans « R15 » : à demander.
+final String sampleMany = jsonEncode({
+  'ruby': [
+    for (var i = 0; i < 45; i++)
+      {
+        ..._feeling(
+          'R$i',
+          [if (i == 12 || i == 20) 'sommeil' else 'energie'],
+          votes: i,
+          chakras: [if (i == 15) 'coeur'],
+        ),
+        'date': '2026-0${i < 10 ? 6 : 5}-02',
+      },
+  ],
+});
+
 Map<String, dynamic> _feeling(
   String author,
   List<String> words, {

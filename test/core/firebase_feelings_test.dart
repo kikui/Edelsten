@@ -461,6 +461,129 @@ void main() {
     expect(feelings.singleWhere((feeling) => feeling.mine).id, 'mien');
   });
 
+  group('la suite, à la demande', () {
+    /// [count] ressentis : « r0 » n'a aucun vote et est le dernier écrit.
+    Future<void> fill(
+      int count, {
+      Map<int, List<String>> words = const {},
+      Map<int, List<String>> chakras = const {},
+    }) async {
+      for (var i = 0; i < count; i++) {
+        await firestore.doc('stones/quartz/feelings/r$i').set({
+          'author': 'Essai',
+          'words': words[i] ?? ['calme'],
+          'chakras': ?chakras[i],
+          'text': '',
+          'date': DateTime(2026, 6).subtract(Duration(days: i)),
+          'votes': i,
+          'reports': 0,
+          'hidden': false,
+        });
+      }
+    }
+
+    Future<List<String>> more(
+      FirebaseFeelingRepository app, [
+      Enum? about,
+    ]) async => [
+      for (final feeling in await app.getMore('quartz', about: about))
+        feeling.id,
+    ];
+
+    test('moins de 20 : tout est lu, rien à demander', () async {
+      await fill(19);
+      final ana = appOf('ana');
+      expect(ana.mayHaveMore('quartz'), isFalse);
+      expect(await ana.getFeelings('quartz'), hasLength(19));
+      expect(ana.mayHaveMore('quartz'), isFalse);
+      expect(ana.mayHaveMore('quartz', about: FeelingWord.calme), isFalse);
+      expect(await more(ana), isEmpty);
+    });
+
+    test('page après page, chacun une fois, jusqu\'au dernier', () async {
+      await fill(45);
+      final ana = appOf('ana');
+      final read = [
+        for (final feeling in await ana.getFeelings('quartz')) feeling.id,
+      ];
+      expect(read, hasLength(30));
+      expect(ana.mayHaveMore('quartz'), isTrue);
+      final pages = [await more(ana), await more(ana)];
+      expect(pages.first, [for (var i = 24; i >= 15; i--) 'r$i']);
+      expect(pages.last, [for (var i = 14; i >= 10; i--) 'r$i']);
+      // La page suivante n'a que des derniers écrits, déjà lus.
+      expect(await more(ana), isEmpty);
+      expect(ana.mayHaveMore('quartz'), isFalse);
+      expect({...read, ...pages.first, ...pages.last}, hasLength(45));
+      // Rouverte, la pierre repart du début.
+      expect(await ana.getFeelings('quartz'), hasLength(30));
+      expect(await more(ana), pages.first);
+    });
+
+    test('un mot ou un chakra : seulement ceux qui en parlent', () async {
+      await fill(
+        60,
+        words: {
+          for (final i in [55, 30, 12, 5]) i: ['sommeil'],
+        },
+        chakras: {
+          20: ['coeur'],
+        },
+      );
+      final ana = appOf('ana');
+      await ana.getFeelings('quartz');
+      // Le 55 est parmi les plus votés, le 5 parmi les derniers.
+      expect(await more(ana, FeelingWord.sommeil), ['r30', 'r12']);
+      expect(ana.mayHaveMore('quartz', about: FeelingWord.sommeil), isFalse);
+      expect(ana.mayHaveMore('quartz'), isTrue);
+      // Aucun déjà lu n'en parle : la recherche part du plus voté.
+      expect(await more(ana, Chakra.coeur), ['r20']);
+      // Sans choix, ils ne reviennent pas.
+      expect(await more(ana), [for (var i = 39; i >= 31; i--) 'r$i']);
+      expect(await more(ana, FeelingWord.calme), [
+        // Le 20, lu pour son chakra, compte dans la page sans se répéter.
+        for (var i = 29; i >= 21; i--) 'r$i',
+      ]);
+    });
+
+    test('ni signalé, ni masqué, ni le mien en double', () async {
+      await fill(45);
+      final ana = appOf('ana');
+      await firestore.doc('stones/quartz/feelings/r24').update({
+        'hidden': true,
+      });
+      final read = await ana.getFeelings('quartz');
+      await ana.report(read.firstWhere((feeling) => feeling.id == 'r3'));
+      final mine = await write(ana, {FeelingWord.calme});
+      final rest = <String>[];
+      while (ana.mayHaveMore('quartz')) {
+        rest.addAll(await more(ana));
+      }
+      expect(rest, [for (var i = 23; i >= 10; i--) 'r$i']);
+      expect(rest, isNot(contains(mine.id)));
+    });
+
+    test('ma voix y est, sans la relire', () async {
+      await fill(45);
+      await firestore.doc('stones/quartz/voices/ana').set({
+        'uid': 'ana',
+        'choices': {'r20': 'calme'},
+        'reported': ['r22'],
+      });
+      final ana = appOf('ana');
+      await ana.getFeelings('quartz');
+      final page = await ana.getMore('quartz');
+      expect(
+        [
+          for (final feeling in page)
+            if (feeling.voted) feeling.id,
+        ],
+        ['r20'],
+      );
+      expect(page.map((feeling) => feeling.id), isNot(contains('r22')));
+    });
+  });
+
   group('les derniers, sur toutes les pierres', () {
     Future<void> date(Feeling feeling, int day) => firestore
         .doc('stones/${feeling.stoneId}/feelings/${feeling.id}')
@@ -654,8 +777,9 @@ void main() {
 
     test('listes assez longues pour l\'appli', () {
       for (final (path, asked) in [
-        ('match /feelings/', FirebaseFeelingRepository.mostVoted),
-        ('match /feelings/', FirebaseFeelingRepository.latest),
+        ('match /feelings/', FeelingRepository.mostVoted),
+        ('match /feelings/', FeelingRepository.mostRecent),
+        ('match /feelings/', FeelingRepository.page),
         ('/{path=**}/feelings/', FeelingRepository.maxLatest),
       ]) {
         final rule = rules.substring(rules.indexOf(path));
@@ -683,6 +807,19 @@ void main() {
         [
           ['COLLECTION', 'hidden ASCENDING', 'votes DESCENDING'],
           ['COLLECTION', 'hidden ASCENDING', 'date DESCENDING'],
+          // La suite, pour une tendance touchée.
+          [
+            'COLLECTION',
+            'hidden ASCENDING',
+            'words CONTAINS',
+            'votes DESCENDING',
+          ],
+          [
+            'COLLECTION',
+            'hidden ASCENDING',
+            'chakras CONTAINS',
+            'votes DESCENDING',
+          ],
           // Sur l'accueil.
           ['COLLECTION_GROUP', 'hidden ASCENDING', 'date DESCENDING'],
         ],
