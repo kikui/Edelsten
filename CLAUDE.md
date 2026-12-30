@@ -122,6 +122,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - En ligne : `stones/{pierre}/corrections/{id}`, et mon avis privé `stones/{pierre}/reviews/{uid}`, dont `last` dit aux
     règles quelle correction vérifier. Une requête (30 au plus, photos comprises) plus mon avis, seulement à l'ouverture de
     l'onglet Résumé ou Photos.
+  - À approuver, sur l'accueil (`getPending`, `PendingModel`) : les 10 plus récentes de toutes les pierres, une requête sur le
+    groupe de collections `corrections`, moins les miennes et celles que j'ai déjà approuvées ou signalées. 20 lectures au
+    plus (10, plus mon avis sur chaque pierre), gardées 10 minutes ; mes avis donnés entre-temps s'en retirent sans relire.
+    Par date et non par approbations : une proposition que personne ne veut resterait sinon toujours en tête. Limite connue :
+    qui a déjà donné son avis sur les 10 dernières ne voit pas les plus anciennes ici, seulement sur leur fiche.
   - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
     (`oldid`) : ne pas y inventer de fait. Ses photos existent sur Commons, avec leur vrai auteur et leur vraie licence.
 - Photos proposées : une `Correction` de plus, sur `StoneField.picture` (donc même avis, mêmes règles, mêmes requêtes, « Mes
@@ -166,6 +171,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
   La phrase du jour (`QuoteOfDay`) vient avant elles, courte pour les laisser visibles sans défiler, et se relit quand l'appli revient au premier plan ; illisible, elle
   ne s'affiche pas.
+- `views/widgets/stones/pending_corrections.dart` : « À approuver », en bas de l'accueil, trois propositions puis les autres à
+  la demande, à approuver ou signaler sur place. La liste de l'accueil ne la construit, donc ne lit, que près du bas de
+  l'écran : ne pas passer cette liste en `Column`.
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
   mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
   trouve aussi, à la différence des tendances.
@@ -174,6 +182,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   texte a été supprimé, masqué ou signalé par moi y reste à retirer, sans ce texte (`Feeling.gone`, `Correction.gone`). «
   Tout effacer » avance un par un, les règles n'acceptant qu'un changement à la fois, et continue si on quitte l'écran ;
   un échec garde ce qui reste.
+- `core/viewmodels/correction_list_model.dart` : approuver, signaler, supprimer, commun à la fiche et à l'accueil
+  (`CorrectionCard` marche avec les deux).
 - `views/widgets/stones/stone_corrections.dart` : la correction approuvée sous une donnée, et la liste en bas du Résumé ;
   `views/stone/correction_form_view.dart` et `picture_form_view.dart` : les formulaires. `correction_panel.dart` : une correction
   ou une photo proposée, commune à la fiche et à « Mes ressentis ». `CorrectionsSection(pictures: true)` : la même liste, pour
