@@ -95,7 +95,9 @@ iOS ne connaît pas l'adresse web de l'appli : la donner à la compilation (`--d
 bouton n'y est pas.
 
 Dans une messagerie ou un réseau social, l'adresse de l'appli montre son nom, une phrase et une image (`web/partage.jpg`, refaite
-par `sh tool/apercu.sh`), les mêmes pour toutes les pierres.
+par `sh tool/apercu.sh`). Sur le site publié, « Partager » donne une adresse propre à la pierre (`…/pierre/ruby.html`) : l'aperçu
+montre son nom et sa photo, avec l'auteur et la licence, et le lien ouvre sa fiche. Ces pages sont faites à la publication, par
+`node tool/pages.mjs`. Une version pour Android ou iOS les utilise avec `--dart-define=STONE_PAGES=true`.
 
 Sur chaque fiche, l'onglet « Ressentis » montre ce que d'autres ressentent avec la pierre : on dit le sien (des mots d'une
 liste commune, plus un texte libre) et on vote « pareil pour moi ». On peut aussi y citer les chakras sur lesquels la pierre

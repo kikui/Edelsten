@@ -109,7 +109,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `web/partage.jpg`, est la photo de `tool/apercu.html` prise par `sh tool/apercu.sh` : changer la page, le logo ou une de ses photos
   = la refaire. Photos CC0 ou du domaine public seulement. Son adresse doit être complète : `--web-define=SITE_ADDRESS=https://…/`, mis
   par `tool/publier.sh` (un autre domaine que `…web.app` : le changer là et dans `verifier-site.js`) ; sans lui, Flutter avertit et
-  l'aperçu n'a pas d'image. Toutes les pierres ont le même aperçu : ce qui suit `#` n'est jamais envoyé au site.
+  l'aperçu n'a pas d'image. L'adresse d'une fiche (`…/#/stones/ruby`) a ce même aperçu : ce qui suit `#` n'est jamais envoyé au site.
+- Aperçu du lien d'une pierre : `…/pierre/ruby.html`, son nom, sa photo, l'auteur et la licence dans la description, puis la fiche
+  s'ouvre (`location.replace`). `tool/pages.mjs` fait ces pages sur le site compilé, lancé par `tool/publier.sh`.
+  - Des liens partagés y mènent : ne plus renommer le dossier `pierre/`, écrit aussi dans `stone_sharing.dart` et `service_worker.js`.
+  - Pas de balise « refresh » : des messageries la suivent et montreraient l'accueil. `og:image` prend la photo publiée, au nom changeant.
+  - « Partager » ne donne cette adresse qu'avec `--dart-define=STONE_PAGES=true` (mis par `tool/publier.sh`) ; sinon `…/#/stones/ruby`,
+    qui marche toujours. À mettre aussi pour une version native, avec `WEB_ADDRESS`, une fois le site en ligne.
+  - Appli déjà gardée sur l'appareil : le service worker ouvre la fiche sans lire la page, donc sans réseau aussi.
+  - Tests : `firebase/pages.test.js` (sans émulateur), `verifier-site.js`, `essai.parcours.js`, `essai.hors-ligne.js`.
   Tests : `test/web_sharing_test.dart`, et `verifier-site.js` sur le site compilé.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,

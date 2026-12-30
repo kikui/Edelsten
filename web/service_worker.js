@@ -16,6 +16,9 @@ const BOOTSTRAP = 'flutter_bootstrap.js';
 /** Ceux qui gardent leur nom d'une version à l'autre, avec la page elle-même. */
 const FIXED = [BOOTSTRAP, 'logo.png'];
 
+/** La petite page d'une pierre (tool/pages.mjs), adresse des liens partagés. */
+const stonePage = /^pierre\/([a-z-]+)\.html$/;
+
 /** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
 const PATIENCE = 4000;
 
@@ -45,6 +48,9 @@ self.addEventListener('fetch', (event) => {
   const url = request.url.split(/[?#]/)[0];
   if (request.mode === 'navigate') {
     if (url === root || url === address('index.html')) event.respondWith(fresh(event, root));
+    // Elle ne sert qu'aux messageries : ici, la fiche tout de suite, même sans réseau
+    const [, stone] = url.startsWith(root) ? (stonePage.exec(url.slice(root.length)) ?? []) : [];
+    if (stone) event.respondWith(Response.redirect(address(`#/stones/${stone}`)));
   } else if (FIXED.map(address).includes(url)) {
     event.respondWith(fresh(event, url));
   } else if (isOutside(request.url)) {

@@ -120,6 +120,16 @@ step('le réseau est coupé', async () => {
   });
 });
 
+// Avant les autres : au retour du réseau, une fiche ouverte chargerait Firebase, que l'étape d'après couperait
+step('réseau coupé : le lien partagé d’une pierre', async () => {
+  await visitor.page.goto('about:blank');
+  await visitor.page.goto(`${site}/pierre/ruby.html`);
+  await visitor.page.waitForURL(/\/#\/stones\/ruby$/);
+  await visitor.text('Rubis').waitFor();
+  await visitor.page.waitForTimeout(1000);
+  assert.deepEqual(missing, [], 'demandés au réseau, donc pas gardés');
+});
+
 for (const [name, path, ready, look = async () => {}] of [
   ['l’accueil', '/', 'Ouvrir le grimoire'],
   ['la liste des pierres', '/stones', /Agate/],

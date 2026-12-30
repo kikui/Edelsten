@@ -55,7 +55,7 @@ function browser(published) {
     addEventListener: (type, listener) => (listeners[type] = listener),
   };
   // Les minuteries passent tout de suite : seul leur ordre compte.
-  const context = { self, caches: { open }, fetch, URL, Promise, setTimeout: (action) => setTimeout(action, 5) };
+  const context = { self, caches: { open }, fetch, URL, Response, Promise, setTimeout: (action) => setTimeout(action, 5) };
   vm.runInNewContext(readFileSync('../web/service_worker.js', 'utf8'), context);
 
   return Object.assign(state, {
@@ -78,7 +78,7 @@ function browser(published) {
       });
       const response = await answer;
       await Promise.all(waiting);
-      return response && { status: response.status, text: await response.text() };
+      return response && { status: response.status, to: response.headers.get('location'), text: await response.text() };
     },
   });
 }
@@ -93,6 +93,16 @@ test('après une visite, tout ce qu’il faut pour ouvrir et lire est là sans r
   for (const url of [...['flutter_bootstrap.js', 'logo.png', mainOf('aaaaaaaa'), data].map((path) => site + path), engine('v1'), font]) {
     assert.equal((await state.get(url)).status, 200, url);
   }
+});
+
+test('le lien partagé d’une pierre ouvre sa fiche sans rien demander au réseau', async () => {
+  const state = browser(version('aaaaaaaa'));
+  const follow = (path) => state.get(site + path, { mode: 'navigate' });
+  assert.equal((await follow('pierre/tiger-eye.html?de=message')).to, `${site}#/stones/tiger-eye`);
+  assert.deepEqual(state.asked, []);
+  // Le reste va au site, qui dit si la page existe
+  for (const path of ['pierre/', 'pierre/ruby', 'autre/pierre/ruby.html', 'pierre/a/ruby.html']) assert.equal(await follow(path), undefined);
+  assert.equal(await state.get(`${site}pierre/ruby.html`), undefined, 'lue par une page, pas ouverte');
 });
 
 test('la première visite ne télécharge ni photo, ni licences, ni icône', async () => {

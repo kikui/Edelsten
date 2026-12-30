@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { engine, eraseAll, list, scenario, write } from './navigateur.js';
+import { engine, eraseAll, list, scenario, site, write } from './navigateur.js';
 
 const step = scenario('ana');
 /** CAPTURES=dossier : une image de chaque étape, à regarder. */
@@ -43,9 +43,28 @@ step('chercher une pierre, ouvrir sa fiche, la mettre en favori', async (context
 
 step('partager une fiche copie son adresse', async (context, ana) => {
   // Sans écran, Chromium refuse d'office ce qu'il accorde en vrai
-  if (engine === 'chromium') await ana.page.context().grantPermissions(['clipboard-write']);
+  if (engine === 'chromium') await ana.page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
   await ana.button('Partager').click();
   await ana.text('Adresse de la fiche copiée.').waitFor();
+  // Les autres moteurs ne laissent pas relire ce qui est copié
+  if (engine === 'chromium') {
+    assert.equal(await ana.page.evaluate(() => navigator.clipboard.readText()), `${site}/pierre/ruby.html`);
+  }
+});
+
+step('le lien reçu ouvre la fiche, et Retour mène à la liste, pas à la petite page', async (context, ana) => {
+  const friend = await ana.page.context().newPage();
+  // La page peut partir vers la fiche avant d'avoir fini de se charger
+  await friend.goto(`${site}/pierre/ruby.html`, { waitUntil: 'commit' });
+  await friend.waitForURL(/\/#\/stones\/ruby$/);
+  await friend.getByRole('button', { name: 'Partager' }).waitFor({ timeout: 60_000 });
+  await friend.goBack();
+  // L'appli a mis la liste sous la fiche
+  await friend.waitForURL(/\/#\/stones$/);
+  // L'ancienne forme, déjà partagée
+  await friend.goto(`${site}/#/stones/ruby`);
+  await friend.getByRole('button', { name: 'Partager' }).waitFor({ timeout: 60_000 });
+  await friend.close();
 });
 
 step('revenir en arrière avec le navigateur', async (context, ana) => {

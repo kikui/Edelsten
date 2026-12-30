@@ -109,6 +109,26 @@ void main() {
     }
   });
 
+  test('avec une page par pierre, le lien mène à la sienne', () {
+    for (final (site, expected) in [
+      ('https://example.org', 'https://example.org/pierre/ruby.html'),
+      ('https://example.org/#/', 'https://example.org/pierre/ruby.html'),
+      (
+        'https://example.org/edelsten/?a=b#/stones/opal',
+        'https://example.org/edelsten/pierre/ruby.html',
+      ),
+      (
+        'https://example.org/index.html#/stones/opal',
+        'https://example.org/pierre/ruby.html',
+      ),
+    ]) {
+      final sharing = StoneSharing(site: Uri.parse(site), stonePages: true);
+      expect('${sharing.addressOf('ruby')}', expected);
+    }
+    final none = StoneSharing(site: Uri.parse(''), stonePages: true);
+    expect(none.addressOf('ruby'), isNull);
+  });
+
   testWidgets('sur un téléphone, ouvre le partage sans rien copier', (
     tester,
   ) async {
