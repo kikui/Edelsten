@@ -6,9 +6,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// Choisir une pierre par son nom ; se ferme en rendant la pierre touchée.
 class StonePickerView extends StatefulWidget {
-  const StonePickerView({super.key, required this.stones});
+  const StonePickerView({
+    super.key,
+    required this.stones,
+    this.title = 'Choisir une pierre',
+  });
 
   final List<Stone> stones;
+  final String title;
 
   @override
   State<StonePickerView> createState() => _StonePickerViewState();
@@ -27,7 +32,7 @@ class _StonePickerViewState extends State<StonePickerView> {
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Choisir une pierre'),
+        title: Text(widget.title),
       ),
       body: SafeArea(
         child: Column(

@@ -17,8 +17,12 @@ class FeelingsModel extends FeelingListModel {
 
   bool failed = false;
 
-  /// Null si elles sont illisibles : les ressentis se lisent sans elles.
-  StoneTrends? trends;
+  /// Celles de toutes les pierres, lues d'un coup : null si elles sont
+  /// illisibles, les ressentis se lisant sans elles.
+  Map<String, StoneTrends>? allTrends;
+
+  /// Celles de cette pierre, ou null si on n'en sait rien.
+  StoneTrends? get trends => allTrends?[_stoneId];
 
   /// Les pierres au ressenti proche, d'après les mêmes tendances : elles
   /// arrivent pour toutes les pierres d'un coup, rien de plus n'est lu.
@@ -39,7 +43,7 @@ class FeelingsModel extends FeelingListModel {
     } catch (_) {
       failed = true;
     }
-    trends = null;
+    allTrends = null;
     close = const [];
     await _loadTrends();
     try {
@@ -61,7 +65,7 @@ class FeelingsModel extends FeelingListModel {
       // Le catalogue livré, déjà en mémoire.
       final stones = await _stoneRepo.getAllStones();
       if (read != _trendReads) return;
-      trends = all[_stoneId];
+      allTrends = all;
       close = closeStones(_stoneId, stones, all);
       notifyListeners();
     } catch (_) {

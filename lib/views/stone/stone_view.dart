@@ -5,6 +5,7 @@ import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/stone/compare_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,8 +40,32 @@ class StoneView extends StatelessWidget {
     }
   }
 
+  Future<void> _compare(
+    BuildContext context,
+    Stone stone,
+    StoneModel model,
+    FeelingsModel feelings,
+  ) async {
+    final choices = await model.getOtherStones();
+    if (!context.mounted) return;
+    final other = await pickStoneToCompare(context, choices);
+    if (other == null || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CompareView(
+          stone: stone,
+          other: other,
+          choices: choices,
+          feelings: feelings,
+          onOpenStone: (id) => _openStone(context, id),
+        ),
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext sheetContext) {
     return BaseView<StoneModel>(
       onModelReady: (model) => model.getStone(uuidStone),
       builder: (context, model, child) {
@@ -61,6 +86,10 @@ class StoneView extends StatelessWidget {
                           feelings: feelings,
                           corrections: corrections,
                           onOpenStone: (id) => _openStone(context, id),
+                          // Le contexte de la fiche, pas celui d'un onglet :
+                          // il dure autant qu'elle.
+                          onCompare: () =>
+                              _compare(sheetContext, stone, model, feelings),
                         ),
                       ),
                 ),
@@ -97,6 +126,7 @@ class _StoneSheet extends StatelessWidget {
     required this.feelings,
     required this.corrections,
     required this.onOpenStone,
+    required this.onCompare,
   });
 
   final Stone stone;
@@ -104,6 +134,7 @@ class _StoneSheet extends StatelessWidget {
   final FeelingsModel feelings;
   final CorrectionsModel corrections;
   final void Function(String stoneId) onOpenStone;
+  final VoidCallback onCompare;
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +263,12 @@ class _StoneSheet extends StatelessWidget {
     action: Row(
       spacing: 4,
       children: [
+        IconButton(
+          tooltip: 'Comparer avec une autre pierre',
+          style: PageHeader.button,
+          icon: const Icon(Icons.compare_arrows, color: Colors.white, size: 30),
+          onPressed: onCompare,
+        ),
         StoneNotesButton(stone: stone),
         ShareButton(stoneId: stone.id),
         FavoryButton(

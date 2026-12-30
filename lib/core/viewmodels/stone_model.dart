@@ -25,6 +25,13 @@ class StoneModel extends BaseModel {
     setState(ViewState.idle);
   }
 
+  /// Les pierres à comparer à celle-ci : le catalogue livré, déjà en mémoire,
+  /// sans elle.
+  Future<List<Stone>> getOtherStones() async => [
+    for (final other in await _stoneRepo.getAllStones())
+      if (other.id != stone?.id) other,
+  ];
+
   Future<void> toggleFavory() async {
     final stoneId = stone?.id;
     if (stoneId == null) return;

@@ -165,6 +165,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/close_stones.dart` : les pierres au ressenti proche, en bas de l'onglet Ressentis (3 au plus). Part du ressenti en
   commun : pour chaque mot partagé, la plus petite des deux parts de personnes, rapportée à la plus grande ; sous un tiers
   (`minCloseness`), pas proches. Calculé par `FeelingsModel` sur les tendances qu'il vient de lire, sans autre lecture.
+- Comparer deux pierres (`views/stone/compare_view.dart`, bouton dans l'en-tête de la fiche) : rien n'y est lu. Les données
+  viennent du catalogue en mémoire, les ressentis des tendances de toutes les pierres que la fiche a déjà lues
+  (`FeelingsModel.allTrends`), d'où une page empilée sur la fiche, sans adresse à elle. `core/stone_comparison.dart` :
+  « En commun » et « La plus dure ». L'une sous l'autre seulement quand le texte ne tient plus en deux colonnes.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).

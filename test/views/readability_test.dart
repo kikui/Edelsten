@@ -298,6 +298,16 @@ final Map<String, _Open> _screens = {
   'fiche hors connexion': (tester) => _openTab(tester, 'Ressentis'),
   'fiche, offre épuisée': (tester) => _openTab(tester, 'Ressentis'),
   'fiche introuvable': (tester) => _go(tester, RoutesNames.stone('absente')),
+  'comparer, choisir': (tester) async {
+    await _go(tester, RoutesNames.stone('ruby'));
+    await _tap(tester, find.byTooltip('Comparer avec une autre pierre'));
+  },
+  'comparer': (tester) async {
+    await _screens['comparer, choisir']!(tester);
+    await _tap(tester, find.widgetWithText(ListTile, 'Quartz'));
+  },
+  'comparer en panne': (tester) => _screens['comparer']!(tester),
+  'comparer hors connexion': (tester) => _screens['comparer']!(tester),
   'dire son ressenti': (tester) async {
     await _go(tester, RoutesNames.stone('quartz'));
     await _tap(tester, find.text('Dire mon ressenti'));
@@ -372,6 +382,8 @@ const _wideScreens = {
   'fiche, Photos',
   'fiche, Sources',
   'fiche hors connexion',
+  'comparer, choisir',
+  'comparer',
   'accueil',
   'favoris',
   'notes',

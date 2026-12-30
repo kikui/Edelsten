@@ -127,6 +127,9 @@ l'autre.
 « Les derniers ressentis », sur l'accueil, montre les plus récents, toutes pierres confondues : on y vote « pareil pour moi »
 ou on les signale sans ouvrir chaque fiche.
 
+« Comparer », en haut d'une fiche, met deux pierres côte à côte : ressentis et chakras les plus partagés, couleurs,
+dureté, famille et provenance, avec ce qu'elles ont en commun.
+
 « À approuver », en bas de l'accueil, réunit les corrections et les photos les plus récentes qui attendent encore des
 approbations, toutes pierres confondues : on les approuve ou les signale sans ouvrir chaque fiche.
 
