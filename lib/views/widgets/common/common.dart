@@ -20,6 +20,7 @@ export 'palette.dart';
 export 'quota_text.dart';
 export 'quote_of_day.dart';
 export 'retry_message.dart';
+export 'share_or_copy.dart';
 export 'side_by_side.dart';
 export 'sliding_panel.dart';
 export 'title_content.dart';
