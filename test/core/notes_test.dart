@@ -1,3 +1,5 @@
+import 'package:edelsten/core/models/note.dart';
+import 'package:edelsten/core/note_search.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/viewmodels/notes_model.dart';
@@ -68,6 +70,41 @@ void main() {
     });
   });
 
+  group('chercher', () {
+    bool found(String query, {String text = 'Été à l’île', String? stone}) =>
+        noteMatches(
+          Note(id: '1', text: text, updated: DateTime(2026)),
+          query,
+          stoneTitle: stone,
+        );
+
+    test('un mot du texte ou le nom de la pierre, sans accent', () {
+      expect(found('ete'), isTrue);
+      expect(found('ÎLE'), isTrue);
+      expect(found('E\u0301te\u0301'), isTrue);
+      expect(found('ete', text: 'E\u0301te\u0301'), isTrue);
+      expect(found('oeil', stone: 'Œil-de-tigre'), isTrue);
+      // Tous les mots, où qu'ils soient et dans n'importe quel ordre.
+      expect(found('tigre été', stone: 'Œil-de-tigre'), isTrue);
+      expect(found('tigre hiver', stone: 'Œil-de-tigre'), isFalse);
+      expect(found('tigre'), isFalse);
+      expect(found('  '), isTrue);
+      expect(found('?'), isFalse);
+    });
+
+    test('un mot trop loin pour se voir : l\'extrait commence près de lui', () {
+      final far = '${'début ' * 30}posée près du lit, un rêve bleu et la suite';
+      expect(noteExcerpt(far, 'reve'), startsWith('… '));
+      expect(noteExcerpt(far, 'reve'), endsWith('un rêve bleu et la suite'));
+      expect(noteExcerpt(far, 'reve').length, lessThan(80));
+      expect(noteExcerpt('a\nb\nc\nd\nle rêve', 'reve'), '… le rêve');
+      // Visible dès le début, ou absent du texte (nom de la pierre).
+      expect(noteExcerpt(far, 'debut'), far);
+      expect(noteExcerpt(far, 'rubis'), far);
+      expect(noteExcerpt(far, ''), far);
+    });
+  });
+
   group('NotesModel', () {
     late FlakyNotes notes;
     late FakeBundle catalog;
@@ -91,6 +128,51 @@ void main() {
       expect(model.stoneOf('ruby')?.title, 'Rubis');
       await model.load();
       expect(model.notes, hasLength(2));
+    });
+
+    test('cherche par texte ou par pierre, sans rien relire', () async {
+      await notes.save(text: 'Posée au réveil', stoneId: 'emerald');
+      await notes.save(text: 'Comme une émeraude', stoneId: 'ruby');
+      final model = NotesModel();
+      await model.load();
+      notes.working = false;
+      List<String> shown() => [
+        for (final note in model.visibleNotes) note.text,
+      ];
+      expect(model.canSearch, isTrue);
+      expect(shown(), hasLength(2));
+      model.search.text = 'emeraude';
+      expect(shown(), hasLength(2));
+      model.search.text = 'REVEIL';
+      expect(shown(), ['Posée au réveil']);
+      model.search.text = 'agate';
+      expect(shown(), isEmpty);
+      expect(model.notes, hasLength(2));
+
+      // Sur une pierre, son nom seul ne trouve pas tout.
+      notes.working = true;
+      await model.load('emerald');
+      model.search.text = 'emeraude';
+      expect(shown(), isEmpty);
+      model.dispose();
+    });
+
+    test('une note enregistrée se voit toujours', () async {
+      await notes.save(text: 'rêve bleu');
+      await notes.save(text: 'rêve rouge');
+      final model = NotesModel();
+      await model.load();
+      model.search.text = 'reve';
+      await model.save(text: 'un autre rêve');
+      expect(model.search.text, 'reve');
+      final blue = model.notes.firstWhere((note) => note.text == 'rêve bleu');
+      await model.save(note: blue, text: 'plus rien');
+      expect(model.search.text, isEmpty);
+      model.search.text = 'reve';
+      await model.save(text: 'neuve');
+      expect(model.search.text, isEmpty);
+      expect(model.visibleNotes, hasLength(4));
+      model.dispose();
     });
 
     test('une panne se dit et ne change rien', () async {

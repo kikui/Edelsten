@@ -286,6 +286,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
   qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais
   écrasées.
+- Chercher dans ses notes (`core/note_search.dart`, champ de `NotesView` dès deux notes) : tous les mots, dans le texte ou le nom de la
+  pierre, avec le `searchKey` des noms de pierres. Parmi les notes déjà lues, rien n'est relu ni retenu (`NotesModel.visibleNotes`).
+  - Sur les notes d'une seule pierre, son nom ne compte pas : il les trouverait toutes.
+  - Un mot trop loin pour se voir sur la carte : elle montre l'extrait qui commence près de lui (`noteExcerpt`).
+  - Enregistrer une note que la recherche ne trouve pas efface la recherche, sinon on la croirait perdue.
 - Sauver et reprendre (`views/backup/`, route `/backup`, depuis « Notes » et « À propos ») : mes notes et mes favoris dans un
   fichier JSON (`core/models/backup.dart`), que l'appli n'envoie nulle part.
   - Des fichiers existent chez les gens : ne plus renommer un champ. Changer leur sens = nouvelle `Backup.version`, et savoir

@@ -147,6 +147,47 @@ void main() {
     expect(find.byType(NoteCard), findsNWidgets(3));
   });
 
+  testWidgets('chercher dans ses notes', (tester) async {
+    await notes.save(text: 'Posée au réveil', stoneId: 'emerald');
+    await openNotes(tester);
+    // Une seule note : rien à chercher.
+    expect(find.byType(TextField), findsNothing);
+    await notes.save(text: '${'Loin. ' * 60}Un rêve bleu', stoneId: 'ruby');
+    await openNotes(tester);
+    Future<void> search(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle();
+    }
+
+    await search('emeraude');
+    expect(find.text('1 note trouvée'), findsOneWidget);
+    expect(find.text('Posée au réveil'), findsOneWidget);
+    await search('reve');
+    expect(find.text('2 notes trouvées'), findsOneWidget);
+    await search('reve bleu');
+    expect(find.textContaining(RegExp(r'^… .*Un rêve bleu$')), findsOneWidget);
+    await search('grenat');
+    expect(find.text('Aucune note trouvée.'), findsOneWidget);
+    expect(find.byType(NoteCard), findsNothing);
+    await tap(tester, find.byTooltip('Effacer la recherche'));
+    expect(find.byType(NoteCard), findsNWidgets(2));
+    expect(find.byTooltip('Effacer la recherche'), findsNothing);
+
+    // La note trouvée s'ouvre en entier, et la recherche reste au retour.
+    await search('reve bleu');
+    await tap(tester, find.byType(NoteCard));
+    expect(find.textContaining(RegExp('^Loin.')), findsOneWidget);
+    await tap(tester, find.byTooltip('Fermer'));
+    expect(find.text('1 note trouvée'), findsOneWidget);
+
+    // Supprimer la note trouvée laisse le champ, pour revenir aux autres.
+    await tap(tester, find.byTooltip('Supprimer la note'));
+    await tap(tester, find.text('Supprimer'));
+    expect(find.text('Aucune note trouvée.'), findsOneWidget);
+    await tap(tester, find.byTooltip('Effacer la recherche'));
+    expect(find.text('Posée au réveil'), findsOneWidget);
+  });
+
   testWidgets('notes illisibles : on ne peut que réessayer', (tester) async {
     notes.working = false;
     await openNotes(tester);

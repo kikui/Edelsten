@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/note_search.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/notes_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
@@ -74,6 +75,7 @@ class NotesView extends StatelessWidget {
     if (model.state == ViewState.busy) {
       return const Loading();
     }
+    final shown = model.failed ? const <Note>[] : model.visibleNotes;
     return ListView(
       // En bas, la place du bouton « Nouvelle note ».
       padding: readablePadding(
@@ -87,13 +89,15 @@ class NotesView extends StatelessWidget {
             onRetry: () => model.load(stone?.id),
           )
         else ...[
-          if (model.notes.isEmpty)
+          if (model.canSearch) _searchField(model),
+          if (model.searching) _count(shown.length),
+          if (model.notes.isEmpty && !model.searching)
             MessageText(
               stone == null
                   ? 'Aucune note pour l’instant.'
                   : 'Aucune note sur cette pierre.',
             ),
-          for (final note in model.notes) _card(context, model, note),
+          for (final note in shown) _card(context, model, note),
           const Text(
             'Tes notes restent sur cet appareil : personne d’autre ne les voit, '
             'et effacer les données de l’appli les efface aussi.',
@@ -112,12 +116,62 @@ class NotesView extends StatelessWidget {
     );
   }
 
+  Widget _searchField(NotesModel model) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: model.search,
+      focusNode: model.searchFocus,
+      autocorrect: false,
+      textInputAction: TextInputAction.search,
+      onTapOutside: (_) => model.searchFocus.unfocus(),
+      decoration: InputDecoration(
+        label: FittingLabel(
+          stone == null ? 'Un mot, ou une pierre' : 'Un mot de ces notes',
+        ),
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: model.search.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Effacer la recherche',
+                icon: const Icon(Icons.close),
+                onPressed: model.clearSearch,
+              ),
+        filled: true,
+        fillColor: Colors.white,
+        // Pas `OutlineInputBorder` : l'étiquette monterait sur le fond, illisible.
+        border: UnderlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    ),
+  );
+
+  /// Un lecteur d'écran l'annonce pendant la frappe.
+  Widget _count(int found) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Semantics(
+      container: true,
+      liveRegion: true,
+      child: Text(
+        switch (found) {
+          0 => 'Aucune note trouvée.',
+          1 => '1 note trouvée',
+          _ => '$found notes trouvées',
+        },
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: Colors.white),
+      ),
+    ),
+  );
+
   Widget _card(BuildContext context, NotesModel model, Note note) {
     // Sur les notes d'une pierre, la rappeler sur chacune n'apprend rien.
     final linked = stone == null ? model.stoneOf(note.stoneId) : null;
     return NoteCard(
       key: ValueKey(note.id),
       note: note,
+      excerpt: noteExcerpt(note.text, model.search.text),
       stoneTitle: linked?.title,
       onTap: () => _write(context, model, note),
       onOpenStone: linked == null ? null : () => _openStone(context, linked),

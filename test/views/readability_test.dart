@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/draft_repository.dart';
+import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -314,6 +315,8 @@ final Map<String, _Open> _screens = {
     await _go(tester, RoutesNames.stones);
     await _tap(tester, find.text('Notes'));
   },
+  'notes, recherche': (tester) => _searchNotes(tester, 'rubis'),
+  'notes, rien trouvé': (tester) => _searchNotes(tester, 'introuvable'),
   'notes en panne': (tester) => _go(tester, RoutesNames.notes),
   'écrire une note': (tester) async {
     await _go(tester, RoutesNames.notes);
@@ -446,6 +449,7 @@ const _wideScreens = {
   'accueil, nouvelles pierres',
   'favoris',
   'notes',
+  'notes, recherche',
   'écrire une note',
   'choisir une pierre',
   'dire son ressenti',
@@ -461,6 +465,12 @@ const _wideScreens = {
 
 /// Coupés exprès, et lisibles en entier en ouvrant la pierre ou la note.
 const _shortened = {'Une pierre d’exemple', 'Ma note sur le rubis'};
+
+Future<void> _searchNotes(WidgetTester tester, String query) async {
+  await locator<NoteRepository>().save(text: 'Une autre note');
+  await _go(tester, RoutesNames.notes);
+  await tester.enterText(find.byType(TextField), query);
+}
 
 Future<void> _start(WidgetTester tester, Size size, double scale) async {
   tester.view.physicalSize = size;

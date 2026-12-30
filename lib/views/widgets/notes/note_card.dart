@@ -10,11 +10,15 @@ class NoteCard extends StatelessWidget {
     required this.note,
     required this.onTap,
     required this.onDelete,
+    this.excerpt,
     this.stoneTitle,
     this.onOpenStone,
   });
 
   final Note note;
+
+  /// Le passage à montrer au lieu du début, après une recherche.
+  final String? excerpt;
   final VoidCallback onTap;
 
   /// Rend faux si la suppression a échoué.
@@ -56,7 +60,7 @@ class NoteCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  note.text,
+                  excerpt ?? note.text,
                   maxLines: 6,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white),

@@ -148,7 +148,8 @@ modération, d'où viennent les textes et les photos, et sous quelles licences. 
 que la communauté est l'exemple livré ou en ligne.
 
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
-depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
+depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées. Dès deux notes, on y cherche
+par un mot du texte ou par le nom de la pierre, sans tenir compte des accents.
 
 « Les sauver ou les reprendre », sous les notes, met les notes et les favoris dans un fichier, à ouvrir sur un autre
 appareil : ce qui y manque s'ajoute, rien n'est remplacé, et une note changée des deux côtés est gardée en deux versions.
