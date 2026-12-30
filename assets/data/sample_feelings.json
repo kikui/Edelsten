@@ -473,5 +473,84 @@
   ],
   "zircon": [
     {"author": "Le_ramasseur", "words": ["clarte"], "date": "2026-09-24", "votes": 2}
+  ],
+  "shungite": [
+    {"author": "Cabane", "words": ["protection", "ancrage"], "chakras": ["racine"], "text": "Je la garde sur mon bureau, sa noirceur mate me rassure.", "date": "2026-09-12", "votes": 17},
+    {"author": "Sentier42", "words": ["protection"], "date": "2026-10-03", "votes": 9},
+    {"author": "Luciole", "words": ["calme", "ancrage"], "text": "Froide au début, elle se réchauffe vite dans la main.", "date": "2026-11-08", "votes": 5}
+  ],
+  "pietersite": [
+    {"author": "Orage_doux", "words": ["courage", "energie"], "chakras": ["plexus"], "text": "Ses reflets en tempête me donnent de l’élan.", "date": "2026-08-21", "votes": 12},
+    {"author": "Lune_rousse", "words": ["intuition"], "chakras": ["oeil"], "date": "2026-10-17", "votes": 8},
+    {"author": "Galet_bleu", "words": ["courage"], "date": "2026-11-02", "votes": 4}
+  ],
+  "unakite": [
+    {"author": "Mousse_et_lichen", "words": ["douceur", "reconfort"], "chakras": ["coeur"], "text": "Verte et rose, elle me fait penser à un jardin après la pluie.", "date": "2026-07-30", "votes": 11},
+    {"author": "Pomme_de_pin", "words": ["douceur"], "date": "2026-09-19", "votes": 7},
+    {"author": "Marmotte_7", "words": ["sommeil", "douceur"], "date": "2026-11-14", "votes": 3}
+  ],
+  "vanadinite": [
+    {"author": "Ecume", "words": ["energie", "concentration"], "chakras": ["sacre"], "text": "Je la regarde sans la manipuler, pendant que je travaille.", "date": "2026-08-05", "votes": 6},
+    {"author": "Cabane", "words": ["concentration"], "date": "2026-10-22", "votes": 3}
+  ],
+  "tektite": [
+    {"author": "Vent_d_ouest", "words": ["intuition"], "chakras": ["couronne"], "text": "Savoir qu’elle a volé dans le ciel me fait rêver.", "date": "2026-09-03", "votes": 7},
+    {"author": "Grain_de_sable", "words": ["protection"], "date": "2026-10-28", "votes": 2}
+  ],
+  "zoisite": [
+    {"author": "Brume_du_matin", "words": ["joie", "energie"], "chakras": ["coeur"], "text": "Le vert piqué de rose me met de bonne humeur.", "date": "2026-08-12", "votes": 8},
+    {"author": "Fougere", "words": ["joie"], "date": "2026-11-19", "votes": 5}
+  ],
+  "crocoite": [
+    {"author": "Le_ramasseur", "words": ["joie", "creativite"], "text": "Un bouquet d’aiguilles orange, à regarder sous sa cloche.", "date": "2026-07-09", "votes": 5},
+    {"author": "Luciole", "words": ["creativite"], "date": "2026-09-27", "votes": 2}
+  ],
+  "angelite": [
+    {"author": "Nuage_lent", "words": ["calme", "douceur"], "chakras": ["gorge"], "text": "Son bleu pâle m’apaise avant de dormir.", "date": "2026-10-07", "votes": 13},
+    {"author": "Tisane_du_soir", "words": ["sommeil", "calme"], "date": "2026-11-23", "votes": 6}
+  ],
+  "sulfur": [
+    {"author": "Racine", "words": ["energie"], "chakras": ["plexus"], "text": "Ce jaune vif réveille toute l’étagère.", "date": "2026-06-14", "votes": 4},
+    {"author": "PetitCaillou", "words": ["energie", "joie"], "date": "2026-09-08", "votes": 3}
+  ],
+  "gold": [
+    {"author": "Grain_de_sable", "words": ["confiance"], "chakras": ["plexus"], "text": "La pépite de mon grand-père : je la sors les jours de doute.", "date": "2026-08-28", "votes": 9},
+    {"author": "Sentier42", "words": ["confiance", "joie"], "date": "2026-11-05", "votes": 4}
+  ],
+  "silver": [
+    {"author": "Lune_rousse", "words": ["intuition", "calme"], "chakras": ["sacre"], "date": "2026-07-22", "votes": 6},
+    {"author": "Ecume", "words": ["clarte"], "text": "Ses fils brillants m’aident à démêler mes idées.", "date": "2026-10-11", "votes": 3}
+  ],
+  "cinnabar": [
+    {"author": "Fougere", "words": ["energie", "creativite"], "text": "Admirée en vitrine seulement : son rouge me donne envie de peindre.", "date": "2026-09-16", "votes": 5}
+  ],
+  "magnesite": [
+    {"author": "PetitCaillou", "words": ["calme", "sommeil"], "chakras": ["couronne"], "text": "Blanche et mate, elle me fait ralentir.", "date": "2026-10-19", "votes": 7},
+    {"author": "Nuage_lent", "words": ["calme"], "date": "2026-11-26", "votes": 4}
+  ],
+  "wulfenite": [
+    {"author": "Le_ramasseur", "words": ["creativite", "joie"], "chakras": ["sacre"], "text": "Des petites vitres orange, je ne me lasse pas de les regarder.", "date": "2026-08-17", "votes": 4}
+  ],
+  "cerussite": [
+    {"author": "Brume_du_matin", "words": ["clarte"], "text": "Sous la lampe, elle jette des éclats.", "date": "2026-09-22", "votes": 3}
+  ],
+  "cavansite": [
+    {"author": "Vent_d_ouest", "words": ["clarte", "creativite"], "chakras": ["gorge"], "text": "Ce bleu électrique débloque mes idées.", "date": "2026-10-30", "votes": 10},
+    {"author": "Encre_violette", "words": ["intuition"], "chakras": ["oeil"], "date": "2026-11-12", "votes": 5}
+  ],
+  "muscovite": [
+    {"author": "Marmotte_7", "words": ["clarte", "concentration"], "text": "J’aime la voir briller feuille par feuille.", "date": "2026-07-15", "votes": 5},
+    {"author": "Mousse_et_lichen", "words": ["clarte"], "date": "2026-10-02", "votes": 2}
+  ],
+  "actinolite": [
+    {"author": "Racine", "words": ["ancrage", "confiance"], "chakras": ["coeur"], "text": "Son vert sombre me rappelle la forêt.", "date": "2026-08-09", "votes": 4}
+  ],
+  "ametrine": [
+    {"author": "Encre_violette", "words": ["confiance", "calme"], "chakras": ["plexus", "couronne"], "text": "Moitié violette, moitié dorée : elle m’aide à trancher sans me crisper.", "date": "2026-09-29", "votes": 14},
+    {"author": "Orage_doux", "words": ["confiance"], "date": "2026-11-16", "votes": 6},
+    {"author": "Pomme_de_pin", "words": ["joie"], "date": "2026-12-01", "votes": 2}
+  ],
+  "astrophyllite": [
+    {"author": "Luciole", "words": ["intuition", "courage"], "text": "Ses étoiles dorées me donnent envie d’oser.", "date": "2026-10-25", "votes": 6}
   ]
 }
