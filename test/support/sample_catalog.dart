@@ -3,7 +3,19 @@ import 'dart:convert';
 /// Cinq fiches d'exemple, au format du catalogue livré : les tests des écrans
 /// ne changent pas quand le vrai catalogue grandit.
 final String sampleCatalog = jsonEncode([
-  _stone('amethyst', 'Améthyste', ['violet'], '7', 'Silicates'),
+  {
+    ..._stone('amethyst', 'Améthyste', ['violet'], '7', 'Silicates'),
+    // Avec le rubis, plus de pays que les filtres n'en montrent d'emblée.
+    'countries': [
+      'Allemagne', 'Australie', 'Bolivie', 'Brésil', 'Canada', 'Corée du Sud',
+      'Écosse',
+      'France',
+      'Mexique',
+      'Namibie',
+      'République démocratique du Congo',
+      'Russie', 'Zambie', //
+    ],
+  },
   _stone('emerald', 'Émeraude', ['vert'], '7,5 à 8', 'Silicates'),
   _stone('obsidian', 'Obsidienne', ['noir', 'gris'], '5 à 5,5', 'Roches'),
   _stone('quartz', 'Quartz', ['incolore', 'blanc'], '7', 'Silicates'),

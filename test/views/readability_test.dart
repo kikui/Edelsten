@@ -263,6 +263,12 @@ final Map<String, _Open> _screens = {
     await _tap(tester, find.byTooltip('Filtrer'));
     await _tap(tester, find.widgetWithText(FilterChip, 'Rouge'));
   },
+  'filtres, tous les pays': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Filtrer'));
+    await _tap(tester, find.text('Voir les 15 pays'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'Royaume-Uni'));
+  },
   'liste filtrée': (tester) async {
     await _screens['filtres']!(tester);
     await _tap(tester, find.widgetWithText(FilledButton, 'Voir 1 pierre'));

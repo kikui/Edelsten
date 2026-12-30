@@ -27,16 +27,22 @@ class StoneFilters {
   final Set<HardnessLevel> hardness = {};
   final Set<String> families = {};
 
-  int get count => colors.length + hardness.length + families.length;
+  /// Des pays entiers : « Italie » trouve aussi une pierre de Sardaigne.
+  final Set<String> countries = {};
+
+  int get count =>
+      colors.length + hardness.length + families.length + countries.length;
 
   void clear() {
     colors.clear();
     hardness.clear();
     families.clear();
+    countries.clear();
   }
 
   bool matches(Stone stone) =>
       (colors.isEmpty || stone.colors.any(colors.contains)) &&
       (hardness.isEmpty || hardness.any((level) => level.matches(stone))) &&
-      (families.isEmpty || families.contains(stone.group));
+      (families.isEmpty || families.contains(stone.group)) &&
+      (countries.isEmpty || stone.wholeCountries.any(countries.contains));
 }

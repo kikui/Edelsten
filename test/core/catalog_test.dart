@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:edelsten/core/countries.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/country_names.dart';
 
 /// Latin et ponctuation courante. Un autre caractère (indice, grec…) ferait
 /// télécharger une police sur Internet par la version web.
@@ -60,6 +63,19 @@ void main() {
       expect(hardness!.min, inInclusiveRange(1, hardness.max));
       expect(hardness.max, lessThanOrEqualTo(10), reason: stone.id);
     }
+  });
+
+  test('chaque provenance est un pays, ou une région rangée sous le sien', () {
+    // Une région nouvelle s'ajoute à `countryOfRegion` ; sinon, elle ferait un
+    // choix à part dans le filtre, et son pays ne la trouverait pas.
+    for (final stone in stones) {
+      expect(stone.countries.toSet(), hasLength(stone.countries.length));
+      for (final country in stone.wholeCountries) {
+        expect(countryNames, contains(country), reason: stone.id);
+      }
+    }
+    expect(countryNames, containsAll(countryOfRegion.values.toSet()));
+    expect(countryNames.intersection(countryOfRegion.keys.toSet()), isEmpty);
   });
 
   test('chaque donnée a sa source', () {

@@ -1,3 +1,4 @@
+import 'package:edelsten/core/countries.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/name_search.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +8,14 @@ Stone _stone(
   String hardness = '',
   String group = '',
   List<StoneColor> colors = const [],
+  List<String> countries = const [],
 }) => Stone(
   id: title,
   title: title,
   hardness: hardness,
   group: group,
   colors: colors,
+  countries: countries,
 );
 
 List<String> _titles(Iterable<Stone> stones) =>
@@ -107,5 +110,32 @@ void main() {
     expect(filters.count, 4);
     filters.clear();
     expect(found(), hasLength(3));
+  });
+
+  test('la provenance : une région se range sous son pays', () {
+    final stones = [
+      _stone('Azurite', countries: ['France', 'Sardaigne']),
+      _stone('Hématite', countries: ['Angleterre', 'Écosse', 'Italie']),
+      _stone('Jais', countries: ['Pays de Galles']),
+      _stone('Perle', countries: ['Polynésie française']),
+      _stone('Inconnue'),
+    ];
+    expect(countryOf('Sardaigne'), 'Italie');
+    expect(countryOf('Italie'), 'Italie');
+    expect(stones[1].wholeCountries, {'Royaume-Uni', 'Italie'});
+    // La fiche garde la précision.
+    expect(StoneField.countries.of(stones[0]), 'France, Sardaigne');
+
+    final filters = StoneFilters()..countries.add('Italie');
+    List<String> found() => _titles(stones.where(filters.matches));
+    expect(found(), ['Azurite', 'Hématite']);
+    filters.countries.add('Royaume-Uni');
+    expect(found(), ['Azurite', 'Hématite', 'Jais']);
+    expect(filters.count, 2);
+    filters.clear();
+    expect(found(), hasLength(5));
+    // Un territoire lointain n'est pas confondu avec la métropole.
+    filters.countries.add('France');
+    expect(found(), ['Azurite']);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/countries.dart';
 import 'package:edelsten/core/models/history.dart';
 import 'package:edelsten/core/models/source.dart';
 import 'package:edelsten/core/models/stone_color.dart';
@@ -68,6 +69,8 @@ class Stone {
   final String cristallineSystem;
   final String chemicalComposition;
 
+  /// La provenance telle qu'affichée : des pays, parfois une région
+  /// (« Sardaigne »). Pour comparer à un pays : [wholeCountries].
   final List<String> countries;
 
   /// La première est celle de la liste et du haut de la fiche.
@@ -91,6 +94,9 @@ class Stone {
     'chemicalComposition',
     'countries',
   ];
+
+  /// Les pays de [countries], chacun une fois, les régions sous le leur.
+  Set<String> get wholeCountries => countries.map(countryOf).toSet();
 
   /// La photo en entier, pour la fiche.
   String get defaultPicture => pictures.isEmpty ? '' : pictures.first.file;

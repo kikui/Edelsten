@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
@@ -22,6 +24,48 @@ void main() {
     expect(model.visibleStones, hasLength(all));
     model.filter.text = 'zzz';
     expect(model.visibleStones, isEmpty);
+  });
+
+  test('les pays proposés : ceux de l’écran, les plus fréquents', () async {
+    useMemoryStore(favorites: ['a', 'c']);
+    Map<String, Object> stone(String id, List<String> countries) => {
+      'id': id,
+      'title': id,
+      'countries': countries,
+    };
+    setupLocator(
+      stoneRepository: StoneRepository(
+        bundle: FakeBundle(
+          jsonEncode([
+            // Deux fois le Royaume-Uni sur une pierre : une seule de comptée.
+            stone('a', ['Écosse', 'Angleterre', 'Inde', 'Éthiopie']),
+            stone('b', ['Inde', 'Zambie']),
+            stone('c', ['Inde', 'Zambie', 'Brésil']),
+          ]),
+        ),
+      ),
+    );
+    final model = StonesModel();
+    await model.loadStones();
+    expect(model.availableCountries, [
+      'Brésil',
+      'Éthiopie',
+      'Inde',
+      'Royaume-Uni',
+      'Zambie',
+    ]);
+    expect(model.mainCountries(2), ['Inde', 'Zambie']);
+    expect(model.mainCountries(3), ['Brésil', 'Inde', 'Zambie']);
+    expect(model.mainCountries(9), model.availableCountries);
+
+    final favorites = FavoritesModel();
+    await favorites.loadStones();
+    favorites.toggleFilter(favorites.filters.countries, 'Zambie');
+    expect(favorites.visibleStones.single.id, 'c');
+    favorites.toggleFilter(favorites.filters.countries, 'Royaume-Uni');
+    expect(favorites.visibleStones, hasLength(2));
+    favorites.clearFilters();
+    expect(favorites.filters.count, 0);
   });
 
   test('un favori est enregistré, et retrouvé au lancement suivant', () async {

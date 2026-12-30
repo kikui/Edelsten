@@ -58,7 +58,28 @@ abstract class StoneListModel extends BaseModel {
   List<String> get availableFamilies => {
     for (final stone in stones)
       if (stone.group.isNotEmpty) stone.group,
-  }.toList()..sort((a, b) => searchKey(a).compareTo(searchKey(b)));
+  }.toList()..sort(_byName);
+
+  List<String> get availableCountries =>
+      {for (final stone in stones) ...stone.wholeCountries}.toList()
+        ..sort(_byName);
+
+  /// Les [limit] pays d'où viennent le plus de pierres de l'écran, par nom.
+  List<String> mainCountries(int limit) {
+    final counts = <String, int>{};
+    for (final country in stones.expand((stone) => stone.wholeCountries)) {
+      counts[country] = (counts[country] ?? 0) + 1;
+    }
+    final ranked = availableCountries
+      ..sort((a, b) {
+        final byCount = counts[b]!.compareTo(counts[a]!);
+        return byCount != 0 ? byCount : _byName(a, b);
+      });
+    return ranked.take(limit).toList()..sort(_byName);
+  }
+
+  static int _byName(String a, String b) =>
+      searchKey(a).compareTo(searchKey(b));
 
   /// Ajoute ou retire [value] d'une catégorie de [filters].
   void toggleFilter<T>(Set<T> selected, T value) {

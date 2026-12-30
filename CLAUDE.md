@@ -66,7 +66,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
   famille (Silicates, Oxydes, Carbonates, Sulfates, Sulfures, Éléments natifs, Phosphates, Borates, Halogénures, Roches, Matières
-  organiques) ; chaque valeur différente devient un choix du filtre.
+  organiques) ; chaque valeur différente devient un choix du filtre. `countries` : la provenance telle que la source la dit, pays ou région
+  (« Sardaigne »). Le filtre range les régions sous leur pays (`core/countries.dart`) : une région nouvelle s'y ajoute. Un pays
+  s'écrit comme dans `test/support/country_names.dart` (norme ISO 3166-1), sinon `catalog_test.dart` échoue. Un territoire qui a son
+  code dans cette norme (Groenland, Nouvelle-Calédonie…) reste un choix à lui.
   Formules en chiffres simples (`SiO2`) et aucun caractère hors latin : un indice ou du grec ferait télécharger une
   police à la version web.
 - Sources : chaque fiche a ses `sources` (`title`, `url` de la version lue avec `oldid`, `fields` qu'elle affirme) ;
@@ -303,7 +306,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   relecture) est commun à l'accueil et à la recherche par ressenti ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
-  rappel des filtres actifs) servent à la liste et aux favoris.
+  rappel des filtres actifs) servent à la liste et aux favoris. Provenance : les 12 pays les plus fréquents de l'écran, plus ceux
+  déjà choisis ; les autres (plus de 80 en tout) à la demande.
 - `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
   La phrase du jour (`QuoteOfDay`) vient avant elles, courte pour les laisser visibles sans défiler, et se relit quand l'appli revient au premier plan ; illisible, elle
