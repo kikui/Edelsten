@@ -111,6 +111,32 @@ step('écrire une note, la lier à une pierre, la retrouver en rechargeant', asy
   await look(ana);
 });
 
+step('chercher dans ses notes, sans accent, par le texte puis par la pierre', async (context, ana) => {
+  await ana.button('Nouvelle note').click();
+  await ana.focused('Ta note');
+  await ana.page.keyboard.type('Une autre');
+  await ana.button('Enregistrer').click();
+  const label = /Un mot, ou une pierre/;
+  await ana.type(label, 'ile ete');
+  await ana.text('1 note trouvée').waitFor();
+  await ana.text(/Été à l’île/).waitFor();
+  await look(ana);
+  await ana.type(label, 'quartz');
+  await ana.text('1 note trouvée').waitFor();
+  await ana.type(label, 'introuvable');
+  await ana.text('Aucune note trouvée.').waitFor();
+  await look(ana);
+  await ana.button('Effacer la recherche').click();
+  // Le champ reste choisi : on tape aussitôt autre chose
+  await ana.focused(label);
+  await ana.page.keyboard.type('autre');
+  await ana.text('1 note trouvée').waitFor();
+  // Une seule note pour la suite
+  await ana.button('Supprimer la note').click();
+  await ana.button('Supprimer').click();
+  await ana.text('Aucune note trouvée.').waitFor();
+});
+
 step('sauver ses notes dans un fichier, les effacer, les reprendre', async (context, ana) => {
   await ana.open('/backup', 'Sauver dans un fichier');
   const download = ana.page.waitForEvent('download');
