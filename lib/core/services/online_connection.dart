@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/feeling.dart';
+import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -43,17 +45,58 @@ typedef OnlineServices = ({FirebaseFirestore firestore, FirebaseAuth auth});
 /// La connexion à Firebase et mon compte anonyme. Une seule pour tous les
 /// dépôts en ligne : chacun la sienne créerait deux comptes.
 class OnlineConnection {
-  OnlineConnection(this._connect, {NetworkStatus? network})
-    : _network = network ?? NetworkStatus();
+  OnlineConnection(
+    this._connect, {
+    NetworkStatus? network,
+    DailyQuota? quota,
+    Future<bool> Function()? readsExhausted,
+  }) : _network = network ?? NetworkStatus(),
+       _quota = quota ?? DailyQuota(),
+       _readsExhausted = readsExhausted ?? (() async => false);
 
   final Future<OnlineServices> Function() _connect;
   final NetworkStatus _network;
+  final DailyQuota _quota;
+
+  /// Demande à Firestore, sans passer par son SDK, si l'offre est épuisée.
+  final Future<bool> Function() _readsExhausted;
   Future<OnlineServices>? _connecting;
   Future<String>? _signingIn;
 
+  /// Toute demande à la communauté passe par ici : un refus faute d'offre se
+  /// retient dans [DailyQuota], que les écrans lisent pour dire pourquoi.
+  Future<T> ask<T>(
+    Future<T> Function(FirebaseFirestore firestore, FirebaseAuth auth) request,
+  ) async {
+    try {
+      final (:firestore, :auth) = await _services();
+      // Déjà épuisée : le savoir tout de suite, sans les essais du SDK, qui
+      // durent plusieurs secondes.
+      if (_quota.backAt != null && await _readsExhausted()) {
+        throw const QuotaException();
+      }
+      final answer = await request(firestore, auth);
+      _quota.clear();
+      return answer;
+    } catch (error) {
+      await _isExhausted(error) ? _quota.exhaust() : _quota.clear();
+      rethrow;
+    }
+  }
+
+  Future<bool> _isExhausted(Object error) async => switch (error) {
+    QuotaException() || FirebaseException(code: 'resource-exhausted') => true,
+    OfflineException() ||
+    GoneException() ||
+    FirebaseException(code: 'permission-denied' || 'not-found') => false,
+    // Une lecture refusée ressort du SDK comme une panne de réseau, et dans une
+    // transaction, sur le web, sans son code.
+    _ => await _readsExhausted(),
+  };
+
   /// Une seule connexion ; ratée, elle sera réessayée. Sans réseau, échoue tout
   /// de suite : Firebase, lui, essaierait longtemps.
-  Future<OnlineServices> services() async {
+  Future<OnlineServices> _services() async {
     if (_network.offline) throw const OfflineException();
     final connecting = _connecting ??= _connect();
     try {
@@ -67,7 +110,7 @@ class OnlineConnection {
   /// Mon compte anonyme, créé la première fois que j'écris ou que je vote :
   /// lire n'en demande pas.
   Future<String> signIn() async {
-    final (firestore: _, :auth) = await services();
+    final (firestore: _, :auth) = await _services();
     if (auth.currentUser case final user?) return user.uid;
     // Deux votes rapprochés ne doivent pas créer deux comptes.
     final signingIn = _signingIn ??= auth.signInAnonymously().then(

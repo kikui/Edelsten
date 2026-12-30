@@ -51,7 +51,7 @@ class AboutView extends StatelessWidget {
                         ),
                         const _Install(),
                         ..._published(isSample),
-                        ..._kept(context),
+                        ..._kept(context, isSample),
                         ..._erase(context, isSample),
                         ..._moderation(),
                         ..._origins(context),
@@ -95,7 +95,7 @@ class AboutView extends StatelessWidget {
     ],
   ];
 
-  static List<Widget> _kept(BuildContext context) => [
+  static List<Widget> _kept(BuildContext context, bool isSample) => [
     const _Title('Ce qui reste sur ton appareil'),
     const _Paragraph(
       'Tes notes et tes favoris : l’appli ne les envoie jamais. Pour les avoir '
@@ -105,6 +105,17 @@ class AboutView extends StatelessWidget {
       'Ton dernier pseudo, pour te le proposer la fois suivante. Il ne part '
       'qu’avec un texte que tu publies.',
     ),
+    if (!isSample) ...const [
+      _Paragraph(
+        'L’offre gratuite qui fait vivre la communauté a une limite par jour. '
+        'Une fois atteinte, on ne peut plus rien lire ni publier avant le '
+        'lendemain : l’appli dit quand revenir.',
+      ),
+      _Paragraph(
+        'Ce que tu voulais publier à ce moment-là reste en brouillon sur cet '
+        'appareil, jusqu’à ce que tu le publies ou l’effaces.',
+      ),
+    ],
     const _Paragraph(
       'La version web elle-même, avec ses fiches et les photos déjà vues : '
       'après une première visite, elle s’ouvre sans réseau. Ce que partage la '
@@ -131,8 +142,8 @@ class AboutView extends StatelessWidget {
     ),
     const _Paragraph(
       '2. Ensuite, vide les données de l’appli dans les réglages du téléphone, '
-      'ou celles du site dans ton navigateur : tes notes, tes favoris et ton '
-      'pseudo partent aussi, sans retour possible. Un fichier où tu les as '
+      'ou celles du site dans ton navigateur : tes notes, tes favoris, ton '
+      'pseudo et tes brouillons partent aussi, sans retour possible. Un fichier où tu les as '
       'sauvés reste, lui, là où tu l’as rangé.',
     ),
     if (!isSample) ...const [

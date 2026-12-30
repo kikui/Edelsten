@@ -1,4 +1,5 @@
 import 'package:edelsten/core/repositories/correction_repository.dart';
+import 'package:edelsten/core/repositories/draft_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
@@ -9,6 +10,7 @@ import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/backup_files.dart';
 import 'package:edelsten/core/services/commons_lookup.dart';
+import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/services/link_opener.dart';
 import 'package:edelsten/core/services/network_status.dart';
@@ -25,6 +27,7 @@ void setupLocator({
   FeelingRepository? feelingRepository,
   CorrectionRepository? correctionRepository,
   NoteRepository? noteRepository,
+  DraftRepository? draftRepository,
   QuoteRepository? quoteRepository,
   LinkOpener? linkOpener,
   CommonsLookup? commonsLookup,
@@ -32,6 +35,7 @@ void setupLocator({
   BackupFiles? backupFiles,
   NetworkStatus? networkStatus,
   AppInstall? appInstall,
+  DailyQuota? dailyQuota,
 }) {
   locator.registerLazySingleton<LinkOpener>(() => linkOpener ?? openInBrowser);
   locator.registerLazySingleton<CommonsLookup>(
@@ -40,6 +44,7 @@ void setupLocator({
   locator.registerLazySingleton(() => stoneSharing ?? StoneSharing());
   locator.registerLazySingleton(() => networkStatus ?? NetworkStatus());
   locator.registerLazySingleton(() => appInstall ?? AppInstall());
+  locator.registerLazySingleton(() => dailyQuota ?? DailyQuota());
   locator.registerLazySingleton(() => backupFiles ?? BackupFiles());
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());
@@ -50,6 +55,7 @@ void setupLocator({
     () => correctionRepository ?? SampleCorrectionRepository(),
   );
   locator.registerLazySingleton(() => noteRepository ?? NoteRepository());
+  locator.registerLazySingleton(() => draftRepository ?? DraftRepository());
   locator.registerLazySingleton(() => quoteRepository ?? QuoteRepository());
   locator.registerLazySingleton(() => FavoritesService());
   locator.registerFactory(() => HomeModel());

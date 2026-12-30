@@ -1,6 +1,7 @@
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
+import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/french_localizations.dart';
@@ -17,10 +18,12 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final network = NetworkStatus.ofDevice();
-  final online = onlineConnection(network: network);
+  final quota = DailyQuota();
+  final online = onlineConnection(network: network, quota: quota);
   setupLocator(
     networkStatus: network,
     appInstall: AppInstall.ofDevice(),
+    dailyQuota: quota,
     feelingRepository: online == null
         ? null
         : FirebaseFeelingRepository(online),

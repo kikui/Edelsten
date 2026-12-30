@@ -2,6 +2,7 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/source_url.dart';
 import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:edelsten/views/widgets/common/draft_keeper.dart';
 import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
@@ -26,7 +27,8 @@ class CorrectionFormView extends StatefulWidget {
   State<CorrectionFormView> createState() => _CorrectionFormViewState();
 }
 
-class _CorrectionFormViewState extends State<CorrectionFormView> {
+class _CorrectionFormViewState extends State<CorrectionFormView>
+    with DraftKeeper {
   StoneField? _field;
   final TextEditingController _value = TextEditingController();
   final TextEditingController _source = TextEditingController();
@@ -35,6 +37,33 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
   );
   bool _publishing = false;
   bool _failed = false;
+
+  @override
+  String get draftId => 'correction/${widget.stone.id}';
+
+  @override
+  Map<String, dynamic> get draft => {
+    'field': _field?.name,
+    'value': _value.text,
+    'source': _source.text,
+    'author': _author.text,
+  };
+
+  @override
+  void fill(Map<String, dynamic> draft) {
+    final {
+      'field': String? name,
+      'value': String value,
+      'source': String source,
+      'author': String author,
+    } = draft;
+    final field = StoneField.values.asNameMap()[name];
+    // Corrigée depuis, d'un autre onglet : elle ne se choisit plus.
+    _field = field == null || widget.model.hasMine(field) ? null : field;
+    _value.text = value;
+    _source.text = source;
+    _author.text = author;
+  }
 
   @override
   void dispose() {
@@ -82,8 +111,11 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
     );
     if (!mounted) return;
     if (published) {
-      Navigator.pop(context);
+      await dropDraft();
+      if (mounted) Navigator.pop(context);
     } else {
+      if (!widget.model.isSample) await keepDraft();
+      if (!mounted) return;
       setState(() {
         _publishing = false;
         _failed = true;
@@ -109,6 +141,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
       // Pendant l'envoi, partir n'annule rien.
       unsaved:
           !_publishing &&
+          !isKept &&
           (_value.text.trim() != _current || _source.text.trim().isNotEmpty),
       child: Scaffold(
         appBar: AppBar(
@@ -123,6 +156,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
           child: ListView(
             padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
+              draftNotice,
               const Heading('Quelle donnée corriger ?', style: Heading.light),
               const SizedBox(height: 8),
               Wrap(

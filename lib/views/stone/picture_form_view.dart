@@ -19,7 +19,7 @@ class PictureFormView extends StatefulWidget {
   State<PictureFormView> createState() => _PictureFormViewState();
 }
 
-class _PictureFormViewState extends State<PictureFormView> {
+class _PictureFormViewState extends State<PictureFormView> with DraftKeeper {
   final TextEditingController _link = TextEditingController();
   late final TextEditingController _author = TextEditingController(
     text: widget.model.pseudo,
@@ -32,6 +32,25 @@ class _PictureFormViewState extends State<PictureFormView> {
   bool _busy = false;
   bool _publishing = false;
   bool _failed = false;
+
+  @override
+  String get draftId => 'picture/${widget.stone.id}';
+
+  /// La photo trouvée n'y est pas : Commons redira son auteur et sa licence.
+  @override
+  Map<String, dynamic> get draft => {
+    'link': _link.text,
+    'author': _author.text,
+  };
+
+  @override
+  void fill(Map<String, dynamic> draft) {
+    final {'link': String link, 'author': String author} = draft;
+    _link.text = link;
+    _author.text = author;
+    _found = null;
+    _problem = null;
+  }
 
   @override
   void dispose() {
@@ -59,7 +78,11 @@ class _PictureFormViewState extends State<PictureFormView> {
       problem = refusal.message;
     } catch (_) {
       // Commons est en ligne, même avec la communauté d'exemple.
-      problem = failureText('Wikimedia Commons ne répond pas', isSample: false);
+      problem = failureText(
+        'Wikimedia Commons ne répond pas',
+        isSample: false,
+        community: false,
+      );
     }
     if (!mounted) return;
     setState(() {
@@ -86,8 +109,11 @@ class _PictureFormViewState extends State<PictureFormView> {
     );
     if (!mounted) return;
     if (published) {
-      Navigator.pop(context);
+      await dropDraft();
+      if (mounted) Navigator.pop(context);
     } else {
+      if (!widget.model.isSample) await keepDraft();
+      if (!mounted) return;
       setState(() {
         _busy = _publishing = false;
         _failed = true;
@@ -111,7 +137,7 @@ class _PictureFormViewState extends State<PictureFormView> {
         : missing;
     return UnsavedGuard(
       // Pendant l'envoi, partir n'annule rien.
-      unsaved: !_publishing && (typed),
+      unsaved: !_publishing && !isKept && typed,
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -125,6 +151,7 @@ class _PictureFormViewState extends State<PictureFormView> {
           child: ListView(
             padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
+              draftNotice,
               const Heading(
                 'Ajouter une photo de Wikimedia Commons',
                 style: Heading.light,

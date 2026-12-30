@@ -17,6 +17,7 @@ class FeelingsModel extends BaseModel {
   final Set<String> _voting = {};
 
   String _stoneId = '';
+  String get stoneId => _stoneId;
 
   /// Le mien d'abord, puis les plus partagés, puis les plus récents.
   List<Feeling> feelings = const [];

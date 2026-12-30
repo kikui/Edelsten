@@ -1,9 +1,11 @@
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/draft_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
+import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/locator.dart';
@@ -98,6 +100,14 @@ void main() {
     network.value = true;
   }
 
+  /// En ligne aussi, un jour où l'offre gratuite est épuisée.
+  void exhaust() {
+    breakAll();
+    feelings.isSample = false;
+    corrections.isSample = false;
+    locator<DailyQuota>().exhaust();
+  }
+
   for (final (label, size, scale) in const [
     ('téléphone', Size(390, 844), 1.0),
     ('petit téléphone, texte doublé', Size(320, 568), 2.0),
@@ -114,6 +124,7 @@ void main() {
         if (name.contains('en panne')) breakAll();
         if (name.contains('hors connexion')) goOffline();
         if (name.contains('installer')) install.value = InstallWay.shareMenu;
+        if (name.contains('offre épuisée')) exhaust();
         await _start(tester, size, scale);
         await open(tester);
         await _settle(tester);
@@ -228,6 +239,7 @@ final Map<String, _Open> _screens = {
   'installer sur iPhone': (tester) =>
       _tap(tester, find.text('Mettre sur l’écran d’accueil')),
   'à propos, installer': (tester) => _go(tester, RoutesNames.about),
+  'accueil, offre épuisée': (_) async {},
   'liste des pierres': (tester) => _go(tester, RoutesNames.stones),
   'liste, recherche ouverte': (tester) async {
     await _go(tester, RoutesNames.stones);
@@ -272,12 +284,23 @@ final Map<String, _Open> _screens = {
   },
   'fiche en panne': (tester) => _openTab(tester, 'Résumé'),
   'fiche hors connexion': (tester) => _openTab(tester, 'Ressentis'),
+  'fiche, offre épuisée': (tester) => _openTab(tester, 'Ressentis'),
   'fiche introuvable': (tester) => _go(tester, RoutesNames.stone('absente')),
   'dire son ressenti': (tester) async {
     await _go(tester, RoutesNames.stone('quartz'));
     await _tap(tester, find.text('Dire mon ressenti'));
     await _tap(tester, find.widgetWithText(FilterChip, 'Calme'));
     await _type(tester, 'Avec tes mots (facultatif)', 'www.exemple.test');
+  },
+  'brouillon gardé': (tester) async {
+    await locator<DraftRepository>().save('feeling/quartz', {
+      'words': ['calme'],
+      'chakras': <String>[],
+      'text': 'Mon texte',
+      'author': 'Essai',
+    });
+    await _go(tester, RoutesNames.stone('quartz'));
+    await _tap(tester, find.text('Dire mon ressenti'));
   },
   'proposer une correction': (tester) async {
     await _openTab(tester, 'Résumé');

@@ -13,6 +13,10 @@ class MemoryFirestore extends FakeFirebaseFirestore {
   /// règles refusent alors : elles partaient d'un compte dépassé.
   final List<Future<void> Function()> overtakers = [];
 
+  /// Vrai : lire marche, enregistrer est refusé par [refusal].
+  bool writesRefused = false;
+  String refusal = 'resource-exhausted';
+
   @override
   Future<T> runTransaction<T>(
     TransactionHandler<T> transactionHandler, {
@@ -33,6 +37,9 @@ class MemoryFirestore extends FakeFirebaseFirestore {
         plugin: 'cloud_firestore',
         code: 'permission-denied',
       );
+    }
+    if (writesRefused) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: refusal);
     }
     await writes.commit();
     return result;

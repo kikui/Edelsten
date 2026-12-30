@@ -47,59 +47,64 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   @override
   Future<List<Feeling>> getFeelings(String stoneId) async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = auth.currentUser?.uid;
-    final (voted, voice) = await (
-      _first(firestore, stoneId, by: 'votes', limit: mostVoted),
-      uid == null
-          ? Future.value(const _Voice())
-          : _voiceRef(
-              firestore,
-              stoneId,
-              uid,
-            ).get(_online).then((snapshot) => _Voice.of(snapshot.data())),
-    ).wait;
-    // Tous déjà lus, sauf sur les pierres les plus commentées : les relire par
-    // date compterait double.
-    final recent = voted.docs.length < mostVoted
-        ? null
-        : await _first(firestore, stoneId, by: 'date', limit: latest);
-    final found = {
-      for (final snapshot in [...voted.docs, ...?recent?.docs])
-        if (!voice.reported.contains(snapshot.id)) snapshot.id: snapshot.data(),
-    };
-    final mine = voice.mine;
-    if (mine != null && !found.containsKey(mine)) {
-      final data = (await _feelings(firestore, stoneId).doc(mine).get(_online))
-          .data();
-      if (data != null) found[mine] = data;
-    }
-    return [
-      for (final MapEntry(key: id, value: data) in found.entries)
-        ?_fromMap(stoneId, id, data, voice),
-    ];
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      final (voted, voice) = await (
+        _first(firestore, stoneId, by: 'votes', limit: mostVoted),
+        uid == null
+            ? Future.value(const _Voice())
+            : _voiceRef(
+                firestore,
+                stoneId,
+                uid,
+              ).get(_online).then((snapshot) => _Voice.of(snapshot.data())),
+      ).wait;
+      // Tous déjà lus, sauf sur les pierres les plus commentées : les relire par
+      // date compterait double.
+      final recent = voted.docs.length < mostVoted
+          ? null
+          : await _first(firestore, stoneId, by: 'date', limit: latest);
+      final found = {
+        for (final snapshot in [...voted.docs, ...?recent?.docs])
+          if (!voice.reported.contains(snapshot.id))
+            snapshot.id: snapshot.data(),
+      };
+      final mine = voice.mine;
+      if (mine != null && !found.containsKey(mine)) {
+        final data = (await _feelings(
+          firestore,
+          stoneId,
+        ).doc(mine).get(_online)).data();
+        if (data != null) found[mine] = data;
+      }
+      return [
+        for (final MapEntry(key: id, value: data) in found.entries)
+          ?_fromMap(stoneId, id, data, voice),
+      ];
+    });
   }
 
   @override
   Future<List<Feeling>> getMine() async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = auth.currentUser?.uid;
-    if (uid == null) return const [];
-    // Les règles refusent la liste sans ce filtre, qui a son index dans
-    // firestore.indexes.json.
-    final voices = await firestore
-        .collectionGroup('voices')
-        .where('uid', isEqualTo: uid)
-        .get(_online);
-    final found = await Future.wait([
-      for (final snapshot in voices.docs)
-        _chosen(
-          firestore,
-          snapshot.reference.parent.parent!.id,
-          _Voice.of(snapshot.data()),
-        ),
-    ]);
-    return [for (final feelings in found) ...feelings];
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      if (uid == null) return const [];
+      // Les règles refusent la liste sans ce filtre, qui a son index dans
+      // firestore.indexes.json.
+      final voices = await firestore
+          .collectionGroup('voices')
+          .where('uid', isEqualTo: uid)
+          .get(_online);
+      final found = await Future.wait([
+        for (final snapshot in voices.docs)
+          _chosen(
+            firestore,
+            snapshot.reference.parent.parent!.id,
+            _Voice.of(snapshot.data()),
+          ),
+      ]);
+      return [for (final feelings in found) ...feelings];
+    });
   }
 
   /// Le ressenti que j'ai écrit sur une pierre et ceux que j'y ai votés.
@@ -139,30 +144,31 @@ class FirebaseFeelingRepository implements FeelingRepository {
       return kept.trends;
     }
     final changes = _changes;
-    final (:firestore, auth: _) = await _connection.services();
-    final data = (await _trendsRef(firestore).get(_online)).data();
-    final trends = {
-      for (final MapEntry(key: stoneId, :value)
-          in (data?['stones'] as _Json? ?? const {}).entries)
-        if (value case {
-          'people': final int people && > 0,
-          'words': final _Json words,
-        })
-          stoneId: StoneTrends(
-            stoneId: stoneId,
-            people: people,
-            words: {
-              for (final word in FeelingWord.values)
-                word: words[word.name] as int? ?? 0,
-            },
-            chakras: {
-              for (final chakra in Chakra.values)
-                chakra: words[chakra.name] as int? ?? 0,
-            },
-          ),
-    };
-    if (changes == _changes) _trends = (readAt: _now(), trends: trends);
-    return trends;
+    return _connection.ask((firestore, _) async {
+      final data = (await _trendsRef(firestore).get(_online)).data();
+      final trends = {
+        for (final MapEntry(key: stoneId, :value)
+            in (data?['stones'] as _Json? ?? const {}).entries)
+          if (value case {
+            'people': final int people && > 0,
+            'words': final _Json words,
+          })
+            stoneId: StoneTrends(
+              stoneId: stoneId,
+              people: people,
+              words: {
+                for (final word in FeelingWord.values)
+                  word: words[word.name] as int? ?? 0,
+              },
+              chakras: {
+                for (final chakra in Chakra.values)
+                  chakra: words[chakra.name] as int? ?? 0,
+              },
+            ),
+      };
+      if (changes == _changes) _trends = (readAt: _now(), trends: trends);
+      return trends;
+    });
   }
 
   /// Une écriture faite, ou peut-être faite : les tendances sont à relire.
@@ -187,169 +193,178 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String text = '',
   }) async {
     if (words.isEmpty) throw ArgumentError.value(words, 'words', 'vide');
-    final (:firestore, :auth) = await _connection.services();
-    final uid = await _connection.signIn();
-    final feelings = _feelings(firestore, stoneId);
-    final sorted = [
-      for (final word in FeelingWord.values)
-        if (words.contains(word)) word,
-    ];
-    final sortedChakras = [
-      for (final chakra in Chakra.values)
-        if (chakras.contains(chakra)) chakra,
-    ];
-    final data = {
-      'words': [for (final word in sorted) word.name],
-      if (sortedChakras.isNotEmpty)
-        'chakras': [for (final chakra in sortedChakras) chakra.name],
-    };
-    final ref = feelings.doc();
-    await _write(firestore, (transaction) async {
-      final voiceRef = _voiceRef(firestore, stoneId, uid);
-      final voice = _Voice.of((await transaction.get(voiceRef)).data());
-      if (voice.mine case final previous?) {
-        transaction.delete(feelings.doc(previous));
-      }
-      transaction.set(ref, {
-        'author': author,
-        ...data,
-        'text': text,
-        'date': FieldValue.serverTimestamp(),
-        'votes': 0,
-        'reports': 0,
-        'hidden': false,
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      final feelings = _feelings(firestore, stoneId);
+      final sorted = [
+        for (final word in FeelingWord.values)
+          if (words.contains(word)) word,
+      ];
+      final sortedChakras = [
+        for (final chakra in Chakra.values)
+          if (chakras.contains(chakra)) chakra,
+      ];
+      final data = {
+        'words': [for (final word in sorted) word.name],
+        if (sortedChakras.isNotEmpty)
+          'chakras': [for (final chakra in sortedChakras) chakra.name],
+      };
+      final ref = feelings.doc();
+      await _write(firestore, (transaction) async {
+        final voiceRef = _voiceRef(firestore, stoneId, uid);
+        final voice = _Voice.of((await transaction.get(voiceRef)).data());
+        if (voice.mine case final previous?) {
+          transaction.delete(feelings.doc(previous));
+        }
+        transaction.set(ref, {
+          'author': author,
+          ...data,
+          'text': text,
+          'date': FieldValue.serverTimestamp(),
+          'votes': 0,
+          'reports': 0,
+          'hidden': false,
+        });
+        _saveVoice(
+          transaction,
+          voiceRef,
+          stoneId,
+          before: voice,
+          after: _Voice(
+            choices: {
+              for (final MapEntry(:key, :value) in voice.choices.entries)
+                if (key != voice.mine) key: value,
+              ref.id: _said(data),
+            },
+            mine: ref.id,
+            reported: voice.reported,
+          ),
+        );
       });
-      _saveVoice(
-        transaction,
-        voiceRef,
-        stoneId,
-        before: voice,
-        after: _Voice(
-          choices: {
-            for (final MapEntry(:key, :value) in voice.choices.entries)
-              if (key != voice.mine) key: value,
-            ref.id: _said(data),
-          },
-          mine: ref.id,
-          reported: voice.reported,
-        ),
+      return Feeling(
+        id: ref.id,
+        stoneId: stoneId,
+        author: author,
+        words: sorted,
+        chakras: sortedChakras,
+        date: DateTime.now(),
+        text: text,
+        mine: true,
       );
     });
-    return Feeling(
-      id: ref.id,
-      stoneId: stoneId,
-      author: author,
-      words: sorted,
-      chakras: sortedChakras,
-      date: DateTime.now(),
-      text: text,
-      mine: true,
-    );
   }
 
   @override
   Future<void> delete(Feeling feeling) async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = await _connection.signIn();
-    await _write(firestore, (transaction) async {
-      final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
-      final voice = _Voice.of((await transaction.get(voiceRef)).data());
-      if (voice.mine != feeling.id) {
-        // Déjà supprimé ou remplacé, d'un autre onglet.
-        if (feeling.mine) return;
-        throw StateError('Ce ressenti est à quelqu\'un d\'autre.');
-      }
-      transaction.delete(_feelings(firestore, feeling.stoneId).doc(feeling.id));
-      _saveVoice(
-        transaction,
-        voiceRef,
-        feeling.stoneId,
-        before: voice,
-        after: _Voice(
-          choices: {...voice.choices}..remove(feeling.id),
-          reported: voice.reported,
-        ),
-      );
-    });
-  }
-
-  @override
-  Future<void> setVote(Feeling feeling, {required bool voted}) async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = await _connection.signIn();
-    // Levée dans la transaction, l'exception ne ressortirait pas telle quelle sur
-    // le web.
-    var gone = false;
-    await _write(firestore, (transaction) async {
-      final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
-      final feelingRef = _feelings(firestore, feeling.stoneId).doc(feeling.id);
-      final voice = _Voice.of((await transaction.get(voiceRef)).data());
-      if (voice.choices.containsKey(feeling.id) == voted) return;
-      // On peut retirer son vote d'un ressenti disparu, pas l'y ajouter.
-      final data = voted
-          ? await readShown(transaction, feelingRef)
-          : (await transaction.get(feelingRef)).data();
-      gone = data == null && voted;
-      if (gone) return;
-      if (data != null) {
-        transaction.update(feelingRef, {
-          'votes': FieldValue.increment(voted ? 1 : -1),
-        });
-      }
-      final choices = {...voice.choices}..remove(feeling.id);
-      if (voted) choices[feeling.id] = _said(data!);
-      _saveVoice(
-        transaction,
-        voiceRef,
-        feeling.stoneId,
-        before: voice,
-        after: _Voice(
-          choices: choices,
-          mine: voice.mine,
-          reported: voice.reported,
-        ),
-        voted: feeling.id,
-      );
-    });
-    if (gone) throw const GoneException();
-  }
-
-  @override
-  Future<void> report(Feeling feeling) async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = await _connection.signIn();
-    await retryRefused(
-      () => firestore.runTransaction((transaction) async {
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      await _write(firestore, (transaction) async {
         final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
-        final feelingRef = _feelings(
-          firestore,
-          feeling.stoneId,
-        ).doc(feeling.id);
         final voice = _Voice.of((await transaction.get(voiceRef)).data());
-        if (voice.mine == feeling.id) {
-          throw StateError('On ne signale pas le sien.');
+        if (voice.mine != feeling.id) {
+          // Déjà supprimé ou remplacé, d'un autre onglet.
+          if (feeling.mine) return;
+          throw StateError('Ce ressenti est à quelqu\'un d\'autre.');
         }
-        if (voice.reported.contains(feeling.id)) return;
-        final data = await readShown(transaction, feelingRef);
-        if (data == null) return;
-        final reports = (data['reports'] as int) + 1;
-        transaction.update(feelingRef, {
-          'reports': reports,
-          'hidden': reports >= Feeling.maxReports,
-        });
+        transaction.delete(
+          _feelings(firestore, feeling.stoneId).doc(feeling.id),
+        );
         _saveVoice(
           transaction,
           voiceRef,
           feeling.stoneId,
           before: voice,
           after: _Voice(
-            choices: voice.choices,
-            mine: voice.mine,
-            reported: [...voice.reported, feeling.id],
+            choices: {...voice.choices}..remove(feeling.id),
+            reported: voice.reported,
           ),
         );
-      }),
-    );
+      });
+    });
+  }
+
+  @override
+  Future<void> setVote(Feeling feeling, {required bool voted}) async {
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      // Levée dans la transaction, l'exception ne ressortirait pas telle quelle sur
+      // le web.
+      var gone = false;
+      await _write(firestore, (transaction) async {
+        final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
+        final feelingRef = _feelings(
+          firestore,
+          feeling.stoneId,
+        ).doc(feeling.id);
+        final voice = _Voice.of((await transaction.get(voiceRef)).data());
+        if (voice.choices.containsKey(feeling.id) == voted) return;
+        // On peut retirer son vote d'un ressenti disparu, pas l'y ajouter.
+        final data = voted
+            ? await readShown(transaction, feelingRef)
+            : (await transaction.get(feelingRef)).data();
+        gone = data == null && voted;
+        if (gone) return;
+        if (data != null) {
+          transaction.update(feelingRef, {
+            'votes': FieldValue.increment(voted ? 1 : -1),
+          });
+        }
+        final choices = {...voice.choices}..remove(feeling.id);
+        if (voted) choices[feeling.id] = _said(data!);
+        _saveVoice(
+          transaction,
+          voiceRef,
+          feeling.stoneId,
+          before: voice,
+          after: _Voice(
+            choices: choices,
+            mine: voice.mine,
+            reported: voice.reported,
+          ),
+          voted: feeling.id,
+        );
+      });
+      if (gone) throw const GoneException();
+    });
+  }
+
+  @override
+  Future<void> report(Feeling feeling) async {
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      await retryRefused(
+        () => firestore.runTransaction((transaction) async {
+          final voiceRef = _voiceRef(firestore, feeling.stoneId, uid);
+          final feelingRef = _feelings(
+            firestore,
+            feeling.stoneId,
+          ).doc(feeling.id);
+          final voice = _Voice.of((await transaction.get(voiceRef)).data());
+          if (voice.mine == feeling.id) {
+            throw StateError('On ne signale pas le sien.');
+          }
+          if (voice.reported.contains(feeling.id)) return;
+          final data = await readShown(transaction, feelingRef);
+          if (data == null) return;
+          final reports = (data['reports'] as int) + 1;
+          transaction.update(feelingRef, {
+            'reports': reports,
+            'hidden': reports >= Feeling.maxReports,
+          });
+          _saveVoice(
+            transaction,
+            voiceRef,
+            feeling.stoneId,
+            before: voice,
+            after: _Voice(
+              choices: voice.choices,
+              mine: voice.mine,
+              reported: [...voice.reported, feeling.id],
+            ),
+          );
+        }),
+      );
+    });
   }
 
   /// Enregistre ma voix et ce qu'elle change aux tendances. Elles ne sont pas

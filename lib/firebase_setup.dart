@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/online_connection.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:http/http.dart' as http;
 
 /// Les valeurs du projet Firebase, données à la compilation
 /// (`--dart-define-from-file=firebase/config.json`), jamais dans le dépôt.
@@ -21,6 +23,7 @@ const String _emulators = String.fromEnvironment('FIREBASE_EMULATORS');
 /// celle d'exemple. Rien n'est contacté avant la première lecture.
 OnlineConnection? onlineConnection({
   NetworkStatus? network,
+  DailyQuota? quota,
   Map<String, String> config = _config,
 }) {
   final missing = [
@@ -32,7 +35,35 @@ OnlineConnection? onlineConnection({
   if (missing.isNotEmpty) {
     throw StateError('Configuration Firebase incomplète : $missing');
   }
-  return OnlineConnection(() => _connect(config), network: network);
+  return OnlineConnection(
+    () => _connect(config),
+    network: network,
+    quota: quota,
+    readsExhausted: () => readsExhausted(config),
+  );
+}
+
+/// Vrai si Firestore refuse de lire faute d'offre (429). Le SDK, lui, dit la même
+/// chose que sans réseau. Coûte une lecture si l'offre n'est pas épuisée.
+Future<bool> readsExhausted(
+  Map<String, String> config, {
+  http.Client? client,
+}) async {
+  final path =
+      '/v1/projects/${config['FIREBASE_PROJECT_ID']}/databases/(default)'
+      '/documents/trends/all';
+  final key = {'key': config['FIREBASE_API_KEY']};
+  final uri = _emulators.isEmpty
+      ? Uri.https('firestore.googleapis.com', path, key)
+      : Uri.http('$_emulators:8085', path, key);
+  try {
+    final response = await (client?.get(uri) ?? http.get(uri)).timeout(
+      const Duration(seconds: 5),
+    );
+    return response.statusCode == 429;
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<OnlineServices> _connect(Map<String, String> config) async {

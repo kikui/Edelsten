@@ -1,6 +1,7 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
+import 'package:edelsten/views/widgets/common/draft_keeper.dart';
 import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
@@ -24,7 +25,7 @@ class FeelingFormView extends StatefulWidget {
   State<FeelingFormView> createState() => _FeelingFormViewState();
 }
 
-class _FeelingFormViewState extends State<FeelingFormView> {
+class _FeelingFormViewState extends State<FeelingFormView> with DraftKeeper {
   final Set<FeelingWord> _words = {};
   final Set<Chakra> _chakras = {};
   final TextEditingController _text = TextEditingController();
@@ -33,6 +34,41 @@ class _FeelingFormViewState extends State<FeelingFormView> {
   );
   bool _publishing = false;
   bool _failed = false;
+
+  @override
+  String get draftId => 'feeling/${widget.model.stoneId}';
+
+  @override
+  Map<String, dynamic> get draft => {
+    'words': [
+      for (final word in FeelingWord.values)
+        if (_words.contains(word)) word.name,
+    ],
+    'chakras': [
+      for (final chakra in Chakra.values)
+        if (_chakras.contains(chakra)) chakra.name,
+    ],
+    'text': _text.text,
+    'author': _author.text,
+  };
+
+  @override
+  void fill(Map<String, dynamic> draft) {
+    final {
+      'words': List words,
+      'chakras': List chakras,
+      'text': String text,
+      'author': String author,
+    } = draft;
+    _words
+      ..clear()
+      ..addAll(FeelingWord.values.where((word) => words.contains(word.name)));
+    _chakras
+      ..clear()
+      ..addAll(Chakra.values.where((chakra) => chakras.contains(chakra.name)));
+    _text.text = text;
+    _author.text = author;
+  }
 
   @override
   void dispose() {
@@ -61,8 +97,11 @@ class _FeelingFormViewState extends State<FeelingFormView> {
     );
     if (!mounted) return;
     if (published) {
-      Navigator.pop(context);
+      await dropDraft();
+      if (mounted) Navigator.pop(context);
     } else {
+      if (!widget.model.isSample) await keepDraft();
+      if (!mounted) return;
       setState(() {
         _publishing = false;
         _failed = true;
@@ -101,6 +140,7 @@ class _FeelingFormViewState extends State<FeelingFormView> {
       // Pendant l'envoi, partir n'annule rien.
       unsaved:
           !_publishing &&
+          !isKept &&
           (_words.isNotEmpty ||
               _chakras.isNotEmpty ||
               _text.text.trim().isNotEmpty),
@@ -117,6 +157,7 @@ class _FeelingFormViewState extends State<FeelingFormView> {
           child: ListView(
             padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
+              draftNotice,
               const Heading(
                 'Que ressens-tu avec cette pierre ?',
                 style: Heading.light,

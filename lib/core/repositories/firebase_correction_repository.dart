@@ -41,64 +41,66 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
 
   @override
   Future<List<Correction>> getCorrections(String stoneId) async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = auth.currentUser?.uid;
-    final corrections = _corrections(firestore, stoneId);
-    final (list, review) = await (
-      // Les règles refusent une liste qui pourrait en contenir une masquée. Ce
-      // filtre et ces tris ont leur index dans firestore.indexes.json.
-      corrections
-          .where('hidden', isEqualTo: false)
-          .orderBy('approvals', descending: true)
-          .orderBy('date', descending: true)
-          .limit(shown)
-          .get(_online),
-      uid == null
-          ? Future.value(const _Review())
-          : _reviewRef(
-              firestore,
-              stoneId,
-              uid,
-            ).get(_online).then((snapshot) => _Review.of(snapshot.data())),
-    ).wait;
-    final found = {
-      for (final snapshot in list.docs)
-        if (!review.reported.contains(snapshot.id))
-          snapshot.id: snapshot.data(),
-    };
-    await Future.wait([
-      for (final id in review.mine.values)
-        if (!found.containsKey(id))
-          corrections.doc(id).get(_online).then((snapshot) {
-            if (snapshot.data() case final data?) found[id] = data;
-          }),
-    ]);
-    return [
-      for (final MapEntry(key: id, value: data) in found.entries)
-        ?_fromMap(stoneId, id, data, review),
-    ];
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      final corrections = _corrections(firestore, stoneId);
+      final (list, review) = await (
+        // Les règles refusent une liste qui pourrait en contenir une masquée. Ce
+        // filtre et ces tris ont leur index dans firestore.indexes.json.
+        corrections
+            .where('hidden', isEqualTo: false)
+            .orderBy('approvals', descending: true)
+            .orderBy('date', descending: true)
+            .limit(shown)
+            .get(_online),
+        uid == null
+            ? Future.value(const _Review())
+            : _reviewRef(
+                firestore,
+                stoneId,
+                uid,
+              ).get(_online).then((snapshot) => _Review.of(snapshot.data())),
+      ).wait;
+      final found = {
+        for (final snapshot in list.docs)
+          if (!review.reported.contains(snapshot.id))
+            snapshot.id: snapshot.data(),
+      };
+      await Future.wait([
+        for (final id in review.mine.values)
+          if (!found.containsKey(id))
+            corrections.doc(id).get(_online).then((snapshot) {
+              if (snapshot.data() case final data?) found[id] = data;
+            }),
+      ]);
+      return [
+        for (final MapEntry(key: id, value: data) in found.entries)
+          ?_fromMap(stoneId, id, data, review),
+      ];
+    });
   }
 
   @override
   Future<List<Correction>> getMine() async {
-    final (:firestore, :auth) = await _connection.services();
-    final uid = auth.currentUser?.uid;
-    if (uid == null) return const [];
-    // Les règles refusent la liste sans ce filtre, qui a son index dans
-    // firestore.indexes.json.
-    final reviews = await firestore
-        .collectionGroup('reviews')
-        .where('uid', isEqualTo: uid)
-        .get(_online);
-    final found = await Future.wait([
-      for (final snapshot in reviews.docs)
-        _reviewed(
-          firestore,
-          snapshot.reference.parent.parent!.id,
-          _Review.of(snapshot.data()),
-        ),
-    ]);
-    return [for (final corrections in found) ...corrections];
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      if (uid == null) return const [];
+      // Les règles refusent la liste sans ce filtre, qui a son index dans
+      // firestore.indexes.json.
+      final reviews = await firestore
+          .collectionGroup('reviews')
+          .where('uid', isEqualTo: uid)
+          .get(_online);
+      final found = await Future.wait([
+        for (final snapshot in reviews.docs)
+          _reviewed(
+            firestore,
+            snapshot.reference.parent.parent!.id,
+            _Review.of(snapshot.data()),
+          ),
+      ]);
+      return [for (final corrections in found) ...corrections];
+    });
   }
 
   @override
@@ -108,57 +110,58 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       return kept.corrections;
     }
     final changes = _changes;
-    final (:firestore, :auth) = await _connection.services();
-    final uid = auth.currentUser?.uid;
-    // Les règles refusent la liste sans ce filtre sur `hidden` ni cette limite.
-    // Son index, sur tout le groupe, est dans firestore.indexes.json.
-    final list = await firestore
-        .collectionGroup('corrections')
-        .where('hidden', isEqualTo: false)
-        .where(
-          'approvals',
-          whereIn: [for (var i = 0; i < Correction.minApprovals; i++) i],
-        )
-        .orderBy('date', descending: true)
-        .limit(CorrectionRepository.maxPending)
-        .get(_online);
-    String stoneOf(DocumentSnapshot<_Json> snapshot) =>
-        snapshot.reference.parent.parent!.id;
-    final stoneIds = {for (final snapshot in list.docs) stoneOf(snapshot)};
-    final reviews = uid == null
-        ? const <String, _Review>{}
-        : Map.fromEntries(
-            await Future.wait([
-              for (final stoneId in stoneIds)
-                _reviewRef(firestore, stoneId, uid)
-                    .get(_online)
-                    .then(
-                      (snapshot) =>
-                          MapEntry(stoneId, _Review.of(snapshot.data())),
-                    ),
-            ]),
-          );
-    final corrections = <Correction>[];
-    for (final snapshot in list.docs) {
-      final stoneId = stoneOf(snapshot);
-      final review = reviews[stoneId] ?? const _Review();
-      final correction = _fromMap(
-        stoneId,
-        snapshot.id,
-        snapshot.data(),
-        review,
-      );
-      if (correction != null &&
-          !correction.mine &&
-          !correction.approved &&
-          !review.reported.contains(correction.id)) {
-        corrections.add(correction);
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      // Les règles refusent la liste sans ce filtre sur `hidden` ni cette limite.
+      // Son index, sur tout le groupe, est dans firestore.indexes.json.
+      final list = await firestore
+          .collectionGroup('corrections')
+          .where('hidden', isEqualTo: false)
+          .where(
+            'approvals',
+            whereIn: [for (var i = 0; i < Correction.minApprovals; i++) i],
+          )
+          .orderBy('date', descending: true)
+          .limit(CorrectionRepository.maxPending)
+          .get(_online);
+      String stoneOf(DocumentSnapshot<_Json> snapshot) =>
+          snapshot.reference.parent.parent!.id;
+      final stoneIds = {for (final snapshot in list.docs) stoneOf(snapshot)};
+      final reviews = uid == null
+          ? const <String, _Review>{}
+          : Map.fromEntries(
+              await Future.wait([
+                for (final stoneId in stoneIds)
+                  _reviewRef(firestore, stoneId, uid)
+                      .get(_online)
+                      .then(
+                        (snapshot) =>
+                            MapEntry(stoneId, _Review.of(snapshot.data())),
+                      ),
+              ]),
+            );
+      final corrections = <Correction>[];
+      for (final snapshot in list.docs) {
+        final stoneId = stoneOf(snapshot);
+        final review = reviews[stoneId] ?? const _Review();
+        final correction = _fromMap(
+          stoneId,
+          snapshot.id,
+          snapshot.data(),
+          review,
+        );
+        if (correction != null &&
+            !correction.mine &&
+            !correction.approved &&
+            !review.reported.contains(correction.id)) {
+          corrections.add(correction);
+        }
       }
-    }
-    if (changes == _changes) {
-      _pending = (readAt: _now(), corrections: corrections);
-    }
-    return corrections;
+      if (changes == _changes) {
+        _pending = (readAt: _now(), corrections: corrections);
+      }
+      return corrections;
+    });
   }
 
   /// Retire de la liste gardée ce que je viens d'approuver ou de signaler, sans
@@ -211,44 +214,45 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     required String author,
     String license = '',
   }) async {
-    final (:firestore, auth: _) = await _connection.services();
-    final uid = await _connection.signIn();
-    final ref = _corrections(firestore, stoneId).doc();
-    await firestore.runTransaction((transaction) async {
-      final reviewRef = _reviewRef(firestore, stoneId, uid);
-      final review = _Review.of((await transaction.get(reviewRef)).data());
-      if (review.mine.containsKey(field.name)) {
-        throw StateError('Déjà proposée.');
-      }
-      transaction.set(ref, {
-        'field': field.name,
-        'value': value,
-        'source': source,
-        if (field == StoneField.picture) 'license': license,
-        'author': author,
-        'date': FieldValue.serverTimestamp(),
-        'approvals': 0,
-        'reports': 0,
-        'hidden': false,
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      final ref = _corrections(firestore, stoneId).doc();
+      await firestore.runTransaction((transaction) async {
+        final reviewRef = _reviewRef(firestore, stoneId, uid);
+        final review = _Review.of((await transaction.get(reviewRef)).data());
+        if (review.mine.containsKey(field.name)) {
+          throw StateError('Déjà proposée.');
+        }
+        transaction.set(ref, {
+          'field': field.name,
+          'value': value,
+          'source': source,
+          if (field == StoneField.picture) 'license': license,
+          'author': author,
+          'date': FieldValue.serverTimestamp(),
+          'approvals': 0,
+          'reports': 0,
+          'hidden': false,
+        });
+        review.save(
+          transaction,
+          reviewRef,
+          ref.id,
+          mine: {...review.mine, field.name: ref.id},
+        );
       });
-      review.save(
-        transaction,
-        reviewRef,
-        ref.id,
-        mine: {...review.mine, field.name: ref.id},
+      return Correction(
+        id: ref.id,
+        stoneId: stoneId,
+        field: field,
+        value: value,
+        source: source,
+        license: license,
+        author: author,
+        date: DateTime.now(),
+        mine: true,
       );
     });
-    return Correction(
-      id: ref.id,
-      stoneId: stoneId,
-      field: field,
-      value: value,
-      source: source,
-      license: license,
-      author: author,
-      date: DateTime.now(),
-      mine: true,
-    );
   }
 
   @override
@@ -347,20 +351,21 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     )
     change,
   ) async {
-    final (:firestore, auth: _) = await _connection.services();
-    final uid = await _connection.signIn();
-    final reviewRef = _reviewRef(firestore, correction.stoneId, uid);
-    await retryRefused(
-      () => firestore.runTransaction((transaction) async {
-        final review = _Review.of((await transaction.get(reviewRef)).data());
-        await change(
-          transaction,
-          review,
-          _corrections(firestore, correction.stoneId).doc(correction.id),
-          reviewRef,
-        );
-      }),
-    );
+    return _connection.ask((firestore, _) async {
+      final uid = await _connection.signIn();
+      final reviewRef = _reviewRef(firestore, correction.stoneId, uid);
+      await retryRefused(
+        () => firestore.runTransaction((transaction) async {
+          final review = _Review.of((await transaction.get(reviewRef)).data());
+          await change(
+            transaction,
+            review,
+            _corrections(firestore, correction.stoneId).doc(correction.id),
+            reviewRef,
+          );
+        }),
+      );
+    });
   }
 
   static CollectionReference<_Json> _corrections(
