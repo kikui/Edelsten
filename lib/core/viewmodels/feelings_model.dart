@@ -34,8 +34,48 @@ class FeelingsModel extends FeelingListModel {
 
   bool get hasMine => feelings.any((feeling) => feeling.mine);
 
+  /// Le mot dont on ne veut lire que les ressentis, ou null.
+  FeelingWord? word;
+
+  /// De même pour un chakra. Jamais en même temps que [word].
+  Chakra? chakra;
+
+  bool get isFiltered => word != null || chakra != null;
+
+  /// Parmi [feelings], donc sans rien lire de plus : ceux qui parlent de [word]
+  /// ou de [chakra], tous sans choix. En ligne, la fiche ne lit pas tous les
+  /// ressentis : une tendance peut n'en avoir aucun ici.
+  List<Feeling> get shown => [
+    for (final feeling in feelings)
+      if ((word == null || feeling.words.contains(word)) &&
+          (chakra == null || feeling.chakras.contains(chakra)))
+        feeling,
+  ];
+
+  /// Choisit [value] ; le choisir de nouveau l'enlève.
+  void toggle(FeelingWord value) {
+    word = word == value ? null : value;
+    chakra = null;
+    notifyListeners();
+  }
+
+  /// De même pour un chakra.
+  void toggleChakra(Chakra value) {
+    chakra = chakra == value ? null : value;
+    word = null;
+    notifyListeners();
+  }
+
+  void showAll() {
+    word = null;
+    chakra = null;
+    notifyListeners();
+  }
+
   Future<void> load(String stoneId) async {
     _stoneId = stoneId;
+    word = null;
+    chakra = null;
     failed = false;
     setState(ViewState.busy);
     try {
@@ -100,7 +140,8 @@ class FeelingsModel extends FeelingListModel {
     }
     feelings = [published, ...feelings.where((feeling) => !feeling.mine)];
     pseudo = published.author;
-    notifyListeners();
+    // Celui que je viens d'écrire doit se voir, quels que soient ses mots.
+    showAll();
     await _loadTrends();
     try {
       await _userRepo.savePseudo(pseudo);

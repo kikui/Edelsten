@@ -296,6 +296,14 @@ final Map<String, _Open> _screens = {
   },
   for (final tab in ['Ressentis', 'Résumé', 'Histoires', 'Photos', 'Sources'])
     'fiche, $tab': (tester) => _openTab(tester, tab),
+  'fiche, mot touché': (tester) async {
+    await _openTab(tester, 'Ressentis');
+    await _tap(tester, find.text('Énergie').first);
+  },
+  'fiche, chakra touché': (tester) async {
+    await _openTab(tester, 'Ressentis');
+    await _tap(tester, find.text('Cœur (9 personnes)'));
+  },
   'fiche agrandie': (tester) async {
     await _openTab(tester, 'Ressentis');
     await _tap(tester, find.bySemanticsLabel('Agrandir ou réduire la fiche'));
@@ -383,6 +391,7 @@ const _wideScreens = {
   'liste, recherche ouverte',
   'liste filtrée',
   'fiche, Ressentis',
+  'fiche, mot touché',
   'fiche, Résumé',
   'fiche, Histoires',
   'fiche, Photos',

@@ -225,6 +225,68 @@ void main() {
         isTrue,
       );
     });
+
+    test('un mot ou un chakra, parmi ceux déjà lus', () async {
+      await locator.reset();
+      feelings = FlakyFeelings(
+        SampleFeelingRepository(bundle: FakeBundle(sampleChakras)),
+      );
+      setupLocator(feelingRepository: feelings);
+      final model = FeelingsModel();
+      Iterable<String> shown() => model.shown.map((f) => f.author);
+      await model.load('ruby');
+      expect(shown(), ['Beaucoup', 'Peu']);
+      final reads = (feelings.feelingReads, feelings.trendReads);
+
+      model.toggle(FeelingWord.joie);
+      expect(shown(), ['Peu']);
+      model.toggleChakra(Chakra.coeur);
+      expect(model.word, isNull);
+      expect(shown(), ['Beaucoup']);
+      model.toggle(FeelingWord.calme);
+      expect(model.chakra, isNull);
+      expect(shown(), isEmpty);
+      model.toggle(FeelingWord.calme);
+      expect(model.isFiltered, isFalse);
+      model.toggleChakra(Chakra.oeil);
+      model.toggleChakra(Chakra.oeil);
+      expect(model.isFiltered, isFalse);
+      model.toggle(FeelingWord.courage);
+      model.showAll();
+      expect(shown(), ['Beaucoup', 'Peu']);
+      // Le reste de la fiche ne dépend pas du choix.
+      expect(model.feelings, hasLength(2));
+      expect((feelings.feelingReads, feelings.trendReads), reads);
+    });
+
+    test(
+      'voter garde le choix, écrire l\'enlève, comme changer de pierre',
+      () async {
+        final model = FeelingsModel();
+        await model.load('ruby');
+        model.toggle(FeelingWord.joie);
+        await model.toggleVote(model.shown.single);
+        expect(model.shown.single.voted, isTrue);
+        feelings.working = false;
+        await model.publish(
+          author: 'Essai',
+          words: {FeelingWord.calme},
+          text: '',
+        );
+        expect(model.word, FeelingWord.joie);
+        feelings.working = true;
+        await model.publish(
+          author: 'Essai',
+          words: {FeelingWord.calme},
+          text: '',
+        );
+        expect(model.shown.first.mine, isTrue);
+        expect(model.shown, hasLength(3));
+        model.toggle(FeelingWord.joie);
+        await model.load('quartz');
+        expect(model.isFiltered, isFalse);
+      },
+    );
   });
 
   test('la communauté livrée est complète et lisible', () async {

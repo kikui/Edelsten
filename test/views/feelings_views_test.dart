@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsFlags, Tristate;
+
 import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -5,10 +7,12 @@ import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_data.dart';
+import '../support/keyboard.dart';
 import '../support/sample_catalog.dart';
 import '../support/sample_feelings.dart';
 
@@ -157,10 +161,8 @@ void main() {
     await open(tester, 'ruby', const Size(320, 900));
     expect(tester.takeException(), isNull);
     expect(find.text('Chakras les plus cités'), findsOneWidget);
-    expect(
-      find.text('Cœur (8 personnes), Troisième œil (8 personnes)'),
-      findsOneWidget,
-    );
+    expect(find.text('Cœur (8 personnes)'), findsOneWidget);
+    expect(find.text('Troisième œil (8 personnes)'), findsOneWidget);
   });
 
   testWidgets('voter « pareil pour moi », puis retirer son vote', (
@@ -288,5 +290,118 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('toucher une tendance', () {
+    setUp(() async {
+      await locator.reset();
+      feelings = FlakyFeelings(
+        SampleFeelingRepository(bundle: FakeBundle(sampleChakras)),
+      );
+      setupLocator(
+        stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+        feelingRepository: feelings,
+      );
+    });
+
+    final trend = find.descendant(
+      of: find.byType(TrendBar),
+      matching: find.text('Énergie'),
+    );
+    const about = '1 ressenti sur 2 parle de « Énergie »';
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'ne laisse que les ressentis qui en parlent, sans rien relire',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await open(tester, 'ruby', const Size(400, 1600));
+        final reads = (feelings.feelingReads, feelings.trendReads);
+        expect(find.byType(FeelingCard), findsNWidgets(2));
+        SemanticsFlags flags() => tester.getSemantics(trend).flagsCollection;
+        expect(flags().isButton, isTrue);
+        expect(flags().isToggled, Tristate.isFalse);
+
+        await tap(tester, trend);
+        expect(find.text(about), findsOneWidget);
+        expect(find.text('Elle me réveille.'), findsOneWidget);
+        expect(find.byType(FeelingCard), findsOneWidget);
+        expect(flags().isToggled, Tristate.isTrue);
+
+        // Un chakra prend la place du mot.
+        await tap(tester, find.text('Cœur (8 personnes)'));
+        expect(
+          find.text('1 ressenti sur 2 parle du chakra « Cœur »'),
+          findsOneWidget,
+        );
+        expect(flags().isToggled, Tristate.isFalse);
+        await tap(tester, find.text('Cœur (8 personnes)'));
+        expect(find.byType(FeelingCard), findsNWidgets(2));
+
+        // Le choix tient d'un onglet à l'autre.
+        await tap(tester, trend);
+        await tap(tester, find.text('Résumé'));
+        await tap(tester, find.text('Ressentis'));
+        expect(find.text(about), findsOneWidget);
+        await tap(tester, find.text('Tout montrer'));
+        expect(find.byType(FeelingCard), findsNWidgets(2));
+        expect(find.text('Tout montrer'), findsNothing);
+        expect((feelings.feelingReads, feelings.trendReads), reads);
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('sur un petit écran, la réponse vient à l\'écran', (
+      tester,
+    ) async {
+      await open(tester, 'ruby', const Size(320, 568));
+      await tester.ensureVisible(trend);
+      await tester.pumpAndSettle();
+      expect(find.text('Elle me réveille.').hitTestable(), findsNothing);
+      await tap(tester, trend);
+      expect(tester.takeException(), isNull);
+      expect(find.text(about).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('aucun à montrer : la fiche dit pourquoi', (tester) async {
+      await open(tester, 'ruby', const Size(400, 1600));
+      await tap(tester, trend);
+      // Signalé, il quitte la fiche ; ses mots comptent encore.
+      await tap(tester, find.byTooltip('Signaler ce ressenti'));
+      await tap(tester, find.text('Signaler'));
+      expect(
+        find.text('Aucun ressenti montré ici ne parle de « Énergie ».'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('La tendance compte aussi'), findsOneWidget);
+      expect(find.text('Personne n’a encore dit son ressenti.'), findsNothing);
+      await tap(tester, find.text('Tout montrer'));
+      expect(find.byType(FeelingCard), findsOneWidget);
+    });
+
+    testWidgets('au clavier, « Tout montrer » ne fait pas repartir du début', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: FocusRing(child: StoneView(uuidStone: 'ruby')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tabTo(tester, trend);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.text(about), findsOneWidget);
+      await tabTo(tester, find.text('Tout montrer'));
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(FeelingCard), findsNWidgets(2));
+      expect(isChosen(trend), isTrue);
+    });
   });
 }

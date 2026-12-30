@@ -131,6 +131,7 @@ class FlakyFeelings implements FeelingRepository {
   /// La panne.
   Exception error = Exception('en panne');
   int trendReads = 0;
+  int feelingReads = 0;
 
   /// Faux : seuls les derniers ressentis de l'accueil sont illisibles.
   bool latestWorking = true;
@@ -143,8 +144,10 @@ class FlakyFeelings implements FeelingRepository {
   late bool isSample = _real.isSample;
 
   @override
-  Future<List<Feeling>> getFeelings(String stoneId) =>
-      _try(() => _real.getFeelings(stoneId));
+  Future<List<Feeling>> getFeelings(String stoneId) {
+    feelingReads++;
+    return _try(() => _real.getFeelings(stoneId));
+  }
 
   @override
   Future<List<Feeling>> getMine() => _try(_real.getMine);
