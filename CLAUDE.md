@@ -28,11 +28,20 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Essai de bout en bout, à quatre personnes dans Chromium : `npm run essai` dans `firebase/` (4 à 6 min), sur le site compilé dans
   `firebase/public` avec `config.essai.json` (`npx playwright install --only-shell chromium` la première fois). `essai.ressentis.js` et
   `essai.corrections.js` : écrire, voter, signaler, corriger, effacer, souvent en même temps, et le plafond de lectures de
-  chaque écran ; `essai.chakras.js` ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
+  chaque écran ; `essai.chakras.js` ; `essai.parcours.js`, une visite complète, seul ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
   doivent y rester (il échoue si l'une est renommée ou supprimée) ; un seul : `npx firebase emulators:exec` comme dans
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
+- Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 4 min, même site compilé que
+  l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde et ressenti en ligne compris), puis
+  `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
+  droits d'administrateur, comme dans l'atelier, `sh installer-navigateurs.sh` (2 min, gardés dans `$HOME`). `tool/publier.sh` ne le lance pas :
+  à faire après une montée de version de Flutter ou de Firebase, ou un changement de `web/`.
+  - N'importe quel autre essai : `NAVIGATEUR=firefox` ou `webkit` devant. `CAPTURES=/tmp/captures` : les images du parcours, hors du dépôt.
+  - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
+  - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), sans rien à corriger dans l'appli. Pas vus : un vrai iPhone (son clavier, son menu de
+    partage) et Firefox avec une carte graphique (ici, il dessine sans).
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
   Xcode sous la main). La version vérifiée est le web.
 
