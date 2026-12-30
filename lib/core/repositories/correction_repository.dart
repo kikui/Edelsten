@@ -1,3 +1,4 @@
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/correction.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/stone_field.dart';
@@ -41,7 +42,8 @@ abstract interface class CorrectionRepository {
   /// Supprime une correction que j'ai proposée.
   Future<void> delete(Correction correction);
 
-  /// Ajoute ou retire mon approbation de la correction d'un autre.
+  /// Ajoute ou retire mon approbation de la correction d'un autre. Échoue par
+  /// une [GoneException] si elle a disparu et que je l'ajoute.
   Future<void> setApproval(Correction correction, {required bool approved});
 
   /// Signale la correction d'un autre, une fois par personne et sans retour :

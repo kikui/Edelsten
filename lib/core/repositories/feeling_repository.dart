@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/chakra.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
@@ -40,6 +41,7 @@ abstract interface class FeelingRepository {
   Future<void> delete(Feeling feeling);
 
   /// Ajoute ou retire mon « pareil pour moi » sur le ressenti d'un autre.
+  /// Échoue par une [GoneException] s'il a disparu et que je l'ajoute.
   Future<void> setVote(Feeling feeling, {required bool voted});
 
   /// Signale le ressenti d'un autre, une fois par personne et sans retour : je

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
@@ -160,9 +161,17 @@ void main() {
     await bob.setApproval(correction, approved: false);
     await expectLater(
       bob.setApproval(correction, approved: true),
-      throwsStateError,
+      throwsA(isA<GoneException>()),
     );
     await bob.report(correction);
+  });
+
+  test('signaler en même temps qu\'un autre', () async {
+    final correction = await propose(appOf('ana'));
+    final ref = firestore.doc('stones/quartz/corrections/${correction.id}');
+    firestore.overtakers.add(() => ref.update({'reports': 1}));
+    await appOf('bob').report(correction);
+    expect((await ref.get())['reports'], 2);
   });
 
   test('les miennes et mes approbations, sur toutes les pierres', () async {

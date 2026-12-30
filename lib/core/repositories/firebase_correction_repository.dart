@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/correction.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/stone_field.dart';
@@ -272,16 +273,23 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     Correction correction, {
     required bool approved,
   }) async {
-    await _review(correction, (transaction, review, ref, reviewRef) async {
+    final change = _review(correction, (
+      transaction,
+      review,
+      ref,
+      reviewRef,
+    ) async {
       final id = correction.id;
       if (review.mine.containsValue(id)) {
         throw StateError('On n\'approuve pas la sienne.');
       }
       if (review.approved.contains(id) == approved) return;
-      final data = (await transaction.get(ref)).data();
-      // On peut retirer son approbation d'une correction supprimée, pas
-      // l'y ajouter.
-      if (data == null && approved) throw StateError('Correction supprimée.');
+      // On peut retirer son approbation d'une correction disparue, pas l'y
+      // ajouter.
+      final data = approved
+          ? await readShown(transaction, ref)
+          : (await transaction.get(ref)).data();
+      if (data == null && approved) throw const GoneException();
       if (data != null) {
         transaction.update(ref, {
           'approvals': FieldValue.increment(approved ? 1 : -1),
@@ -298,6 +306,12 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         ],
       );
     });
+    try {
+      await change;
+    } on GoneException {
+      _forgetPending(correction);
+      rethrow;
+    }
     _forgetPending(correction);
     // Mon approbation retirée, elle attend de nouveau : à relire.
     if (!approved) _pending = null;
@@ -305,34 +319,28 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
 
   @override
   Future<void> report(Correction correction) async {
-    await _review(correction, (transaction, review, ref, reviewRef) async {
-      final id = correction.id;
-      if (review.mine.containsValue(id)) {
-        throw StateError('On ne signale pas la sienne.');
-      }
-      if (review.reported.contains(id)) return;
-      final _Json? data;
-      try {
-        data = (await transaction.get(ref)).data();
-      } on FirebaseException catch (error) {
-        // Masquée depuis que je l'ai lue : les règles ne me la montrent plus.
-        if (error.code == 'permission-denied') return;
-        rethrow;
-      }
-      // Supprimée, ou masquée alors que je l'avais approuvée.
-      if (data == null || data['hidden'] == true) return;
-      final reports = (data['reports'] as int) + 1;
-      transaction.update(ref, {
-        'reports': reports,
-        'hidden': reports >= Feeling.maxReports,
-      });
-      review.save(
-        transaction,
-        reviewRef,
-        id,
-        reported: [...review.reported, id],
-      );
-    });
+    await retryReport(
+      () => _review(correction, (transaction, review, ref, reviewRef) async {
+        final id = correction.id;
+        if (review.mine.containsValue(id)) {
+          throw StateError('On ne signale pas la sienne.');
+        }
+        if (review.reported.contains(id)) return;
+        final data = await readShown(transaction, ref);
+        if (data == null) return;
+        final reports = (data['reports'] as int) + 1;
+        transaction.update(ref, {
+          'reports': reports,
+          'hidden': reports >= Feeling.maxReports,
+        });
+        review.save(
+          transaction,
+          reviewRef,
+          id,
+          reported: [...review.reported, id],
+        );
+      }),
+    );
     _forgetPending(correction);
   }
 

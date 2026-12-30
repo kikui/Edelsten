@@ -1,3 +1,4 @@
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
@@ -161,6 +162,12 @@ void main() {
     await tap(tester, find.text('J’approuve (2)'));
     expect(find.textContaining('Approbation non enregistrée'), findsOneWidget);
     expect(find.text('J’approuve (2)'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    corrections.error = const GoneException();
+    await tap(tester, find.text('J’approuve (2)'));
+    expect(find.text('J’approuve (2)'), findsNothing);
+    expect(find.textContaining('vient d’être supprimée'), findsOneWidget);
   });
 
   testWidgets('signaler une correction, après confirmation', (tester) async {

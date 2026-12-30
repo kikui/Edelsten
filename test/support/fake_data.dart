@@ -126,10 +126,13 @@ class FlakyFeelings implements FeelingRepository {
 
   final FeelingRepository _real;
   bool working = true;
+
+  /// La panne.
+  Exception error = Exception('en panne');
   int trendReads = 0;
 
   Future<T> _try<T>(Future<T> Function() action) async =>
-      working ? await action() : throw StateError('en panne');
+      working ? await action() : throw error;
 
   @override
   late bool isSample = _real.isSample;
@@ -181,10 +184,13 @@ class FlakyCorrections implements CorrectionRepository {
 
   final CorrectionRepository _real;
   bool working = true;
+
+  /// La panne.
+  Exception error = Exception('en panne');
   int reads = 0;
 
   Future<T> _try<T>(Future<T> Function() action) async =>
-      working ? await action() : throw StateError('en panne');
+      working ? await action() : throw error;
 
   @override
   late bool isSample = _real.isSample;

@@ -8,6 +8,10 @@ class MemoryFirestore extends FakeFirebaseFirestore {
   /// règles pour qui ne l'a ni écrit ni voté.
   bool deniesHidden = false;
 
+  /// Ce que d'autres écrivent juste avant mes prochaines transactions, que les
+  /// règles refusent alors : elles partaient d'un compte dépassé.
+  final List<Future<void> Function()> overtakers = [];
+
   @override
   Future<T> runTransaction<T>(
     TransactionHandler<T> transactionHandler, {
@@ -16,6 +20,13 @@ class MemoryFirestore extends FakeFirebaseFirestore {
   }) async {
     final writes = batch();
     final result = await transactionHandler(_Transaction(writes, deniesHidden));
+    if (overtakers.isNotEmpty) {
+      await overtakers.removeAt(0)();
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+      );
+    }
     await writes.commit();
     return result;
   }

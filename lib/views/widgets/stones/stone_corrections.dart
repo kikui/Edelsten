@@ -159,7 +159,9 @@ class CorrectionCard extends StatelessWidget {
     if (!await model.toggleApproval(correction)) {
       _say(
         messenger,
-        failureText('Approbation non enregistrée', isSample: model.isSample),
+        model.has(correction)
+            ? failureText('Approbation non enregistrée', isSample: model.isSample)
+            : 'Cette proposition vient d’être supprimée ou masquée.',
       );
     }
   }

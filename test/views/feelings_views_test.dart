@@ -1,3 +1,4 @@
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -183,6 +184,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pareil pour moi (7)'), findsOneWidget);
     expect(find.textContaining('Vote non enregistré'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    feelings.error = const GoneException();
+    await tester.tap(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (7)'), findsNothing);
+    expect(find.textContaining('vient d’être supprimé'), findsOneWidget);
   });
 
   testWidgets('un texte ou un pseudo refusé ne se publie pas', (tester) async {

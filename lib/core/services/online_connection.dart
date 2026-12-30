@@ -1,6 +1,36 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+/// Lit [ref] dans une transaction. Null s'il est supprimé, ou masqué depuis que
+/// je l'ai vu : les règles ne me le montrent alors plus.
+Future<Map<String, dynamic>?> readShown(
+  Transaction transaction,
+  DocumentReference<Map<String, dynamic>> ref,
+) async {
+  try {
+    final data = (await transaction.get(ref)).data();
+    return data?['hidden'] == true ? null : data;
+  } on FirebaseException catch (error) {
+    if (error.code == 'permission-denied') return null;
+    rethrow;
+  }
+}
+
+/// Signaler écrit le nouveau compte, que les règles comparent à celui du moment.
+/// Deux personnes à la fois : la seconde est refusée, et Firestore ne réessaie
+/// pas un refus. Chaque refus veut dire qu'un signalement de plus est passé, et
+/// au dernier le texte est masqué : pas besoin de plus d'essais.
+Future<void> retryReport(Future<void> Function() report) async {
+  for (var left = Feeling.maxReports; ; left--) {
+    try {
+      return await report();
+    } on FirebaseException catch (error) {
+      if (error.code != 'permission-denied' || left == 0) rethrow;
+    }
+  }
+}
 
 typedef OnlineServices = ({FirebaseFirestore firestore, FirebaseAuth auth});
 

@@ -1,4 +1,5 @@
 import 'package:edelsten/core/close_stones.dart';
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -35,6 +36,8 @@ class FeelingsModel extends BaseModel {
   bool get isSample => _feelingRepo.isSample;
 
   bool get hasMine => feelings.any((feeling) => feeling.mine);
+
+  bool has(Feeling feeling) => feelings.any((other) => other.id == feeling.id);
 
   Future<void> load(String stoneId) async {
     _stoneId = stoneId;
@@ -131,7 +134,8 @@ class FeelingsModel extends BaseModel {
     return true;
   }
 
-  /// Visible tout de suite, sans changer l'ordre sous le doigt.
+  /// Visible tout de suite, sans changer l'ordre sous le doigt. Un ressenti
+  /// disparu entre-temps quitte l'écran ([has]).
   Future<bool> toggleVote(Feeling feeling) async {
     // Un vote à la fois par ressenti : le second partirait d'un compte faux.
     if (feeling.mine || !_voting.add(feeling.id)) return true;
@@ -141,6 +145,9 @@ class FeelingsModel extends BaseModel {
       await _feelingRepo.setVote(feeling, voted: voted);
       await _loadTrends();
       return true;
+    } on GoneException {
+      _remove(feeling);
+      return false;
     } catch (_) {
       _replace(feeling);
       return false;

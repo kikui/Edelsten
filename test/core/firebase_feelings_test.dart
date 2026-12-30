@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
+import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
@@ -155,7 +157,73 @@ void main() {
     expect(await trends(), {'people': 1, 'calme': 1});
     await bob.setVote(feeling, voted: false);
     expect(await trends(), {'people': 0});
-    await expectLater(bob.setVote(feeling, voted: true), throwsStateError);
+    await expectLater(
+      bob.setVote(feeling, voted: true),
+      throwsA(isA<GoneException>()),
+    );
+  });
+
+  test('signaler en même temps que d\'autres', () async {
+    final ref = firestore.doc(
+      'stones/quartz/feelings/${(await write(appOf('ana'), {FeelingWord.calme})).id}',
+    );
+    Future<void> overtake() async {
+      final reports = (await ref.get())['reports'] as int;
+      await ref.update({'reports': reports + 1, 'hidden': reports + 1 >= 3});
+    }
+
+    final bob = appOf('bob');
+    final feeling = (await bob.getFeelings('quartz')).single;
+    firestore.overtakers.addAll([overtake, overtake]);
+    await bob.report(feeling);
+    var data = await ref.get();
+    expect((data['reports'], data['hidden']), (3, true));
+
+    // Masqué par les autres avant moi : rien à ajouter.
+    await ref.update({'reports': 2, 'hidden': false});
+    firestore.overtakers.add(overtake);
+    await appOf('cléo').report(feeling);
+    data = await ref.get();
+    expect((data['reports'], data['hidden']), (3, true));
+
+    // Un masqué ne se vote plus, que les règles le montrent ou non.
+    for (final denied in [false, true]) {
+      firestore.deniesHidden = denied;
+      await expectLater(
+        appOf('dan').setVote(feeling, voted: true),
+        throwsA(isA<GoneException>()),
+      );
+    }
+    firestore.deniesHidden = false;
+
+    // Un vrai refus finit par se dire.
+    await ref.update({'reports': 0, 'hidden': false});
+    firestore.overtakers.addAll([for (var i = 0; i < 9; i++) () async {}]);
+    await expectLater(
+      appOf('eve').report(feeling),
+      throwsA(isA<FirebaseException>()),
+    );
+  });
+
+  test('les tendances sont gardées une minute, sauf si j\'écris', () async {
+    var now = DateTime(2026);
+    final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'bob', isAnonymous: true));
+    final bob = FirebaseFeelingRepository(
+      OnlineConnection(() async => (firestore: firestore, auth: auth)),
+      now: () => now,
+    );
+    Future<int?> people() async => (await bob.getTrends())['quartz']?.people;
+
+    final feeling = await write(appOf('ana'), {FeelingWord.calme});
+    expect(await people(), 1);
+    await write(appOf('cléo'), {FeelingWord.calme});
+    expect(await people(), 1);
+    await bob.setVote(feeling, voted: true);
+    expect(await people(), 3);
+    await write(appOf('dan'), {FeelingWord.calme});
+    expect(await people(), 3);
+    now = now.add(FirebaseFeelingRepository.trendsKept);
+    expect(await people(), 4);
   });
 
   test('on ne supprime pas le ressenti d\'un autre', () async {

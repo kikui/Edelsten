@@ -132,7 +132,9 @@ class FeelingCard extends StatelessWidget {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            failureText('Vote non enregistré', isSample: model.isSample),
+            model.has(feeling)
+                ? failureText('Vote non enregistré', isSample: model.isSample)
+                : 'Ce ressenti vient d’être supprimé ou masqué.',
           ),
         ),
       );
