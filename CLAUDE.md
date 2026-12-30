@@ -179,8 +179,16 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   les pierres d'un coup), jamais en les recomptant : une version en ligne doit y compter chaque personne une fois par
   pierre, ce que `StoneTrends.count` ne peut que supposer (il ne connaît que le nombre de votes).
 - Toucher une tendance sur la fiche (mot ou chakra, un seul à la fois) ne laisse que les ressentis qui en parlent : `FeelingsModel.shown`,
-  pris dans `feelings`, déjà lus. Rien n'est relu, `essai.chakras.js` le vérifie. En ligne, la fiche ne lit que 30 ressentis : une tendance
-  peut n'en avoir aucun à montrer, et l'écran le dit. Écrire son ressenti enlève le choix, sinon il pourrait ne pas se voir.
+  pris dans `feelings`, déjà lus. Rien n'est relu, `essai.chakras.js` le vérifie. La fiche ne lit d'abord que 30 ressentis : une tendance
+  peut n'en avoir aucun à montrer, et l'écran renvoie à « En voir d'autres ». Écrire son ressenti enlève le choix, sinon il pourrait ne pas se voir.
+- « En voir d'autres », en bas des ressentis d'une fiche (`FeelingsModel.readMore`, `FeelingRepository.getMore`) : 10 de plus par appui, à la
+  suite, sans rien déplacer. Si une tendance est choisie, seulement ceux qui en parlent : un appui suffit donc à en trouver.
+  - Par votes, à la suite des 20 plus votés. Le dépôt retient où il en est par pierre ouverte (`_Reading`) ; rouvrir la fiche repart du début.
+  - En ligne, 10 lectures, ou une page de plus quand la première n'a que du déjà lu (les 10 derniers écrits surtout). Pas de bouton
+    sous 20 ressentis ; de 20 à 30, il peut ne rien trouver de plus, et l'écran dit alors « Il n'y en a pas d'autres ».
+  - La communauté d'exemple suit la même règle, mais aucune de ses pierres n'a assez de ressentis pour montrer le bouton : `sampleMany`
+    dans les tests.
+  - `essai.ressentis.js` compte les lectures de chaque appui.
 - `core/stone_ranking.dart` : classe les pierres sur un mot (le plus de personnes, puis la plus grande part, puis le
   nom) ; l'accueil et la recherche par ressenti passent par là.
 - `core/close_stones.dart` : les pierres au ressenti proche, en bas de l'onglet Ressentis (3 au plus). Part du ressenti en

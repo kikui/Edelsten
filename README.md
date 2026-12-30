@@ -121,6 +121,9 @@ Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
 
+Une fiche montre d'abord trente ressentis au plus : les vingt plus votés et les dix derniers. « En voir d'autres », en bas
+de la liste, en ajoute dix, ou ceux qui parlent de la tendance qu'on a touchée.
+
 Sous les ressentis d'une pierre, jusqu'à trois pierres au ressenti proche, avec les mots en commun, mènent d'une fiche à
 l'autre.
 
