@@ -57,6 +57,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
+- Un petit téléphone, au doigt, clavier ouvert, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
+  compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone, sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
+  rouge. À relancer après un changement d'un formulaire, de `SlidingPanel` ou de l'onglet Ressentis.
+  - Aucun navigateur d'ici n'a de clavier à l'écran : l'essai réduit `visualViewport.height`, la seule chose que Flutter regarde.
+  - `touch` appuie là où l'élément se voit et refuse ce que le clavier cache ; le `tap` de Playwright, lui, ferait défiler sans le dire.
+  - Taper seulement une fois le clavier ouvert (`ready`) : dans WebKit en iPhone, les lettres des tout premiers instants se perdent.
+  - Un iPhone imité doit aussi changer `navigator.platform` : sans cela, Flutter se croit sur un ordinateur (« Partager » copie).
 - Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle
   configuration). Il prête à la page l'événement du navigateur, que Playwright, en navigation privée, ne reçoit pas.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
@@ -430,6 +437,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   champ : `label: FittingLabel(…)`, pas `labelText`, que Flutter coupe en grand texte ; donner aussi `helperMaxLines`, `errorMaxLines`.
 - `StoneImage` se tait pour un lecteur d'écran, sauf avec `label`. Un bouton répété dans une liste dit aussi sa pierre
   (`FavoryButton.stoneTitle`).
+- `SlidingPanel` : faire défiler son contenu au doigt l'agrandit, tirer encore une fois en haut le réduit ; ni la molette ni `ensureVisible`.
+- `SteadySliver` (`views/widgets/common/steady_sliver.dart`) : un bloc qui change de hauteur sans déplacer ce qui le suit. Les tendances
+  d'une fiche y sont : elles arrivent parfois 4 s après un vote, et poussaient la carte votée hors de l'écran.
+- Envoyer un formulaire : `FocusManager.instance.primaryFocus?.unfocus()` d'abord, sinon le clavier du téléphone revient sur la réponse ; et
+  le bouton dit « Publication… » ou « Envoi… ».
 - `SlidingPanel.caption` : ce qui se pose sur la photo, dans la place que le panneau laisse ; elle suit son ouverture.
 - `main.dart` : sur le web, le lecteur d'écran est servi d'office (sinon il faut trouver un bouton caché, en anglais), et
   les mots de Flutter lui-même sont en français (`french_localizations.dart` : une seule langue, pour le poids).
