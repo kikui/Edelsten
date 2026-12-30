@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -152,36 +150,14 @@ void main() {
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: SampleFeelingRepository(
-        bundle: FakeBundle(
-          jsonEncode({
-            'ruby': [
-              {
-                'author': 'Essai',
-                'words': ['joie'],
-                'chakras': ['oeil', 'plexus', 'coeur', 'racine'],
-                'date': '2026-05-02',
-                'votes': 3,
-              },
-              {
-                'author': 'Autre',
-                'words': ['joie'],
-                'chakras': ['oeil'],
-                'date': '2026-05-02',
-                'votes': 1,
-              },
-            ],
-          }),
-        ),
+        bundle: FakeBundle(sampleChakras),
       ),
     );
     await open(tester, 'ruby', const Size(320, 900));
     expect(tester.takeException(), isNull);
     expect(find.text('Chakras les plus cités'), findsOneWidget);
     expect(
-      find.text(
-        'Troisième œil (6 personnes), Racine (4 personnes), '
-        'Plexus solaire (4 personnes)',
-      ),
+      find.text('Cœur (8 personnes), Troisième œil (8 personnes)'),
       findsOneWidget,
     );
   });

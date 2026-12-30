@@ -29,7 +29,7 @@ void main() {
   setUp(() {
     useMemoryStore(favorites: ['ruby']);
     feelings = FlakyFeelings(
-      SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
+      SampleFeelingRepository(bundle: FakeBundle(sampleChakras)),
     );
     corrections = FlakyCorrections(
       SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
@@ -56,6 +56,7 @@ void main() {
       stoneId: 'ruby',
       author: 'Essai',
       words: {FeelingWord.energie},
+      chakras: Chakra.values.toSet(),
       text: 'Mon texte',
     );
     final others = (await feelings.getFeelings('ruby')).where((f) => !f.mine);

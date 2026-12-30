@@ -19,3 +19,9 @@ final String sampleFeelings = jsonEncode({
     },
   ],
 });
+
+/// Les mêmes, dont l'un cite des chakras.
+final String sampleChakras = sampleFeelings.replaceFirst(
+  '"words":["energie","courage"]',
+  '"words":["energie","courage"],"chakras":["coeur","oeil"]',
+);

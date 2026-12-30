@@ -112,9 +112,9 @@ class _FeelingFormViewState extends State<FeelingFormView> {
             const SizedBox(height: 8),
             _chips(FeelingWord.values, _words, (word) => word.label),
             const SizedBox(height: 20),
-            const Text(
+            const Heading(
               'Sur quels chakras agit-elle pour toi ? (facultatif)',
-              style: title,
+              style: Heading.light,
             ),
             const SizedBox(height: 8),
             _chips(Chakra.values, _chakras, (chakra) => chakra.label),

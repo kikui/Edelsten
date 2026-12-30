@@ -67,10 +67,7 @@ class FeelingsStoneWidget extends StatelessWidget {
         ],
         // Sans « sur 20 » : les autres n'ont pas dit non, c'est facultatif.
         if (chakras.isNotEmpty) ...[
-          const Text(
-            'Chakras les plus cités',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
+          const Heading('Chakras les plus cités'),
           const SizedBox(height: 4),
           Text(
             [
