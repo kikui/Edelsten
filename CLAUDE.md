@@ -373,7 +373,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   ferme un formulaire plein écran avec Échap (toute route `fullscreenDialog`), et fait défiler la page avec les flèches,
   Page, Début et Fin. Échap ne quitte pas une page ordinaire.
 - `readability_test.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
-  est entouré, pas recouvert, et rien n'est sauté. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
+  est entouré, pas recouvert, et rien n'est sauté. Un élément qu'une liste a jeté puis reconstruit est reconnu à son nom et à sa place. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
 - Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
   viennent d'abord, sinon il faudrait passer 180 boutons pour en changer.
 - Formulaire à remplir : `UnsavedGuard` autour, et une croix qui appelle `Navigator.maybePop` (pas `pop`, qui ne demande rien).

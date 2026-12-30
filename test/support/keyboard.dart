@@ -55,6 +55,9 @@ Future<List<String>> tabProblems(
   final problems = <String>{};
   final visited = <FocusNode>{};
   final known = <FocusNode, String>{};
+  // Une liste jette ce qui s'éloigne et le reconstruit au retour, avec un autre
+  // nœud : même nom au même endroit, c'est le même élément.
+  final places = <FocusNode, (String, Offset)>{};
   var furthest = 0.0;
 
   void look() {
@@ -64,7 +67,10 @@ Future<List<String>> tabProblems(
         continue;
       }
       if (ModalRoute.of(context)?.isCurrent ?? true) {
-        known[node] = _name(context);
+        final name = known[node] = _name(context);
+        if (_placeOf(context, list) case final place?) {
+          places.putIfAbsent(node, () => (name, place));
+        }
       }
     }
   }
@@ -105,10 +111,28 @@ Future<List<String>> tabProblems(
       look();
     }
   }
-  known.removeWhere((node, _) => visited.contains(node));
+  final seen = {for (final node in visited) ?places[node]};
+  known.removeWhere(
+    (node, _) => visited.contains(node) || seen.contains(places[node]),
+  );
   problems.addAll(known.values.toSet().map((name) => 'jamais choisi : $name'));
   if (visited.isEmpty) problems.add('rien à choisir');
   return problems.toList();
+}
+
+/// Où se trouve un élément, compté depuis le haut de [list] s'il y est ; null
+/// s'il n'est pas disposé.
+Offset? _placeOf(BuildContext context, ScrollPosition? list) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+  final place = box.localToGlobal(Offset.zero);
+  final scrolled = list != null && Scrollable.maybeOf(context)?.position == list
+      ? list.pixels
+      : 0;
+  return Offset(
+    place.dx.roundToDouble(),
+    (place.dy + scrolled).roundToDouble(),
+  );
 }
 
 bool _isText(BuildContext context) =>
