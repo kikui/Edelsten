@@ -156,7 +156,7 @@ class HomeView extends StatelessWidget {
     }
     if (model.trends.isEmpty) {
       return const [
-        MessageText('Pas encore de tendance. Dis le premier ressenti !'),
+        MessageText('Pas encore de tendance. Dis ton ressenti !'),
       ];
     }
     return [
