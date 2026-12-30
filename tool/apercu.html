@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  L'image montrée quand on partage l'adresse d'Edelsten (web/partage.jpg), prise en photo par tool/apercu.sh.
+  Seulement des photos CC0 ou du domaine public : une messagerie n'a pas la place de citer un auteur.
+  Certaines messageries n'en gardent que le carré du milieu : le nom et la phrase y tiennent.
+-->
+<html lang="fr">
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family: Roboto; src: url("../build/apercu/Roboto-Regular.ttf"); }
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    box-sizing: border-box;
+    padding: 44px 0 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom left, #021534, #445269);
+    color: #FFFFFF;
+    font-family: Roboto;
+    text-align: center;
+  }
+  .brand { display: flex; align-items: center; gap: 28px; font-size: 92px; line-height: 1; color: #B8C8E3; }
+  .brand img { height: 128px; }
+  p { margin: 0; width: 600px; text-wrap: balance; font-size: 46px; line-height: 1.2; }
+  .stones { display: flex; gap: 32px; }
+  .stones img { width: 212px; height: 212px; border-radius: 50%; object-fit: cover; border: 4px solid #B8C8E3; }
+</style>
+<body>
+  <div class="brand"><img src="../assets/images/logo.png" alt="">Edelsten</div>
+  <p>Ce que les pierres nous font ressentir</p>
+  <div class="stones">
+    <img src="../assets/images/stones/emerald.jpg" alt="" style="object-position: 30% 40%">
+    <img src="../assets/images/stones/larimar.jpg" alt="">
+    <img src="../assets/images/stones/ruby.jpg" alt="">
+    <img src="../assets/images/stones/labradorite.jpg" alt="">
+  </div>
+</body>
+</html>

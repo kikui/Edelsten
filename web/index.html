@@ -18,7 +18,24 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Le grimoire des pierres précieuses et semi-précieuses.">
+  <meta name="description" content="Choisis une pierre, dis ce qu'elle te fait ressentir, et vote « pareil pour moi » sur les ressentis des autres.">
+
+  <!--
+    L'aperçu montré quand on partage l'adresse dans une messagerie ou un réseau social. L'image y veut une adresse complète :
+    `flutter build web --web-define=SITE_ADDRESS=https://…/` la donne (tool/publier.sh le fait) ; sans elle, l'aperçu n'a pas d'image.
+    Pas d'`og:url` : le lien partagé d'une pierre (…/#/stones/ruby) pourrait alors ramener à l'accueil.
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Edelsten">
+  <meta property="og:title" content="Edelsten : ce que les pierres nous font ressentir">
+  <meta property="og:description" content="Choisis une pierre, dis ce qu'elle te fait ressentir, et vote « pareil pour moi » sur les ressentis des autres.">
+  <meta property="og:image" content="{{SITE_ADDRESS}}partage.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Le logo d'Edelsten, au-dessus d'une émeraude, d'un larimar, d'un rubis et d'une labradorite">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the

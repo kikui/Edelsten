@@ -50,7 +50,7 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
     'flutter analyze',
     'flutter test --timeout 30s',
     'npm test',
-    'flutter build web --web-content-hash --output=firebase/public --dart-define-from-file=firebase/config.json',
+    'flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS=https://pierres-exemple.web.app/ --dart-define-from-file=firebase/config.json',
     'npm run verifier-site',
     'npm run essai-hors-ligne',
     'npx firebase deploy --only firestore --project pierres-exemple --non-interactive',

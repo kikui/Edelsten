@@ -88,6 +88,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   « Réessayer ». Couleurs recopiées de `GradientBackground` et `LogoWidget`, contrôlées par `test/web_splash_test.dart`.
   Script et style sont dans la page : un en-tête `Content-Security-Policy` chez l'hébergeur devrait les autoriser.
   L'essayer : servir `build/web` et ralentir le réseau (outils du navigateur).
+- Aperçu d'un lien partagé (messageries, réseaux sociaux) : les balises `og:` de `web/index.html`, lues sans lancer l'appli. L'image,
+  `web/partage.jpg`, est la photo de `tool/apercu.html` prise par `sh tool/apercu.sh` : changer la page, le logo ou une de ses photos
+  = la refaire. Photos CC0 ou du domaine public seulement. Son adresse doit être complète : `--web-define=SITE_ADDRESS=https://…/`, mis
+  par `tool/publier.sh` (un autre domaine que `…web.app` : le changer là et dans `verifier-site.js`) ; sans lui, Flutter avertit et
+  l'aperçu n'a pas d'image. Toutes les pierres ont le même aperçu : ce qui suit `#` n'est jamais envoyé au site.
+  Tests : `test/web_sharing_test.dart`, et `verifier-site.js` sur le site compilé.
 - `main.dart` : `setupLocator()` (get_it), puis l'appli.
 - `core/models/` : objets simples (`Stone`, `History`, `Source`, `StonePicture`), couleurs (`StoneColor`), filtres et tranches de dureté (`StoneFilters`,
   `HardnessLevel`).

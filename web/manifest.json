@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#182132",
     "theme_color": "#182132",
-    "description": "Le grimoire des pierres précieuses et semi-précieuses.",
+    "description": "Choisis une pierre, dis ce qu'elle te fait ressentir, et vote « pareil pour moi » sur les ressentis des autres.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

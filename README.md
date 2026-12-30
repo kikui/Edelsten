@@ -78,6 +78,7 @@ flutter build web --no-web-resources-cdn      # version web dans build/web
 
 Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web --web-content-hash` : le moteur de Flutter et la
 police viennent alors des serveurs de Google, et une première ouverture ne prend qu'environ 1 Mo à l'hébergeur au lieu de 3.
+Ajouter `--web-define=SITE_ADDRESS=https://…/` (l'adresse du site, `/` final compris) pour que l'aperçu d'un lien partagé ait son image.
 Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase ».
 
 La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
@@ -92,6 +93,9 @@ Chaque pierre a son adresse web (`…/#/stones/ruby` pour le rubis) : on peut re
 « Partager », sur la fiche, ouvre le partage du téléphone ; sur un ordinateur, il copie l'adresse. Une version pour Android ou
 iOS ne connaît pas l'adresse web de l'appli : la donner à la compilation (`--dart-define=WEB_ADDRESS=https://…`), sinon le
 bouton n'y est pas.
+
+Dans une messagerie ou un réseau social, l'adresse de l'appli montre son nom, une phrase et une image (`web/partage.jpg`, refaite
+par `sh tool/apercu.sh`), les mêmes pour toutes les pierres.
 
 Sur chaque fiche, l'onglet « Ressentis » montre ce que d'autres ressentent avec la pierre : on dit le sien (des mots d'une
 liste commune, plus un texte libre) et on vote « pareil pour moi ». On peut aussi y citer les chakras sur lesquels la pierre

@@ -55,6 +55,16 @@ test('le navigateur ne devine pas le type des fichiers', async () => {
   }
 });
 
+test("l'aperçu d'un lien partagé montre une image, à son adresse complète", async () => {
+  const page = await (await get('/')).text();
+  // Une messagerie lit la page sans lancer l'appli, et n'accepte pas d'adresse relative
+  const image = /<meta property="og:image" content="([^"]*)">/.exec(page)?.[1];
+  assert.equal(image, `https://${process.env.PROJET}.web.app/partage.jpg`);
+  const response = await head(new URL(image).pathname);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/jpeg');
+});
+
 test("une adresse inconnue n'ouvre pas l'appli", async () => {
   assert.equal((await get('/inconnue')).status, 404);
 });
