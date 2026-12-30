@@ -5,9 +5,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Lancer, tester
 
-- `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (quelques
-  minutes ; sans l'option, un test qui attend sans fin bloque 10 minutes).
-  En deux moitiés à la fois : `--total-shards 2 --shard-index 0`, puis `1`.
+- `flutter pub get`, `flutter analyze` (zéro remarque).
+- Toute la suite : `sh tool/tester.sh` (environ 4 min). Il compile tous les fichiers en une fois, chacun gardant sa propre
+  mémoire (`--experimental-faster-testing`), et lance deux moitiés à la fois. Mesuré le 30/12/2026 sur 499 tests : 400 s de processeur au lieu
+  de 560 à 650, 221 s d'attente au lieu de 240 à 280. À la fin, deux lignes « All tests passed! », une par moitié.
+  - Pas un fichier qui importe les autres : ils partageraient `locator` et le stockage en mémoire.
+  - Jamais deux `--experimental-faster-testing` à la fois dans le même dossier : ils s'écrasent (code 245). Le script en copie un.
+  - Si Flutter retire l'option ou qu'un doute survient : `flutter test --timeout 30s`, la commande stable, que `tool/publier.sh` garde.
+- Un seul fichier : `flutter test --timeout 30s test/core/search_test.dart`. L'option arrête un `test` qui attend sans fin, pas un
+  `testWidgets`, qui bloque alors jusqu'à 10 minutes, dans les deux modes.
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
   l'appli au lieu de le charger depuis un CDN. Sans `--web-content-hash`, l'appli ne s'ouvre pas sans réseau. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
@@ -206,7 +212,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
   sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
   l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
-  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`.
+  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, et `tester.test.js` les deux moitiés de `tool/tester.sh`.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
   documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
   pierre, un mot ou un chakra = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.

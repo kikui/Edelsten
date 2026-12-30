@@ -71,7 +71,7 @@ Il faut le [Flutter stable actuel](https://docs.flutter.dev/get-started/install)
 ```sh
 flutter pub get
 flutter run -d chrome                         # ou un téléphone branché
-flutter test                                  # tests
+sh tool/tester.sh                             # tests (ou flutter test, plus gourmand)
 flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
