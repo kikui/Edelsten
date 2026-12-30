@@ -1267,6 +1267,7 @@
  {
   "id": "bronzite",
   "title": "Bronzite",
+  "added": "2026-12-30",
   "overview": "L’éclat du bronze",
   "ethymology": "De « bronze », pour son éclat ou, selon d’autres, pour sa couleur de vieux bronze",
   "description": "Une variété d’enstatite riche en fer, brune ou verte. En s’altérant, elle a pris sur ses faces un éclat de bronze, presque métallique. Quand elle est fibreuse, son reflet rappelle un œil-de-chat. On la polit en petits objets, bombés le plus souvent.",
@@ -1591,6 +1592,7 @@
  {
   "id": "chalcopyrite",
   "title": "Chalcopyrite",
+  "added": "2026-12-30",
   "overview": "Le premier minerai de cuivre",
   "ethymology": "Du grec chalkos, « cuivre », et de pyrite",
   "description": "Un sulfure de cuivre et de fer, jaune laiton à doré, opaque et d’éclat métallique. Avec le temps, il s’irise de rouge, de bleu, de mauve ou de vert. On le prend pour de la pyrite, mais il se raye au couteau ; ou pour de l’or, mais il est cassant.",
@@ -2176,6 +2178,7 @@
  {
   "id": "covellite",
   "title": "Covellite",
+  "added": "2026-12-30",
   "overview": "Le cuivre bleu indigo",
   "ethymology": "En l’honneur du minéralogiste italien Niccola Covelli, qui l’a découverte",
   "description": "Un sulfure de cuivre bleu indigo, souvent irisé de violet et de pourpre. Opaque, d’éclat métallique, la covellite forme de fines lames à six côtés. Elle est très tendre. Peu utile comme minerai, elle est bien connue des collectionneurs.",
@@ -2844,6 +2847,7 @@
  {
   "id": "dumortierite",
   "title": "Dumortiérite",
+  "added": "2026-12-30",
   "overview": "La bleue découverte près de Lyon",
   "ethymology": "En l’honneur du paléontologue français Eugène Dumortier",
   "description": "Un silicate d’aluminium et de bore, en fibres ou en fines aiguilles serrées. Le plus souvent bleue, parfois violette, rose, rouge, verte ou brune, d’éclat vitreux à terne. On la confond avec la sodalite, et on l’a fait passer pour du lapis-lazuli. Elle sert aussi à fabriquer de la porcelaine de grande qualité.",
@@ -3237,6 +3241,7 @@
  {
   "id": "galena",
   "title": "Galène",
+  "added": "2026-12-30",
   "overview": "Le minerai de plomb aux cubes brillants",
   "ethymology": "Du latin galena, « minerai de plomb »",
   "description": "Un sulfure de plomb gris, très lourd, d’éclat métallique, qui se casse en petits cubes. Il contient souvent de l’argent. La tenir en main ne présente presque aucun risque, mais elle est toxique si on l’avale ou si on en respire la poussière.",
@@ -3394,6 +3399,7 @@
  {
   "id": "halite",
   "title": "Halite",
+  "added": "2026-12-30",
   "overview": "Le sel à l’état de cristal",
   "ethymology": "Du grec hals, « sel », et lithos, « pierre »",
   "description": "Le sel gemme, celui de la cuisine, en cristaux cubiques. Pure, la halite est incolore ou blanche ; des impuretés la teintent en rose, orange, jaune, rouge, bleu ou violet. Elle se dissout dans l’eau et craint l’humidité : on la garde au sec.",
@@ -3644,6 +3650,7 @@
  {
   "id": "hemimorphite",
   "title": "Hémimorphite",
+  "added": "2026-12-30",
   "overview": "Le cristal aux deux bouts différents",
   "ethymology": "Du grec hemi, « moitié », et morphê, « forme » : les deux bouts de ses cristaux diffèrent",
   "description": "Un silicate de zinc, bleu, blanc, incolore ou verdâtre, en croûtes, en masses arrondies ou en fines aiguilles. Ses cristaux, transparents à translucides, sont émoussés à un bout et pointus à l’autre. Certains brillent en vert sous une lumière ultraviolette.",
@@ -3861,6 +3868,7 @@
  {
   "id": "hypersthene",
   "title": "Hypersthène",
+  "added": "2026-12-30",
   "overview": "Le pyroxène aux reflets de cuivre",
   "ethymology": "Du grec, « très puissant » : il est plus dur que la hornblende, avec laquelle on le confond",
   "description": "Un pyroxène gris, brun, vert ou noir, à mi-chemin entre l’enstatite, sans fer, et la ferrosilite, sans magnésium. D’éclat vitreux à nacré, il montre sur certaines faces un reflet métallique rouge cuivre. On le taille et le polit parfois en gemme.",
@@ -4553,6 +4561,7 @@
  {
   "id": "lazulite",
   "title": "Lazulite",
+  "added": "2026-12-30",
   "overview": "Le phosphate bleu azur",
   "ethymology": "Du latin médiéval lazulum, « azur », comme le lapis-lazuli, et du grec lithos, « pierre »",
   "description": "Un phosphate bleu azur ou bleu ciel, parfois bleu-vert, plus rarement vert. Transparente à presque opaque, d’éclat vitreux, la lazulite se confond facilement avec la lazurite, le lapis-lazuli ou l’azurite. Elle sert parfois en joaillerie.",
@@ -5256,6 +5265,7 @@
  {
   "id": "hawk-eye",
   "title": "Œil-de-faucon",
+  "added": "2026-12-30",
   "overview": "Le quartz aux reflets bleus",
   "ethymology": "Le trait de lumière qui glisse sur la pierre rappelle l’œil d’un rapace, surtout celui du faucon",
   "description": "Une variété de quartz opaque, bleu foncé, gris-bleu ou bleu-vert. Des fibres de crocidolite prises dans le quartz lui donnent sa couleur et un reflet soyeux qui bouge avec la pierre, la chatoyance. On la taille surtout en cabochon.",
@@ -5727,6 +5737,7 @@
  {
   "id": "petalite",
   "title": "Pétalite",
+  "added": "2026-12-30",
   "overview": "La pierre où l’on trouva le lithium",
   "ethymology": "Du grec petalon, « feuille » : elle se fend en feuillets",
   "description": "Un silicate de lithium et d’aluminium, incolore, blanc, gris, rose pâle ou jaune. Transparente à translucide, d’éclat vitreux, nacré là où elle se fend, la pétalite est un minerai de lithium. Les morceaux incolores se taillent en gemmes.",
@@ -5804,6 +5815,7 @@
  {
   "id": "phenakite",
   "title": "Phénacite",
+  "added": "2026-12-30",
   "overview": "La pierre qui se fait passer pour du quartz",
   "ethymology": "Du grec phenax, « trompeur » : elle ressemble au quartz",
   "description": "Un silicate de béryllium assez rare, le plus souvent incolore, parfois jaune, rose ou brun. Transparente à translucide, d’éclat vitreux, la phénacite est très dure. Taillée, elle est si brillante qu’on peut la prendre pour un diamant.",
@@ -6785,6 +6797,7 @@
  {
   "id": "scapolite",
   "title": "Scapolite",
+  "added": "2026-12-30",
   "overview": "La pierre en baguettes",
   "ethymology": "Du grec skapos, « tige », et lithos, « pierre », pour ses longs cristaux",
   "description": "Un groupe de silicates plutôt qu’une seule espèce : de la marialite, riche en sodium, à la méionite, riche en calcium. Ses cristaux, souvent blancs ou grisâtres, forment des colonnes carrées. Certains brillent en orange, en rose ou en jaune sous une lumière ultraviolette. La scapolite se taille parfois, en général en cabochon.",
@@ -6951,6 +6964,7 @@
  {
   "id": "seraphinite",
   "title": "Séraphinite",
+  "added": "2026-12-30",
   "overview": "La pierre aux plumes d’argent",
   "ethymology": "Des séraphins, les anges de la Bible : ses reflets rappellent des plumes",
   "description": "Le nom commercial d’une forme de clinochlore, un minéral du groupe des chlorites. Vert foncé à gris, elle est chatoyante : ses reflets dessinent un duvet court, puis de longues plumes. Tendre, elle se sculpte en objets décoratifs.",
@@ -7266,6 +7280,7 @@
  {
   "id": "sphalerite",
   "title": "Sphalérite",
+  "added": "2026-12-30",
   "overview": "La trompeuse des mineurs",
   "ethymology": "Du grec sphaleros, « trompeur » : on la confondait avec la galène",
   "description": "Un sulfure de zinc, brun, jaune, rouge ou vert selon ses impuretés ; le fer le rend noir. Son éclat est adamantin à résineux. Les morceaux transparents jettent plus de feux que le diamant, mais sont trop tendres et fragiles pour les bijoux : on les taille pour les collections.",
@@ -7351,6 +7366,7 @@
  {
   "id": "sphene",
   "title": "Sphène",
+  "added": "2026-12-30",
   "overview": "Plus de feux que le diamant",
   "ethymology": "Du grec sphên, « coin à fendre », pour la forme de ses cristaux",
   "description": "Un silicate de calcium et de titane, aussi appelé titanite. Jaune, vert, brun, rouge ou noir, translucide à transparent, il forme des cristaux aplatis en coin. Il décompose la lumière en couleurs mieux que le diamant, mais il est assez tendre, et rare en qualité de gemme.",
@@ -7627,6 +7643,7 @@
  {
   "id": "stichtite",
   "title": "Stichtite",
+  "added": "2026-12-30",
   "overview": "La lilas de Tasmanie",
   "ethymology": "En l’honneur de Robert Sticht, directeur d’une compagnie minière de Tasmanie",
   "description": "Un carbonate de magnésium et de chrome, rose à lilas ou violet. Très tendre, d’éclat cireux ou nacré, la stichtite est onctueuse au toucher et naît dans la serpentine verte, avec laquelle on la trouve souvent mêlée. Elle sert parfois de gemme.",
@@ -7701,6 +7718,7 @@
  {
   "id": "stilbite",
   "title": "Stilbite",
+  "added": "2026-12-30",
   "overview": "Les gerbes nacrées des basaltes",
   "ethymology": "Du grec stilbein, « briller », pour son éclat vif",
   "description": "Un silicate de la famille des zéolites, incolore, blanc, rose, orange ou brun. Transparente à translucide, d’éclat vitreux à nacré, la stilbite forme de fines lames groupées en gerbes ou en nœuds papillon, dans les cavités des roches volcaniques.",
@@ -7782,6 +7800,7 @@
  {
   "id": "sugilite",
   "title": "Sugilite",
+  "added": "2026-12-30",
   "overview": "La violette des mines de manganèse",
   "ethymology": "Du nom de Ken-ichi Sugi, le pétrologue japonais qui l’a décrite",
   "description": "Un silicate assez rare, rose à violet, parfois jaune pâle ou incolore. On le trouve surtout en masses, rarement en cristaux. La sugilite est le plus souvent translucide, d’éclat vitreux.",
@@ -8485,6 +8504,7 @@
  {
   "id": "vivianite",
   "title": "Vivianite",
+  "added": "2026-12-30",
   "overview": "La pierre qui bleuit à la lumière",
   "ethymology": "Sans doute en l’honneur de John Henry Vivian, propriétaire de mines en Cornouailles",
   "description": "Un phosphate de fer très tendre, en cristaux allongés ou aplatis, transparents à translucides. Incolore ou vert pâle à l’origine, la vivianite fonce dès qu’elle voit la lumière : bleu, vert sombre, puis presque noir. On la trouve parfois dans des coquillages ou des os fossiles.",
