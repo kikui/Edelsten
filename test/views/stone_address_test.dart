@@ -100,6 +100,8 @@ void main() {
     tester,
   ) async {
     await openAt(tester, '/stones/ruby');
+    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
     await goBack(tester);

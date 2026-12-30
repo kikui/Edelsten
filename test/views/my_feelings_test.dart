@@ -206,6 +206,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rubis').first);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Retour'));
@@ -216,6 +218,8 @@ void main() {
 
     // Retiré sur la fiche : la liste le sait au retour.
     await tester.tap(find.text('Rubis'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pareil pour moi (8)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (8)'));
     await tester.pumpAndSettle();

@@ -181,7 +181,7 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
         const SizedBox(height: 8),
         for (final trend in words)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 6),
             child: _button(
               trend.word,
               selected: _model.word == trend.word,

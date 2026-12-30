@@ -70,6 +70,8 @@ void main() {
     expect(find.text('Les plus partagés'), findsOneWidget);
     expect(find.byType(TrendBar), findsNWidgets(3));
     expect(find.text('2 personnes sur 10'), findsOneWidget);
+    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
     expect(find.text('9 personnes sur 11'), findsNWidgets(2));
