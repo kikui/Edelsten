@@ -2,7 +2,7 @@
 // fichiers (precache_manifest.json) et leurs noms, qui changent avec leur contenu, viennent de là. Sans elle, rien n'est gardé.
 // Le moteur de dessin n'est gardé que s'il vient de Google, comme en ligne (donc pas avec `--no-web-resources-cdn`).
 //
-// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : toutes les vignettes (environ 2 Mo),
+// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : toutes les vignettes (environ 2,7 Mo),
 // sauf en économie de données ; le faire à la première triplerait ce que coûte chaque visiteur à l'hébergeur.
 'use strict';
 
