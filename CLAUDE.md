@@ -239,7 +239,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`FavoryButton.stoneTitle`).
 - `SlidingPanel.caption` : ce qui se pose sur la photo, dans la place que le panneau laisse ; elle suit son ouverture.
 - `main.dart` : sur le web, le lecteur d'écran est servi d'office (sinon il faut trouver un bouton caché, en anglais), et
-  les mots de Flutter lui-même sont en français.
+  les mots de Flutter lui-même sont en français (`french_localizations.dart` : une seule langue, pour le poids).
 
 ## À savoir
 

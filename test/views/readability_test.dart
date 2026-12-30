@@ -132,10 +132,20 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('en grand texte, le résumé rétrécit plutôt que d\'être coupé', (
+    tester,
+  ) async {
+    await _start(tester, const Size(360, 640), 2);
+    await _go(tester, RoutesNames.stone('ruby'));
+    expect(find.text('Une pierre d’exemple'), findsOneWidget);
+    expect(croppedTexts(), isNot(contains('Une pierre d’exemple')));
+  });
+
   testWidgets('ce que Flutter dit lui-même est en français', (tester) async {
     await _start(tester, const Size(390, 844), 1);
     final context = tester.element(find.byType(LogoWidget));
     expect(MaterialLocalizations.of(context).closeButtonTooltip, 'Fermer');
+    expect(Localizations.localeOf(context).languageCode, 'fr');
   });
 }
 

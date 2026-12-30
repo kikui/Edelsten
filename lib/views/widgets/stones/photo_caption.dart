@@ -4,8 +4,9 @@ import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Le nom et le résumé d'une pierre, au bas de sa photo, sur un voile qui les
-/// garde lisibles même si elle est blanche. S'il manque de la place, le résumé
-/// perd des lignes, puis le nom rétrécit : rien ne déborde.
+/// garde lisibles même si elle est blanche. S'il manque de la place, un résumé
+/// agrandi reprend sa taille d'origine, puis perd des lignes, puis le nom
+/// rétrécit : rien ne déborde.
 class PhotoCaption extends StatelessWidget {
   const PhotoCaption({
     super.key,
@@ -94,16 +95,31 @@ class _WholeLines extends StatelessWidget {
           style: DefaultTextStyle.of(context).style.merge(style),
         ),
         textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
       );
-      final fitting = space.maxHeight ~/ painter.preferredLineHeight;
+      var scaler = MediaQuery.textScalerOf(context);
+      var fitting = 0;
+      for (final largest in [double.infinity, 1.6, 1.3, 1.0]) {
+        scaler = largest.isFinite
+            ? scaler.clamp(maxScaleFactor: largest)
+            : scaler;
+        painter
+          ..textScaler = scaler
+          ..maxLines = null;
+        fitting = min(maxLines, space.maxHeight ~/ painter.preferredLineHeight);
+        if (fitting == 0) continue;
+        painter
+          ..maxLines = fitting
+          ..layout(maxWidth: space.maxWidth);
+        if (!painter.didExceedMaxLines) break;
+      }
       painter.dispose();
       // Un lecteur d'écran le lit quand même.
       if (fitting == 0) return Semantics(label: text);
       return Text(
         text,
         textAlign: textAlign,
-        maxLines: min(maxLines, fitting),
+        maxLines: fitting,
+        textScaler: scaler,
         overflow: TextOverflow.ellipsis,
         style: style,
       );

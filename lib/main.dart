@@ -1,6 +1,7 @@
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/firebase_setup.dart';
+import 'package:edelsten/french_localizations.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
@@ -37,7 +38,7 @@ class MyApp extends StatelessWidget {
       // Ce que Flutter dit lui-même (« onglet 1 sur 5 », « fermer ») aussi.
       locale: const Locale('fr'),
       supportedLocales: const [Locale('fr')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: frenchDelegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Palette.night,
