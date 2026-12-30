@@ -15,7 +15,8 @@ typedef _Json = Map<String, dynamic>;
 /// Une fiche coûte au plus [shown] lectures, plus mon avis et les miennes que
 /// la liste n'a pas ; une seule si personne n'a rien proposé et moi non plus.
 /// [getMine] : une par pierre où j'ai un avis, plus une par correction proposée
-/// ou approuvée. [getPending] : 20 au plus, puis rien pendant [pendingKept].
+/// ou approuvée. [getPending] : 20 au plus, puis rien pendant [pendingKept], et
+/// 20 au plus chaque fois qu'on demande les plus anciennes.
 class FirebaseCorrectionRepository implements CorrectionRepository {
   FirebaseCorrectionRepository(this._connection, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
@@ -31,10 +32,14 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
   final OnlineConnection _connection;
   final DateTime Function() _now;
 
-  ({DateTime readAt, List<Correction> corrections})? _pending;
+  _Pending? _pending;
 
-  /// Change à chaque avis donné : une lecture commencée avant est périmée.
-  int _changes = 0;
+  /// Ce que je viens d'approuver ou de signaler : n'attend plus, même dans une
+  /// lecture commencée avant.
+  final Set<String> _treated = {};
+
+  /// Compte mes approbations retirées : ce qui a été lu avant est à relire.
+  int _withdrawals = 0;
 
   @override
   bool get isSample => false;
@@ -104,80 +109,96 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
   }
 
   @override
-  Future<List<Correction>> getPending() async {
-    if (_pending case final kept?
-        when _now().difference(kept.readAt) < pendingKept) {
-      return kept.corrections;
+  Future<PendingList> getPending({bool older = false}) async {
+    final kept = _pending;
+    if (older && kept != null) {
+      // Même périmée : l'écran montre ce qu'elle contient, la suite s'y ajoute.
+      if (kept.more) {
+        await _readPending(kept);
+        kept.readAt = _now();
+      }
+      return _pendingList(kept);
     }
-    final changes = _changes;
-    return _connection.ask((firestore, auth) async {
-      final uid = auth.currentUser?.uid;
-      // Les règles refusent la liste sans ce filtre sur `hidden` ni cette limite.
-      // Son index, sur tout le groupe, est dans firestore.indexes.json.
-      final list = await firestore
-          .collectionGroup('corrections')
-          .where('hidden', isEqualTo: false)
-          .where(
-            'approvals',
-            whereIn: [for (var i = 0; i < Correction.minApprovals; i++) i],
-          )
-          .orderBy('date', descending: true)
-          .limit(CorrectionRepository.maxPending)
-          .get(_online);
-      String stoneOf(DocumentSnapshot<_Json> snapshot) =>
-          snapshot.reference.parent.parent!.id;
-      final stoneIds = {for (final snapshot in list.docs) stoneOf(snapshot)};
-      final reviews = uid == null
-          ? const <String, _Review>{}
-          : Map.fromEntries(
-              await Future.wait([
-                for (final stoneId in stoneIds)
-                  _reviewRef(firestore, stoneId, uid)
-                      .get(_online)
-                      .then(
-                        (snapshot) =>
-                            MapEntry(stoneId, _Review.of(snapshot.data())),
-                      ),
-              ]),
-            );
-      final corrections = <Correction>[];
-      for (final snapshot in list.docs) {
-        final stoneId = stoneOf(snapshot);
-        final review = reviews[stoneId] ?? const _Review();
-        final correction = _fromMap(
-          stoneId,
-          snapshot.id,
-          snapshot.data(),
-          review,
-        );
-        if (correction != null &&
-            !correction.mine &&
-            !correction.approved &&
-            !review.reported.contains(correction.id)) {
-          corrections.add(correction);
-        }
-      }
-      if (changes == _changes) {
-        _pending = (readAt: _now(), corrections: corrections);
-      }
-      return corrections;
-    });
+    if (kept != null &&
+        kept.withdrawals == _withdrawals &&
+        _now().difference(kept.readAt) < pendingKept) {
+      return _pendingList(kept);
+    }
+    final pending = _Pending(_withdrawals);
+    await _readPending(pending);
+    pending.readAt = _now();
+    _pending = pending;
+    return _pendingList(pending);
   }
 
-  /// Retire de la liste gardée ce que je viens d'approuver ou de signaler, sans
-  /// la relire.
-  void _forgetPending(Correction correction) {
-    _changes++;
-    if (_pending case final kept?) {
-      _pending = (
-        readAt: kept.readAt,
-        corrections: [
-          for (final other in kept.corrections)
-            if (other.id != correction.id) other,
-        ],
+  PendingList _pendingList(_Pending pending) => (
+    corrections: [
+      for (final correction in pending.corrections)
+        if (!_treated.contains(correction.id)) correction,
+    ],
+    more: pending.more,
+  );
+
+  /// Ajoute à [pending] les propositions qui suivent celles qu'il a déjà. Un
+  /// échec n'y change rien.
+  Future<void> _readPending(_Pending pending) => _connection.ask((
+    firestore,
+    auth,
+  ) async {
+    final uid = auth.currentUser?.uid;
+    // Les règles refusent la liste sans ce filtre sur `hidden` ni cette
+    // limite. Son index, sur tout le groupe, est dans
+    // firestore.indexes.json ; la suite d'une liste se sert du même.
+    final query = firestore
+        .collectionGroup('corrections')
+        .where('hidden', isEqualTo: false)
+        .where(
+          'approvals',
+          whereIn: [for (var i = 0; i < Correction.minApprovals; i++) i],
+        )
+        .orderBy('date', descending: true);
+    final last = pending.last;
+    // Après le document, pas après sa date : deux peuvent avoir la même.
+    final page = last == null ? query : query.startAfterDocument(last);
+    final list = await page.limit(CorrectionRepository.maxPending).get(_online);
+    String stoneOf(DocumentSnapshot<_Json> snapshot) =>
+        snapshot.reference.parent.parent!.id;
+    final reviews = pending.reviews;
+    if (uid != null) {
+      // Mon avis sur une pierre déjà rencontrée n'est pas relu : ce que j'ai
+      // fait depuis est dans [_treated].
+      final stoneIds = {for (final snapshot in list.docs) stoneOf(snapshot)}
+        ..removeWhere(reviews.containsKey);
+      reviews.addEntries(
+        await Future.wait([
+          for (final stoneId in stoneIds)
+            _reviewRef(firestore, stoneId, uid)
+                .get(_online)
+                .then(
+                  (snapshot) => MapEntry(stoneId, _Review.of(snapshot.data())),
+                ),
+        ]),
       );
     }
-  }
+    for (final snapshot in list.docs) {
+      final stoneId = stoneOf(snapshot);
+      final review = reviews[stoneId] ?? const _Review();
+      final correction = _fromMap(
+        stoneId,
+        snapshot.id,
+        snapshot.data(),
+        review,
+      );
+      if (correction != null &&
+          !correction.mine &&
+          !correction.approved &&
+          !review.reported.contains(correction.id)) {
+        pending.corrections.add(correction);
+      }
+    }
+    pending.last = list.docs.lastOrNull ?? last;
+    pending.more = list.docs.length == CorrectionRepository.maxPending;
+  });
 
   /// Les corrections que j'ai proposées et approuvées sur une pierre.
   static Future<List<Correction>> _reviewed(
@@ -309,10 +330,14 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         ],
       );
     });
-    _forgetPending(correction);
+    if (approved) {
+      _treated.add(correction.id);
+    } else {
+      // Elle attend de nouveau : à relire.
+      _treated.remove(correction.id);
+      _withdrawals++;
+    }
     if (gone) throw const GoneException();
-    // Mon approbation retirée, elle attend de nouveau : à relire.
-    if (!approved) _pending = null;
   }
 
   @override
@@ -337,7 +362,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         reported: [...review.reported, id],
       );
     });
-    _forgetPending(correction);
+    _treated.add(correction.id);
   }
 
   /// Une transaction sur une correction, après avoir relu mon avis.
@@ -403,6 +428,21 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       hidden: data['hidden'] as bool,
     );
   }
+}
+
+/// Les propositions à approuver déjà lues, et de quoi lire la suite.
+class _Pending {
+  _Pending(this.withdrawals);
+
+  /// Combien d'approbations j'avais retirées en commençant.
+  final int withdrawals;
+  final List<Correction> corrections = [];
+
+  /// Mon avis sur chaque pierre rencontrée.
+  final Map<String, _Review> reviews = {};
+  late DateTime readAt;
+  DocumentSnapshot<_Json>? last;
+  bool more = false;
 }
 
 /// Mon avis sur les corrections d'une pierre : celles que j'ai proposées,

@@ -8,6 +8,7 @@ class FirstItems extends StatefulWidget {
     required this.children,
     required this.more,
     this.shown = 3,
+    this.end,
   });
 
   final List<Widget> children;
@@ -16,6 +17,10 @@ class FirstItems extends StatefulWidget {
   final String Function(int others) more;
   final int shown;
 
+  /// Ce qui suit la liste, une fois tout montré. Il reçoit de quoi la garder
+  /// dépliée, s'il l'allonge.
+  final Widget Function(VoidCallback unfold)? end;
+
   @override
   State<FirstItems> createState() => _FirstItemsState();
 }
@@ -23,6 +28,11 @@ class FirstItems extends StatefulWidget {
 class _FirstItemsState extends State<FirstItems> {
   late bool _all =
       PageStorage.maybeOf(context)?.readState(context) as bool? ?? false;
+
+  void _unfold() {
+    setState(() => _all = true);
+    PageStorage.maybeOf(context)?.writeState(context, true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,12 +48,11 @@ class _FirstItemsState extends State<FirstItems> {
               foregroundColor: Colors.white,
               padding: const EdgeInsets.all(14),
             ),
-            onPressed: () {
-              setState(() => _all = true);
-              PageStorage.maybeOf(context)?.writeState(context, true);
-            },
+            onPressed: _unfold,
             child: Text(widget.more(others)),
-          ),
+          )
+        else
+          ?widget.end?.call(_unfold),
       ],
     );
   }

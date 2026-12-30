@@ -22,6 +22,9 @@ class SampleCorrectionRepository implements CorrectionRepository {
 
   Future<_Community>? _loading;
 
+  /// Combien à approuver : plus à chaque fois qu'on demande les anciennes.
+  int _pendingShown = CorrectionRepository.maxPending;
+
   @override
   bool get isSample => true;
 
@@ -80,8 +83,9 @@ class SampleCorrectionRepository implements CorrectionRepository {
   }
 
   @override
-  Future<List<Correction>> getPending() async {
+  Future<PendingList> getPending({bool older = false}) async {
     final community = await _load();
+    if (older) _pendingShown += CorrectionRepository.maxPending;
     final pending = [
       for (final correction in community.others)
         if (!correction.adopted &&
@@ -89,7 +93,10 @@ class SampleCorrectionRepository implements CorrectionRepository {
             !community.reports.contains(correction.id))
           correction,
     ]..sort((a, b) => b.date.compareTo(a.date));
-    return pending.take(CorrectionRepository.maxPending).toList();
+    return (
+      corrections: pending.take(_pendingShown).toList(),
+      more: pending.length > _pendingShown,
+    );
   }
 
   @override

@@ -17,6 +17,13 @@ class MemoryFirestore extends FakeFirebaseFirestore {
   bool writesRefused = false;
   String refusal = 'resource-exhausted';
 
+  /// Vrai : une liste se lit encore, un document seul non.
+  bool documentsFail = false;
+
+  @override
+  DocumentReference<Map<String, dynamic>> doc(String path) =>
+      documentsFail ? throw StateError('en panne') : super.doc(path);
+
   @override
   Future<T> runTransaction<T>(
     TransactionHandler<T> transactionHandler, {

@@ -120,16 +120,23 @@ void main() {
       );
       await propose(corrections);
       Future<List<String>> pending() async => [
-        for (final correction in await corrections.getPending())
+        for (final correction in (await corrections.getPending()).corrections)
           correction.value,
       ];
       expect(await pending(), [for (var day = 12; day > 2; day--) '$day']);
-      final [last, before, ...] = await corrections.getPending();
+      final [last, before, ...] = (await corrections.getPending()).corrections;
       await corrections.setApproval(last, approved: true);
       await corrections.report(before);
       expect(await pending(), [for (var day = 10; day > 0; day--) '$day']);
       await corrections.setApproval(last, approved: false);
       expect((await pending()).first, '12');
+
+      // Les plus anciennes, à la demande, s'ajoutent et restent.
+      expect((await corrections.getPending()).more, isTrue);
+      final all = await corrections.getPending(older: true);
+      expect(all.corrections, hasLength(11));
+      expect(all.more, isFalse);
+      expect((await pending()).last, '1');
     });
 
     test('ni approuver ni signaler la mienne', () async {
@@ -224,6 +231,73 @@ void main() {
       await pending.load();
       expect(pending.failed, isFalse);
       expect(pending.corrections, [only]);
+    });
+
+    group('à approuver, les plus anciennes', () {
+      late PendingModel pending;
+
+      setUp(() async {
+        await locator.reset();
+        corrections = FlakyCorrections(
+          repository(
+            jsonEncode([
+              for (var day = 1; day <= 12; day++)
+                {
+                  'stone': 'ruby',
+                  'field': 'hardness',
+                  'value': 'Jour $day',
+                  'source': 'https://fr.wikipedia.org/wiki/Rubis',
+                  'author': 'Essai $day',
+                  'date': '2026-01-${'$day'.padLeft(2, '0')}',
+                },
+            ]),
+          ),
+        );
+        setupLocator(
+          stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+          correctionRepository: corrections,
+        );
+        pending = PendingModel();
+        await pending.load();
+      });
+
+      List<String> values() => [
+        for (final correction in pending.corrections) correction.value,
+      ];
+
+      test('s\'ajoutent dessous, sans déplacer celles déjà là', () async {
+        expect(pending.more, isTrue);
+        final first = pending.corrections.first;
+        await pending.toggleApproval(first);
+        final reads = corrections.reads;
+        // Deux appuis de suite : une seule lecture.
+        await Future.wait([pending.loadOlder(), pending.loadOlder()]);
+        expect(corrections.reads, reads + 1);
+        expect(values(), [for (var day = 12; day > 0; day--) 'Jour $day']);
+        expect(pending.corrections.first.approved, isTrue);
+        expect((pending.more, pending.nothingOlder), (false, false));
+      });
+
+      test('une panne laisse l\'écran, et se réessaye', () async {
+        corrections.working = false;
+        await pending.loadOlder();
+        expect(pending.olderFailed, isTrue);
+        expect((pending.failed, pending.loadingOlder), (false, false));
+        expect(values(), hasLength(10));
+        corrections.working = true;
+        await pending.loadOlder();
+        expect(pending.olderFailed, isFalse);
+        expect(values(), hasLength(12));
+      });
+
+      test('rien de plus : l\'écran le sait, jusqu\'au retour', () async {
+        await pending.loadOlder();
+        await pending.loadOlder();
+        expect(pending.nothingOlder, isTrue);
+        await pending.load();
+        expect(pending.nothingOlder, isFalse);
+        expect(values(), hasLength(12));
+      });
     });
 
     test('un échec remet l\'écran dans l\'état d\'avant', () async {

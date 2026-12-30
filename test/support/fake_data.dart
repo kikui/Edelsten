@@ -226,9 +226,9 @@ class FlakyCorrections implements CorrectionRepository {
   Future<List<Correction>> getMine() => _try(_real.getMine);
 
   @override
-  Future<List<Correction>> getPending() {
+  Future<PendingList> getPending({bool older = false}) {
     reads++;
-    return _try(_real.getPending);
+    return _try(() => _real.getPending(older: older));
   }
 
   @override

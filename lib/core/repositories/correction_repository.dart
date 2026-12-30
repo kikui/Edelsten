@@ -3,6 +3,10 @@ import 'package:edelsten/core/models/correction.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/stone_field.dart';
 
+/// Ce qui attend des approbations, parmi ce qui a été lu ; [more] : il y en a
+/// peut-être de plus anciennes.
+typedef PendingList = ({List<Correction> corrections, bool more});
+
 /// Les corrections des fiches proposées par la communauté, et mes
 /// approbations. Même principe que `FeelingRepository`.
 ///
@@ -22,8 +26,9 @@ abstract interface class CorrectionRepository {
 
   /// Celles des autres qui attendent encore des approbations, sur toutes les
   /// pierres, sans celles que j'ai approuvées ou signalées : les plus récentes
-  /// d'abord, [maxPending] au plus.
-  Future<List<Correction>> getPending();
+  /// d'abord, parmi les [maxPending] dernières. [older] : lit d'abord les
+  /// [maxPending] suivantes, et rend le tout ; toutes peuvent déjà avoir mon avis.
+  Future<PendingList> getPending({bool older = false});
 
   static const int maxPending = 10;
 

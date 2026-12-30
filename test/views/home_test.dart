@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -271,6 +272,72 @@ void main() {
     expect(find.byType(CorrectionCard), findsNWidgets(3));
   });
 
+  /// Douze, toutes sur le rubis, de la plus ancienne à la plus récente.
+  final twelve = jsonEncode([
+    for (var day = 1; day <= 12; day++)
+      {
+        'stone': 'ruby',
+        'field': 'hardness',
+        'value': 'Jour $day',
+        'source': 'https://fr.wikipedia.org/wiki/Rubis',
+        'author': 'Essai $day',
+        'date': '2026-01-${'$day'.padLeft(2, '0')}',
+      },
+  ]);
+
+  testWidgets('les propositions plus anciennes, à la demande', (tester) async {
+    setUpWith(sampleFeelings, proposals: twelve);
+    await start(tester, const Size(400, 6000));
+    // Un seul bouton à la fois : d'abord déplier les dix dernières.
+    expect(find.text('Voir les plus anciennes'), findsNothing);
+    await tester.tap(find.text('Voir les 7 autres'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsNWidgets(10));
+    expect(corrections.reads, 1);
+
+    corrections.working = false;
+    await tester.tap(find.text('Voir les plus anciennes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsNWidgets(10));
+    expect(
+      find.text('Propositions plus anciennes indisponibles.'),
+      findsOneWidget,
+    );
+    corrections.working = true;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsNWidgets(12));
+    expect(find.text('Voir les plus anciennes'), findsNothing);
+  });
+
+  testWidgets('mon avis donné sur les dix dernières : la suite reste offerte', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings);
+    final recent = _TreatedCorrections(
+      SampleCorrectionRepository(bundle: FakeBundle(twelve)),
+    );
+    await locator.unregister<CorrectionRepository>();
+    locator.registerSingleton<CorrectionRepository>(recent);
+    await start(tester, const Size(400, 6000));
+    expect(find.text('À approuver'), findsOneWidget);
+    expect(
+      find.text('Rien à approuver parmi les plus récentes.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Voir les plus anciennes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('parmi les 10 suivantes'), findsOneWidget);
+    await tester.tap(find.text('Voir les plus anciennes'));
+    await tester.pumpAndSettle();
+    // Toutes montrées d'emblée, sans un second bouton.
+    expect(find.byType(CorrectionCard), findsNWidgets(12));
+    await tester.tap(find.text('Voir les plus anciennes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rien de plus ancien à approuver.'), findsOneWidget);
+    expect(find.text('Voir les plus anciennes'), findsNothing);
+  });
+
   testWidgets('propositions illisibles : les tendances restent, on réessaye', (
     tester,
   ) async {
@@ -467,4 +534,19 @@ void main() {
     await tester.scrollUntilVisible(find.byType(CorrectionCard), 100);
     expect(tester.takeException(), isNull);
   });
+}
+
+/// J'ai déjà donné mon avis sur les vingt dernières ; douze les précèdent.
+class _TreatedCorrections extends FlakyCorrections {
+  _TreatedCorrections(super.real);
+
+  int _pages = 1;
+
+  @override
+  Future<PendingList> getPending({bool older = false}) async {
+    if (older) _pages++;
+    if (_pages < 3) return (corrections: <Correction>[], more: true);
+    final all = await super.getPending(older: true);
+    return (corrections: all.corrections, more: _pages == 3);
+  }
 }

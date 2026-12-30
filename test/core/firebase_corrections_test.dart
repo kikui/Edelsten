@@ -229,8 +229,12 @@ void main() {
   });
 
   group('à approuver, sur toutes les pierres', () {
-    Future<List<String>> pending(FirebaseCorrectionRepository app) async => [
-      for (final correction in await app.getPending()) correction.id,
+    Future<List<String>> pending(
+      FirebaseCorrectionRepository app, {
+      bool older = false,
+    }) async => [
+      for (final correction in (await app.getPending(older: older)).corrections)
+        correction.id,
     ];
 
     /// Celles d'Ana, de la plus ancienne à la plus récente.
@@ -260,7 +264,7 @@ void main() {
       }
       expect(await pending(appOf('ana')), isEmpty);
       expect(await pending(appOf('zoé', signedIn: false)), [recent.id, old.id]);
-      final read = await appOf('bob').getPending();
+      final read = (await appOf('bob').getPending()).corrections;
       expect(read.map((correction) => correction.stoneId), ['ruby', 'quartz']);
 
       await appOf('bob').setApproval(recent, approved: true);
@@ -276,6 +280,79 @@ void main() {
           for (final field in StoneField.facts.take(6)) (stoneId, field),
       ]);
       expect(await pending(appOf('bob')), hasLength(10));
+    });
+
+    /// Vingt-quatre, de la plus récente à la plus ancienne.
+    Future<List<Correction>> many() async => (await anas([
+      for (final stoneId in ['quartz', 'ruby', 'emerald', 'amethyst'])
+        for (final field in StoneField.facts.take(6)) (stoneId, field),
+    ])).reversed.toList();
+
+    test('les plus anciennes, dix par dix, à la demande', () async {
+      final all = await many();
+      final bob = appOf('bob');
+      final first = await bob.getPending();
+      expect(first.corrections, hasLength(10));
+      expect(first.more, isTrue);
+      final second = await bob.getPending(older: true);
+      expect(
+        [for (final correction in second.corrections) correction.id],
+        [for (final correction in all.take(20)) correction.id],
+      );
+      expect(second.more, isTrue);
+      // Au retour sur l'accueil, elles y sont encore.
+      expect(await pending(bob), hasLength(20));
+      final third = await bob.getPending(older: true);
+      expect(third.corrections, hasLength(24));
+      expect(third.more, isFalse);
+      expect(await pending(bob, older: true), hasLength(24));
+    });
+
+    test('mon avis déjà donné sur les dix dernières', () async {
+      final all = await many();
+      final bob = appOf('bob');
+      for (final correction in all.take(10)) {
+        await bob.setApproval(correction, approved: true);
+      }
+      // Donné avant d'ouvrir l'appli, puis entre deux lectures.
+      final reopened = appOf('bob');
+      final first = await reopened.getPending();
+      expect(first.corrections, isEmpty);
+      expect(first.more, isTrue);
+      await reopened.setApproval(all[11], approved: true);
+      await reopened.report(all[12]);
+      expect(await pending(reopened, older: true), [
+        for (final (index, correction) in all.take(20).indexed)
+          if (index == 10 || index > 12) correction.id,
+      ]);
+    });
+
+    test('les plus anciennes restent dix minutes de plus', () async {
+      await many();
+      final bob = appOf('bob');
+      await bob.getPending();
+      now = now.add(const Duration(minutes: 9));
+      expect(await pending(bob, older: true), hasLength(20));
+      now = now.add(const Duration(minutes: 9));
+      expect(await pending(bob), hasLength(20));
+      now = now.add(const Duration(minutes: 1));
+      expect(await pending(bob), hasLength(10));
+      // L'écran resté ouvert plus longtemps continue où il en était.
+      now = now.add(const Duration(hours: 1));
+      expect(await pending(bob, older: true), hasLength(20));
+    });
+
+    test('un échec ne perd pas la place', () async {
+      final all = await many();
+      final bob = appOf('bob');
+      await bob.getPending();
+      // La liste arrive, pas mes avis sur ses pierres.
+      firestore.documentsFail = true;
+      await expectLater(bob.getPending(older: true), throwsStateError);
+      firestore.documentsFail = false;
+      expect(await pending(bob, older: true), [
+        for (final correction in all.take(20)) correction.id,
+      ]);
     });
 
     test('gardées dix minutes, mais mes avis comptent tout de suite', () async {
