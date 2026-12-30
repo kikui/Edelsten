@@ -116,46 +116,54 @@ class NotesView extends StatelessWidget {
     );
   }
 
-  Widget _searchField(NotesModel model) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        children: [
-          const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.search)),
-          Expanded(
-            child: TextField(
-              controller: model.search,
-              focusNode: model.searchFocus,
-              autocorrect: false,
-              textInputAction: TextInputAction.search,
-              onTapOutside: (_) => model.searchFocus.unfocus(),
-              decoration: InputDecoration(
-                label: FittingLabel(
-                  stone == null
-                      ? 'Un mot, ou une pierre'
-                      : 'Un mot de ces notes',
+  Widget _searchField(NotesModel model) {
+    final typed = model.search.text.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        // Le bouton compte comme le champ : le toucher ne ferme pas le clavier.
+        child: TextFieldTapRegion(
+          child: Row(
+            children: [
+              // La croix ne rend pas le champ : dans un navigateur, la page le
+              // quitte pour le bouton touché, et le reprendre dans le même geste
+              // échoue (il semble choisi, mais la frappe se perd).
+              IconButton(
+                tooltip: typed ? 'Effacer la recherche' : 'Rechercher',
+                icon: Icon(typed ? Icons.close : Icons.search),
+                onPressed: typed
+                    ? model.search.clear
+                    : model.searchFocus.requestFocus,
+              ),
+              Expanded(
+                child: TextField(
+                  controller: model.search,
+                  focusNode: model.searchFocus,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.search,
+                  // Voir `StoneSearchBar` : l'infobulle ferait perdre la frappe.
+                  onChanged: (_) => Tooltip.dismissAllToolTips(),
+                  onTapOutside: (_) => model.searchFocus.unfocus(),
+                  decoration: InputDecoration(
+                    label: FittingLabel(
+                      stone == null
+                          ? 'Un mot, ou une pierre'
+                          : 'Un mot de ces notes',
+                    ),
+                    border: InputBorder.none,
+                  ),
                 ),
-                border: InputBorder.none,
               ),
-            ),
+              const SizedBox(width: 12),
+            ],
           ),
-          // Pas de `tooltip` : dans un navigateur, l'infobulle déplace la page en se
-          // fermant, le champ ne serait plus choisi et la frappe se perdrait.
-          if (model.search.text.isNotEmpty)
-            IconButton(
-              icon: const Icon(
-                Icons.close,
-                semanticLabel: 'Effacer la recherche',
-              ),
-              onPressed: model.clearSearch,
-            ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Un lecteur d'écran l'annonce pendant la frappe.
   Widget _count(int found) => Padding(

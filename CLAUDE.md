@@ -290,6 +290,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   pierre, avec le `searchKey` des noms de pierres. Parmi les notes déjà lues, rien n'est relu ni retenu (`NotesModel.visibleNotes`).
   - Sur les notes d'une seule pierre, son nom ne compte pas : il les trouverait toutes.
   - Un mot trop loin pour se voir sur la carte : elle montre l'extrait qui commence près de lui (`noteExcerpt`).
+  - La croix efface sans rendre le champ : dans un navigateur, le reprendre dans le même appui échoue (vu dans Chromium, pas dans les
+    tests Flutter). La loupe, champ vide, y mène.
   - Enregistrer une note que la recherche ne trouve pas efface la recherche, sinon on la croirait perdue.
 - Sauver et reprendre (`views/backup/`, route `/backup`, depuis « Notes » et « À propos ») : mes notes et mes favoris dans un
   fichier JSON (`core/models/backup.dart`), que l'appli n'envoie nulle part.

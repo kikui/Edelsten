@@ -154,8 +154,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     await notes.save(text: '${'Loin. ' * 60}Un rêve bleu', stoneId: 'ruby');
     await openNotes(tester);
-    // Une infobulle ferait perdre la suite de la frappe dans un navigateur.
-    final clear = find.widgetWithIcon(IconButton, Icons.close);
+    final clear = find.byTooltip('Effacer la recherche');
     Future<void> search(String text) async {
       await tester.enterText(find.byType(TextField), text);
       await tester.pumpAndSettle();
@@ -171,14 +170,14 @@ void main() {
     await search('grenat');
     expect(find.text('Aucune note trouvée.'), findsOneWidget);
     expect(find.byType(NoteCard), findsNothing);
-    expect(tester.widget<IconButton>(clear).tooltip, isNull);
     await tap(tester, clear);
     expect(find.byType(NoteCard), findsNWidgets(2));
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
-      isTrue,
-    );
-    expect(clear, findsNothing);
+    // Le même bouton, redevenu une loupe, mène au champ.
+    final field = tester.widget<TextField>(find.byType(TextField)).focusNode!;
+    field.unfocus();
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Rechercher'));
+    expect(field.hasFocus, isTrue);
 
     // La note trouvée s'ouvre en entier, et la recherche reste au retour.
     await search('reve bleu');

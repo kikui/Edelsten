@@ -43,12 +43,6 @@ class NotesModel extends BaseModel {
     stoneTitle: _stoneId == null ? stoneOf(note.stoneId)?.title : null,
   );
 
-  void clearSearch() {
-    search.clear();
-    // Le bouton touché disparaît : on reste dans le champ.
-    searchFocus.requestFocus();
-  }
-
   /// Les pierres qu'on peut lier ; vide si le catalogue est illisible, ce qui
   /// n'empêche pas de lire ses notes.
   List<Stone> stones = const [];
