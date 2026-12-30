@@ -448,6 +448,72 @@
   ]
  },
  {
+  "id": "ammolite",
+  "title": "Ammolite",
+  "overview": "La nacre fossile des ammonites",
+  "ethymology": "Contraction d’ammonite, avec le suffixe -lite, du grec líthos, « pierre »",
+  "description": "Une gemme organique, faite de coquilles fossiles d’ammonites où domine l’aragonite, le minéral de la nacre. Ses reflets irisés, surtout rouges et verts, naissent de la lumière qui rebondit sur de fines lamelles empilées. La couche colorée fait moins d’un millimètre : dans la plupart des bijoux, elle est collée sur un support.",
+  "colors": [
+   "rouge",
+   "vert",
+   "bleu",
+   "brun",
+   "gris"
+  ],
+  "hardness": "3,5 à 4,5",
+  "group": "Matières organiques",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "CaCO3 (aragonite), avec un peu de calcite, de pyrite ou de silice",
+  "countries": [
+   "Canada",
+   "États-Unis"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/ammolite.jpg",
+    "author": "James St. John",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ammolite_from_Placenticeras_fossil_ammonite,_Alberta.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Les premiers doublets",
+    "period": "1967",
+    "description": "Marcel Charbonneau et son associé Mike Berisoff sont les premiers à fabriquer pour le commerce des doublets d’ammolite, de fines couches de gemme collées sur un support. Ils fondent ensuite la société Ammolite Minerals.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Ammolite&oldid=1386368395"
+   },
+   {
+    "title": "Une gemme reconnue",
+    "period": "1981",
+    "description": "La Confédération mondiale de la bijouterie (CIBJO) donne à l’ammolite le statut officiel de gemme, l’année où commence son exploitation commerciale. En avril 2022, elle devient la gemme officielle de l’Alberta, au Canada.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Ammolite&oldid=1386368395"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Ammolite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Ammolite&oldid=1386368395",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "ammolite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=ammolite&oldid=39742416",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
   "id": "andalusite",
   "title": "Andalousite",
   "overview": "Rouge, verte ou jaune selon l’angle",
@@ -613,6 +679,94 @@
    {
     "title": "apatite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=apatite&oldid=39544933",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "apophyllite",
+  "title": "Apophyllite",
+  "overview": "La pierre qui s’effeuille",
+  "ethymology": "Du grec apophylliso, « qui s’effeuille » : elle se délite en feuillets sous l’effet du feu, des acides ou du frottement",
+  "description": "Un nom commun à plusieurs minéraux très proches, des silicates en feuillets qui contiennent de l’eau. Le plus souvent blanche ou incolore, d’éclat vitreux à perlé, elle se loge dans les cavités du basalte et d’autres roches volcaniques. Chauffée, elle perd son eau et part en écailles.",
+  "colors": [
+   "blanc",
+   "incolore",
+   "vert",
+   "bleu",
+   "jaune",
+   "rose",
+   "violet",
+   "brun",
+   "rouge"
+  ],
+  "hardness": "4,5 à 5",
+  "group": "Silicates",
+  "cristallineSystem": "Quadratique",
+  "chemicalComposition": "(K,Na)Ca4Si8O20(F,OH)·8H2O",
+  "countries": [
+   "Inde",
+   "Brésil",
+   "Canada",
+   "Allemagne",
+   "Finlande",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/apophyllite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Apophylliteverte2.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le nom d’une propriété",
+    "period": "1806",
+    "description": "René Just Haüy décrit le minéral et choisit un nom qui « peint cette propriété » : sa tendance à s’exfolier par le feu, par les acides et par le frottement.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Apophyllite&oldid=227899141"
+   },
+   {
+    "title": "Un nom pour toute une famille",
+    "period": "1978",
+    "description": "Jusque-là réservé à un seul minéral, le nom d’apophyllite désigne désormais un groupe : des minéraux de composition voisine, qui passent de l’un à l’autre sans rupture.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Apophyllite&oldid=1331295988"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Apophyllite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Apophyllite&oldid=227899141",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Apophyllite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Apophyllite&oldid=1331295988",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "apophyllite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=apophyllite&oldid=35286486",
     "fields": [
      "ethymology"
     ]
@@ -845,6 +999,251 @@
     "fields": [
      "ethymology",
      "colors"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "barite",
+  "title": "Barytine",
+  "overview": "La pierre lourde",
+  "ethymology": "Du grec barús, « lourd »",
+  "description": "Un sulfate de baryum, en cristaux aplatis, parfois en lamelles, d’éclat vitreux. Sa densité la fait employer dans les boues des forages pétroliers et dans les bétons qui arrêtent les rayons gamma. Elle forme aussi des roses des sables, comme le gypse. Le baryum est toxique, mais la barytine se dissout si peu dans l’eau qu’elle ne présente pas de danger.",
+  "colors": [
+   "incolore",
+   "blanc",
+   "jaune",
+   "brun",
+   "gris",
+   "bleu",
+   "rouge",
+   "vert"
+  ],
+  "hardness": "3 à 3,5",
+  "group": "Sulfates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "BaSO4",
+  "countries": [
+   "Chine",
+   "Inde",
+   "Maroc",
+   "États-Unis",
+   "Allemagne",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/barite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Barite_FRIZINGTON.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "La pierre de Bologne",
+    "period": "Vers 1603",
+    "description": "On attribue à Vincenzo Cascariolo une découverte faite par accident : des nodules de barytine de la région de Bologne, une fois chauffés, émettent de la lumière. On les appelle « pierre de Bologne » ou « pierre magique ».",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Barytine&oldid=241546804"
+   },
+   {
+    "title": "Un élément caché",
+    "period": "1774",
+    "description": "Carl Scheele comprend que la barytine contient un élément nouveau, sans parvenir à l’isoler. Humphry Davy obtient le baryum en 1808, en Angleterre.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Baryte&oldid=1391674625"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Barytine (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Barytine&oldid=241546804",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Baryte (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Baryte&oldid=1391674625",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "benitoite",
+  "title": "Bénitoïte",
+  "overview": "Le bleu qu’on prit pour du saphir",
+  "ethymology": "De la rivière San Benito, en Californie, près de laquelle se trouve son gisement de référence",
+  "description": "Un silicate de baryum et de titane, rare, d’éclat vitreux. Ses cristaux, transparents à translucides, sont triangulaires ou aplatis. Selon l’angle, ils passent de l’incolore au bleu-mauve ; sous les ultraviolets, ils brillent en bleu. Seule la Californie en a donné d’assez beaux pour la joaillerie.",
+  "colors": [
+   "bleu",
+   "violet",
+   "incolore"
+  ],
+  "hardness": "6 à 6,5",
+  "group": "Silicates",
+  "cristallineSystem": "Hexagonal",
+  "chemicalComposition": "BaTiSi3O9",
+  "countries": [
+   "États-Unis",
+   "Japon",
+   "Australie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/benitoite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Benitoite_HD.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le faux saphir",
+    "period": "1907",
+    "description": "Le prospecteur James Couch découvre des cristaux bleus dans les monts San Benito et les prend pour des saphirs. Le minéralogiste George Louderback, de l’université de Californie, y reconnaît ensuite un minéral inconnu, bien plus tendre.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Benitoite&oldid=1355091416"
+   },
+   {
+    "title": "La gemme de la Californie",
+    "period": "1985",
+    "description": "La bénitoïte devient la gemme officielle de l’État de Californie.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Benitoite&oldid=1355091416"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bénitoïte (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=B%C3%A9nito%C3%AFte&oldid=208715597",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Benitoite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Benitoite&oldid=1355091416",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "bénitoïte (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=b%C3%A9nito%C3%AFte&oldid=38999580",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bornite",
+  "title": "Bornite",
+  "overview": "Le minerai aux couleurs de paon",
+  "ethymology": "D’Ignaz von Born, minéralogiste autrichien",
+  "description": "Un sulfure de cuivre et de fer, important minerai de cuivre. Fraîchement cassée, elle est brune à rouge cuivre, d’éclat métallique ; en se ternissant, elle se couvre de reflets bleus à violets, d’où son surnom anglais de « minerai de paon ». Elle forme surtout des masses, rarement des cristaux.",
+  "colors": [
+   "rouge",
+   "brun",
+   "violet",
+   "bleu",
+   "rose",
+   "noir"
+  ],
+  "hardness": "3 à 3,25",
+  "group": "Sulfures",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "Cu5FeS4",
+  "countries": [
+   "États-Unis",
+   "Angleterre",
+   "Autriche",
+   "Maroc",
+   "Kazakhstan",
+   "Zimbabwe"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/bornite.jpg",
+    "author": "James St. John",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Bornite_(Lubin_Copper_Mine,_Poland)_2.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le cuivre des premiers outils",
+    "period": "Âge du bronze",
+    "description": "Les premières civilisations exploitent des minerais à bornite pour le cuivre de leurs outils, de leurs armes, de leurs parures et de leurs monnaies. On la confond alors souvent avec d’autres sulfures de cuivre.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Bornite&oldid=1384929585"
+   },
+   {
+    "title": "Cent vingt ans sans son nom",
+    "period": "De 1725 à 1845",
+    "description": "Décrite dès 1725 dans les monts Métallifères, en Bohême, elle ne reçoit qu’en 1845 le nom du minéralogiste Ignaz von Born.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Bornite&oldid=1384929585"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bornite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Bornite&oldid=197082293",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Bornite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Bornite&oldid=1384929585",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "bornite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=bornite&oldid=38999882",
+    "fields": [
+     "ethymology"
     ]
    }
   ]
@@ -1160,6 +1559,83 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=charo%C3%AFte&oldid=40058736",
     "fields": [
      "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chrysoberyl",
+  "title": "Chrysobéryl",
+  "overview": "L’œil-de-chat des joailliers",
+  "ethymology": "Du grec khrusos, « or », et bêrullos, « béryl »",
+  "description": "Un oxyde de béryllium et d’aluminium, à ne pas confondre avec le béryl malgré son nom. Jaune-vert et d’éclat vitreux, il est l’une des gemmes les plus dures, entre la topaze et le corindon. Ses cristaux s’assemblent souvent en V ou en hexagone. Deux variétés sont célèbres : l’alexandrite, qui change de couleur, et la cymophane, ou œil-de-chat, traversée d’une bande de lumière.",
+  "colors": [
+   "jaune",
+   "vert",
+   "brun",
+   "bleu",
+   "incolore"
+  ],
+  "hardness": "8,5",
+  "group": "Oxydes",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "BeAl2O4",
+  "countries": [
+   "Brésil",
+   "Sri Lanka",
+   "Madagascar",
+   "États-Unis",
+   "Italie",
+   "Algérie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/chrysoberyl.jpg",
+    "author": "Géry PARENT",
+    "license": "Domaine public",
+    "url": "https://commons.wikimedia.org/wiki/File:Chrysoberyl,_quartz,_tourmaline.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le béryl d’or",
+    "period": "1790",
+    "description": "Le géologue allemand Abraham Gottlob Werner décrit le minéral sous le nom de « Krisoberil ».",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Chrysob%C3%A9ryl&oldid=236910283"
+   },
+   {
+    "title": "Une bague qui lance une mode",
+    "period": "Fin du XIXe siècle",
+    "description": "Le duc de Connaught offre une bague ornée d’un œil-de-chat pour ses fiançailles. La pierre, jusque-là surtout présente dans les collections, devient recherchée, et la demande relance la prospection au Sri Lanka.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Chrysoberyl&oldid=1390608595"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Chrysobéryl (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Chrysob%C3%A9ryl&oldid=236910283",
+    "fields": [
+     "description",
+     "ethymology",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Chrysoberyl (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Chrysoberyl&oldid=1390608595",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
     ]
    }
   ]
@@ -1525,6 +2001,252 @@
   ]
  },
  {
+  "id": "copper",
+  "title": "Cuivre natif",
+  "overview": "Le métal rouge à l’état brut",
+  "ethymology": "Du latin cyprium, « de Chypre », île connue pour ses gisements de cuivre",
+  "description": "Du cuivre tel que la nature l’a formé, souvent très pur : un des rares métaux qu’on trouve ainsi. Rose à rouge sur une cassure fraîche, il s’assombrit vite, puis se couvre d’une patine verte ou bleu-vert. Il forme surtout des masses irrégulières, et rarement des cristaux. Il est tendre et se travaille au marteau.",
+  "colors": [
+   "rouge",
+   "orange",
+   "rose",
+   "brun",
+   "vert"
+  ],
+  "hardness": "2,5 à 3",
+  "group": "Éléments natifs",
+  "cristallineSystem": "Cubique",
+  "chemicalComposition": "Cu",
+  "countries": [
+   "États-Unis",
+   "Bolivie",
+   "Chypre",
+   "Canada",
+   "Australie",
+   "Allemagne"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/copper.jpg",
+    "author": "Ra’ike",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Native_Copper_(mineral).jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Au marteau",
+    "period": "Âge de pierre",
+    "description": "Le travail du cuivre au marteau, en fils, en feuilles ou en tablettes, remonte à l’âge de pierre.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Cuivre_natif&oldid=236643841"
+   },
+   {
+    "title": "Le cuivre des Amérindiens",
+    "period": "Avant 1840",
+    "description": "Les peuples autochtones d’Amérique du Nord extraient le cuivre natif du lac Supérieur en petites quantités ; des analyses ont retrouvé leurs routes de commerce à travers le continent. Les premières mines commerciales de la péninsule de Keweenaw ouvrent dans les années 1840.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Native_copper&oldid=1330860706"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Cuivre natif (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Cuivre_natif&oldid=236643841",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Native copper (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Native_copper&oldid=1330860706",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "cuivre (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=cuivre&oldid=39294050",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cuprite",
+  "title": "Cuprite",
+  "overview": "Le cuivre rubis",
+  "ethymology": "Du latin cuprum, « cuivre »",
+  "description": "Un oxyde de cuivre rouge sombre, parfois presque noir, aux reflets intérieurs rouges : on l’a surnommée « cuivre rubis ». Ses cristaux sont des cubes, des octaèdres ou des dodécaèdres ; une variété, la chalcotrichite, pousse en fins cheveux. Elle se change très souvent en malachite. Peu dure, elle sert rarement en bijouterie.",
+  "colors": [
+   "rouge",
+   "brun",
+   "noir"
+  ],
+  "hardness": "3,5 à 4",
+  "group": "Oxydes",
+  "cristallineSystem": "Cubique",
+  "chemicalComposition": "Cu2O",
+  "countries": [
+   "Namibie",
+   "République démocratique du Congo",
+   "États-Unis",
+   "France",
+   "Espagne",
+   "Chili"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/cuprite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Cuprite.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Un nom après bien d’autres",
+    "period": "1845",
+    "description": "Wilhelm von Haidinger décrit la cuprite et lui donne son nom. On l’avait déjà appelée minerai rouge de cuivre, cuivre oxidulé, ziguéline ou rubérite.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Cuprite&oldid=229862523"
+   },
+   {
+    "title": "Le trésor d’Onganja",
+    "period": "Années 1970",
+    "description": "Un gisement découvert en Namibie donne des cristaux à la fois grands et limpides. Presque toutes les cuprites taillées de plus d’un carat en viennent ; il est épuisé depuis longtemps.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Cuprite&oldid=1387561551"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Cuprite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Cuprite&oldid=229862523",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Cuprite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Cuprite&oldid=1387561551",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "cuprite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=cuprite&oldid=39001982",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "danburite",
+  "title": "Danburite",
+  "overview": "Le cristal clair du Connecticut",
+  "ethymology": "De Danbury, ville du Connecticut, où elle fut découverte",
+  "description": "Un silicate de calcium et de bore, le plus souvent incolore comme le quartz, parfois jaune pâle à brun. Ses cristaux ressemblent à ceux de la topaze. Limpide, résistante et pleine de feux, elle se taille en bijouterie. Elle peut luire sous les ultraviolets ou quand on la chauffe.",
+  "colors": [
+   "incolore",
+   "blanc",
+   "jaune",
+   "orange",
+   "brun"
+  ],
+  "hardness": "7 à 7,5",
+  "group": "Silicates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "CaB2(SiO4)2",
+  "countries": [
+   "États-Unis",
+   "Mexique",
+   "Japon",
+   "Madagascar",
+   "Russie",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/danburite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:DanburiteMexique.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "La pierre de Danbury",
+    "period": "1839",
+    "description": "Le minéralogiste Charles Upham Shepard décrit un minéral trouvé à Danbury, dans le Connecticut, et lui donne le nom de la ville.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Danburite&oldid=227738888"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Danburite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Danburite&oldid=227738888",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Danburite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Danburite&oldid=1387564459",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "danburite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=danburite&oldid=39002080",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
   "id": "diamond",
   "title": "Diamant",
   "overview": "Le plus dur des minéraux naturels",
@@ -1611,6 +2333,85 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=diamant&oldid=39790391",
     "fields": [
      "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "diopside",
+  "title": "Diopside",
+  "overview": "Le pyroxène vert, parfois étoilé",
+  "ethymology": "Du grec di, « deux », et opsis, « vue », pour les deux façons d’orienter son cristal",
+  "description": "Un silicate de calcium et de magnésium, présent dans le manteau de la Terre et jusque dans des météorites. Souvent d’un vert terne, il devient d’un vert profond quand il contient du chrome. Taillés en cabochon, certains montrent une étoile à quatre branches, due à de fines inclusions de magnétite. Sa variété violane est violette à bleu pâle.",
+  "colors": [
+   "vert",
+   "brun",
+   "gris",
+   "bleu",
+   "violet",
+   "blanc",
+   "incolore"
+  ],
+  "hardness": "5,5 à 6,5",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "CaMgSi2O6",
+  "countries": [
+   "Italie",
+   "États-Unis",
+   "Russie",
+   "Canada",
+   "Afrique du Sud",
+   "Brésil"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/diopside.jpg",
+    "author": "Sapphirious",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Diopside_Baicheng_China.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Décrit par un Brésilien",
+    "period": "1800",
+    "description": "Le minéralogiste brésilien José Bonifácio de Andrada e Silva décrit le diopside. Le gisement de référence se trouve dans le Piémont, en Italie.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Diopside&oldid=241989756"
+   },
+   {
+    "title": "La mussite de l’Empire",
+    "period": "1806",
+    "description": "Le minéralogiste Bonvoisin nomme mussite un diopside de La Balme-de-Mussa, dans le Piémont alors rattaché à l’Empire français.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Diopside&oldid=241989756"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Diopside (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Diopside&oldid=241989756",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Diopside (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Diopside&oldid=1388396928",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
     ]
    }
   ]
@@ -1842,6 +2643,169 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "epidote",
+  "title": "Épidote",
+  "overview": "Le vert pistache des roches",
+  "ethymology": "Du grec epídosis, « accroissement », car un côté du prisme est plus long que l’autre à sa base",
+  "description": "Un silicate de calcium, d’aluminium et de fer, répandu dans les roches métamorphiques. Sa couleur typique est un vert pistache, mais elle va jusqu’au presque noir. Ses cristaux allongés et striés changent de teinte selon l’angle : vert, jaune ou brun. C’est elle qui verdit des pierres ornementales comme l’unakite.",
+  "colors": [
+   "vert",
+   "jaune",
+   "brun",
+   "gris",
+   "noir",
+   "incolore",
+   "rouge"
+  ],
+  "hardness": "6 à 7",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "Ca2(Fe,Al)Al2(SiO4)(Si2O7)O(OH)",
+  "countries": [
+   "France",
+   "Autriche",
+   "Norvège",
+   "États-Unis",
+   "Pakistan",
+   "Madagascar"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/epidote.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Epidote_-_Canta,_Lima,_Peru.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le plumage du chardonneret",
+    "period": "1800",
+    "description": "D’Andrada appelle ce minéral acanthicone, du grec akanthís, « chardonneret », et konía, « poussière » : sa poudre rappelle les couleurs de l’oiseau.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89pidote&oldid=220413673"
+   },
+   {
+    "title": "Le minéral de l’Oisans",
+    "period": "1801",
+    "description": "René Just Haüy décrit l’épidote et lui donne son nom. L’échantillon de référence, venu du Bourg-d’Oisans, en Isère, est conservé au Muséum national d’histoire naturelle, à Paris.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89pidote&oldid=220413673"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Épidote (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=%C3%89pidote&oldid=220413673",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Epidote (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Epidote&oldid=1381447836",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "épidote (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=%C3%A9pidote&oldid=39352593",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eudialyte",
+  "title": "Eudialyte",
+  "overview": "Le « sang des Samis »",
+  "ethymology": "Du grec eu, « bien », et dialutos, « dissoluble », car elle se dissout facilement dans les acides",
+  "description": "Un silicate de sodium, de calcium et de zirconium, assez rare, qui se forme dans des roches magmatiques alcalines. Sa couleur, rouge à magenta, vient du fer. On la surnomme « sang des Samis ». Elle donne rarement de beaux cristaux, et se taille peu : c’est surtout une pierre de collection. Elle est faiblement radioactive.",
+  "colors": [
+   "rouge",
+   "rose",
+   "brun",
+   "jaune",
+   "bleu"
+  ],
+  "hardness": "5 à 6",
+  "group": "Silicates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "Na15Ca6Fe3Zr3Si(Si25O73)(O,OH,H2O)3(Cl,OH)2",
+  "countries": [
+   "Groenland",
+   "Russie",
+   "Canada",
+   "Norvège",
+   "États-Unis",
+   "Brésil"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/eudialyte.jpg",
+    "author": "Kevin Walsh",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Eudialyte_syenite_from_Kola,_Russia.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Venue du Groenland",
+    "period": "1819",
+    "description": "L’eudialyte est décrite pour la première fois, d’après une roche du massif d’Ilímaussaq, dans le sud-ouest du Groenland.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Eudialyte&oldid=1305838837"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Eudialyte (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Eudialyte&oldid=239229594",
+    "fields": [
+     "description",
+     "ethymology",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Eudialyte (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Eudialyte&oldid=1305838837",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "eudialyte (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=eudialyte&oldid=34767160",
+    "fields": [
+     "ethymology"
     ]
    }
   ]
@@ -2161,6 +3125,79 @@
    {
     "title": "hématite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=h%C3%A9matite&oldid=39336904",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hiddenite",
+  "title": "Hiddénite",
+  "overview": "Le spodumène vert",
+  "ethymology": "De William Earl Hidden, minéralogiste américain",
+  "description": "La variété verte du spodumène, un silicate de lithium et d’aluminium dont la variété rose est la kunzite. Son vert pâle à émeraude est dû au chrome, comme celui de l’émeraude. D’éclat vitreux, elle change selon l’angle : verte d’un côté, incolore de l’autre.",
+  "colors": [
+   "vert"
+  ],
+  "hardness": "6,5 à 7",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "LiAlSi2O6",
+  "countries": [
+   "États-Unis",
+   "Brésil",
+   "Chine",
+   "Madagascar"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/hiddenite.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Spodumene_var._hiddenite_-_Ara%C3%A7ua%C3%AD,_Minas_Gerais,_Brazil.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "La ville qui prit le nom de sa pierre",
+    "period": "De 1876 à 1913",
+    "description": "Trouvée en 1876 à White Plains, en Caroline du Nord, sans doute par un fermier, la pierre mène William Earl Hidden au filon en 1879. En 1913, la localité prend le nom du minéral : Hiddenite.",
+    "source": "https://fr.wiktionary.org/w/index.php?title=hidd%C3%A9nite&oldid=34790932"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Spodumène (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Spodum%C3%A8ne&oldid=236607395",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Spodumene (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Spodumene&oldid=1391061068",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "hiddénite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=hidd%C3%A9nite&oldid=34790932",
     "fields": [
      "ethymology"
     ]
@@ -3074,6 +4111,89 @@
   ]
  },
  {
+  "id": "marcasite",
+  "title": "Marcassite",
+  "overview": "La jumelle fragile de la pyrite",
+  "ethymology": "De l’arabe marqachita, devenu marchasita en latin médiéval, qui désignait la pyrite et les minéraux semblables",
+  "description": "Un sulfure de fer de même composition que la pyrite, mais dont les atomes sont rangés autrement : elle est plus claire et plus cassante. Jaune pâle à presque blanche, d’éclat métallique, elle forme des crêtes de coq ou des fers de lance. L’humidité la décompose peu à peu. Les bijoux dits « en marcassite » sont en réalité en pyrite.",
+  "colors": [
+   "jaune",
+   "blanc",
+   "brun"
+  ],
+  "hardness": "6 à 6,5",
+  "group": "Sulfures",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "FeS2",
+  "countries": [
+   "France",
+   "Angleterre",
+   "Belgique",
+   "Espagne",
+   "Roumanie",
+   "République tchèque"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/marcasite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:MarcassiteII.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le briquet de la Préhistoire",
+    "period": "Dès le Paléolithique supérieur",
+    "description": "Frappée avec une pierre dure, la marcassite donne des étincelles, recueillies sur de l’amadou pour faire une braise. Elle sert à allumer le feu, comme la pyrite.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Marcassite&oldid=228621150"
+   },
+   {
+    "title": "La boule de tonnerre",
+    "period": "Autrefois",
+    "description": "Dans la craie de Champagne, on trouve des boules de marcassite rayonnée. On les appelait « boules de tonnerre », car on les croyait nées de la foudre frappant le sol.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Marcassite&oldid=228621150"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Marcassite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Marcassite&oldid=228621150",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Marcasite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Marcasite&oldid=1369617789",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "marcassite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=marcassite&oldid=39400891",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
   "id": "moldavite",
   "title": "Moldavite",
   "overview": "Le verre vert né d’une météorite",
@@ -3888,6 +5008,86 @@
   ]
  },
  {
+  "id": "prehnite",
+  "title": "Prehnite",
+  "overview": "Les grappes vert tendre",
+  "ethymology": "De Hendrik von Prehn, commandant hollandais au cap de Bonne-Espérance, que l’on croyait son découvreur",
+  "description": "Un silicate de calcium et d’aluminium, vert clair à jaune, en boules, en grappes ou en stalactites ; ses cristaux isolés sont très rares. Vitreuse à nacrée, presque toujours translucide, elle tapisse les veines et les cavités des roches volcaniques. Taillée en cabochon, elle sert de substitut au jade.",
+  "colors": [
+   "vert",
+   "jaune",
+   "blanc",
+   "gris",
+   "incolore",
+   "rose",
+   "bleu",
+   "orange"
+  ],
+  "hardness": "6 à 6,5",
+  "group": "Silicates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "Ca2Al(AlSi3O10)(OH)2",
+  "countries": [
+   "Afrique du Sud",
+   "France",
+   "Australie",
+   "États-Unis",
+   "Inde",
+   "Allemagne"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/prehnite.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Prehnite_-_Southbury,_Connecticut,_USA.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Un découvreur de trop",
+    "period": "1813",
+    "description": "Abraham Gottlob Werner dédie le minéral à Hendrik von Prehn, qu’il croit son découvreur. En réalité, Alexis-Marie de Rochon l’avait rapporté du Cap avant lui.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Prehnite&oldid=240462025"
+   },
+   {
+    "title": "La prehnite orange",
+    "period": "2000",
+    "description": "Une prehnite orange, une couleur rare, est découverte en avril dans les gisements de manganèse du Kalahari, en Afrique du Sud.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Prehnite&oldid=1375604209"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Prehnite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Prehnite&oldid=240462025",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Prehnite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Prehnite&oldid=1375604209",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "pyrite",
   "title": "Pyrite",
   "overview": "L’or des fous",
@@ -4407,6 +5607,91 @@
   ]
  },
  {
+  "id": "rutile",
+  "title": "Rutile",
+  "overview": "Les cheveux de Vénus du quartz",
+  "ethymology": "Du latin rutilus, « rouge », pour le rouge profond de certains cristaux vus par transparence",
+  "description": "Un oxyde de titane rouge sombre à noir, parfois jaune vif, d’éclat adamantin à métallique. Ses aiguilles traversent souvent le quartz, comme sur la photo : on les appelle « cheveux de Vénus » ou « flèches d’amour ». Minuscules, dans un rubis ou un saphir, elles y dessinent une étoile.",
+  "colors": [
+   "rouge",
+   "brun",
+   "jaune",
+   "noir",
+   "bleu",
+   "violet"
+  ],
+  "hardness": "6 à 6,5",
+  "group": "Oxydes",
+  "cristallineSystem": "Quadratique",
+  "chemicalComposition": "TiO2",
+  "countries": [
+   "Suisse",
+   "France",
+   "Espagne",
+   "Canada",
+   "Sierra Leone"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/rutile.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Quartz_rutile.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le rouge de Werner",
+    "period": "1803",
+    "description": "Abraham Gottlob Werner décrit le rutile d’après des échantillons d’Horcajuelo de la Sierra, dans la région de Madrid, et le nomme pour sa couleur.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Rutile&oldid=1392652819"
+   },
+   {
+    "title": "Un substitut du diamant",
+    "period": "1948",
+    "description": "On produit pour la première fois du rutile de synthèse. Presque incolore, à l’éclat de diamant, il se vend sous le nom de « Titania », mais il se raye trop facilement pour s’imposer en bijouterie.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Rutile&oldid=1392652819"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Rutile (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Rutile&oldid=227739366",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Rutile (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Rutile&oldid=1392652819",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "rutile (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=rutile&oldid=39013272",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
   "id": "sapphire",
   "title": "Saphir",
   "overview": "Le corindon, célèbre en bleu",
@@ -4637,6 +5922,94 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "smithsonite",
+  "title": "Smithsonite",
+  "overview": "Le carbonate de zinc aux mille teintes",
+  "ethymology": "De James Smithson, minéralogiste britannique qui l’avait analysée, et fondateur de la Smithsonian Institution",
+  "description": "Un carbonate de zinc, blanc ou incolore quand il est pur ; des impuretés le teintent de vert, de bleu, de rose, de jaune ou de brun. Rarement en cristaux bien formés, il se présente en masses arrondies, d’éclat vitreux à perlé. Peu dur, il se taille parfois en cabochon.",
+  "colors": [
+   "blanc",
+   "incolore",
+   "vert",
+   "bleu",
+   "rose",
+   "jaune",
+   "violet",
+   "brun",
+   "gris"
+  ],
+  "hardness": "4,5 à 5",
+  "group": "Carbonates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "ZnCO3",
+  "countries": [
+   "Namibie",
+   "États-Unis",
+   "Grèce",
+   "Belgique",
+   "Angleterre",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/smithsonite.jpg",
+    "author": "Sanjay Acharya",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Smithsonite_Kelly_Mine.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Deux minéraux sous un seul nom",
+    "period": "1802",
+    "description": "La smithsonite et l’hémimorphite se ressemblent tant qu’on les appelait toutes deux « calamine ». James Smithson est le premier à identifier la smithsonite ; François Sulpice Beudant lui donne son nom en 1832.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Smithsonite&oldid=1359821835"
+   },
+   {
+    "title": "La pierre des « bons amis »",
+    "period": "1908",
+    "description": "Une smithsonite bleue à verte du Nouveau-Mexique est décrite sous le nom de bonamite : la traduction en français du nom des marchands qui la vendent, les frères Goodfriend.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Smithsonite&oldid=236028765"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Smithsonite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Smithsonite&oldid=236028765",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Smithsonite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Smithsonite&oldid=1359821835",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "smithsonite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=smithsonite&oldid=39734573",
+    "fields": [
+     "ethymology"
     ]
    }
   ]
@@ -4978,6 +6351,85 @@
   ]
  },
  {
+  "id": "thulite",
+  "title": "Thulite",
+  "overview": "La zoïsite rose de Norvège",
+  "ethymology": "De Thulé, l’île mythique du Nord, que l’on situait en Scandinavie",
+  "description": "La variété rose de la zoïsite, colorée par un peu de manganèse. Translucide, d’éclat vitreux, elle est souvent en masse et mouchetée de calcite blanche. On en fait des bijoux et des objets sculptés.",
+  "colors": [
+   "rose"
+  ],
+  "hardness": "6,5",
+  "group": "Silicates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "(Ca,Mn)2Al3(SiO4)(Si2O7)O(OH)",
+  "countries": [
+   "Norvège",
+   "Autriche",
+   "États-Unis",
+   "Nouvelle-Zélande",
+   "Namibie",
+   "Canada"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/thulite.jpg",
+    "author": "Shannon Heinle",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Thulite_(GeoDIL_number_-_1967).jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Deux noms pour une pierre rose",
+    "period": "1820",
+    "description": "Ekeberg découvre la thulite à Sauland, dans le Telemark, en Norvège. Heuland la décrit d’abord sous le nom de strömite, avant de reprendre celui qu’Ekeberg avait choisi.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Zo%C3%AFsite&oldid=220856263"
+   },
+   {
+    "title": "Au fond d’un tunnel",
+    "period": "2018",
+    "description": "En décembre, le creusement d’un tunnel à Snillfjord, en Norvège, met au jour une petite quantité de thulite.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Thulite&oldid=1266842823"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Zoïsite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Zo%C3%AFsite&oldid=220856263",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Thulite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Thulite&oldid=1266842823",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "thulite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=thulite&oldid=39982345",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
   "id": "topaz",
   "title": "Topaze",
   "overview": "La pierre aux multiples teintes",
@@ -5211,6 +6663,84 @@
   ]
  },
  {
+  "id": "ulexite",
+  "title": "Ulexite",
+  "overview": "La pierre télévision",
+  "ethymology": "De Georg Ludwig Ulex, chimiste allemand qui l’analysa le premier",
+  "description": "Un borate de sodium et de calcium, léger et fragile, qui se dépose dans les lacs salés des régions arides. Il forme des boules cotonneuses ou des fibres soyeuses bien parallèles. Ces fibres conduisent la lumière : posée sur un texte, une plaque polie en montre l’image sur l’autre face. L’ulexite se dissout un peu dans l’eau chaude.",
+  "colors": [
+   "blanc",
+   "incolore",
+   "gris",
+   "jaune",
+   "vert"
+  ],
+  "hardness": "2,5",
+  "group": "Borates",
+  "cristallineSystem": "Triclinique",
+  "chemicalComposition": "NaCaB5O6(OH)6·5H2O",
+  "countries": [
+   "États-Unis",
+   "Chili",
+   "Argentine",
+   "Pérou",
+   "Turquie",
+   "Kazakhstan"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/ulexite.jpg",
+    "author": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ulexite_Boron_Min%C3%A9raux_SU.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Du désert du Chili",
+    "period": "1850",
+    "description": "James Dwight Dana donne à l’ulexite le nom de Georg Ludwig Ulex, qui l’avait analysée. Les principaux échantillons analysés venaient des déserts de la région de Tarapacá, au Chili.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Ulexite&oldid=220525769"
+   },
+   {
+    "title": "Une image à travers la pierre",
+    "period": "1956",
+    "description": "John Marmon remarque que l’ulexite fibreuse projette l’image d’un objet sur sa face opposée, un effet courant dans les fibres synthétiques, mais rare chez les minéraux. Elle y gagne son surnom de « TV rock ».",
+    "source": "https://en.wikipedia.org/w/index.php?title=Ulexite&oldid=1391221242"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Ulexite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Ulexite&oldid=220525769",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Ulexite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Ulexite&oldid=1391221242",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "variscite",
   "title": "Variscite",
   "overview": "La cousine verte de la turquoise",
@@ -5290,6 +6820,96 @@
    {
     "title": "variscite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=variscite&oldid=39439657",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vesuvianite",
+  "title": "Vésuvianite",
+  "overview": "La pierre née au Vésuve",
+  "ethymology": "Du Vésuve, en Italie, où elle fut découverte",
+  "description": "Un silicate de calcium, d’aluminium et de magnésium, vert, brun, jaune ou bleu, aussi appelé idocrase. Ses cristaux, d’éclat vitreux à résineux, naissent dans des calcaires transformés par la chaleur. Une variété verte, la californite, imite le jade ; une autre, la cyprine, doit son bleu au cuivre.",
+  "colors": [
+   "vert",
+   "brun",
+   "jaune",
+   "bleu",
+   "violet",
+   "rose",
+   "rouge",
+   "noir",
+   "blanc",
+   "incolore"
+  ],
+  "hardness": "6,5",
+  "group": "Silicates",
+  "cristallineSystem": "Quadratique",
+  "chemicalComposition": "Ca10(Mg,Fe)2Al4(SiO4)5(Si2O7)2(OH,F)4",
+  "countries": [
+   "Italie",
+   "Canada",
+   "France",
+   "Norvège",
+   "États-Unis",
+   "Belgique"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/vesuvianite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:V%C3%A9suvianiteAsbestos.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Les blocs du Vésuve",
+    "period": "1795",
+    "description": "Abraham Gottlob Werner nomme la vésuvianite d’après le Vésuve, où l’on trouve de beaux cristaux bruns dans des blocs de calcaire projetés par le volcan.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Vesuvianite&oldid=1393066902"
+   },
+   {
+    "title": "Un jade de Californie",
+    "period": "1903",
+    "description": "George Frederick Kunz décrit la californite, une vésuvianite vert pomme trouvée en Californie, qui imite le jade.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=V%C3%A9suvianite&oldid=220564663"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Vésuvianite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=V%C3%A9suvianite&oldid=220564663",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Vesuvianite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Vesuvianite&oldid=1393066902",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "vésuvianite (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=v%C3%A9suvianite&oldid=39017209",
     "fields": [
      "ethymology"
     ]
