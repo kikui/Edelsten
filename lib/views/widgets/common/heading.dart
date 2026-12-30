@@ -22,6 +22,8 @@ class Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // Sans lui, le titre et le texte qui suit se diraient d'un bloc.
+    container: true,
     header: true,
     child: Text(text, textAlign: textAlign, style: style),
   );

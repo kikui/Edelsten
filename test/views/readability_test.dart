@@ -163,6 +163,31 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('titre, correction et source se disent chacun à part', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await fill();
+    await _start(tester, const Size(390, 2400), 1);
+    await _openTab(tester, 'Résumé');
+    expect(find.bySemanticsLabel('Corrections proposées'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Communauté[^\n]*\nAvec 3 approbations[^\n]*$'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Source : fr.wikipedia.org'), findsWidgets);
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Essai .toi.')))
+          .flagsCollection
+          .isLink,
+      isFalse,
+    );
+    semantics.dispose();
+  });
+
   testWidgets('en grand texte, le résumé rétrécit plutôt que d\'être coupé', (
     tester,
   ) async {

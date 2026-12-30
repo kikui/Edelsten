@@ -25,6 +25,8 @@ class LinkLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      // Sans lui, tout ce qui l'entoure deviendrait le lien.
+      container: true,
       link: true,
       child: InkWell(
         onTap: () => _open(context),
