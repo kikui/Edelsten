@@ -137,7 +137,8 @@ export class Person {
   async open(path, ready) {
     await this.page.goto('about:blank');
     await this.page.goto(`${site}/#${path}`);
-    await this.text(ready).waitFor();
+    // Quatre navigateurs qui démarrent ensemble sur une machine occupée : plus de 20 s, sans que rien ne cloche
+    await this.text(ready).waitFor({ timeout: 60_000 });
   }
 
   /** Tape dans un champ, à la place de ce qui y était. */
