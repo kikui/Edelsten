@@ -5,6 +5,7 @@ export 'feeling_panel.dart';
 export 'latest_feelings.dart';
 export 'pending_corrections.dart';
 export 'photo_caption.dart';
+export 'request_panel.dart';
 export 'share_button.dart';
 export 'stone_corrections.dart';
 export 'stone_feelings.dart';

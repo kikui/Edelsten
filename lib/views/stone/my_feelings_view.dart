@@ -5,8 +5,8 @@ import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mes ressentis, mes votes, mes corrections et mes approbations, à effacer un
-/// par un ou d'un coup.
+/// Mes ressentis, mes votes, mes corrections, mes approbations et mes demandes de
+/// pierres, à effacer un par un ou d'un coup.
 class MyFeelingsView extends StatelessWidget {
   const MyFeelingsView({super.key});
 
@@ -73,6 +73,20 @@ class MyFeelingsView extends StatelessWidget {
     }
   }
 
+  Future<void> _withdrawRequest(
+    BuildContext context,
+    MyFeelingsModel model,
+    StoneRequest request,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await model.removeRequest(request)) {
+      _say(
+        messenger,
+        failureText('Soutien non retiré', isSample: model.isSample),
+      );
+    }
+  }
+
   Future<void> _removeAll(BuildContext context, MyFeelingsModel model) async {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmLoss(
@@ -87,6 +101,8 @@ class MyFeelingsView extends StatelessWidget {
           'Corrections et photos proposées, à supprimer : ${model.proposed}.',
         if (model.approved > 0)
           'Approbations données, à retirer : ${model.approved}.',
+        if (model.requests.isNotEmpty)
+          'Pierres demandées, à retirer : ${model.requests.length}.',
         'Tu ne pourras pas les retrouver.',
       ].join('\n'),
       action: 'Tout effacer',
@@ -139,11 +155,12 @@ class MyFeelingsView extends StatelessWidget {
             online: !model.isSample,
             onRetry: model.load,
           )
-        else if (model.stones.isEmpty)
+        else if (model.total == 0)
           const MessageText(
             'Rien pour l’instant. Ouvre une pierre, dis ton ressenti ou vote '
             '« pareil pour moi » : tu les retrouveras ici, avec tes corrections '
-            'de fiches, tes photos et tes approbations.',
+            'de fiches, tes photos, tes approbations et les pierres que tu '
+            'demandes.',
           )
         else ...[
           for (final (:stone, :feelings, :corrections) in model.stones) ...[
@@ -160,6 +177,23 @@ class MyFeelingsView extends StatelessWidget {
                 stone: stone,
                 correction: correction,
                 actions: _correctionActions(context, model, correction),
+              ),
+          ],
+          if (model.requests.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Heading('Pierres demandées'),
+            const SizedBox(height: 10),
+            for (final request in model.requests)
+              RequestPanel(
+                key: ValueKey((StoneRequest, request.id)),
+                request: request,
+                stone: model.stoneOf(request),
+                actions: _withdrawButton(
+                  'Ne plus la demander',
+                  model.isRemovingRequest(request)
+                      ? null
+                      : () => _withdrawRequest(context, model, request),
+                ),
               ),
           ],
           const SizedBox(height: 8),

@@ -1,4 +1,5 @@
 import 'package:edelsten/core/viewmodels/stones_model.dart';
+import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stones_favorites.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
@@ -61,6 +62,8 @@ class StonesListView extends StatelessWidget {
     return StoneListPage<StonesModel>(
       title: 'Pierres',
       emptyMessage: 'Aucune pierre dans le catalogue.',
+      onNotFound: (context, name) =>
+          Navigator.pushNamed(context, RoutesNames.requests, arguments: name),
       builder: (model) =>
           StonesListViewWidget(stones: model.visibleStones, model: model),
     );

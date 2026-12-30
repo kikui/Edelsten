@@ -12,4 +12,5 @@ export 'stone_color.dart';
 export 'stone_field.dart';
 export 'stone_filters.dart';
 export 'stone_picture.dart';
+export 'stone_request.dart';
 export 'stone_trends.dart';

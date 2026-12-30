@@ -1,0 +1,16 @@
+{
+  "names": {
+    "Lazulite": "lazulite",
+    "Œil-de-faucon": "oeil-de-faucon",
+    "Œil de faucon": "oeil-de-faucon",
+    "Pierre d'Émeraude": "pierre-d-emeraude",
+    "SÉRAPHINITE": "seraphinite",
+    "Agate de feu 2": "agate-de-feu-2",
+    "Ñandutí ÿ æ À - Ç": "nanduti-y-ae-a-c",
+    "Jaspe -": "jaspe"
+  },
+  "refused": [
+    "La", "Une pierre au nom vraiment trop long pour ça", "2 pierres", "Lazulite <b>", "Lazulite.com", "Pierre 555-555-5555",
+    "Pierre arobase moi", "Salope", "Ла́зурит", " Lazulite", "Lazulite\nbleue", "Pierre d’Émeraude"
+  ]
+}

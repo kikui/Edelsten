@@ -1,5 +1,6 @@
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/repositories/firebase_request_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
@@ -30,6 +31,9 @@ void main() {
     correctionRepository: online == null
         ? null
         : FirebaseCorrectionRepository(online),
+    requestRepository: online == null
+        ? null
+        : FirebaseRequestRepository(online),
   );
   runApp(const MyApp());
   // Sur le web, Flutter attend sinon qu'on trouve un bouton caché, en anglais,

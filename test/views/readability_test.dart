@@ -3,6 +3,7 @@ import 'package:edelsten/core/repositories/draft_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/sample_request_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
@@ -21,12 +22,14 @@ import '../support/readability.dart';
 import '../support/sample_catalog.dart';
 import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
+import '../support/sample_requests.dart';
 
 /// Chaque écran se lit-il par tous ? Contraste, textes agrandis deux fois, taille
 /// et nom des boutons, titres, parcours au clavier. Un écran nouveau s'ajoute à [_screens].
 void main() {
   late FlakyFeelings feelings;
   late FlakyCorrections corrections;
+  late FlakyRequests requests;
   late FlakyNotes notes;
 
   late NetworkStatus network;
@@ -42,6 +45,9 @@ void main() {
     corrections = FlakyCorrections(
       SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
     );
+    requests = FlakyRequests(
+      SampleRequestRepository(bundle: FakeBundle(sampleRequests)),
+    );
     notes = FlakyNotes();
     network = NetworkStatus();
     install = AppInstall();
@@ -49,6 +55,7 @@ void main() {
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
       correctionRepository: corrections,
+      requestRepository: requests,
       noteRepository: notes,
       networkStatus: network,
       appInstall: install,
@@ -84,11 +91,14 @@ void main() {
       (await corrections.getCorrections('ruby')).firstWhere((c) => c.adopted),
       approved: true,
     );
+    await requests.support('Lazulite');
+    await requests.support('Rubis');
   }
 
   void breakAll() {
     feelings.working = false;
     corrections.working = false;
+    requests.working = false;
     notes.working = false;
   }
 
@@ -97,6 +107,7 @@ void main() {
     breakAll();
     feelings.isSample = false;
     corrections.isSample = false;
+    requests.isSample = false;
     network.value = true;
   }
 
@@ -105,6 +116,7 @@ void main() {
     breakAll();
     feelings.isSample = false;
     corrections.isSample = false;
+    requests.isSample = false;
     locator<DailyQuota>().exhaust();
   }
 
@@ -321,6 +333,28 @@ final Map<String, _Open> _screens = {
     await _go(tester, RoutesNames.feelings);
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Cœur'));
   },
+  'pierres demandées': (tester) => _go(tester, RoutesNames.requests),
+  'pierres demandées, déjà au catalogue': (tester) async {
+    await _go(tester, RoutesNames.requests);
+    await _type(tester, 'Nom de la pierre', 'rubis');
+  },
+  'pierres demandées, nom refusé': (tester) async {
+    await _go(tester, RoutesNames.requests);
+    await _type(tester, 'Nom de la pierre', 'www.exemple.test');
+  },
+  'pierres demandées hors connexion': (tester) =>
+      _go(tester, RoutesNames.requests),
+  'pierres demandées, offre épuisée': (tester) =>
+      _go(tester, RoutesNames.requests),
+  'pierres demandées, brouillon gardé': (tester) async {
+    await locator<DraftRepository>().save('request', {'name': 'Séraphinite'});
+    await _go(tester, RoutesNames.requests);
+  },
+  'recherche sans résultat': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Rechercher'));
+    await tester.enterText(find.byType(TextField), 'lazulite');
+  },
   'mes ressentis': (tester) => _go(tester, RoutesNames.myFeelings),
   'sauver ses notes': (tester) => _go(tester, RoutesNames.backup),
   'sauver ses notes en panne': (tester) => _go(tester, RoutesNames.backup),
@@ -347,6 +381,8 @@ const _wideScreens = {
   'proposer une correction',
   'proposer une photo',
   'chercher par ressenti, mot choisi',
+  'pierres demandées',
+  'recherche sans résultat',
   'mes ressentis',
   'sauver ses notes',
   'à propos',

@@ -194,7 +194,7 @@ void main() {
     );
     await start(tester, const Size(400, 600));
     expect((feelings.latestReads, corrections.reads), (0, 0));
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.drag(find.byType(ListView), const Offset(0, -570));
     await tester.pumpAndSettle();
     // Les derniers ressentis arrivent, sans ce qui les suit.
     expect((feelings.latestReads, corrections.reads), (1, 0));
@@ -267,7 +267,7 @@ void main() {
   ) async {
     setUpWith(sampleFeelings, proposals: sampleCorrections);
     corrections.working = false;
-    await start(tester, const Size(400, 1600));
+    await start(tester, const Size(400, 1700));
     expect(find.byType(StoneTrendCard), findsOneWidget);
     expect(
       find.text('Propositions à approuver indisponibles.'),

@@ -33,6 +33,9 @@ class AppRouter {
       RoutesNames.stones => const StonesView(),
       RoutesNames.feelings => const FeelingSearchView(),
       RoutesNames.myFeelings => const MyFeelingsView(),
+      RoutesNames.requests => StoneRequestsView(
+        name: arguments is String ? arguments : '',
+      ),
       RoutesNames.about => const AboutView(),
       RoutesNames.backup => const BackupView(),
       RoutesNames.favoritesStones => const StonesFavoritesView(),

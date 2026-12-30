@@ -22,8 +22,14 @@ rules_version = '2';
 //       approved : celles que j'approuve
 //       reported : celles que j'ai signalées, dans l'ordre
 //       last     : celle que ce changement touche, la seule à vérifier
+//   requests/{nom}                 une pierre absente que des personnes demandent, lisible par tous ; une seule par nom,
+//                                  sans auteur ; masquée comme un ressenti, sauf pour ceux qui la demandent
+//   supporters/{uid}               les demandes que je soutiens, lisible par moi seul :
+//       supported : celles que je soutiens, 10 au plus
+//       reported  : celles que j'ai signalées, dans l'ordre
+//       last      : celle que ce changement touche, la seule à vérifier
 //
-// Un ressenti, ma voix et les tendances, ou une correction et mon avis, changent ensemble, dans une
+// Un ressenti, ma voix et les tendances, ou une correction et mon avis, ou une demande et mes soutiens, changent ensemble, dans une
 // même transaction : chaque règle vérifie les autres avec getAfter().
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -220,6 +226,114 @@ service cloud.firestore {
     // L'accueil aussi : les derniers ressentis, toutes pierres confondues.
     match /{path=**}/feelings/{id} {
       allow list: if request.query.limit <= 6 && resource.data.hidden == false;
+    }
+
+    function requestPath(id) {
+      return /databases/$(database)/documents/requests/$(id);
+    }
+    function supporterPath() {
+      return /databases/$(database)/documents/supporters/$(request.auth.uid);
+    }
+
+    match /requests/{id} {
+      allow get: if resource == null
+        || !resource.data.hidden
+        || request.auth != null && id in before(supporterPath()).get('supported', []);
+      allow list: if request.query.limit <= 20 && resource.data.hidden == false;
+      // Que ce soit la première demande ou un soutien de plus, `supporters` vérifie qui la soutient.
+      allow create: if request.auth != null
+        && isRequest(request.resource.data)
+        && id == requestId(request.resource.data.name)
+        && id in after(supporterPath()).get('supported', [])
+        && !(id in before(supporterPath()).get('supported', []));
+      allow update: if request.auth != null
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['supports'])
+          ? isSupport(before(supporterPath()), after(supporterPath()))
+          : isReport(before(supporterPath()), after(supporterPath())));
+      // Seulement par la dernière personne qui la soutenait. Masquée, elle reste : supprimée, on pourrait la republier.
+      allow delete: if request.auth != null
+        && !resource.data.hidden
+        && resource.data.supports == 1
+        && id in before(supporterPath()).get('supported', [])
+        && !(id in after(supporterPath()).get('supported', []));
+
+      // Le motif de lib/core/models/stone_request.dart, recopié tel quel (test/core/requests_test.dart le vérifie).
+      function isRequest(data) {
+        return data.keys().hasOnly(['name', 'date', 'supports', 'reports', 'hidden'])
+          && data.name is string
+          && data.name.size() >= 3
+          && data.name.size() <= 40
+          && data.name.matches("^[A-Za-zàáâäãåçèéêëìíîïñòóôöõùúûüÿœæÀÁÂÄÃÅÇÈÉÊËÌÍÎÏÑÒÓÔÖÕÙÚÛÜŸŒÆ][A-Za-zàáâäãåçèéêëìíîïñòóôöõùúûüÿœæÀÁÂÄÃÅÇÈÉÊËÌÍÎÏÑÒÓÔÖÕÙÚÛÜŸŒÆ'0-9 -]*$")
+          && isClean(data.name.lower())
+          && data.date == request.time
+          && data.supports == 1
+          && data.reports == 0
+          && data.hidden == false;
+      }
+      // Le calcul de StoneRequest.idOf : ni accent, ni majuscule, ni espace. Deux façons d'écrire un nom font une demande.
+      function requestId(name) {
+        return name.replace('[àáâäãåÀÁÂÄÃÅ]', 'a').replace('[çÇ]', 'c').replace('[èéêëÈÉÊË]', 'e')
+          .replace('[ìíîïÌÍÎÏ]', 'i').replace('[ñÑ]', 'n').replace('[òóôöõÒÓÔÖÕ]', 'o').replace('[ùúûüÙÚÛÜ]', 'u')
+          .replace('[ÿŸ]', 'y').replace('[œŒ]', 'oe').replace('[æÆ]', 'ae')
+          .lower().replace('[^a-z0-9]+', '-').replace('-$', '');
+      }
+      function isSupport(old, new) {
+        let had = id in old.get('supported', []);
+        let has = id in new.get('supported', []);
+        let supports = request.resource.data.supports;
+        return had != has
+          && !(has && resource.data.hidden)
+          && supports == resource.data.supports + one(has) - one(had)
+          && (supports > 0 || resource.data.hidden);
+      }
+      function isReport(old, new) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports', 'hidden'])
+          && !resource.data.hidden
+          && !(id in old.get('reported', []))
+          && id in new.get('reported', [])
+          && request.resource.data.reports == resource.data.reports + 1
+          && request.resource.data.hidden == (request.resource.data.reports >= 3);
+      }
+    }
+
+    match /supporters/{uid} {
+      allow get: if isMine();
+      // Jamais supprimé, sinon on pourrait soutenir deux fois.
+      allow create, update: if isMine()
+        && isSupporter(request.resource.data, before(supporterPath()));
+
+      function isMine() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      // Un seul changement à la fois, toujours sur `last` : un soutien ou un signalement, jamais les deux sur la même.
+      function isSupporter(new, old) {
+        let supported = old.get('supported', []);
+        let reported = old.get('reported', []);
+        return new.keys().hasOnly(['supported', 'reported', 'last'])
+          && (new.supported != supported
+            ? new.reported == reported && isMySupport(new.last, supported, new.supported, reported)
+            : !(new.last in supported)
+              && !(new.last in reported)
+              && new.reported == reported.concat([new.last])
+              && moved(new.last, 'reports', 1));
+      }
+      function isMySupport(id, old, new, reported) {
+        return id in new
+          ? !(id in old)
+            && !(id in reported)
+            && new == old.concat([id])
+            && new.size() <= 10
+            && (exists(requestPath(id))
+              ? moved(id, 'supports', 1)
+              : getAfter(requestPath(id)).data.supports == 1)
+          : id in old
+            && new == old.removeAll([id])
+            // Supprimée avec mon soutien, le dernier, ou à la main une fois la pierre au catalogue.
+            && (!existsAfter(requestPath(id)) || moved(id, 'supports', -1));
+      }
+      function moved(id, count, by) {
+        return getAfter(requestPath(id)).data[count] == get(requestPath(id)).data[count] + by;
+      }
     }
 
     match /stones/{stoneId} {

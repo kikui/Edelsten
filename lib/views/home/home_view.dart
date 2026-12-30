@@ -89,6 +89,13 @@ class HomeView extends StatelessWidget {
                           onResume: model.loadQuote,
                         ),
                         ..._trends(context, model),
+                        const SizedBox(height: 16),
+                        _link(
+                          context,
+                          Icons.playlist_add,
+                          'Demander une pierre absente',
+                          RoutesNames.requests,
+                        ),
                         // Pas avant les tendances : la page, encore courte, les
                         // ferait lire même à qui ne descend pas. Une clé : le
                         // nombre de tendances peut changer au-dessus d'eux.
@@ -155,9 +162,7 @@ class HomeView extends StatelessWidget {
       ];
     }
     if (model.trends.isEmpty) {
-      return const [
-        MessageText('Pas encore de tendance. Dis ton ressenti !'),
-      ];
+      return const [MessageText('Pas encore de tendance. Dis ton ressenti !')];
     }
     return [
       const Heading('Les ressentis les plus partagés'),

@@ -1,9 +1,11 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/core/repositories/request_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
+import 'package:edelsten/core/viewmodels/requests_model.dart';
 import 'package:edelsten/locator.dart';
 
 /// Une pierre, mes ressentis et mes votes, mes corrections et mes approbations.
@@ -19,17 +21,22 @@ typedef _Key = (Type, String);
 /// Ce qui ordonne une liste.
 typedef _Rank = ({bool mine, bool gone, DateTime date});
 
-/// Tout ce que j'ai écrit, voté, corrigé et approuvé, pierre par pierre. Les actions rendent faux
-/// en cas d'échec ; l'écran garde alors ce qui n'a pas été effacé.
+/// Tout ce que j'ai écrit, voté, corrigé et approuvé, pierre par pierre, puis les
+/// pierres absentes que je demande. Les actions rendent faux en cas d'échec ; l'écran garde alors ce qui n'a pas été effacé.
 class MyFeelingsModel extends BaseModel {
   final FeelingRepository _feelingRepo = locator<FeelingRepository>();
   final CorrectionRepository _correctionRepo = locator<CorrectionRepository>();
+  final RequestRepository _requestRepo = locator<RequestRepository>();
   final StoneRepository _stoneRepo = locator<StoneRepository>();
 
   /// Dans l'ordre du catalogue ; sur chacune, dans les deux listes, ce que j'ai
   /// écrit d'abord, puis du plus récent au plus ancien, ce qui ne se montre plus
   /// à la fin.
   List<MyStone> stones = const [];
+
+  /// Les plus soutenues d'abord.
+  List<StoneRequest> requests = const [];
+  Map<String, Stone> _catalog = const {};
   bool failed = false;
 
   /// Vrai pendant [removeAll].
@@ -51,16 +58,22 @@ class MyFeelingsModel extends BaseModel {
       _corrections.where((correction) => correction.mine).length;
   int get approved =>
       _corrections.where((correction) => !correction.mine).length;
-  int get total => _feelings.length + _corrections.length;
+  int get total => _feelings.length + _corrections.length + requests.length;
+
+  /// La pierre demandée, si elle est entrée au catalogue depuis.
+  Stone? stoneOf(StoneRequest request) => _catalog[request.id];
 
   static _Key _feelingKey(Feeling feeling) => (Feeling, feeling.id);
   static _Key _correctionKey(Correction correction) =>
       (Correction, correction.id);
+  static _Key _requestKey(StoneRequest request) => (StoneRequest, request.id);
 
   bool isRemoving(Feeling feeling) =>
       clearing || _removing.contains(_feelingKey(feeling));
   bool isRemovingCorrection(Correction correction) =>
       clearing || _removing.contains(_correctionKey(correction));
+  bool isRemovingRequest(StoneRequest request) =>
+      clearing || _removing.contains(_requestKey(request));
 
   Future<void> load() async {
     failed = false;
@@ -88,15 +101,19 @@ class MyFeelingsModel extends BaseModel {
     int removals;
     List<Feeling> feelings;
     List<Correction> corrections;
+    List<StoneRequest> asked;
     do {
       removals = _removals;
-      (feelings, corrections) = await (
+      (feelings, corrections, asked) = await (
         _feelingRepo.getMine(),
         _correctionRepo.getMine(),
+        _requestRepo.getMine(),
       ).wait;
       // Tout s'efface : ce qui est affiché est déjà le plus juste.
       if (clearing) return;
     } while (removals != _removals);
+    _catalog = stonesByRequestId(catalog);
+    requests = [...asked]..sort((a, b) => b.supports.compareTo(a.supports));
     final feelingsOf = <String, List<Feeling>>{};
     for (final feeling in feelings) {
       (feelingsOf[feeling.stoneId] ??= []).add(feeling);
@@ -152,6 +169,10 @@ class MyFeelingsModel extends BaseModel {
         : _correctionRepo.setApproval(correction, approved: false),
   );
 
+  /// Retire mon soutien à une pierre demandée.
+  Future<bool> removeRequest(StoneRequest request) =>
+      _erase(_requestKey(request), () => _requestRepo.withdraw(request));
+
   Future<bool> _erase(_Key key, Future<void> Function() action) async {
     if (!_removing.add(key)) return true;
     notifyListeners();
@@ -181,6 +202,10 @@ class MyFeelingsModel extends BaseModel {
             when left.feelings.isNotEmpty || left.corrections.isNotEmpty)
           left,
     ];
+    requests = [
+      for (final request in requests)
+        if (_requestKey(request) != key) request,
+    ];
     notifyListeners();
     return true;
   }
@@ -199,6 +224,9 @@ class MyFeelingsModel extends BaseModel {
         for (final correction in corrections) {
           if (!await removeCorrection(correction)) return false;
         }
+      }
+      for (final request in requests) {
+        if (!await removeRequest(request)) return false;
       }
       return true;
     } finally {

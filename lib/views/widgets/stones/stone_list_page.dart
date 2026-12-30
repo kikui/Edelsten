@@ -13,6 +13,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
     required this.builder,
     required this.title,
     required this.emptyMessage,
+    this.onNotFound,
   });
 
   final Widget Function(T model) builder;
@@ -20,6 +21,9 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
   /// Pour un lecteur d'écran seulement : l'onglet choisi le montre déjà.
   final String title;
   final String emptyMessage;
+
+  /// Demander une pierre dont le nom ne donne rien ; null : rien à proposer.
+  final void Function(BuildContext context, String name)? onNotFound;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                 child: StoneSearchBar(model: model),
               ),
               ActiveFilters(model: model),
-              Expanded(child: _content(model)),
+              Expanded(child: _content(context, model)),
             ],
           ),
         ),
@@ -53,7 +57,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
     );
   }
 
-  Widget _content(T model) {
+  Widget _content(BuildContext context, T model) {
     if (model.state == ViewState.busy) {
       return const Loading();
     }
@@ -66,8 +70,35 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                   ? 'Aucune pierre à ce nom.'
                   : 'Aucune pierre ne correspond.')
             : null);
-    return message == null
-        ? builder(model)
-        : Center(child: MessageText(message));
+    if (message == null) return builder(model);
+    final onNotFound = this.onNotFound;
+    final name = model.filter.text.trim();
+    // Des filtres actifs peuvent la cacher : elle n'est peut-être pas absente.
+    final missing =
+        onNotFound != null &&
+        model.stones.isNotEmpty &&
+        name.isNotEmpty &&
+        model.filters.count == 0;
+    if (!missing) return Center(child: MessageText(message));
+    return Center(
+      // Le clavier du téléphone laisse peu de place.
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            MessageText(message),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white54),
+                padding: const EdgeInsets.all(14),
+              ),
+              icon: const Icon(Icons.playlist_add),
+              label: const Text('Demander cette pierre'),
+              onPressed: () => onNotFound(context, name),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
+import 'package:edelsten/core/repositories/request_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/backup_files.dart';
 import 'package:flutter/services.dart';
@@ -250,4 +251,38 @@ class FlakyCorrections implements CorrectionRepository {
   @override
   Future<void> report(Correction correction) =>
       _try(() => _real.report(correction));
+}
+
+/// Un dépôt de demandes de pierres dont on déclenche les pannes.
+class FlakyRequests implements RequestRepository {
+  FlakyRequests(this._real);
+
+  final RequestRepository _real;
+  bool working = true;
+
+  /// La panne.
+  Exception error = Exception('en panne');
+
+  Future<T> _try<T>(Future<T> Function() action) async =>
+      working ? await action() : throw error;
+
+  @override
+  late bool isSample = _real.isSample;
+
+  @override
+  Future<List<StoneRequest>> getRequests() => _try(_real.getRequests);
+
+  @override
+  Future<List<StoneRequest>> getMine() => _try(_real.getMine);
+
+  @override
+  Future<StoneRequest> support(String name) => _try(() => _real.support(name));
+
+  @override
+  Future<void> withdraw(StoneRequest request) =>
+      _try(() => _real.withdraw(request));
+
+  @override
+  Future<void> report(StoneRequest request) =>
+      _try(() => _real.report(request));
 }

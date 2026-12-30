@@ -11,6 +11,7 @@ export 'latest_feelings_model.dart';
 export 'my_feelings_model.dart';
 export 'notes_model.dart';
 export 'pending_model.dart';
+export 'requests_model.dart';
 export 'stone_list_model.dart';
 export 'stone_model.dart';
 export 'stones_model.dart';

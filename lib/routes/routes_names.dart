@@ -14,6 +14,7 @@ class RoutesNames {
 
   static const String feelings = '/feelings';
   static const String myFeelings = '/my-feelings';
+  static const String requests = '/requests';
   static const String about = '/about';
   static const String notes = '/notes';
   static const String backup = '/backup';

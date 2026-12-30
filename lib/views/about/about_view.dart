@@ -87,6 +87,10 @@ class AboutView extends StatelessWidget {
         'autres n’en voient que l’effet, jamais qu’ils viennent de toi.',
       ),
       _Paragraph(
+        'Les pierres que tu demandes : leur nom et le nombre de personnes qui '
+        'les veulent, jamais que tu en fais partie.',
+      ),
+      _Paragraph(
         'Pas d’inscription : un compte anonyme, sans nom ni mail, est créé la '
         'première fois que tu écris, votes ou signales. Il relie tout ce que '
         'tu fais ici, sans que les autres le voient. Ces données sont gardées '
@@ -138,7 +142,8 @@ class AboutView extends StatelessWidget {
     const _Title('Tout effacer'),
     const _Paragraph(
       '1. Dans « Mes ressentis », « Tout effacer » supprime ce que tu as écrit '
-      'ou proposé, et retire tes votes et tes approbations.',
+      'ou proposé, et retire tes votes, tes approbations et tes demandes de '
+      'pierres.',
     ),
     const _Paragraph(
       '2. Ensuite, vide les données de l’appli dans les réglages du téléphone, '
@@ -154,7 +159,8 @@ class AboutView extends StatelessWidget {
       _Paragraph(
         'Restent en ligne le compte anonyme et tes signalements, sans ton '
         'pseudo. Ceux qui ont voté « pareil pour moi » sur ton ressenti '
-        'comptent encore dans les tendances.',
+        'comptent encore dans les tendances, et une pierre que tu as demandée '
+        'reste si d’autres la veulent.',
       ),
     ],
     const SizedBox(height: 12),
@@ -175,9 +181,10 @@ class AboutView extends StatelessWidget {
       'Wikimedia Commons, sous licence libre.',
     ),
     _Paragraph(
-      '« Signaler » fait disparaître un texte ou une photo pour toi, et pour '
+      '« Signaler » fait disparaître un texte, une photo ou une demande pour toi, et pour '
       'tout le monde après ${Feeling.maxReports} signalements de personnes '
-      'différentes. Seule la personne qui l’a publié le voit encore.',
+      'différentes. Seuls la voient encore la personne qui l’a publiée, ou '
+      'celles qui demandent cette pierre.',
     ),
     _Paragraph(
       'Ce qu’on propose pour une fiche la rejoint à '

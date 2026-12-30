@@ -37,7 +37,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Essai de bout en bout, à quatre personnes dans Chromium : `npm run essai` dans `firebase/` (4 à 6 min), sur le site compilé dans
   `firebase/public` avec `config.essai.json` (`npx playwright install --only-shell chromium` la première fois). `essai.ressentis.js` et
   `essai.corrections.js` : écrire, voter, signaler, corriger, effacer, souvent en même temps, et le plafond de lectures de
-  chaque écran ; `essai.chakras.js` ; `essai.parcours.js`, une visite complète, seul ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
+  chaque écran ; `essai.demandes.js`, les pierres demandées ; `essai.chakras.js` ; `essai.parcours.js`, une visite complète, seul ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
   doivent y rester (il échoue si l'une est renommée ou supprimée) ; `essai.quota.js`, l'offre gratuite épuisée, que le relais simule
   (`exhaust`), aussi seul par `npm run essai-quota` (1 min 30) ; un seul : `npx firebase emulators:exec` comme dans
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
@@ -113,7 +113,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     `readsExhausted` (`firebase_setup.dart`) lit donc les tendances sans le SDK : 429 = épuisée. Une lecture, seulement après un échec.
   - Déjà épuisée, `ask` revérifie d'abord ainsi : réponse immédiate, sans les essais du SDK. L'échec d'une écriture, lui, prend
     quelques secondes, le SDK réessayant.
-  - `DraftKeeper` (`views/widgets/common/draft_keeper.dart`), sur les trois formulaires à publier : ce refus-là, et lui seul, garde ce
+  - `DraftKeeper` (`views/widgets/common/draft_keeper.dart`), sur les trois formulaires à publier et la demande d'une pierre : ce refus-là, et lui seul, garde ce
     qui est rempli en brouillon sur l'appareil (`DraftRepository`, un par formulaire et par pierre), l'attente durant des heures.
     Un champ de plus dans un formulaire = l'ajouter à `draft` et à `fill`.
   - Jamais vu en vrai : l'émulateur n'a pas de limite, les tests et l'essai imitent le refus.
@@ -224,6 +224,19 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     qui a déjà donné son avis sur les 10 dernières ne voit pas les plus anciennes ici, seulement sur leur fiche.
   - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
     (`oldid`) : ne pas y inventer de fait. Ses photos existent sur Commons, avec leur vrai auteur et leur vraie licence.
+- Pierres demandées (`StoneRequest`, `RequestRepository`, versions `Sample…` et `Firebase…` ; écran `stone_requests_view.dart`, route
+  `/requests`, depuis l'accueil et une recherche sans résultat) : une pierre absente du catalogue, les plus soutenues en tête.
+  - Une seule demande par nom, sans auteur : `StoneRequest.idOf` (ni accent, ni majuscule, ni tiret) en est l'identifiant, et les
+    règles refont le même calcul (`requestId`). Demander un nom qui existe, c'est le soutenir. Le dernier soutien retiré l'efface.
+  - 10 soutiens au plus par personne (`maxSupported`) : sinon tout serait en tête, et mes demandes coûteraient plus à relire.
+  - Un nom : lettres latines, chiffres, espaces, tirets, apostrophe droite (le lecteur des règles Firestore ne sait pas lire une
+    courbe), plus le filtre de texte. Exemples lus par les deux suites : `firebase/requests.examples.json`.
+  - 3 signalements la masquent, sauf pour ceux qui la soutiennent ; masquée, elle n'est jamais effacée, sinon on la republierait. On ne
+    signale pas ce qu'on soutient, ni l'inverse.
+  - En ligne : `requests/{nom}` et, privé, `supporters/{uid}`. L'écran : 31 lectures au plus ; « Mes ressentis », 11 de plus au plus.
+  - Une pierre qui entre au catalogue : la retirer de `assets/data/sample_requests.json` (`test/core/requests_test.dart` échoue
+    sinon), et effacer sa demande en ligne (`npx firebase firestore:delete requests/<nom>`) : l'appli la cache, mais elle prendrait
+    une des 20 places lues. Ceux qui la demandaient voient alors « Elle est entrée dans le grimoire ».
 - Photos proposées : une `Correction` de plus, sur `StoneField.picture` (donc même avis, mêmes règles, mêmes requêtes, « Mes
   ressentis » compris), où `value` est l'auteur de la photo, `source` sa page sur Commons, et `license` en plus. Une par
   personne et par pierre. `StoneField.facts` : les données seules, sans la photo.
@@ -300,7 +313,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   personne a choisi se trouve aussi, à la différence des tendances. Un chakra dit « Cité par 8 personnes », jamais « sur 20 »,
   et ne se classe donc pas à la part (`rankStonesByChakra`).
 - `views/stone/my_feelings_view.dart` (route `/my-feelings`, depuis l'accueil) : « Mes ressentis », ce que j'ai écrit et
-  voté, mes corrections et mes approbations, pierre par pierre (`MyFeelingsModel`). Un vote ou une approbation dont le
+  voté, mes corrections et mes approbations, pierre par pierre, puis mes demandes de pierres (`MyFeelingsModel`). Un vote ou une approbation dont le
   texte a été supprimé, masqué ou signalé par moi y reste à retirer, sans ce texte (`Feeling.gone`, `Correction.gone`). «
   Tout effacer » avance un par un, les règles n'acceptant qu'un changement à la fois, et continue si on quitte l'écran ;
   un échec garde ce qui reste.
@@ -399,7 +412,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
   au choix (`FakeBundle`), un stockage en panne (`FlakyUsers`) et des ressentis ou des notes en panne (`FlakyFeelings`,
   `FlakyNotes`) ;
-  finir par `locator.reset()`. De même `FlakyCorrections` et `test/support/sample_corrections.dart`.
+  finir par `locator.reset()`. De même `FlakyCorrections`, `FlakyRequests`, `sample_corrections.dart` et `sample_requests.dart`.
 - Pas de `Future` créé d'avance dans un dépôt (`Future.value()` en champ) : attendu depuis `testWidgets`, il bloque.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.

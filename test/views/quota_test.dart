@@ -4,6 +4,7 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/draft_repository.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/repositories/firebase_request_repository.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
@@ -52,6 +53,7 @@ void main() {
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: FirebaseFeelingRepository(online),
       correctionRepository: FirebaseCorrectionRepository(online),
+      requestRepository: FirebaseRequestRepository(online),
       quoteRepository: QuoteRepository(bundle: FakeBundle(null)),
       commonsLookup: (file) async =>
           (file: file, author: 'Autrice inventée', license: 'CC0'),
@@ -294,5 +296,42 @@ void main() {
       MaterialApp(home: RetryMessage('Notes illisibles.', onRetry: () {})),
     );
     expect(find.text('Notes illisibles.'), findsOneWidget);
+  });
+
+  testWidgets('une pierre demandée reste en brouillon, puis se publie', (
+    tester,
+  ) async {
+    firestore.writesRefused = true;
+    await open(tester, RoutesNames.requests);
+    await tester.enterText(find.byType(TextField), 'Séraphinite');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demander cette pierre'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Demande impossible : la limite'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Brouillon gardé'), findsOneWidget);
+    expect(await keptDraft('request'), {'name': 'Séraphinite'});
+
+    firestore.writesRefused = false;
+    await open(tester, RoutesNames.requests);
+    expect(find.widgetWithText(TextField, 'Séraphinite'), findsOneWidget);
+    await tester.tap(find.text('Demander cette pierre'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RequestPanel), findsOneWidget);
+    expect(find.textContaining('Brouillon gardé'), findsNothing);
+    expect(await keptDraft('request'), isNull);
+  });
+
+  testWidgets('demandes illisibles : dit pourquoi et quand revenir', (
+    tester,
+  ) async {
+    readsRefused = true;
+    await open(tester, RoutesNames.requests);
+    expect(
+      find.textContaining('Demandes indisponibles : la limite'),
+      findsOneWidget,
+    );
   });
 }
