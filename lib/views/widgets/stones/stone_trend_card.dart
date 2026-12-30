@@ -21,6 +21,28 @@ class StoneTrendCard extends StatelessWidget {
   );
 }
 
+/// Une pierre et combien de personnes ont cité un chakra pour elle ; ouvre sa
+/// fiche.
+class StoneChakraCard extends StatelessWidget {
+  const StoneChakraCard({super.key, required this.result, required this.onTap});
+
+  final StoneChakra result;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final people = result.trend.people;
+    return _StoneCard(
+      stone: result.stone,
+      onTap: onTap,
+      child: Text(
+        'Cité par $people ${people > 1 ? 'personnes' : 'personne'}',
+        style: const TextStyle(color: Palette.soft, fontSize: 13),
+      ),
+    );
+  }
+}
+
 /// Une pierre au ressenti proche, avec ce qu'elle a en commun ; ouvre sa fiche.
 class CloseStoneCard extends StatelessWidget {
   const CloseStoneCard({super.key, required this.close, required this.onTap});

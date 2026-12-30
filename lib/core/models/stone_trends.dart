@@ -87,6 +87,10 @@ class StoneTrends {
   WordTrend? of(FeelingWord word) =>
       words.where((trend) => trend.word == word).firstOrNull;
 
+  /// De même pour [chakra].
+  ChakraTrend? ofChakra(Chakra chakra) =>
+      chakras.where((trend) => trend.chakra == chakra).firstOrNull;
+
   /// Les tendances : un mot choisi par une seule personne n'en est pas une.
   Iterable<WordTrend> get shared => words.where((trend) => trend.people > 1);
 

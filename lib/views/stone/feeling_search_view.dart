@@ -1,5 +1,5 @@
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
-import 'package:edelsten/core/stone_ranking.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/feeling_search_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
@@ -7,8 +7,8 @@ import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Chercher une pierre par effet ressenti : un mot de la liste commune, puis
-/// les pierres où le plus de personnes l'ont choisi.
+/// Chercher une pierre par effet ressenti : un mot de la liste commune ou un
+/// chakra, puis les pierres où le plus de personnes l'ont choisi.
 class FeelingSearchView extends StatefulWidget {
   const FeelingSearchView({super.key});
 
@@ -19,7 +19,7 @@ class FeelingSearchView extends StatefulWidget {
 class _FeelingSearchViewState extends State<FeelingSearchView> {
   static const double _maxWidth = 480;
 
-  /// Ce qui répond au mot choisi : la première pierre, ou qu'il n'y en a pas.
+  /// Ce qui répond au choix : la première pierre, ou qu'il n'y en a pas.
   final GlobalKey _answer = GlobalKey();
 
   /// Avec un grand texte, les mots remplissent l'écran : sans défiler, choisir
@@ -82,7 +82,21 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
       ];
     }
     final word = model.word;
-    final results = model.results;
+    final chakra = model.chakra;
+    final cards = [
+      for (final result in model.results)
+        StoneTrendCard(
+          key: ValueKey(result.stone.id),
+          trend: result,
+          onTap: () => _open(context, result.stone.id),
+        ),
+      for (final result in model.chakraResults)
+        StoneChakraCard(
+          key: ValueKey(result.stone.id),
+          result: result,
+          onTap: () => _open(context, result.stone.id),
+        ),
+    ];
     return [
       // D'un seul tenant : la première réponse existe dès qu'on touche un mot,
       // même loin sous l'écran.
@@ -95,60 +109,72 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
             style: Heading.page,
           ),
           const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final value in FeelingWord.values) _chip(model, value),
-            ],
-          ),
+          _chips([
+            for (final value in FeelingWord.values)
+              _chip(value.label, word == value, () => model.toggle(value)),
+          ]),
           const SizedBox(height: 16),
-          if (word == null)
+          const Heading(
+            'Ou sur quel chakra agir ?',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          _chips([
+            for (final value in Chakra.values)
+              _chip(
+                value.label,
+                chakra == value,
+                () => model.toggleChakra(value),
+              ),
+          ]),
+          const SizedBox(height: 16),
+          if (word == null && chakra == null)
             const Text(
-              'Choisis un mot : les pierres où le plus de personnes le '
-              'ressentent viennent d’abord.',
+              'Choisis un mot ou un chakra : les pierres où le plus de '
+              'personnes le citent viennent d’abord.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Palette.soft),
             )
-          else if (results.isEmpty)
+          else if (cards.isEmpty)
             MessageText(
-              'Personne n’a encore choisi « ${word.label} ».',
+              word != null
+                  ? 'Personne n’a encore choisi « ${word.label} ».'
+                  : 'Personne n’a encore cité le chakra « ${chakra!.label} ».',
               key: _answer,
             )
           else ...[
             Heading(
-              '${results.length} ${results.length > 1 ? 'pierres' : 'pierre'} '
-              'pour « ${word.label} »',
+              '${cards.length} ${cards.length > 1 ? 'pierres' : 'pierre'} pour '
+              '${word != null ? '« ${word.label} »' : 'le chakra « ${chakra!.label} »'}',
             ),
             const SizedBox(height: 10),
-            KeyedSubtree(key: _answer, child: _card(context, results.first)),
+            KeyedSubtree(key: _answer, child: cards.first),
           ],
         ],
       ),
-      for (final result in results.skip(1)) _card(context, result),
+      ...cards.skip(1),
       const SizedBox(height: 8),
       CommunityNotice(isSample: model.isSample),
     ];
   }
 
-  Widget _card(BuildContext context, StoneTrend result) {
-    return StoneTrendCard(
-      key: ValueKey(result.stone.id),
-      trend: result,
-      onTap: () =>
-          Navigator.pushNamed(context, RoutesNames.stone(result.stone.id)),
-    );
-  }
+  void _open(BuildContext context, String stoneId) =>
+      Navigator.pushNamed(context, RoutesNames.stone(stoneId));
 
-  Widget _chip(FeelingSearchModel model, FeelingWord value) {
-    final selected = model.word == value;
+  Widget _chips(List<Widget> chips) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 8,
+    runSpacing: 8,
+    children: chips,
+  );
+
+  Widget _chip(String label, bool selected, VoidCallback toggle) {
     const dark = Color(0xFF10213B);
     return ChoiceChip(
-      label: Text(value.label),
+      label: Text(label),
       selected: selected,
       onSelected: (_) {
-        model.toggle(value);
+        toggle();
         _showAnswer();
       },
       // Sur le fond bleu nuit : clair une fois choisi.

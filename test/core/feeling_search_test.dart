@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:edelsten/core/models/feeling_word.dart';
+import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
@@ -83,6 +83,44 @@ void main() {
     expect(model.results, isEmpty);
     model.toggle(FeelingWord.ancrage);
     expect(model.word, isNull);
+  });
+
+  test('par chakra : le plus de personnes, puis le nom ; un seul choix à la '
+      'fois', () async {
+    Future<void> cite(String stoneId, Set<Chakra> chakras) => feelings.publish(
+      stoneId: stoneId,
+      author: 'Essai',
+      words: {FeelingWord.ancrage},
+      chakras: chakras,
+    );
+    await cite('ruby', {Chakra.coeur});
+    await cite('amethyst', {Chakra.coeur, Chakra.gorge});
+    final model = locator<FeelingSearchModel>();
+    await model.load();
+    List<String> chakraIds() => [
+      for (final result in model.chakraResults) result.stone.id,
+    ];
+    expect(chakraIds(), isEmpty);
+
+    model.toggle(FeelingWord.calme);
+    model.toggleChakra(Chakra.coeur);
+    expect(model.word, isNull);
+    expect(model.results, isEmpty);
+    // À égalité : Améthyste, puis Rubis, quel que soit le nombre d'avis.
+    expect(chakraIds(), ['amethyst', 'ruby']);
+    expect(model.chakraResults.first.trend.people, 1);
+
+    model.toggleChakra(Chakra.racine);
+    expect(chakraIds(), isEmpty);
+    model.toggleChakra(Chakra.racine);
+    expect(model.chakra, isNull);
+
+    model.toggleChakra(Chakra.gorge);
+    expect(chakraIds(), ['amethyst']);
+    model.toggle(FeelingWord.calme);
+    expect(model.chakra, isNull);
+    expect(model.chakraResults, isEmpty);
+    expect(ids(model), isNotEmpty);
   });
 
   test('mes ressentis comptent après relecture', () async {

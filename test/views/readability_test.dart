@@ -236,6 +236,10 @@ final Map<String, _Open> _screens = {
     await _go(tester, RoutesNames.feelings);
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Énergie'));
   },
+  'chercher par ressenti, chakra choisi': (tester) async {
+    await _go(tester, RoutesNames.feelings);
+    await _tap(tester, find.widgetWithText(ChoiceChip, 'Cœur'));
+  },
   'mes ressentis': (tester) => _go(tester, RoutesNames.myFeelings),
   'sauver ses notes': (tester) => _go(tester, RoutesNames.backup),
   'sauver ses notes en panne': (tester) => _go(tester, RoutesNames.backup),

@@ -122,7 +122,8 @@ l'autre.
 approbations, toutes pierres confondues : on les approuve ou les signale sans ouvrir chaque fiche.
 
 « Chercher par ressenti », sur l'accueil, fait le chemin inverse : on choisit un effet (calme, courage, sommeil…) et les
-pierres où le plus de personnes l'ont ressenti viennent d'abord.
+pierres où le plus de personnes l'ont ressenti viennent d'abord. On peut aussi y choisir un chakra, d'après ceux que la
+communauté cite.
 
 « Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés,
 ainsi que les corrections et les photos proposées, et les approbations, à effacer un par un ou tous d'un coup.

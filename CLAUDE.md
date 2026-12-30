@@ -213,9 +213,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `views/widgets/stones/pending_corrections.dart` : « À approuver », en bas de l'accueil, trois propositions puis les autres à
   la demande, à approuver ou signaler sur place. La liste de l'accueil ne la construit, donc ne lit, que près du bas de
   l'écran : ne pas passer cette liste en `Column`.
-- `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti. Un seul
-  mot à la fois, les tendances ne comptant les personnes que mot par mot ; un mot choisi par une seule personne se
-  trouve aussi, à la différence des tendances.
+- `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti ou par
+  chakra. Un seul choix à la fois, mot ou chakra, les tendances ne comptant les personnes que nom par nom ; ce qu'une seule
+  personne a choisi se trouve aussi, à la différence des tendances. Un chakra dit « Cité par 8 personnes », jamais « sur 20 »,
+  et ne se classe donc pas à la part (`rankStonesByChakra`).
 - `views/stone/my_feelings_view.dart` (route `/my-feelings`, depuis l'accueil) : « Mes ressentis », ce que j'ai écrit et
   voté, mes corrections et mes approbations, pierre par pierre (`MyFeelingsModel`). Un vote ou une approbation dont le
   texte a été supprimé, masqué ou signalé par moi y reste à retirer, sans ce texte (`Feeling.gone`, `Correction.gone`). «

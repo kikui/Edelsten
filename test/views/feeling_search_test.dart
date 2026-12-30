@@ -16,7 +16,7 @@ void main() {
   setUp(() {
     useMemoryStore();
     feelings = FlakyFeelings(
-      SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
+      SampleFeelingRepository(bundle: FakeBundle(sampleChakras)),
     );
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
@@ -42,7 +42,7 @@ void main() {
   ) async {
     await open(tester, const Size(400, 900));
     expect(find.text('Que veux-tu ressentir ?'), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNWidgets(14));
+    expect(find.byType(ChoiceChip), findsNWidgets(21));
     expect(find.byType(StoneTrendCard), findsNothing);
 
     await tester.tap(chip('Courage'));
@@ -51,6 +51,8 @@ void main() {
     expect(find.text('8 personnes sur 10'), findsOneWidget);
 
     await tester.tap(find.text('Rubis'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
@@ -67,6 +69,41 @@ void main() {
     expect(find.byType(StoneTrendCard), findsNothing);
   });
 
+  testWidgets('par chakra, sans « sur 10 », jusqu\'à la fiche et retour', (
+    tester,
+  ) async {
+    await open(tester, const Size(400, 900));
+    await tester.tap(chip('Joie'));
+    await tester.pumpAndSettle();
+    await tester.tap(chip('Cœur'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 pierre pour le chakra « Cœur »'), findsOneWidget);
+    expect(find.text('Cité par 8 personnes').hitTestable(), findsOneWidget);
+    // Le mot n'est plus choisi, et les autres n'ont pas dit non.
+    expect(find.byType(StoneTrendCard), findsNothing);
+    expect(find.textContaining('sur 10'), findsNothing);
+    expect(tester.widget<ChoiceChip>(chip('Joie')).selected, isFalse);
+    expect(tester.widget<ChoiceChip>(chip('Cœur')).selected, isTrue);
+
+    await tester.tap(find.text('Rubis'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cité par 9 personnes'), findsOneWidget);
+
+    await tester.tap(chip('Gorge'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Personne n’a encore cité le chakra « Gorge ».'),
+      findsOneWidget,
+    );
+    expect(find.byType(StoneChakraCard), findsNothing);
+  });
+
   testWidgets('en panne, on peut réessayer', (tester) async {
     feelings.working = false;
     tester.view.physicalSize = const Size(400, 900);
@@ -80,7 +117,7 @@ void main() {
     feelings.working = true;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.byType(ChoiceChip), findsNWidgets(14));
+    expect(find.byType(ChoiceChip), findsNWidgets(21));
   });
 
   testWidgets('petit téléphone et gros texte', (tester) async {
