@@ -147,6 +147,9 @@ l'appli (`assets/data/quotes.json`). L'auteur et l'œuvre ouvrent la page de Wik
 modération, d'où viennent les textes et les photos, et sous quelles licences. Ce qu'elle dit de la publication change selon
 que la communauté est l'exemple livré ou en ligne.
 
+Dès deux pierres en favori, l'onglet « Favoris » dit les ressentis et les chakras qui reviennent de l'une à l'autre, d'après
+les tendances de la communauté.
+
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées ; « Partager la note »
 en envoie une seule, avec le nom de sa pierre, par le menu du téléphone, ou la copie sur un ordinateur. Dès deux notes, on y cherche

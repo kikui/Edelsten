@@ -187,9 +187,14 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Trier la liste et les favoris (`core/stone_order.dart`, choix dans la feuille des filtres, `StoneListModel.sortBy`) : par nom, les plus
   dures (milieu de l'intervalle, inconnue en dernier), les plus ressenties (`StoneTrends.people`). La carte montre alors ce qui la classe
   (`rankLabel`). Comme les filtres, l'ordre s'oublie avec l'écran, et n'est pas dans l'adresse.
-  - Seul le tri par ressentis lit en ligne : `getTrends()`, au plus une fois par écran, et seulement si on le choisit. Au retour d'une fiche,
-    `FeelingRepository.knownTrends` rend les dernières déjà lues, mon ressenti compris. `essai.chakras.js` compte cette lecture.
+  - Seuls ce tri et le résumé des favoris lisent en ligne : `getTrends()` (`StoneListModel.readTrends`), au plus une fois par
+    écran pour les deux, et seulement s'ils en ont besoin. Au retour d'une fiche, `FeelingRepository.knownTrends` rend les
+    dernières déjà lues, mon ressenti compris. `essai.chakras.js` compte cette lecture.
   - Ressentis illisibles : l'ordre d'avant reste, et la feuille le dit.
+- Ce qui revient dans mes favoris (`core/recurring_trends.dart`, `favorites_summary.dart`, au-dessus des pierres) : les mots et
+  les chakras qui font partie des tendances de deux favoris au moins, 3 de chaque au plus, comptés en pierres et non en
+  personnes. D'une pierre ne comptent que les `StoneTrends.shown` tendances que sa fiche montre. Avec moins de deux favoris,
+  rien n'est lu ni montré ; caché pendant une recherche ou un filtre, et compté sur tous les favoris.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
 - `core/repositories/quote_repository.dart` : la phrase du jour, la même pour tous : une par date, dans l'ordre du fichier.

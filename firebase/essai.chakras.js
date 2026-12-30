@@ -118,8 +118,8 @@ step('les favoris disent ce qui revient, sans lire plus que les tendances', asyn
   }
   for (const stone of stones) {
     await bob.open(stone, /Encore ana/);
-    await bob.button('Ajouter aux favoris').click();
-    await bob.button('Retirer des favoris').waitFor();
+    await bob.page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
+    await bob.page.getByRole('button', { name: 'Retirer des favoris' }).waitFor();
   }
   // Page neuve : l'accueil, ouvert dessous, et la liste n'ont rien gardé
   const opened = await bob.cost(() => bob.open('/stones', 'Chercher une pierre'));
