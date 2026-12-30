@@ -165,6 +165,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   personne n'est pas une tendance (`shared`). Les écrans les demandent toujours à `FeelingRepository.getTrends()` (toutes
   les pierres d'un coup), jamais en les recomptant : une version en ligne doit y compter chaque personne une fois par
   pierre, ce que `StoneTrends.count` ne peut que supposer (il ne connaît que le nombre de votes).
+- Toucher une tendance sur la fiche (mot ou chakra, un seul à la fois) ne laisse que les ressentis qui en parlent : `FeelingsModel.shown`,
+  pris dans `feelings`, déjà lus. Rien n'est relu, `essai.chakras.js` le vérifie. En ligne, la fiche ne lit que 30 ressentis : une tendance
+  peut n'en avoir aucun à montrer, et l'écran le dit. Écrire son ressenti enlève le choix, sinon il pourrait ne pas se voir.
 - `core/stone_ranking.dart` : classe les pierres sur un mot (le plus de personnes, puis la plus grande part, puis le
   nom) ; l'accueil et la recherche par ressenti passent par là.
 - `core/close_stones.dart` : les pierres au ressenti proche, en bas de l'onglet Ressentis (3 au plus). Part du ressenti en

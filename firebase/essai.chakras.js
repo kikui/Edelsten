@@ -1,9 +1,17 @@
 // Les chakras cités dans les ressentis en ligne, de bout en bout. Voir essai.ressentis.js.
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
 import { eraseAll, scenario, together, trends, write } from './navigateur.js';
 
 const quartz = '/stones/quartz';
 const step = scenario('ana', 'bob', 'cleo', 'dan');
+/** CAPTURES=dossier : des images à regarder. */
+const look = async (person, name) => {
+  if (!process.env.CAPTURES) return;
+  mkdirSync(process.env.CAPTURES, { recursive: true });
+  await person.page.waitForTimeout(1500);
+  await person.page.screenshot({ path: `${process.env.CAPTURES}/tendance-${name}.png` });
+};
 
 step('citer des chakras en même temps', async (context, ...everyone) => {
   const [ana, bob, cleo, dan] = everyone;
@@ -27,10 +35,28 @@ step('« pareil pour moi » compte aussi pour les chakras, une fois par personne
   };
   await together([bob, cleo], (person) => person.open(quartz, /Texte de ana/));
   await together([bob, cleo, dan], (person) => vote(person, 'ana'));
-  await dan.text(/Cœur \(\d personnes\), Troisième œil \(\d personnes\)/).waitFor();
+  await dan.text(/^Troisième œil \(\d personnes\)$/).waitFor();
   // La base suit l'écran d'un peu, davantage quand plusieurs votent ensemble
   for (let left = 30; left && (await trends()).oeil !== 4; left--) await dan.page.waitForTimeout(500);
   assert.deepEqual(await trends(), { people: 4, calme: 4, coeur: 4, oeil: 4 });
+});
+
+step('toucher une tendance ne laisse que ce qui en parle, sans rien lire', async (context, ana, bob, cleo, dan) => {
+  const trend = (name, checked) => dan.page.getByRole('switch', { name, checked });
+  const cost = await dan.cost(async () => {
+    await trend(/^Troisième œil/, false).click();
+    await dan.text('1 ressenti sur 3 parle du chakra « Troisième œil »').waitFor();
+    await trend(/^Troisième œil/, true).waitFor();
+    await dan.text(/Texte de bob/).waitFor({ state: 'detached' });
+    await look(dan, 'chakra');
+    await trend(/^Calme/, false).click();
+    await dan.text('3 ressentis sur 3 parlent de « Calme »').waitFor();
+    await trend(/^Troisième œil/, false).waitFor();
+    await look(dan, 'mot');
+    await dan.button('Tout montrer').click();
+    await dan.button('Tout montrer').waitFor({ state: 'detached' });
+  });
+  assert.equal(cost, 0);
 });
 
 step('chercher une pierre par chakra', async (context, ana, bob, cleo, dan) => {
