@@ -10,17 +10,19 @@ class StonesListViewWidget extends StatelessWidget {
     super.key,
     required this.stones,
     required this.model,
+    required this.onOpen,
   });
 
   final List<Stone> stones;
   final StoneListModel model;
+  final void Function(String stoneId) onOpen;
 
   @override
   Widget build(BuildContext context) {
     const padding = EdgeInsets.symmetric(horizontal: 20);
     final scale = StoneListItem.scaleOf(context);
     Widget item(BuildContext context, int index) =>
-        StoneListItem(model: model, stone: stones[index]);
+        StoneListItem(model: model, stone: stones[index], onOpen: onOpen);
     if (isWideScreen(context)) {
       return GridView.builder(
         padding: padding,

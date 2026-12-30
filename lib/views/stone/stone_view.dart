@@ -1,8 +1,10 @@
 import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/models/stone_filters.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/core/viewmodels/stone_model.dart';
+import 'package:edelsten/routes/open_stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/stone/compare_view.dart';
@@ -21,24 +23,11 @@ class StoneView extends StatelessWidget {
   /// Les pierres des fiches ouvertes sous celle-ci, de proche en proche.
   final List<String> previous;
 
-  /// Une pierre n'a qu'une fiche ouverte : y revenir plutôt que d'en empiler une
-  /// seconde, dont les votes manqueraient à la première.
-  void _openStone(BuildContext context, String stoneId) {
-    if (previous.contains(stoneId)) {
-      Navigator.popUntil(
-        context,
-        (open) =>
-            open.isFirst ||
-            RoutesNames.stoneIdOf(open.settings.name) == stoneId,
-      );
-    } else {
-      Navigator.pushNamed(
-        context,
-        RoutesNames.stone(stoneId),
-        arguments: [...previous, uuidStone],
-      );
-    }
-  }
+  /// Avec celle-ci.
+  List<String> get _opened => [...previous, uuidStone];
+
+  void _openStone(BuildContext context, String stoneId) =>
+      openStone(context, stoneId, _opened);
 
   Future<void> _compare(
     BuildContext context,
@@ -46,8 +35,7 @@ class StoneView extends StatelessWidget {
     StoneModel model,
     FeelingsModel feelings,
   ) async {
-    final choices = await model.getOtherStones();
-    if (!context.mounted) return;
+    final choices = model.others;
     final other = await pickStoneToCompare(context, choices);
     if (other == null || !context.mounted) return;
     await Navigator.push(
@@ -86,6 +74,11 @@ class StoneView extends StatelessWidget {
                           feelings: feelings,
                           corrections: corrections,
                           onOpenStone: (id) => _openStone(context, id),
+                          onOpenSimilar: (filters) => Navigator.pushNamed(
+                            context,
+                            RoutesNames.stonesWith(filters),
+                            arguments: _opened,
+                          ),
                           // Le contexte de la fiche, pas celui d'un onglet :
                           // il dure autant qu'elle.
                           onCompare: () =>
@@ -126,6 +119,7 @@ class _StoneSheet extends StatelessWidget {
     required this.feelings,
     required this.corrections,
     required this.onOpenStone,
+    required this.onOpenSimilar,
     required this.onCompare,
   });
 
@@ -134,6 +128,7 @@ class _StoneSheet extends StatelessWidget {
   final FeelingsModel feelings;
   final CorrectionsModel corrections;
   final void Function(String stoneId) onOpenStone;
+  final void Function(StoneFilters filters) onOpenSimilar;
   final VoidCallback onCompare;
 
   @override
@@ -168,7 +163,12 @@ class _StoneSheet extends StatelessWidget {
         model: feelings,
         onOpenStone: onOpenStone,
       ),
-      OverviewStoneWidget(stone: stone, corrections: corrections),
+      OverviewStoneWidget(
+        stone: stone,
+        others: model.others,
+        corrections: corrections,
+        onOpenSimilar: onOpenSimilar,
+      ),
       HistoriesStoneWidget(stone: stone),
       PicturesStoneWidget(stone: stone, corrections: corrections),
       SourcesStoneWidget(stone: stone),

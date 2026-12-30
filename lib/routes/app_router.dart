@@ -20,17 +20,17 @@ class AppRouter {
     // Sur le web, recharger la page perd les arguments : les fiches d'avant ne
     // sont plus dessous, et les notes reviennent à toutes les notes.
     final arguments = settings.arguments;
-    if (stoneId != null) {
-      return StoneView(
-        uuidStone: stoneId,
-        previous: arguments is List<String> ? arguments : const [],
-      );
+    final opened = arguments is List<String> ? arguments : const <String>[];
+    if (stoneId != null) return StoneView(uuidStone: stoneId, previous: opened);
+    if (RoutesNames.filtersOf(settings.name) case final filters?) {
+      return filters.count == 0
+          ? const StonesView()
+          : StonesListView(filters: filters, opened: opened);
     }
     final stone = arguments is Stone ? arguments : null;
     return switch (settings.name) {
       RoutesNames.notes => NotesView(stone: stone),
       RoutesNames.home => const HomeView(),
-      RoutesNames.stones => const StonesView(),
       RoutesNames.feelings => const FeelingSearchView(),
       RoutesNames.myFeelings => const MyFeelingsView(),
       RoutesNames.requests => StoneRequestsView(

@@ -322,6 +322,14 @@ final Map<String, _Open> _screens = {
     await _openTab(tester, 'Ressentis');
     await _tap(tester, find.bySemanticsLabel('Agrandir ou réduire la fiche'));
   },
+  'fiche, Résumé à plusieurs pays': (tester) async {
+    await _go(tester, RoutesNames.stone('amethyst'));
+    await _openTab(tester, 'Résumé');
+  },
+  'pierres de la même famille': (tester) async {
+    await _screens['fiche, Résumé à plusieurs pays']!(tester);
+    await _tap(tester, find.text('Silicates'));
+  },
   'fiche en panne': (tester) => _openTab(tester, 'Résumé'),
   'fiche hors connexion': (tester) => _openTab(tester, 'Ressentis'),
   'fiche, offre épuisée': (tester) => _openTab(tester, 'Ressentis'),
@@ -407,6 +415,7 @@ const _wideScreens = {
   'fiche, Ressentis',
   'fiche, mot touché',
   'fiche, Résumé',
+  'pierres de la même famille',
   'fiche, Histoires',
   'fiche, Photos',
   'fiche, Sources',

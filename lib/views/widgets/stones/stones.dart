@@ -8,6 +8,7 @@ export 'pending_corrections.dart';
 export 'photo_caption.dart';
 export 'request_panel.dart';
 export 'share_button.dart';
+export 'similar_links.dart';
 export 'stone_corrections.dart';
 export 'stone_feelings.dart';
 export 'stone_filters_sheet.dart';

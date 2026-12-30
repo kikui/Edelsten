@@ -20,21 +20,21 @@ class PageHeader extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              tooltip: 'Retour',
-              style: button,
-              icon: const Icon(
-                Icons.arrow_back_ios_new,
-                color: Colors.white,
-                size: 30,
-              ),
-              onPressed: () => Navigator.maybePop(context),
-            ),
-            ?action,
-          ],
+          children: [const BackArrow(), ?action],
         ),
       ),
     );
   }
+}
+
+class BackArrow extends StatelessWidget {
+  const BackArrow({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Retour',
+    style: PageHeader.button,
+    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 30),
+    onPressed: () => Navigator.maybePop(context),
+  );
 }

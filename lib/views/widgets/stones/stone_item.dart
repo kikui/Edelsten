@@ -9,17 +9,26 @@ import 'package:edelsten/views/widgets/stones/stone_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoneListItem extends StatelessWidget {
-  const StoneListItem({super.key, required this.model, required this.stone});
+  const StoneListItem({
+    super.key,
+    required this.model,
+    required this.stone,
+    this.onOpen,
+  });
 
   final StoneListModel model;
   final Stone stone;
+
+  /// Null : la fiche s'ouvre par-dessus.
+  final void Function(String stoneId)? onOpen;
 
   /// De combien agrandir la carte pour qu'un grand texte y tienne.
   static double scaleOf(BuildContext context) =>
       max(1, MediaQuery.textScalerOf(context).scale(20) / 20);
 
-  void _open(BuildContext context) =>
-      Navigator.pushNamed(context, RoutesNames.stone(stone.id));
+  void _open(BuildContext context) => onOpen == null
+      ? Navigator.pushNamed(context, RoutesNames.stone(stone.id))
+      : onOpen!(stone.id);
 
   @override
   Widget build(BuildContext context) {

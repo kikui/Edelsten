@@ -1,4 +1,6 @@
+import 'package:edelsten/core/models/stone_filters.dart';
 import 'package:edelsten/core/viewmodels/stones_model.dart';
+import 'package:edelsten/routes/open_stone.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stones_favorites.dart';
@@ -55,17 +57,28 @@ class _StonesViewState extends State<StonesView> {
 }
 
 class StonesListView extends StatelessWidget {
-  const StonesListView({super.key});
+  const StonesListView({super.key, this.filters, this.opened = const []});
+
+  /// Les filtres déjà choisis, pour une liste ouverte depuis une fiche : une
+  /// page à elle, avec sa flèche de retour. Null : l'onglet du grimoire.
+  final StoneFilters? filters;
+
+  /// Les pierres dont la fiche est ouverte dessous.
+  final List<String> opened;
 
   @override
   Widget build(BuildContext context) {
     return StoneListPage<StonesModel>(
       title: 'Pierres',
+      filters: filters,
       emptyMessage: 'Aucune pierre dans le catalogue.',
       onNotFound: (context, name) =>
           Navigator.pushNamed(context, RoutesNames.requests, arguments: name),
-      builder: (model) =>
-          StonesListViewWidget(stones: model.visibleStones, model: model),
+      builder: (model) => StonesListViewWidget(
+        stones: model.visibleStones,
+        model: model,
+        onOpen: (id) => openStone(context, id, opened),
+      ),
     );
   }
 }

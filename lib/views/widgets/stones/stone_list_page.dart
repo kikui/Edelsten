@@ -1,3 +1,4 @@
+import 'package:edelsten/core/models/stone_filters.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/views/base_view.dart';
@@ -13,6 +14,7 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
     required this.builder,
     required this.title,
     required this.emptyMessage,
+    this.filters,
     this.onNotFound,
   });
 
@@ -22,13 +24,19 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
   final String title;
   final String emptyMessage;
 
+  /// Déjà choisis à l'ouverture, d'une page à elle : avec une flèche de retour.
+  final StoneFilters? filters;
+
   /// Demander une pierre dont le nom ne donne rien ; null : rien à proposer.
   final void Function(BuildContext context, String name)? onNotFound;
 
   @override
   Widget build(BuildContext context) {
     return BaseView<T>(
-      onModelReady: (model) => model.loadStones(),
+      onModelReady: (model) {
+        if (filters case final filters?) model.filters.addAll(filters);
+        model.loadStones();
+      },
       onReturn: (model) => model.refresh(),
       builder: (context, model, child) => Scaffold(
         body: GradientBackground(
@@ -46,7 +54,18 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                       ? readableWidth
                       : double.infinity,
                 ),
-                child: StoneSearchBar(model: model),
+                child: filters == null
+                    ? StoneSearchBar(model: model)
+                    : SafeArea(
+                        bottom: false,
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 10),
+                            const BackArrow(),
+                            Expanded(child: StoneSearchBar(model: model)),
+                          ],
+                        ),
+                      ),
               ),
               ActiveFilters(model: model),
               Expanded(child: _content(context, model)),

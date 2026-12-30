@@ -12,6 +12,9 @@ class StoneModel extends BaseModel {
   /// Null pendant le chargement, ou si la pierre est introuvable.
   Stone? stone;
 
+  /// Les autres pierres du catalogue livré, lu avec celle-ci.
+  List<Stone> others = const [];
+
   bool get isFavory => _favorites.contains(stone?.id ?? '');
 
   Future<void> getStone(String stoneId) async {
@@ -19,18 +22,15 @@ class StoneModel extends BaseModel {
     try {
       await _favorites.load();
       stone = await _stoneRepo.getOneStone(stoneId);
+      others = [
+        for (final other in await _stoneRepo.getAllStones())
+          if (other.id != stoneId) other,
+      ];
     } catch (_) {
       stone = null;
     }
     setState(ViewState.idle);
   }
-
-  /// Les pierres à comparer à celle-ci : le catalogue livré, déjà en mémoire,
-  /// sans elle.
-  Future<List<Stone>> getOtherStones() async => [
-    for (final other in await _stoneRepo.getAllStones())
-      if (other.id != stone?.id) other,
-  ];
 
   Future<void> toggleFavory() async {
     final stoneId = stone?.id;

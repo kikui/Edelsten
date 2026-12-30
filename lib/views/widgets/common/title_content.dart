@@ -7,6 +7,7 @@ class TitleAndDescription extends StatelessWidget {
     required this.title,
     required this.content,
     this.mark = '',
+    this.contentStyle,
   });
 
   final String title;
@@ -14,6 +15,9 @@ class TitleAndDescription extends StatelessWidget {
 
   /// Renvoi vers les sources, après le titre.
   final String mark;
+
+  /// En plus du style ordinaire : souligné, s'il s'ouvre.
+  final TextStyle? contentStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,10 @@ class TitleAndDescription extends StatelessWidget {
                 fontSize: 15,
               ),
             ),
-          Text(content, style: const TextStyle(color: Colors.white)),
+          Text(
+            content,
+            style: const TextStyle(color: Colors.white).merge(contentStyle),
+          ),
         ],
       ),
     );

@@ -364,7 +364,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `routes/app_router.dart` : routes nommées. Une fiche a son adresse, `/stones/<id>` (`RoutesNames.stone(id)`, sans argument) :
   elle se recharge et se partage. Sur le web, elle vient après `#` (`…/#/stones/ruby`) : n'importe quel hébergement de
   fichiers suffit, sans règle de réécriture. Changer l'`id` d'une pierre casse les liens déjà partagés.
-- D'une fiche à une pierre proche : la fiche s'empile, et reçoit en argument les pierres déjà ouvertes dessous
+- Du Résumé d'une fiche aux pierres du même pays, de la même couleur ou famille (`views/widgets/stones/similar_links.dart`) : la liste
+  du grimoire déjà filtrée, sur une page à elle avec sa flèche de retour (`StonesListView(filters: …)`).
+  - Son adresse porte les filtres : `/stones?pays=Inde`, `couleur=rouge`, `famille=Silicates` (`RoutesNames.stonesWith` et
+    `filtersOf`). Elle se recharge et se partage : ne plus renommer ces mots, ni un nom de `StoneColor`. La dureté n'y est pas.
+  - Une région ouvre son pays. Ce que la pierre est seule à avoir (un pays sur trois) reste un texte : la liste n'aurait qu'elle.
+- D'une fiche à une autre (pierre proche, liste ci-dessus) : `routes/open_stone.dart`, à appeler dès qu'une fiche est dessous. La fiche s'empile, et reçoit en argument les pierres déjà ouvertes dessous
   (`StoneView.previous`). Rouvrir l'une d'elles revient à sa fiche : deux fiches de la même pierre ne se diraient pas leurs votes.
 - Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
   `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
