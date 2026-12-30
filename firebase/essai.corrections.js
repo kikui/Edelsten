@@ -25,6 +25,7 @@ step('corriger, et approuver en même temps', async (context, ana, bob, cleo, da
   const approvals = async () => (await list(`${quartz}/corrections`))[0].approvals;
   const costs = await together(others, (person) => person.cost(async () => {
     await person.button(/J’approuve/).click();
+    await person.page.getByRole('switch', { name: /Dureté/, checked: true }).waitFor();
     // L'écran la compte tout de suite, la base après d'éventuels nouveaux essais, de plus en plus espacés
     for (let left = 20; left && (await approvals()) !== '3'; left--) await person.page.waitForTimeout(500);
   }));

@@ -49,6 +49,8 @@ async function relay() {
       {
         host: '127.0.0.1', port: firestore.port, path: request.url, method: request.method,
         headers: { ...request.headers, 'accept-encoding': 'identity' },
+        // Une connexion par demande : en réutiliser une que l'émulateur vient de fermer en perdrait une de temps en temps
+        agent: false,
       },
       (answer) => {
         response.writeHead(answer.statusCode, answer.headers);
@@ -91,6 +93,11 @@ class Person {
     this.page = page;
     this.errors = [];
     page.on('pageerror', (error) => this.errors.push(error.message));
+    // Pour comprendre un échec : ce que le navigateur a dit, avec l'heure
+    this.log = [];
+    const note = (text) => this.log.push(`${new Date().toISOString().slice(14, 23)} ${text.slice(0, 300)}`);
+    page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !message.text().includes('GL Driver') && note(message.text()));
+    page.on('requestfailed', (request) => note(`${request.failure()?.errorText} ${request.url()}`));
   }
 
   /** Le nom exact, ou un motif. */
@@ -98,8 +105,11 @@ class Person {
     return this.page.getByRole('button', { name, exact: true });
   }
 
-  tab(name) {
-    return this.page.getByRole('tab', { name }).click();
+  /** Change d'onglet, et attend la fin du glissement : un appui pendant qu'il bouge se perdrait. */
+  async tab(name) {
+    await this.page.getByRole('tab', { name }).click();
+    await this.page.getByRole('tab', { name, selected: true }).waitFor();
+    await this.page.waitForTimeout(600);
   }
 
   /** Ce qui est à l'écran, tel qu'un lecteur d'écran le reçoit. */
@@ -206,7 +216,9 @@ export function scenario(...names) {
       assert.deepEqual(everyone.flatMap((person) => person.errors), [], 'erreurs dans les navigateurs');
     } catch (error) {
       failed = true;
-      for (const person of everyone) context.diagnostic(`${person.name} voit :\n${await person.screen()}`);
+      for (const person of everyone) {
+        context.diagnostic(`${person.name} voit :\n${await person.screen()}\net son navigateur a dit :\n${person.log.slice(-15).join('\n')}`);
+      }
       throw error;
     }
   });
