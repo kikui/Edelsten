@@ -157,6 +157,16 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
   qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais
   écrasées.
+- Sauver et reprendre (`views/backup/`, route `/backup`, depuis « Notes » et « À propos ») : mes notes et mes favoris dans un
+  fichier JSON (`core/models/backup.dart`), que l'appli n'envoie nulle part.
+  - Des fichiers existent chez les gens : ne plus renommer un champ. Changer leur sens = nouvelle `Backup.version`, et savoir
+    encore lire les anciennes. Un fichier douteux est refusé en entier.
+  - Reprendre ajoute, sans jamais remplacer ni supprimer. Une note se reconnaît à son texte et à sa pierre, pas à son `id` :
+    changée d'un côté, elle est gardée en deux versions, et reprendre deux fois le même fichier n'ajoute rien.
+  - `core/services/backup_files.dart` : téléchargement sur le web, menu de partage sur téléphone (jamais essayé sur un vrai).
+    Remplaçable par `setupLocator(backupFiles: …)` (`FakeBackupFiles`). Rien d'attendu entre l'appui et `pick` : le navigateur
+    refuserait. Un vieux navigateur ne dit pas qu'on a renoncé : ne pas bloquer l'écran pendant le choix. Un en-tête
+    `Content-Security-Policy` devrait autoriser `blob:` (`connect-src`).
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.

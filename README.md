@@ -136,6 +136,10 @@ que la communauté est l'exemple livré ou en ligne.
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
 
+« Les sauver ou les reprendre », sous les notes, met les notes et les favoris dans un fichier, à ouvrir sur un autre
+appareil : ce qui y manque s'ajoute, rien n'est remplacé, et une note changée des deux côtés est gardée en deux versions.
+L'appli n'envoie ce fichier nulle part. Il n'est pas chiffré.
+
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris et les notes
 restent sur l'appareil. Ni compte, ni serveur.
 
