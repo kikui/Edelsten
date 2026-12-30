@@ -1,5 +1,6 @@
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
+import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/firebase_setup.dart';
 import 'package:edelsten/french_localizations.dart';
 import 'package:edelsten/locator.dart';
@@ -13,8 +14,10 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final online = onlineConnection();
+  final network = NetworkStatus.ofDevice();
+  final online = onlineConnection(network: network);
   setupLocator(
+    networkStatus: network,
     feelingRepository: online == null
         ? null
         : FirebaseFeelingRepository(online),

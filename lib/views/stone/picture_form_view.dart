@@ -57,7 +57,8 @@ class _PictureFormViewState extends State<PictureFormView> {
     } on PictureProblem catch (refusal) {
       problem = refusal.message;
     } catch (_) {
-      problem = 'Wikimedia Commons ne répond pas, réessaye.';
+      // Commons est en ligne, même avec la communauté d'exemple.
+      problem = failureText('Wikimedia Commons ne répond pas', isSample: false);
     }
     if (!mounted) return;
     setState(() {
@@ -104,7 +105,9 @@ class _PictureFormViewState extends State<PictureFormView> {
         : _author.text.trim().isEmpty
         ? 'Choisis un pseudo.'
         : null;
-    final hint = _failed ? 'Publication impossible, réessaye.' : missing;
+    final hint = _failed
+        ? failureText('Publication impossible', isSample: widget.model.isSample)
+        : missing;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

@@ -3,6 +3,7 @@ import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
@@ -24,6 +25,8 @@ void main() {
   late FlakyCorrections corrections;
   late FlakyNotes notes;
 
+  late NetworkStatus network;
+
   setUpAll(loadRoboto);
 
   setUp(() {
@@ -35,11 +38,13 @@ void main() {
       SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
     );
     notes = FlakyNotes();
+    network = NetworkStatus();
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
       correctionRepository: corrections,
       noteRepository: notes,
+      networkStatus: network,
       quoteRepository: QuoteRepository(
         bundle: FakeBundle(sampleQuotes(['Une phrase'])),
       ),
@@ -80,6 +85,14 @@ void main() {
     notes.working = false;
   }
 
+  /// La communauté est alors celle en ligne : l'exemple n'a pas besoin du réseau.
+  void goOffline() {
+    breakAll();
+    feelings.isSample = false;
+    corrections.isSample = false;
+    network.value = true;
+  }
+
   for (final (label, size, scale) in const [
     ('téléphone', Size(390, 844), 1.0),
     ('petit téléphone, texte doublé', Size(320, 568), 2.0),
@@ -90,6 +103,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await fill();
         if (name.contains('en panne')) breakAll();
+        if (name.contains('hors connexion')) goOffline();
         await _start(tester, size, scale);
         await open(tester);
         await _settle(tester);
@@ -155,6 +169,7 @@ typedef _Open = Future<void> Function(WidgetTester tester);
 final Map<String, _Open> _screens = {
   'accueil': (_) async {},
   'accueil en panne': (_) async {},
+  'accueil hors connexion': (_) async {},
   'liste des pierres': (tester) => _go(tester, RoutesNames.stones),
   'liste, recherche ouverte': (tester) async {
     await _go(tester, RoutesNames.stones);
@@ -198,6 +213,7 @@ final Map<String, _Open> _screens = {
     await _tap(tester, find.bySemanticsLabel('Agrandir ou réduire la fiche'));
   },
   'fiche en panne': (tester) => _openTab(tester, 'Résumé'),
+  'fiche hors connexion': (tester) => _openTab(tester, 'Ressentis'),
   'fiche introuvable': (tester) => _go(tester, RoutesNames.stone('absente')),
   'dire son ressenti': (tester) async {
     await _go(tester, RoutesNames.stone('quartz'));

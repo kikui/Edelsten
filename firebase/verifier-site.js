@@ -2,7 +2,7 @@
 // Lancé par tool/publier.sh (npm run verifier-site) ; PROJET : l'identifiant attendu dans l'appli compilée ; SITE : l'adresse à
 // vérifier à la place de l'émulateur, une fois en ligne.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const { hosting } = JSON.parse(readFileSync('firebase.json', 'utf8')).emulators;
@@ -12,8 +12,11 @@ const get = (path) => fetch(site + path);
 const head = (path) => fetch(site + path, { method: 'HEAD' });
 const cache = (response) => response.headers.get('cache-control');
 
-const photos = '/assets/assets/images';
 const stones = JSON.parse(readFileSync('../assets/data/stones.json', 'utf8'));
+// Les noms publiés, qui changent avec le contenu ; `hors-ligne.test.js` contrôle ce que web/service_worker.js en fait
+const published = JSON.parse(readFileSync('public/precache_manifest.json', 'utf8')).entries.map(({ url }) => `/${url}`);
+const assets = published.filter((path) => path.startsWith('/assets/'));
+const publishedAs = (start, end) => published.find((path) => path.startsWith(`${start}.`) && path.endsWith(end));
 
 test("l'accueil est la page de l'appli", async () => {
   const response = await get('/');
@@ -21,20 +24,10 @@ test("l'accueil est la page de l'appli", async () => {
   assert.match(await response.text(), /flutter_bootstrap\.js/);
 });
 
-test('tout ce qui change à chaque version est redemandé à chaque visite', async () => {
-  // Les noms de ces fichiers ne changent jamais : gardés, ils mêleraient deux versions de l'appli.
-  const paths = [
-    '/',
-    '/index.html',
-    '/manifest.json',
-    ...readdirSync('public').filter((name) => /\.(js|json)$/.test(name)).map((name) => `/${name}`),
-    ...readdirSync('public/assets', { withFileTypes: true })
-      .filter((file) => file.isFile() && !file.name.startsWith('.'))
-      .map((file) => `/assets/${file.name}`),
-    '/assets/assets/data/stones.json',
-    '/assets/fonts/MaterialIcons-Regular.otf',
-  ];
-  assert.ok(paths.includes('/main.dart.js'));
+test('ce qui garde son nom est redemandé à chaque visite', async () => {
+  // Gardés par le navigateur, ils cacheraient la nouvelle version.
+  const paths = ['/', ...published.filter((path) => !assets.includes(path)), '/precache_manifest.json', '/service_worker.js'];
+  for (const path of ['/index.html', '/flutter_bootstrap.js', '/logo.png']) assert.ok(paths.includes(path), path);
   for (const path of paths) {
     const response = await head(path);
     assert.equal(response.status, 200, path);
@@ -42,18 +35,22 @@ test('tout ce qui change à chaque version est redemandé à chaque visite', asy
   }
 });
 
-test('photos et vignettes sont gardées une semaine', async () => {
+test('photos, textes et polices, dont le nom change avec le contenu, sont gardés sans être redemandés', async () => {
   for (const { id } of stones) {
-    for (const path of [`${photos}/stones/${id}.jpg`, `${photos}/thumbnails/${id}.webp`]) {
-      const response = await head(path);
-      assert.equal(response.status, 200, path);
-      assert.equal(cache(response), 'public, max-age=604800', path);
-    }
+    assert.ok(publishedAs(`/assets/assets/images/stones/${id}`, '.jpg'), id);
+    assert.ok(publishedAs(`/assets/assets/images/thumbnails/${id}`, '.webp'), id);
+  }
+  assert.ok(publishedAs('/assets/assets/data/stones', '.json'));
+  for (const path of assets) {
+    assert.match(path, /\.[0-9a-f]{8}(\.\w+)?$/);
+    const response = await head(path);
+    assert.equal(response.status, 200, path);
+    assert.equal(cache(response), 'public, max-age=31536000, immutable', path);
   }
 });
 
 test('le navigateur ne devine pas le type des fichiers', async () => {
-  for (const path of ['/', '/main.dart.js', `${photos}/thumbnails/${stones[0].id}.webp`]) {
+  for (const path of ['/', publishedAs('/main.dart', '.js'), assets[0]]) {
     assert.equal((await head(path)).headers.get('x-content-type-options'), 'nosniff', path);
   }
 });
@@ -64,6 +61,6 @@ test("une adresse inconnue n'ouvre pas l'appli", async () => {
 
 test("l'appli compilée vise le bon projet, sans copie du moteur de dessin", () => {
   assert.ok(process.env.PROJET, 'PROJET manque');
-  assert.ok(readFileSync('public/main.dart.js', 'utf8').includes(`"${process.env.PROJET}"`));
+  assert.ok(readFileSync(`public${publishedAs('/main.dart', '.js')}`, 'utf8').includes(`"${process.env.PROJET}"`));
   assert.ok(!existsSync('public/canvaskit'));
 });

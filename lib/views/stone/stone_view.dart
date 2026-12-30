@@ -165,7 +165,8 @@ class _StoneSheet extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       ColoredBox(color: Theme.of(context).colorScheme.primary),
-      StoneImage(stone.defaultPicture),
+      // Hors connexion, la vignette vue dans la liste est souvent déjà là.
+      StoneImage(stone.defaultPicture, missing: StoneImage(stone.thumbnail)),
     ],
   );
 

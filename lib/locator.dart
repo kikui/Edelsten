@@ -10,6 +10,7 @@ import 'package:edelsten/core/services/backup_files.dart';
 import 'package:edelsten/core/services/commons_lookup.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/services/link_opener.dart';
+import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
 import 'package:get_it/get_it.dart';
@@ -28,12 +29,14 @@ void setupLocator({
   CommonsLookup? commonsLookup,
   StoneSharing? stoneSharing,
   BackupFiles? backupFiles,
+  NetworkStatus? networkStatus,
 }) {
   locator.registerLazySingleton<LinkOpener>(() => linkOpener ?? openInBrowser);
   locator.registerLazySingleton<CommonsLookup>(
     () => commonsLookup ?? lookUpOnCommons,
   );
   locator.registerLazySingleton(() => stoneSharing ?? StoneSharing());
+  locator.registerLazySingleton(() => networkStatus ?? NetworkStatus());
   locator.registerLazySingleton(() => backupFiles ?? BackupFiles());
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());

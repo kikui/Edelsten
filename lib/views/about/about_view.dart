@@ -102,6 +102,11 @@ class AboutView extends StatelessWidget {
       'qu’avec un texte que tu publies.',
     ),
     const _Paragraph(
+      'La version web elle-même, avec ses fiches et les photos déjà vues : '
+      'après une première visite, elle s’ouvre sans réseau. Ce que partage la '
+      'communauté en ligne n’est pas gardé.',
+    ),
+    const _Paragraph(
       'La version web peut charger son moteur d’affichage et sa police depuis '
       'les serveurs de Google. Les photos proposées par la communauté viennent '
       'de ceux de Wikimedia Commons.',

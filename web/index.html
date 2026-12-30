@@ -103,14 +103,31 @@
 </head>
 <body>
   <div id="splash">
-    <!-- Le fichier que l'accueil affiche aussi : rien de plus à télécharger. -->
-    <div class="brand"><img src="assets/assets/images/logo.png" alt="" width="67" height="72">Edelsten</div>
+    <!-- Une copie de assets/images/logo.png, dont le nom en ligne change à chaque version. -->
+    <div class="brand"><img src="logo.png" alt="" width="67" height="72">Edelsten</div>
     <div class="bar"></div>
     <div class="problem" role="alert"></div>
     <noscript><style>#splash .bar { display: none; }</style>Edelsten a besoin de JavaScript pour s'ouvrir.</noscript>
   </div>
   <script>
     (function () {
+      // Garder l'appli sur l'appareil, pour l'ouvrir sans réseau : voir service_worker.js. Un navigateur qui refuse (page
+      // sans https, navigation privée) n'empêche rien d'autre.
+      function keep() {
+        var workers = navigator.serviceWorker;
+        if (!workers) return;
+        function tell() {
+          workers.controller.postMessage({
+            type: 'visite',
+            loaded: performance.getEntriesByType('resource').map(function (file) { return file.name; }),
+            frugal: !!(navigator.connection && navigator.connection.saveData),
+          });
+        }
+        if (workers.controller) tell();
+        else workers.addEventListener('controllerchange', tell, { once: true });
+        workers.register('service_worker.js').catch(function () {});
+      }
+
       var splash = document.getElementById('splash');
 
       // Une panne avant la première image : le dire, au lieu d'une attente sans fin. Si l'appli s'ouvre quand même,
@@ -135,6 +152,8 @@
         window.removeEventListener('unhandledrejection', fail);
         splash.classList.add('done');
         setTimeout(function () { splash.remove(); }, 300);
+        // Laisse d'abord l'accueil finir ses lectures.
+        setTimeout(keep, 2000);
       }, { once: true });
     })();
   </script>

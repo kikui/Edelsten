@@ -45,6 +45,7 @@ class FeelingsStoneWidget extends StatelessWidget {
       return SingleChildScrollView(
         child: RetryMessage(
           'Ressentis indisponibles.',
+          online: !model.isSample,
           onRetry: () => model.load(stoneId),
         ),
       );
@@ -129,7 +130,11 @@ class FeelingCard extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     if (!await model.toggleVote(feeling)) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Vote non enregistré, réessaye.')),
+        SnackBar(
+          content: Text(
+            failureText('Vote non enregistré', isSample: model.isSample),
+          ),
+        ),
       );
     }
   }
@@ -144,7 +149,11 @@ class FeelingCard extends StatelessWidget {
     );
     if (confirmed && !await model.delete(feeling)) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Suppression impossible, réessaye.')),
+        SnackBar(
+          content: Text(
+            failureText('Suppression impossible', isSample: model.isSample),
+          ),
+        ),
       );
     }
   }
@@ -168,7 +177,7 @@ class FeelingCard extends StatelessWidget {
         content: Text(
           reported
               ? 'Ressenti signalé, merci.'
-              : 'Signalement impossible, réessaye.',
+              : failureText('Signalement impossible', isSample: model.isSample),
         ),
       ),
     );

@@ -1,0 +1,147 @@
+// Garde l'appli sur l'appareil pour l'ouvrir sans réseau. Demande un site compilé avec `--web-content-hash` : la liste des
+// fichiers (precache_manifest.json) et leurs noms, qui changent avec leur contenu, viennent de là. Sans elle, rien n'est gardé.
+// Le moteur de dessin n'est gardé que s'il vient de Google, comme en ligne (donc pas avec `--no-web-resources-cdn`).
+//
+// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : toutes les vignettes (environ 2 Mo),
+// sauf en économie de données ; le faire à la première triplerait ce que coûte chaque visiteur à l'hébergeur.
+'use strict';
+
+const PAGES = 'edelsten-pages';
+const FILES = 'edelsten-fichiers';
+const OUTSIDE = 'edelsten-ailleurs';
+
+const MANIFEST = 'precache_manifest.json';
+const BOOTSTRAP = 'flutter_bootstrap.js';
+
+/** Ceux qui gardent leur nom d'une version à l'autre, avec la page elle-même. */
+const FIXED = [BOOTSTRAP, 'logo.png'];
+
+/** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
+const PATIENCE = 4000;
+
+const root = self.registration.scope;
+const address = (path) => new URL(path, root).href;
+
+/** Rangés avec les autres fichiers dès qu'on les voit, pas d'office : lourds, ou inutiles pour lire. */
+const onDemand = /^assets\/NOTICES|\/images\/(stones|thumbnails)\//;
+const thumbnails = /\/images\/thumbnails\//;
+
+/**
+ * Ce que l'appli charge d'ailleurs : son moteur de dessin, ses polices et le code de Firebase, à des adresses qui portent leur
+ * version. Une version nouvelle remplace l'ancienne. Jamais ce que dit la communauté : gardé, il passerait pour à jour.
+ */
+const versioned = /^https:\/\/www\.gstatic\.com\/(flutter-canvaskit|firebasejs)\/([^/]+)\//;
+const isOutside = (url) => versioned.test(url) || url.startsWith('https://fonts.gstatic.com/');
+
+/** `main.dart.0123abcd.js`, `NOTICES.0123abcd` : une autre version aurait un autre nom. */
+const isHashed = (url) => url.startsWith(root) && /\.[0-9a-f]{8}(\.\w+){0,2}$/.test(url);
+
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = request.url.split(/[?#]/)[0];
+  if (request.mode === 'navigate') {
+    if (url === root || url === address('index.html')) event.respondWith(fresh(event, root));
+  } else if (FIXED.map(address).includes(url)) {
+    event.respondWith(fresh(event, url));
+  } else if (isOutside(request.url)) {
+    event.respondWith(kept(event, OUTSIDE, request.url));
+  } else if (isHashed(url)) {
+    event.respondWith(kept(event, FILES, url));
+  }
+});
+
+/** La version du site ; celle qui est gardée si le réseau manque, tarde, ou si l'hébergeur a coupé le site. */
+async function fresh(event, url) {
+  const saved = await (await caches.open(PAGES)).match(url);
+  const response = fetch(event.request);
+  if (!saved) return response;
+  const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
+  const first = await Promise.race([response, late]).catch(() => undefined);
+  return first?.ok ? first : saved;
+}
+
+/** Un fichier dont l'adresse change avec le contenu : gardé, il est toujours bon. */
+async function kept(event, name, url) {
+  const cache = await caches.open(name);
+  const saved = await cache.match(url);
+  if (saved) return saved;
+  const response = await fetch(event.request);
+  // Le script d'un autre site arrive parfois sans dire s'il est bon (`opaque`) : `visit` le reprendra.
+  if (response.ok) event.waitUntil(cache.put(url, response.clone()).catch(() => {}));
+  return response;
+}
+
+// La page dit à chaque ouverture ce qu'elle a chargé : à la première, ce fichier n'était pas encore là pour le voir.
+let work = Promise.resolve();
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'visite') return;
+  // Une à la fois : deux onglets se marcheraient dessus. Une panne n'enlève rien, la visite suivante reprend.
+  work = work.then(() => visit(event.data)).catch(() => {});
+  event.waitUntil(work);
+});
+
+async function visit({ loaded, frugal }) {
+  const pages = await caches.open(PAGES);
+  const files = await caches.open(FILES);
+  const before = await pages.match(address(MANIFEST));
+  const known = before ? paths(await before.json()) : [];
+
+  const manifest = await download(address(MANIFEST), { cache: 'no-cache' });
+  const current = paths(await manifest.clone().json());
+  const main = current.find((path) => /^main\.dart\.[0-9a-f]{8}\.js$/.test(path));
+  if (!main) return;
+
+  const shipped = current.map(address).filter(isHashed);
+  await addMissing(files, shipped.filter((url) => !onDemand.test(url.slice(root.length)) || loaded.includes(url)));
+  await addMissing(await caches.open(OUTSIDE), loaded.filter(isOutside));
+
+  // En dernier, et ensemble : sans réseau, la page ne demande que des fichiers déjà là.
+  const urls = [root, ...FIXED.map(address)];
+  const fixed = await Promise.all(urls.map((url) => download(url, { cache: 'no-cache' })));
+  // Une nouvelle version vient d'être publiée : la liste lue n'est pas la sienne.
+  if (!(await fixed[1].clone().text()).includes(main)) return;
+  await Promise.all(urls.map((url, i) => pages.put(url, fixed[i])));
+  await pages.put(address(MANIFEST), manifest);
+
+  // La version d'avant reste : un onglet ouvert peut encore s'en servir.
+  await forget(files, new Set([...shipped, ...known.map(address)]));
+  await forgetOldVersions(loaded);
+
+  if (known.length && !frugal) await addMissing(files, shipped.filter((url) => thumbnails.test(url)));
+}
+
+const paths = (manifest) => manifest.entries.map(({ url }) => url);
+
+async function download(url, options) {
+  const response = await fetch(url, { credentials: 'omit', ...options });
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  return response;
+}
+
+/** Quelques-uns à la fois, pour laisser passer ce que la page demande. */
+async function addMissing(cache, urls) {
+  const waiting = [...new Set(urls)];
+  const next = async () => {
+    for (let url = waiting.shift(); url; url = waiting.shift()) {
+      if (!(await cache.match(url))) await cache.put(url, await download(url));
+    }
+  };
+  await Promise.all([next(), next(), next(), next()]);
+}
+
+async function forget(cache, wanted) {
+  for (const { url } of await cache.keys()) if (!wanted.has(url)) await cache.delete(url);
+}
+
+async function forgetOldVersions(loaded) {
+  const versions = new Map(loaded.map((url) => versioned.exec(url)).filter(Boolean).map(([, name, version]) => [name, version]));
+  const cache = await caches.open(OUTSIDE);
+  for (const { url } of await cache.keys()) {
+    const [, name, version] = versioned.exec(url) ?? [];
+    if (versions.has(name) && versions.get(name) !== version) await cache.delete(url);
+  }
+}

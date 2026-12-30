@@ -1,0 +1,192 @@
+// web/service_worker.js, avec un faux réseau et de faux caches : ce qui est gardé, quand, et ce que la page reçoit sans réseau.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import vm from 'node:vm';
+
+const site = 'https://pierres.example/';
+const engine = (version) => `https://www.gstatic.com/flutter-canvaskit/${version}/canvaskit.wasm`;
+const font = 'https://fonts.gstatic.com/s/roboto/v1/r.woff2';
+const data = 'assets/assets/data/stones.11111111.json';
+const photo = 'assets/assets/images/stones/ruby.22222222.jpg';
+const thumbnail = 'assets/assets/images/thumbnails/ruby.33333333.webp';
+const notices = 'assets/NOTICES.44444444';
+const mainOf = (hash) => `main.dart.${hash}.js`;
+
+/** Un site publié : adresse → contenu. */
+function version(hash, assets = [data, photo, thumbnail, notices]) {
+  const paths = ['index.html', 'flutter_bootstrap.js', 'logo.png', 'icons/Icon-512.png', mainOf(hash), ...assets];
+  return {
+    [site]: `page ${hash}`,
+    ...Object.fromEntries(paths.map((path) => [site + path, `${path} ${hash}`])),
+    [`${site}flutter_bootstrap.js`]: `charge ${mainOf(hash)}`,
+    [`${site}precache_manifest.json`]: JSON.stringify({ version: 1, entries: paths.map((url) => ({ url })) }),
+  };
+}
+
+function browser(published) {
+  const stores = new Map();
+  const listeners = {};
+  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [] };
+  const urlOf = (request) => (typeof request === 'string' ? request : request.url);
+  const open = async (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name);
+    return {
+      match: async (request) => store.get(urlOf(request))?.clone(),
+      put: async (request, response) => void store.set(urlOf(request), response),
+      delete: async (request) => store.delete(urlOf(request)),
+      keys: async () => [...store.keys()].map((url) => ({ url })),
+    };
+  };
+  const fetch = async (request) => {
+    const url = urlOf(request);
+    state.asked.push(url);
+    if (state.network === 'absent') throw new TypeError('Failed to fetch');
+    if (state.network === 'muet') return new Promise(() => {});
+    if (state.network === 'coupé') return new Response('quota', { status: 429 });
+    const body = state.site[url.split('?')[0]];
+    return body === undefined ? new Response('', { status: 404 }) : new Response(body);
+  };
+  const self = {
+    registration: { scope: site },
+    clients: { claim: async () => {} },
+    skipWaiting: async () => {},
+    addEventListener: (type, listener) => (listeners[type] = listener),
+  };
+  // Les minuteries passent tout de suite : seul leur ordre compte.
+  const context = { self, caches: { open }, fetch, URL, Promise, setTimeout: (action) => setTimeout(action, 5) };
+  vm.runInNewContext(readFileSync('../web/service_worker.js', 'utf8'), context);
+
+  return Object.assign(state, {
+    kept: () => [...stores.values()].flatMap((store) => [...store.keys()]),
+    async visit({ loaded = [engine('v1'), font], frugal = false } = {}) {
+      state.asked = [];
+      let done;
+      listeners.message({ data: { type: 'visite', loaded, frugal }, waitUntil: (work) => (done = work) });
+      await done;
+    },
+    /** Ce que la page reçoit ; undefined si le service worker laisse faire le navigateur. */
+    async get(url, { mode = 'cors', method = 'GET' } = {}) {
+      state.asked = [];
+      let answer;
+      const waiting = [];
+      listeners.fetch({
+        request: { url, mode, method },
+        respondWith: (response) => (answer = response),
+        waitUntil: (work) => waiting.push(work),
+      });
+      const response = await answer;
+      await Promise.all(waiting);
+      return response && { status: response.status, text: await response.text() };
+    },
+  });
+}
+
+const open = (state) => state.get(`${site}?de=partage`, { mode: 'navigate' });
+
+test('après une visite, tout ce qu’il faut pour ouvrir et lire est là sans réseau', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  state.network = 'absent';
+  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  for (const url of [...['flutter_bootstrap.js', 'logo.png', mainOf('aaaaaaaa'), data].map((path) => site + path), engine('v1'), font]) {
+    assert.equal((await state.get(url)).status, 200, url);
+  }
+});
+
+test('la première visite ne télécharge ni photo, ni licences, ni icône', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  assert.deepEqual(state.asked.filter((url) => /images|NOTICES|icons/.test(url)), []);
+});
+
+test('une photo vue avant ou après est gardée, une autre non', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + photo] });
+  await state.get(site + notices);
+  state.network = 'absent';
+  assert.equal((await state.get(site + photo)).status, 200);
+  assert.equal((await state.get(site + notices)).status, 200);
+  await assert.rejects(state.get(site + thumbnail));
+});
+
+test('la deuxième visite garde les vignettes, sauf en économie de données', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  await state.visit({ frugal: true });
+  assert.ok(!state.kept().includes(site + thumbnail));
+  await state.visit();
+  assert.ok(state.kept().includes(site + thumbnail));
+  assert.ok(!state.kept().includes(site + photo));
+});
+
+test('avec du réseau, la nouvelle version s’ouvre tout de suite', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  Object.assign(state.site, version('bbbbbbbb'));
+  assert.equal((await open(state)).text, 'page bbbbbbbb');
+});
+
+test('une version nouvelle ne retélécharge que ce qui change, et l’avant-dernière part', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  Object.assign(state.site, version('bbbbbbbb'), { [engine('v2')]: 'moteur 2' });
+  await state.visit({ loaded: [engine('v2')] });
+  assert.ok(!state.asked.includes(site + data));
+  assert.ok(state.kept().includes(site + mainOf('aaaaaaaa')), 'un onglet ouvert peut s’en servir');
+  assert.ok(!state.kept().includes(engine('v1')));
+  assert.ok(state.kept().includes(engine('v2')));
+  assert.ok(state.kept().includes(font));
+  await state.visit({ loaded: [engine('v2')] });
+  assert.ok(!state.kept().includes(site + mainOf('aaaaaaaa')));
+});
+
+test('une mise à jour interrompue laisse la version d’avant entière', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  Object.assign(state.site, version('bbbbbbbb'));
+  delete state.site[site + mainOf('bbbbbbbb')];
+  await state.visit();
+  state.network = 'absent';
+  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  assert.equal((await state.get(site + mainOf('aaaaaaaa'))).status, 200);
+});
+
+test('une version publiée pendant la visite n’est pas mêlée à la liste d’avant', async () => {
+  const state = browser(version('aaaaaaaa'));
+  state.site[`${site}flutter_bootstrap.js`] = `charge ${mainOf('bbbbbbbb')}`;
+  await state.visit();
+  assert.ok(!state.kept().includes(site));
+});
+
+for (const network of ['muet', 'coupé']) {
+  test(`réseau ${network} : la version gardée s’ouvre`, async () => {
+    const state = browser(version('aaaaaaaa'));
+    await state.visit();
+    state.network = network;
+    assert.equal((await open(state)).text, 'page aaaaaaaa');
+  });
+}
+
+test('compilé sans --web-content-hash, rien n’est gardé et tout passe', async () => {
+  const published = version('aaaaaaaa');
+  delete published[`${site}precache_manifest.json`];
+  const state = browser(published);
+  await state.visit();
+  assert.deepEqual(state.kept(), []);
+  assert.equal((await open(state)).text, 'page aaaaaaaa');
+});
+
+test('la communauté, les photos de Commons et les écritures ne passent pas par là', async () => {
+  const state = browser(version('aaaaaaaa'));
+  for (const url of [
+    'https://firestore.googleapis.com/v1/projects/p',
+    'https://thumb.wikimedia.org/a.12345678.jpg',
+    `${site}inconnue`,
+  ]) {
+    assert.equal(await state.get(url), undefined, url);
+  }
+  assert.equal(await state.get(site, { mode: 'navigate', method: 'POST' }), undefined);
+  assert.equal(await state.get(`${site}inconnue`, { mode: 'navigate' }), undefined);
+});

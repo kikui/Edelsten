@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/services/network_status.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 typedef OnlineServices = ({FirebaseFirestore firestore, FirebaseAuth auth});
@@ -6,14 +7,18 @@ typedef OnlineServices = ({FirebaseFirestore firestore, FirebaseAuth auth});
 /// La connexion à Firebase et mon compte anonyme. Une seule pour tous les
 /// dépôts en ligne : chacun la sienne créerait deux comptes.
 class OnlineConnection {
-  OnlineConnection(this._connect);
+  OnlineConnection(this._connect, {NetworkStatus? network})
+    : _network = network ?? NetworkStatus();
 
   final Future<OnlineServices> Function() _connect;
+  final NetworkStatus _network;
   Future<OnlineServices>? _connecting;
   Future<String>? _signingIn;
 
-  /// Une seule connexion ; ratée, elle sera réessayée.
+  /// Une seule connexion ; ratée, elle sera réessayée. Sans réseau, échoue tout
+  /// de suite : Firebase, lui, essaierait longtemps.
   Future<OnlineServices> services() async {
+    if (_network.offline) throw const OfflineException();
     final connecting = _connecting ??= _connect();
     try {
       return await connecting;

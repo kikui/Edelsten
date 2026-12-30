@@ -2,6 +2,7 @@ export 'button.dart';
 export 'community_notice.dart';
 export 'community_panel.dart';
 export 'confirm_dialog.dart';
+export 'failure_text.dart';
 export 'fitting_label.dart';
 export 'gradient_background.dart';
 export 'heading.dart';

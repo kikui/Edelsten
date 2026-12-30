@@ -132,7 +132,7 @@ class FlakyFeelings implements FeelingRepository {
       working ? await action() : throw StateError('en panne');
 
   @override
-  bool get isSample => _real.isSample;
+  late bool isSample = _real.isSample;
 
   @override
   Future<List<Feeling>> getFeelings(String stoneId) =>
@@ -187,7 +187,7 @@ class FlakyCorrections implements CorrectionRepository {
       working ? await action() : throw StateError('en panne');
 
   @override
-  bool get isSample => _real.isSample;
+  late bool isSample = _real.isSample;
 
   @override
   Future<List<Correction>> getCorrections(String stoneId) {

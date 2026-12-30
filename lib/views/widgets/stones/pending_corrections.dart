@@ -42,6 +42,8 @@ class _PendingCorrectionsState extends State<PendingCorrections>
     if (model.failed) {
       return RetryMessage(
         'Propositions à approuver indisponibles.',
+        online: !model.isSample,
+        reassuring: false,
         onRetry: model.load,
       );
     }

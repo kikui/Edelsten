@@ -344,12 +344,12 @@ void main() {
     });
 
     test('complète : la version en ligne, sans rien contacter', () {
-      expect(onlineConnection(full), isA<OnlineConnection>());
+      expect(onlineConnection(config: full), isA<OnlineConnection>());
     });
 
     test('à moitié remplie : une erreur qui dit ce qui manque', () {
       expect(
-        () => onlineConnection({...full, 'FIREBASE_API_KEY': ''}),
+        () => onlineConnection(config: {...full, 'FIREBASE_API_KEY': ''}),
         throwsA(
           isStateError.having(
             (error) => error.message,

@@ -8,7 +8,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `flutter pub get`, `flutter analyze` (zéro remarque), `flutter test --timeout 30s` (quelques
   minutes ; sans l'option, un test qui attend sans fin bloque 10 minutes).
 - `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
-  l'appli au lieu de le charger depuis un CDN. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
+  l'appli au lieu de le charger depuis un CDN. Sans `--web-content-hash`, l'appli ne s'ouvre pas sans réseau. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
 - Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
   vérifie ce site sur l'émulateur, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
   publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
@@ -16,7 +16,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
   1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code (0,86 le 30/12/2026) ; puis 0,13 Mo pour ouvrir la
-  liste, et environ 30 ko par pierre défilée. L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
+  liste, et environ 30 ko par pierre défilée. Dès la deuxième visite, le reste des vignettes (2 Mo, une seule fois). L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
   8 000 premières visites par mois ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
@@ -54,8 +54,26 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   70 ans ; pas les traductions faites par des contributeurs de Wikisource). « / » sépare deux vers, « … » au bord ou « […] »
   marque une coupe, 200 caractères au plus, jamais deux fois de suite le même auteur (`test/core/quotes_test.dart`).
   Jamais de citation de mémoire : la retrouver dans la page, puis la copier.
+- Sans réseau (web) : `web/service_worker.js`, écrit à la main, garde l'appli sur l'appareil. `web/index.html` l'enregistre 2 s
+  après la première image et lui dit ce que la page a chargé.
+  - Il lit `precache_manifest.json`, que Flutter n'écrit qu'avec `--web-content-hash` (mis par `tool/publier.sh`) : les noms
+    des fichiers changent avec leur contenu, donc un fichier gardé est toujours bon et deux versions ne se mêlent pas.
+  - La page, `flutter_bootstrap.js` et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
+    manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
+  - Première visite : l'appli, ses textes, les photos vues. Deuxième : toutes les vignettes, sauf en économie de données (à la
+    première, chaque visiteur coûterait trois fois plus à l'hébergeur). Une grande photo jamais vue : la fiche montre la vignette.
+  - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
+    Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau, sans qu'aucun test le voie : à réessayer dans
+    un navigateur, réseau coupé, après une montée de version.
+  - `web/flutter_bootstrap.js` : le nôtre, pour que celui de Flutter n'enregistre pas son service worker à la place.
+  - Rien de la communauté en ligne n'est gardé : elle passerait pour à jour. Tests : `firebase/hors-ligne.test.js`
+    (`node --test hors-ligne.test.js`, sans émulateur).
+- `core/services/network_status.dart` : vrai si le navigateur se dit hors connexion (jamais hors du web). `OnlineConnection`
+  échoue alors tout de suite, sans attendre Firebase. Un écran qui lit la communauté : `RetryMessage(online: !isSample)`, qui
+  parle du réseau et se relit seul à son retour ; une action ratée : `failureText`. Avec la communauté d'exemple, tout est sur
+  l'appareil : ne pas y accuser le réseau.
 - `web/index.html` : l'écran d'ouverture (logo, nom, barre), en HTML et CSS dans la page pour s'afficher avant le code de
-  l'appli ; il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
+  l'appli ; `web/logo.png` est une copie de celui de l'appli, dont le nom en ligne change. Il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
   « Réessayer ». Couleurs recopiées de `GradientBackground` et `LogoWidget`, contrôlées par `test/web_splash_test.dart`.
   Script et style sont dans la page : un en-tête `Content-Security-Policy` chez l'hébergeur devrait les autoriser.
   L'essayer : servir `build/web` et ralentir le réseau (outils du navigateur).
@@ -150,9 +168,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     choquantes.
   - Un en-tête `Content-Security-Policy` chez l'hébergeur doit autoriser `https://commons.wikimedia.org` (`connect-src`) et
     `https://thumb.wikimedia.org` (`connect-src` et `img-src`).
-- `firebase/firebase.json`, partie `hosting` : photos gardées 7 jours par le navigateur, tout le reste redemandé à chaque visite
-  (`no-cache` : une réponse vide si rien n'a changé), car Flutter donne toujours les mêmes noms à ses fichiers. Une photo
-  remplacée sous le même nom met donc jusqu'à 7 jours à changer chez ceux qui l'ont vue. Le site doit être sous `firebase/` :
+- `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
+  sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
   l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
   site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois

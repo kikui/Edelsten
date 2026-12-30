@@ -2,6 +2,7 @@ import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/source_url.dart';
 import 'package:edelsten/core/text_filter.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,7 +100,9 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
     final missing = refused
         ? 'Corrige ce qui est en rouge pour publier.'
         : _missing;
-    final hint = _failed ? 'Publication impossible, réessaye.' : missing;
+    final hint = _failed
+        ? failureText('Publication impossible', isSample: widget.model.isSample)
+        : missing;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

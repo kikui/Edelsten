@@ -1,4 +1,6 @@
 import 'package:edelsten/core/models/stone_picture.dart';
+import 'package:edelsten/core/services/network_status.dart';
+import 'package:edelsten/locator.dart';
 import 'package:edelsten/views/widgets/common/link_line.dart';
 import 'package:edelsten/views/widgets/common/message_text.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
@@ -20,11 +22,25 @@ class CreditedPicture extends StatelessWidget {
           picture.file,
           label: 'Photo : $stoneTitle',
           fit: BoxFit.contain,
-          missing: const Center(child: MessageText('Photo injoignable.')),
+          missing: const Center(child: _MissingPicture()),
         ),
       ),
       PictureCredit(picture),
     ],
+  );
+}
+
+class _MissingPicture extends StatelessWidget {
+  const _MissingPicture();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: locator<NetworkStatus>(),
+    builder: (context, offline, child) => MessageText(
+      offline
+          ? 'Photo à voir une première fois avec du réseau.'
+          : 'Photo injoignable.',
+    ),
   );
 }
 

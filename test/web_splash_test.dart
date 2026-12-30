@@ -22,16 +22,28 @@ void main() {
   });
 
   test('le logo est un fichier livré avec l\'appli', () {
-    // Flutter range les ressources dans `assets/`, avec leur chemin complet.
-    final logo = RegExp(r'<img src="assets/([^"]+)"').firstMatch(page);
-    expect(logo, isNotNull);
-    expect(File(logo!.group(1)!).existsSync(), isTrue);
+    // Une copie : en ligne, le nom de celui de l'appli change avec lui.
+    expect(page, contains('<img src="logo.png"'));
+    expect(
+      File('web/logo.png').readAsBytesSync(),
+      File('assets/images/logo.png').readAsBytesSync(),
+    );
   });
 
   test('l\'écran part à la première image, et une panne se voit', () {
     expect(page, contains("addEventListener('flutter-first-frame'"));
     expect(page, contains("addEventListener('error', fail, true)"));
     expect(page, contains("addEventListener('unhandledrejection', fail)"));
+  });
+
+  test('la page garde l\'appli pour l\'ouvrir sans réseau', () {
+    expect(page, contains("register('service_worker.js')"));
+    expect(File('web/service_worker.js').existsSync(), isTrue);
+    // Celui de Flutter, chargé par défaut, prendrait sa place.
+    expect(
+      File('web/flutter_bootstrap.js').readAsStringSync(),
+      contains('_flutter.loader.load();'),
+    );
   });
 
   testWidgets('les couleurs sont celles de l\'appli', (tester) async {

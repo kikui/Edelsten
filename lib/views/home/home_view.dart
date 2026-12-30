@@ -129,7 +129,13 @@ class HomeView extends StatelessWidget {
       return const [Loading()];
     }
     if (model.failed) {
-      return [RetryMessage('Tendances indisponibles.', onRetry: model.load)];
+      return [
+        RetryMessage(
+          'Tendances indisponibles.',
+          online: !model.isSample,
+          onRetry: model.load,
+        ),
+      ];
     }
     if (model.trends.isEmpty) {
       return const [

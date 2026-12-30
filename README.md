@@ -76,7 +76,7 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
-Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web` seul : le moteur de Flutter et la
+Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web --web-content-hash` : le moteur de Flutter et la
 police viennent alors des serveurs de Google, et une première ouverture ne prend qu'environ 1 Mo à l'hébergeur au lieu de 3.
 Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase ».
 
@@ -140,6 +140,10 @@ depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées.
 « Les sauver ou les reprendre », sous les notes, met les notes et les favoris dans un fichier, à ouvrir sur un autre
 appareil : ce qui y manque s'ajoute, rien n'est remplacé, et une note changée des deux côtés est gardée en deux versions.
 L'appli n'envoie ce fichier nulle part. Il n'est pas chiffré.
+
+Après une première visite, la version web s'ouvre sans réseau (en `https`, compilée avec `--web-content-hash`) : catalogue,
+fiches, favoris et notes, avec les photos déjà vues. Toutes les vignettes se gardent à la deuxième visite. La communauté en
+ligne, elle, a besoin du réseau : les écrans le disent, et se relisent seuls quand il revient.
 
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris et les notes
 restent sur l'appareil. Ni compte, ni serveur.

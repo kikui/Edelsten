@@ -73,7 +73,13 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
       return const [Loading()];
     }
     if (model.failed) {
-      return [RetryMessage('Ressentis indisponibles.', onRetry: model.load)];
+      return [
+        RetryMessage(
+          'Ressentis indisponibles.',
+          online: !model.isSample,
+          onRetry: model.load,
+        ),
+      ];
     }
     final word = model.word;
     final results = model.results;

@@ -26,7 +26,10 @@ class MyFeelingsView extends StatelessWidget {
       action: 'Supprimer',
     );
     if (confirmed && !await model.remove(feeling)) {
-      _say(messenger, 'Suppression impossible, réessaye.');
+      _say(
+        messenger,
+        failureText('Suppression impossible', isSample: model.isSample),
+      );
     }
   }
 
@@ -37,7 +40,7 @@ class MyFeelingsView extends StatelessWidget {
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await model.remove(feeling)) {
-      _say(messenger, 'Vote non retiré, réessaye.');
+      _say(messenger, failureText('Vote non retiré', isSample: model.isSample));
     }
   }
 
@@ -49,7 +52,10 @@ class MyFeelingsView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     if (await confirmCorrectionLoss(context, correction) &&
         !await model.removeCorrection(correction)) {
-      _say(messenger, 'Suppression impossible, réessaye.');
+      _say(
+        messenger,
+        failureText('Suppression impossible', isSample: model.isSample),
+      );
     }
   }
 
@@ -60,7 +66,10 @@ class MyFeelingsView extends StatelessWidget {
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await model.removeCorrection(correction)) {
-      _say(messenger, 'Approbation non retirée, réessaye.');
+      _say(
+        messenger,
+        failureText('Approbation non retirée', isSample: model.isSample),
+      );
     }
   }
 
@@ -87,7 +96,10 @@ class MyFeelingsView extends StatelessWidget {
       messenger,
       await model.removeAll()
           ? 'Tout est effacé.'
-          : 'Tout n’a pas pu être effacé, réessaye.',
+          : failureText(
+              'Tout n’a pas pu être effacé',
+              isSample: model.isSample,
+            ),
     );
   }
 
@@ -124,6 +136,7 @@ class MyFeelingsView extends StatelessWidget {
         if (model.failed)
           RetryMessage(
             'Ressentis et corrections indisponibles.',
+            online: !model.isSample,
             onRetry: model.load,
           )
         else if (model.stones.isEmpty)

@@ -90,6 +90,7 @@ class CorrectionsSection extends StatelessWidget {
             pictures
                 ? 'Photos proposées indisponibles.'
                 : 'Corrections indisponibles.',
+            online: !model.isSample,
             onRetry: model.retry,
           )
         else ...[
@@ -156,7 +157,10 @@ class CorrectionCard extends StatelessWidget {
   Future<void> _approve(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await model.toggleApproval(correction)) {
-      _say(messenger, 'Approbation non enregistrée, réessaye.');
+      _say(
+        messenger,
+        failureText('Approbation non enregistrée', isSample: model.isSample),
+      );
     }
   }
 
@@ -164,7 +168,10 @@ class CorrectionCard extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     if (await confirmCorrectionLoss(context, correction) &&
         !await model.delete(correction)) {
-      _say(messenger, 'Suppression impossible, réessaye.');
+      _say(
+        messenger,
+        failureText('Suppression impossible', isSample: model.isSample),
+      );
     }
   }
 
@@ -186,7 +193,7 @@ class CorrectionCard extends StatelessWidget {
       messenger,
       await model.report(correction)
           ? '${correction.isPicture ? 'Photo' : 'Correction'} signalée, merci.'
-          : 'Signalement impossible, réessaye.',
+          : failureText('Signalement impossible', isSample: model.isSample),
     );
   }
 
