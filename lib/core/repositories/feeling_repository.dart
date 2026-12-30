@@ -35,6 +35,10 @@ abstract interface class FeelingRepository {
   /// mots et ses chakras viennent de listes communes, seul son texte gênait.
   Future<Map<String, StoneTrends>> getTrends();
 
+  /// Les dernières que [getTrends] a lues, sans rien lire ; null s'il n'y en a pas
+  /// de bonnes à reprendre.
+  Map<String, StoneTrends>? get knownTrends;
+
   /// Publie mon ressenti sur une pierre, à la place du précédent s'il existe.
   Future<Feeling> publish({
     required String stoneId,

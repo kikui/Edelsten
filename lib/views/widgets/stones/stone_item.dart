@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:edelsten/views/widgets/stones/favory_button.dart';
 import 'package:edelsten/views/widgets/stones/photo_caption.dart';
 import 'package:edelsten/views/widgets/stones/stone_image.dart';
@@ -32,6 +33,7 @@ class StoneListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rank = model.rankLabel(stone);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
@@ -55,11 +57,19 @@ class StoneListItem extends StatelessWidget {
                 ),
               ),
             ),
+            if (rank != null)
+              Positioned(
+                top: 12,
+                left: 12,
+                // La place du bouton des favoris.
+                right: 65,
+                child: ExcludeSemantics(child: _RankLabel(rank)),
+              ),
             Positioned.fill(
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  label: '${stone.title}, ${stone.overview}',
+                  label: [stone.title, stone.overview, ?rank].join(', '),
                   child: Material(
                     type: MaterialType.transparency,
                     child: InkWell(onTap: () => _open(context)),
@@ -81,4 +91,27 @@ class StoneListItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ce qui classe la pierre, sur sa photo.
+class _RankLabel extends StatelessWidget {
+  const _RankLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.topLeft,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Palette.veil,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Text(text, style: const TextStyle(color: Colors.white)),
+      ),
+    ),
+  );
 }

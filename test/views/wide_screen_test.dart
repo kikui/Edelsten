@@ -268,7 +268,7 @@ void main() {
       (Size(390, 844), 20.0),
     ]) {
       await open(tester, size, RoutesNames.stones);
-      await tester.tap(find.byTooltip('Filtrer'));
+      await tester.tap(find.byTooltip('Trier et filtrer'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilterChip, 'Rouge'));
       await tester.pumpAndSettle();

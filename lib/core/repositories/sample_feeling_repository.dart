@@ -115,9 +115,12 @@ class SampleFeelingRepository implements FeelingRepository {
   }
 
   @override
+  Map<String, StoneTrends>? knownTrends;
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() async {
     final community = await _load();
-    return {
+    return knownTrends = {
       for (final stoneId in {...community.others.keys, ...community.mine.keys})
         stoneId: StoneTrends.count(stoneId, community.feelings(stoneId)),
     };

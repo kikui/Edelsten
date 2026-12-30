@@ -71,6 +71,32 @@ step('chercher une pierre par chakra', async (context, ana, bob, cleo, dan) => {
   await dan.text(/Texte de ana/).waitFor();
 });
 
+step('trier la liste par ressentis ne lit que les tendances', async (context, ana, bob, cleo, dan) => {
+  // Déjà lues il y a moins d'une minute, elles ne coûteraient rien : bob repart d'une page neuve
+  await bob.open('/stones', 'Chercher une pierre');
+  const cost = await bob.cost(async () => {
+    await bob.button('Trier et filtrer').click();
+    await bob.page.getByRole('checkbox', { name: 'Les plus ressenties' })
+      .or(bob.page.getByRole('radio', { name: 'Les plus ressenties' })).or(bob.button('Les plus ressenties')).first().click();
+    await bob.button(/^Voir \d+ pierres$/).click();
+    await bob.button(/^Quartz,.*, 4 personnes$/s).waitFor();
+    await look(bob, 'tri');
+    // Par dureté, puis de nouveau par ressentis : déjà lues
+    await bob.button('Trier et filtrer').click();
+    for (const order of ['Les plus dures', 'Les plus ressenties']) {
+      await bob.page.getByRole('checkbox', { name: order })
+        .or(bob.page.getByRole('radio', { name: order })).or(bob.button(order)).first().click();
+    }
+    await bob.button(/^Voir \d+ pierres$/).click();
+    await bob.button(/^Quartz,.*, 4 personnes$/s).waitFor();
+  });
+  assert.equal(cost, 1);
+  // La première de la liste, tout en haut
+  const cards = await bob.page.getByRole('button', { name: /personne|ressenti$/ }).all();
+  assert.match(await cards[0].getAttribute('aria-label') ?? await cards[0].innerText(), /^Quartz/);
+  await bob.open(quartz, /Texte de bob/);
+});
+
 step('supprimer son ressenti retire aussi ses chakras, tout effacer en même temps', async (context, ...everyone) => {
   const [, bob] = everyone;
   await bob.button('Supprimer mon ressenti').click();

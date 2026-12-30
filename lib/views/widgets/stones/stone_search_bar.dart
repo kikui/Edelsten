@@ -4,7 +4,7 @@ import 'package:edelsten/views/widgets/stones/stone_filters_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Barre de recherche : un appui l'ouvre, la croix l'efface et la referme. Le
-/// bouton de droite ouvre les filtres.
+/// bouton de droite ouvre l'ordre et les filtres.
 class StoneSearchBar extends StatelessWidget {
   const StoneSearchBar({super.key, required this.model});
 
@@ -51,7 +51,7 @@ class StoneSearchBar extends StatelessWidget {
                         ),
                 ),
                 IconButton(
-                  tooltip: 'Filtrer',
+                  tooltip: 'Trier et filtrer',
                   icon: Badge.count(
                     count: filterCount,
                     isLabelVisible: filterCount > 0,

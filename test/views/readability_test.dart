@@ -274,14 +274,33 @@ final Map<String, _Open> _screens = {
   },
   'filtres': (tester) async {
     await _go(tester, RoutesNames.stones);
-    await _tap(tester, find.byTooltip('Filtrer'));
+    await _tap(tester, find.byTooltip('Trier et filtrer'));
     await _tap(tester, find.widgetWithText(FilterChip, 'Rouge'));
   },
   'filtres, tous les pays': (tester) async {
     await _go(tester, RoutesNames.stones);
-    await _tap(tester, find.byTooltip('Filtrer'));
+    await _tap(tester, find.byTooltip('Trier et filtrer'));
     await _tap(tester, find.text('Voir les 15 pays'));
     await _tap(tester, find.widgetWithText(FilterChip, 'Royaume-Uni'));
+  },
+  'liste triée par ressentis': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Trier et filtrer'));
+    await _tap(tester, find.text('Les plus ressenties'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Voir 5 pierres'));
+  },
+  'filtres, tri choisi': (tester) async {
+    await _go(tester, RoutesNames.stones);
+    await _tap(tester, find.byTooltip('Trier et filtrer'));
+    await _tap(tester, find.text('Les plus ressenties'));
+  },
+  'filtres, ressentis en panne': (tester) =>
+      _screens['filtres, tri choisi']!(tester),
+  'favoris triés par dureté': (tester) async {
+    await _screens['favoris']!(tester);
+    await _tap(tester, find.byTooltip('Trier et filtrer'));
+    await _tap(tester, find.text('Les plus dures'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Voir 1 pierre'));
   },
   'liste filtrée': (tester) async {
     await _screens['filtres']!(tester);
@@ -411,6 +430,7 @@ final Map<String, _Open> _screens = {
 const _wideScreens = {
   'liste des pierres',
   'liste, recherche ouverte',
+  'liste triée par ressentis',
   'liste filtrée',
   'fiche, Ressentis',
   'fiche, mot touché',

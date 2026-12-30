@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('Échap ferme les filtres et une question', (tester) async {
     await start(tester, RoutesNames.stones);
-    await tabTo(tester, find.byTooltip('Filtrer'));
+    await tabTo(tester, find.byTooltip('Trier et filtrer'));
     await press(tester, enter);
     expect(find.byType(StoneFiltersSheet), findsOneWidget);
     await tabTo(tester, find.byType(FilterChip));
@@ -152,7 +152,7 @@ void main() {
     await press(tester, escape);
     expect(find.byType(StoneFiltersSheet), findsNothing);
     // Retour là d'où l'on vient.
-    expect(isChosen(find.byTooltip('Filtrer')), isTrue);
+    expect(isChosen(find.byTooltip('Trier et filtrer')), isTrue);
     expect(find.byType(InputChip), findsOneWidget);
   });
 

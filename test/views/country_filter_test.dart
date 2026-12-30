@@ -64,7 +64,7 @@ void main() {
     tester,
   ) async {
     await openStones(tester);
-    await tap(tester, find.byTooltip('Filtrer'));
+    await tap(tester, find.byTooltip('Trier et filtrer'));
     expect(chip('Sardaigne'), findsNothing);
     await tap(tester, chip('Italie'));
     await tap(tester, find.text('Voir 2 pierres'));
@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('les pays moins fréquents viennent à la demande', (tester) async {
     await openStones(tester);
-    await tap(tester, find.byTooltip('Filtrer'));
+    await tap(tester, find.byTooltip('Trier et filtrer'));
     expect(find.byType(FilterChip), findsNWidgets(12));
     expect(chip('Royaume-Uni'), findsNothing);
     await tap(tester, find.text('Voir les 13 pays'));
@@ -94,7 +94,7 @@ void main() {
     await tap(tester, find.text('Moins de pays'));
     expect(chip('Royaume-Uni'), findsOneWidget);
     await tap(tester, find.text('Voir 1 pierre'));
-    await tap(tester, find.byTooltip('Filtrer'));
+    await tap(tester, find.byTooltip('Trier et filtrer'));
     expect(tester.widget<FilterChip>(chip('Royaume-Uni')).selected, isTrue);
     // Retiré, il ne disparaît pas sous le doigt.
     await tap(tester, chip('Royaume-Uni'));
@@ -105,7 +105,7 @@ void main() {
   testWidgets('les favoris ont leurs propres pays', (tester) async {
     await openStones(tester);
     await tap(tester, find.text('Favoris'));
-    await tap(tester, find.byTooltip('Filtrer'));
+    await tap(tester, find.byTooltip('Trier et filtrer'));
     await tap(tester, find.text('Voir les 13 pays'));
     await tap(tester, chip('Royaume-Uni'));
     await tap(tester, find.text('Voir 1 pierre'));
@@ -117,7 +117,7 @@ void main() {
     tester,
   ) async {
     await openStones(tester);
-    await tap(tester, find.byTooltip('Filtrer'));
+    await tap(tester, find.byTooltip('Trier et filtrer'));
     await tabTo(tester, find.widgetWithText(TextButton, 'Voir les 13 pays'));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();

@@ -207,6 +207,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
   ];
 
   @override
+  Map<String, StoneTrends>? get knownTrends => _trends?.trends;
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() async {
     if (_trends case final kept?
         when _now().difference(kept.readAt) < trendsKept) {

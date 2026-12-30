@@ -179,6 +179,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`FeelingsModel.allTrends`), d'où une page empilée sur la fiche, sans adresse à elle. `core/stone_comparison.dart` :
   « En commun » et « La plus dure ». L'une sous l'autre seulement quand le texte ne tient plus en deux colonnes.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
+- Trier la liste et les favoris (`core/stone_order.dart`, choix dans la feuille des filtres, `StoneListModel.sortBy`) : par nom, les plus
+  dures (milieu de l'intervalle, inconnue en dernier), les plus ressenties (`StoneTrends.people`). La carte montre alors ce qui la classe
+  (`rankLabel`). Comme les filtres, l'ordre s'oublie avec l'écran, et n'est pas dans l'adresse.
+  - Seul le tri par ressentis lit en ligne : `getTrends()`, au plus une fois par écran, et seulement si on le choisit. Au retour d'une fiche,
+    `FeelingRepository.knownTrends` rend les dernières déjà lues, mon ressenti compris. `essai.chakras.js` compte cette lecture.
+  - Ressentis illisibles : l'ordre d'avant reste, et la feuille le dit.
 - `core/repositories/` : seul endroit qui lit ou écrit des données. `StoneRepository` lit le catalogue (gardé en mémoire),
   `UserRepository` garde les favoris et le dernier pseudo sur l'appareil (`shared_preferences`, `localStorage` sur le web).
 - `core/repositories/quote_repository.dart` : la phrase du jour, la même pour tous : une par date, dans l'ordre du fichier.
@@ -309,9 +315,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Dans les tests : `setupLocator(appInstall: AppInstall(InstallWay.shareMenu))`. Pas essayé : un vrai téléphone.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `CommunityModel` (lecture des pierres et des tendances, panne,
   relecture) est commun à l'accueil et à la recherche par ressenti ; `StoneListModel` est commun à la liste et aux favoris (chargement,
-  recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
-- `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix des filtres,
-  rappel des filtres actifs) servent à la liste et aux favoris. Provenance : les 12 pays les plus fréquents de l'écran, plus ceux
+  recherche, filtres, tri, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
+- `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix du tri et des filtres,
+  rappel de ceux qui sont actifs) servent à la liste et aux favoris. Provenance : les 12 pays les plus fréquents de l'écran, plus ceux
   déjà choisis ; les autres (plus de 80 en tout) à la demande.
 - `views/home/home_view.dart` : l'accueil, tourné vers la communauté : les 5 pierres au ressenti le plus partagé
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.

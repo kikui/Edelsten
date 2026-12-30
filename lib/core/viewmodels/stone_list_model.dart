@@ -1,18 +1,22 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/name_search.dart';
+import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
+import 'package:edelsten/core/stone_order.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
 import 'package:flutter/widgets.dart';
 
-/// Une liste de pierres avec sa recherche par nom, ses filtres et ses favoris.
+/// Une liste de pierres avec sa recherche par nom, ses filtres, son ordre et ses
+/// favoris.
 abstract class StoneListModel extends BaseModel {
   StoneListModel() {
     filter.addListener(notifyListeners);
   }
 
   final FavoritesService favorites = locator<FavoritesService>();
+  final FeelingRepository _feelingRepo = locator<FeelingRepository>();
   final TextEditingController filter = TextEditingController();
   final FocusNode searchFocus = FocusNode();
   final StoneFilters filters = StoneFilters();
@@ -38,7 +42,61 @@ abstract class StoneListModel extends BaseModel {
 
   Iterable<Stone> get _filteredStones => stones.where(filters.matches);
 
-  List<Stone> get visibleStones => searchByName(_filteredStones, filter.text);
+  List<Stone> get visibleStones => sortStones(
+    searchByName(_filteredStones, filter.text),
+    order,
+    _trends ?? const {},
+  );
+
+  /// L'ordre de la liste.
+  StoneOrder order = StoneOrder.name;
+
+  /// Celui qui attend les tendances, ou null : la liste garde [order] d'ici là.
+  StoneOrder? pendingOrder;
+
+  /// Lues une seule fois par écran, et seulement pour ranger par ressentis.
+  Map<String, StoneTrends>? _trends;
+  Future<Map<String, StoneTrends>>? _reading;
+
+  /// Vrai si la communauté est inventée.
+  bool get isSample => _feelingRepo.isSample;
+
+  /// Range la liste. Faux si les ressentis sont illisibles : l'ordre d'avant
+  /// reste. Un autre choix fait entre-temps l'emporte.
+  Future<bool> sortBy(StoneOrder wanted) async {
+    if (wanted == StoneOrder.people && _trends == null) {
+      if (pendingOrder == wanted) return true;
+      pendingOrder = wanted;
+      notifyListeners();
+      try {
+        // Choisi deux fois avant la réponse : la même lecture sert.
+        _trends = await (_reading ??= _feelingRepo.getTrends());
+      } catch (_) {
+        _reading = null;
+        if (pendingOrder != wanted) return true;
+        pendingOrder = null;
+        notifyListeners();
+        return false;
+      }
+      if (pendingOrder != wanted) return true;
+    }
+    order = wanted;
+    pendingOrder = null;
+    notifyListeners();
+    return true;
+  }
+
+  /// Ce qui place [stone] là où elle est, à montrer sur sa carte ; null par nom.
+  String? rankLabel(Stone stone) => switch (order) {
+    StoneOrder.name => null,
+    StoneOrder.hardness =>
+      stone.hardness.isEmpty ? 'Dureté inconnue' : 'Dureté ${stone.hardness}',
+    StoneOrder.people => switch (peopleOf(stone, _trends ?? const {})) {
+      0 => 'Aucun ressenti',
+      1 => '1 personne',
+      final people => '$people personnes',
+    },
+  };
 
   /// Les noms à proposer pendant la frappe, parmi les pierres filtrées.
   List<Stone> suggestions(String query) =>
@@ -109,11 +167,17 @@ abstract class StoneListModel extends BaseModel {
     notifyListeners();
   }
 
-  /// Au retour d'une fiche, où les favoris ont pu changer.
-  void refresh() => notifyListeners();
+  /// Au retour d'une fiche, où les favoris ont pu changer, et où j'ai pu dire
+  /// mon ressenti : la fiche a alors relu les tendances, rien n'est lu ici.
+  void refresh() {
+    if (_trends != null) _trends = _feelingRepo.knownTrends ?? _trends;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
+    // Une lecture encore attendue ne dira pas son échec sur un autre écran.
+    pendingOrder = null;
     filter.dispose();
     searchFocus.dispose();
     super.dispose();

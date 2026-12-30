@@ -159,6 +159,9 @@ class FlakyFeelings implements FeelingRepository {
   }
 
   @override
+  Map<String, StoneTrends>? get knownTrends => _real.knownTrends;
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() {
     trendReads++;
     return _try(_real.getTrends);

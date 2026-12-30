@@ -1,10 +1,12 @@
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/stone_order.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ouvre le choix des filtres. La liste derrière suit chaque appui.
+/// Ouvre le choix de l'ordre et des filtres. La liste derrière suit chaque appui.
 Future<void> showStoneFilters(BuildContext context, StoneListModel model) {
   return showModalBottomSheet<void>(
     context: context,
@@ -48,6 +50,25 @@ class _StoneFiltersSheetState extends State<StoneFiltersSheet> {
     ];
   }
 
+  /// Pourquoi le dernier ordre demandé n'a pas pu l'être.
+  String? _orderFailure;
+
+  Future<void> _sortBy(StoneOrder order) async {
+    // Encore là si on referme les filtres avant la réponse.
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _orderFailure = null);
+    if (await model.sortBy(order)) return;
+    final failure = failureText(
+      'Tri par ressentis impossible',
+      isSample: model.isSample,
+    );
+    if (mounted) {
+      setState(() => _orderFailure = failure);
+    } else if (messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(failure)));
+    }
+  }
+
   void _toggleCountries() => setState(() {
     _allCountries = !_allCountries;
     _mainCountries = _shortList();
@@ -68,6 +89,7 @@ class _StoneFiltersSheetState extends State<StoneFiltersSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _orderSection(),
                   _section(
                     'Couleur',
                     model.availableColors,
@@ -109,7 +131,7 @@ class _StoneFiltersSheetState extends State<StoneFiltersSheet> {
             children: [
               TextButton(
                 onPressed: filters.count == 0 ? null : model.clearFilters,
-                child: const Text('Tout effacer'),
+                child: const Text('Effacer les filtres'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context),
@@ -121,6 +143,47 @@ class _StoneFiltersSheetState extends State<StoneFiltersSheet> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _orderSection() {
+    final wanted = model.pendingOrder ?? model.order;
+    final note = model.pendingOrder != null
+        ? 'Lecture des ressentis…'
+        : _orderFailure ??
+              (model.order == StoneOrder.people && model.isSample
+                  ? 'Communauté d’exemple : ressentis inventés.'
+                  : null);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Heading('Trier', style: Heading.light),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final order in StoneOrder.values)
+                ChoiceChip(
+                  label: Text(order.label, softWrap: true, maxLines: 4),
+                  selected: order == wanted,
+                  onSelected: (_) => _sortBy(order),
+                ),
+            ],
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(note),
+              ),
+            ),
         ],
       ),
     );
@@ -177,7 +240,7 @@ class _StoneFiltersSheetState extends State<StoneFiltersSheet> {
   }
 }
 
-/// Les filtres choisis, sous la recherche : un appui retire le filtre.
+/// L'ordre et les filtres choisis, sous la recherche : un appui les retire.
 class ActiveFilters extends StatelessWidget {
   const ActiveFilters({super.key, required this.model});
 
@@ -186,7 +249,8 @@ class ActiveFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filters = model.filters;
-    if (filters.count == 0) return const SizedBox.shrink();
+    final sorted = model.order != StoneOrder.name;
+    if (filters.count == 0 && !sorted) return const SizedBox.shrink();
     return SizedBox(
       height: 58,
       child: ListView(
@@ -197,6 +261,12 @@ class ActiveFilters extends StatelessWidget {
           const EdgeInsets.fromLTRB(20, 0, 12, 10),
         ),
         children: [
+          if (sorted)
+            _removable(
+              'Tri : ${model.order.label.toLowerCase()}',
+              () => model.sortBy(StoneOrder.name),
+              tooltip: 'Revenir au tri par nom',
+            ),
           for (final color in filters.colors)
             _chip(color.label, filters.colors, color),
           for (final level in filters.hardness)
@@ -210,13 +280,19 @@ class ActiveFilters extends StatelessWidget {
     );
   }
 
-  Widget _chip<T>(String label, Set<T> selected, T value) {
-    void remove() => model.toggleFilter(selected, value);
+  Widget _chip<T>(String label, Set<T> selected, T value) =>
+      _removable(label, () => model.toggleFilter(selected, value));
+
+  Widget _removable(
+    String label,
+    VoidCallback remove, {
+    String tooltip = 'Retirer ce filtre',
+  }) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: InputChip(
         label: Text(label),
-        deleteButtonTooltipMessage: 'Retirer ce filtre',
+        deleteButtonTooltipMessage: tooltip,
         onDeleted: remove,
         onPressed: remove,
       ),

@@ -132,7 +132,7 @@ void main() {
   testWidgets('filtres : choisir, combiner au nom, retirer', (tester) async {
     useSize(tester, const Size(400, 900));
     await openStones(tester);
-    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.tap(find.byTooltip('Trier et filtrer'));
     await tester.pumpAndSettle();
     // Aucune pierre du catalogue n'est rose : le choix n'est pas proposé.
     expect(find.widgetWithText(FilterChip, 'Rose'), findsNothing);
@@ -158,9 +158,9 @@ void main() {
     await tester.tap(find.widgetWithText(InputChip, 'Oxydes'));
     await tester.pumpAndSettle();
     expect(find.byType(StoneListItem), findsNWidgets(2));
-    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.tap(find.byTooltip('Trier et filtrer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tout effacer'));
+    await tester.tap(find.text('Effacer les filtres'));
     await tester.pumpAndSettle();
     expect(find.text('Voir 5 pierres'), findsOneWidget);
     expect(find.byType(InputChip), findsNothing);
@@ -169,7 +169,7 @@ void main() {
   testWidgets('les filtres tiennent sur un petit téléphone', (tester) async {
     useSize(tester, const Size(320, 480));
     await openStones(tester);
-    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.tap(find.byTooltip('Trier et filtrer'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Voir 5 pierres').hitTestable(), findsOneWidget);

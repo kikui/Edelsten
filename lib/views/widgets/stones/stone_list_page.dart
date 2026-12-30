@@ -89,7 +89,10 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                   ? 'Aucune pierre à ce nom.'
                   : 'Aucune pierre ne correspond.')
             : null);
-    if (message == null) return builder(model);
+    if (message == null) {
+      // Un autre ordre se lit depuis le haut.
+      return KeyedSubtree(key: ValueKey(model.order), child: builder(model));
+    }
     final onNotFound = this.onNotFound;
     final name = model.filter.text.trim();
     // Des filtres actifs peuvent la cacher : elle n'est peut-être pas absente.
