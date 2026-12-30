@@ -16,6 +16,10 @@ step('la même pierre, demandée à quatre au même moment, ne fait qu’une dem
   await together(everyone, (person) => person.text(/est demandée, merci/).waitFor());
   const all = await requests();
   assert.deepEqual(all.map(({ supports, hidden }) => [supports, hidden]), [['4', false]]);
+  // Retenue sur l'appareil : l'accueil pourra dire « Tu l'avais demandée » sans rien lire
+  for (const { page } of everyone) {
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('askedStones'))), ['oeil-de-faucon']);
+  }
 });
 
 step('retirer son soutien, puis le redonner', async (context, ana) => {
@@ -85,4 +89,7 @@ step('tout effacer en même temps', async (context, ...everyone) => {
   // Masquée, elle reste pour ne pas être republiée
   assert.deepEqual(left.map(({ name, supports }) => [name, supports]), [['Pas une pierre', '0']]);
   for (const supporter of await list('/supporters')) assert.deepEqual(supporter.supported.values ?? [], []);
+  for (const { page } of everyone) {
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('askedStones'))), []);
+  }
 });
