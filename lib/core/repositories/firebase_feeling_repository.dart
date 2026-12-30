@@ -44,6 +44,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   ({DateTime readAt, Map<String, StoneTrends> trends})? _trends;
 
+  /// La lecture des tendances en cours, et [_changes] quand elle est partie.
+  ({int changes, Future<Map<String, StoneTrends>> trends})? _readingTrends;
+
   ({DateTime readAt, List<Feeling> feelings})? _latest;
 
   /// Change à chaque écriture : ce qui a été demandé avant est périmé.
@@ -215,6 +218,24 @@ class FirebaseFeelingRepository implements FeelingRepository {
         when _now().difference(kept.readAt) < trendsKept) {
       return kept.trends;
     }
+    // Une page ouverte par son adresse et l'accueil, construit dessous, les
+    // demandent en même temps : une seule lecture pour les deux. Partie avant ce
+    // que je viens d'écrire, elle ne le compterait pas.
+    if (_readingTrends case final reading? when reading.changes == _changes) {
+      return reading.trends;
+    }
+    final reading = (changes: _changes, trends: _readTrends());
+    _readingTrends = reading;
+    try {
+      return await reading.trends;
+    } finally {
+      if (identical(_readingTrends?.trends, reading.trends)) {
+        _readingTrends = null;
+      }
+    }
+  }
+
+  Future<Map<String, StoneTrends>> _readTrends() {
     final changes = _changes;
     return _connection.ask((firestore, _) async {
       final data = (await _trendsRef(firestore).get(_online)).data();

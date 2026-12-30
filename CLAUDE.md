@@ -213,7 +213,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   Functions, ni Storage). `firebase_setup.dart` la choisit si les valeurs `FIREBASE_…` sont données à la compilation
   (`firebase/config.example.json` ; `firebase/config.json` est ignoré par git) ; sans elles, la communauté d'exemple, et
   rien n'est contacté. À moitié données : l'appli refuse de démarrer.
-  - `trends/all` : les tendances de toutes les pierres, 1 lecture, puis rien pendant une minute sauf si j'écris. Une fiche en
+  - `trends/all` : les tendances de toutes les pierres, 1 lecture, puis rien pendant une minute sauf si j'écris. Demandées deux fois en
+    même temps (une page ouverte par son adresse et l'accueil dessous), elles ne se lisent qu'une fois (`_readingTrends`). Une fiche en
     coûte 32 au plus : les 20 ressentis les plus votés, les 10 derniers seulement s'il y en a 20 ou plus (sinon chacun
     serait compté deux fois), le mien, ma voix. Lecture toujours sur le serveur : hors ligne, le cache dirait « aucun ».
   - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.

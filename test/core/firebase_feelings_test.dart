@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -240,6 +241,64 @@ void main() {
     expect(await people(), 3);
     now = now.add(FirebaseFeelingRepository.trendsKept);
     expect(await people(), 4);
+  });
+
+  group('les tendances demandées deux fois en même temps', () {
+    late CountingConnection connection;
+    late FirebaseFeelingRepository bob;
+    var broken = false;
+    setUp(() {
+      broken = false;
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'bob', isAnonymous: true),
+      );
+      connection = CountingConnection(
+        () async => broken
+            ? throw StateError('hors ligne')
+            : (firestore: firestore, auth: auth),
+      );
+      bob = FirebaseFeelingRepository(connection);
+    });
+
+    test('ne sont lues qu\'une fois', () async {
+      await write(appOf('ana'), {FeelingWord.calme});
+      final [first, second] = await Future.wait([
+        bob.getTrends(),
+        bob.getTrends(),
+      ]);
+      expect(first['quartz']!.people, 1);
+      expect(second, same(first));
+      expect(connection.trendsRead, 1);
+    });
+
+    test('sont relues si j\'ai écrit entre les deux', () async {
+      final feeling = await write(appOf('ana'), {FeelingWord.calme});
+      final late = Completer<void>();
+      connection.delay = () => late.future;
+      final before = bob.getTrends();
+      await pumpEventQueue();
+      connection.delay = null;
+      await bob.setVote(feeling, voted: true);
+      expect((await bob.getTrends())['quartz']!.people, 2);
+      late.complete();
+      expect((await before)['quartz']!.people, 1);
+      // La réponse en retard ne remplace pas la nouvelle.
+      expect((await bob.getTrends())['quartz']!.people, 2);
+      expect(connection.trendsRead, 2);
+    });
+
+    test('échouent ensemble, puis se relisent', () async {
+      broken = true;
+      await Future.wait([
+        expectLater(bob.getTrends(), throwsStateError),
+        expectLater(bob.getTrends(), throwsStateError),
+      ]);
+      expect(connection.trendsRead, 1);
+      broken = false;
+      expect(await bob.getTrends(), isEmpty);
+      expect(connection.trendsRead, 2);
+    });
   });
 
   test('on ne supprime pas le ressenti d\'un autre', () async {

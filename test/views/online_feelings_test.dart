@@ -3,6 +3,9 @@ import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
+import 'package:edelsten/main.dart';
+import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/home/home.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -123,4 +126,28 @@ void main() {
       expect(find.textContaining('ressentis inventés'), findsNothing);
     },
   );
+
+  for (final (route, page) in [
+    (RoutesNames.stone('quartz'), StoneView),
+    (RoutesNames.feelings, FeelingSearchView),
+  ]) {
+    testWidgets('$route ouverte par son adresse : une lecture des tendances, '
+        'accueil compris', (tester) async {
+      useMemoryStore();
+      final connection = CountingConnection(
+        () async => (firestore: MemoryFirestore(), auth: MockFirebaseAuth()),
+      );
+      setupLocator(
+        stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+        feelingRepository: FirebaseFeelingRepository(connection),
+      );
+      tester.platformDispatcher.defaultRouteNameTestValue = route;
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      expect(find.byType(page), findsOneWidget);
+      expect(find.byType(HomeView, skipOffstage: false), findsOneWidget);
+      expect(connection.trendsRead, 1);
+    });
+  }
 }
