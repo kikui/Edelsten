@@ -27,11 +27,9 @@ class BackupView extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _maxWidth),
-                  child: _content(model),
-                ),
+              child: NarrowPage(
+                maxWidth: _maxWidth,
+                child: _content(context, model),
               ),
             ),
           ],
@@ -40,13 +38,17 @@ class BackupView extends StatelessWidget {
     ),
   );
 
-  Widget _content(BackupModel model) {
+  Widget _content(BuildContext context, BackupModel model) {
     if (model.state == ViewState.busy) {
       return const Loading();
     }
     final message = model.message;
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: readablePadding(
+        context,
+        const EdgeInsets.all(20),
+        maxWidth: _maxWidth,
+      ),
       children: [
         if (message != null)
           Container(

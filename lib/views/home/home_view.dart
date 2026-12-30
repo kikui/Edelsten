@@ -20,87 +20,92 @@ class HomeView extends StatelessWidget {
     return Scaffold(
       body: GradientBackground(
         child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxWidth),
-              child: BaseView<HomeModel>(
-                onModelReady: (model) => model.load(),
-                onReturn: (model) => model.refresh(),
-                builder: (context, model, child) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.all(20),
-                        children: [
-                          // Petit : les tendances doivent se voir sans défiler.
-                          const SizedBox(height: 72, child: LogoWidget()),
-                          const SizedBox(height: 16),
-                          const Heading(
-                            'Ce que les pierres nous font ressentir',
-                            textAlign: TextAlign.center,
-                            style: Heading.page,
+          child: NarrowPage(
+            maxWidth: _maxWidth,
+            child: BaseView<HomeModel>(
+              onModelReady: (model) => model.load(),
+              onReturn: (model) => model.refresh(),
+              builder: (context, model, child) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: readablePadding(
+                        context,
+                        const EdgeInsets.all(20),
+                        maxWidth: _maxWidth,
+                      ),
+                      children: [
+                        // Petit : les tendances doivent se voir sans défiler.
+                        const SizedBox(height: 72, child: LogoWidget()),
+                        const SizedBox(height: 16),
+                        const Heading(
+                          'Ce que les pierres nous font ressentir',
+                          textAlign: TextAlign.center,
+                          style: Heading.page,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Choisis une pierre, dis ton ressenti, et vote '
+                          '« pareil pour moi » sur ceux des autres.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Palette.soft),
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                            padding: const EdgeInsets.all(14),
                           ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Choisis une pierre, dis ton ressenti, et vote '
-                            '« pareil pour moi » sur ceux des autres.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Palette.soft),
-                          ),
-                          const SizedBox(height: 16),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(color: Colors.white54),
-                              padding: const EdgeInsets.all(14),
+                          icon: const Icon(Icons.search),
+                          label: const Text('Chercher par ressenti'),
+                          onPressed: () => _open(context, RoutesNames.feelings),
+                        ),
+                        // Côte à côte pour laisser voir les tendances ;
+                        // l'un sous l'autre si le texte est grand.
+                        OverflowBar(
+                          alignment: MainAxisAlignment.center,
+                          overflowAlignment: OverflowBarAlignment.center,
+                          children: [
+                            _link(
+                              context,
+                              Icons.person_outline,
+                              'Mes ressentis',
+                              RoutesNames.myFeelings,
                             ),
-                            icon: const Icon(Icons.search),
-                            label: const Text('Chercher par ressenti'),
-                            onPressed: () =>
-                                _open(context, RoutesNames.feelings),
-                          ),
-                          // Côte à côte pour laisser voir les tendances ;
-                          // l'un sous l'autre si le texte est grand.
-                          OverflowBar(
-                            alignment: MainAxisAlignment.center,
-                            overflowAlignment: OverflowBarAlignment.center,
-                            children: [
-                              _link(
-                                context,
-                                Icons.person_outline,
-                                'Mes ressentis',
-                                RoutesNames.myFeelings,
-                              ),
-                              _link(
-                                context,
-                                Icons.info_outline,
-                                'À propos',
-                                RoutesNames.about,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          QuoteOfDay(
-                            quote: model.quote,
-                            onResume: model.loadQuote,
-                          ),
-                          ..._trends(context, model),
-                          const PendingCorrections(),
-                        ],
-                      ),
+                            _link(
+                              context,
+                              Icons.info_outline,
+                              'À propos',
+                              RoutesNames.about,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        QuoteOfDay(
+                          quote: model.quote,
+                          onResume: model.loadQuote,
+                        ),
+                        ..._trends(context, model),
+                        const PendingCorrections(),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                      child: ButtonWidget(
-                        color: Theme.of(context).colorScheme.secondary,
-                        textColor: Theme.of(context).colorScheme.onSecondary,
-                        text: 'Ouvrir le grimoire',
-                        onPressed: () => _open(context, RoutesNames.stones),
-                      ),
+                  ),
+                  Padding(
+                    padding: readablePadding(
+                      context,
+                      const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                      maxWidth: _maxWidth,
                     ),
-                  ],
-                ),
+                    child: ButtonWidget(
+                      color: Theme.of(context).colorScheme.secondary,
+                      textColor: Theme.of(context).colorScheme.onSecondary,
+                      text: 'Ouvrir le grimoire',
+                      onPressed: () => _open(context, RoutesNames.stones),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

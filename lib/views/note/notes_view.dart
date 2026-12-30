@@ -76,7 +76,10 @@ class NotesView extends StatelessWidget {
     }
     return ListView(
       // En bas, la place du bouton « Nouvelle note ».
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+      padding: readablePadding(
+        context,
+        const EdgeInsets.fromLTRB(20, 16, 20, 96),
+      ),
       children: [
         if (model.failed)
           RetryMessage(

@@ -6,6 +6,7 @@ import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/unsaved_guard.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Proposer une correction : la donnée, ce qu'il faudrait lire, la page qui le
@@ -120,7 +121,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
               const Heading('Quelle donnée corriger ?', style: Heading.light),
               const SizedBox(height: 8),

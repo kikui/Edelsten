@@ -93,7 +93,7 @@ class _NoteFormViewState extends State<NoteFormView> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
               TextField(
                 controller: _text,

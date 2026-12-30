@@ -5,6 +5,7 @@ import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/unsaved_guard.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Écrire son ressenti : des mots de la liste commune, des chakras et un texte
@@ -114,7 +115,7 @@ class _FeelingFormViewState extends State<FeelingFormView> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
               const Heading(
                 'Que ressens-tu avec cette pierre ?',

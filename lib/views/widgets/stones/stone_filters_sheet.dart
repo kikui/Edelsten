@@ -1,6 +1,7 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ouvre le choix des filtres. La liste derrière suit chaque appui.
@@ -133,7 +134,11 @@ class ActiveFilters extends StatelessWidget {
       height: 58,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(20, 0, 12, 10),
+        // Sous la barre de recherche, au milieu sur un écran large.
+        padding: readablePadding(
+          context,
+          const EdgeInsets.fromLTRB(20, 0, 12, 10),
+        ),
         children: [
           for (final color in filters.colors)
             _chip(color.label, filters.colors, color),

@@ -1,3 +1,6 @@
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -5,6 +8,7 @@ import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +16,7 @@ import '../support/fake_data.dart';
 import '../support/sample_catalog.dart';
 import '../support/sample_feelings.dart';
 
-/// La liste et la fiche sur un écran d'ordinateur, et inchangées sur un téléphone.
+/// Les écrans sur un ordinateur, et inchangés sur un téléphone.
 void main() {
   const computer = Size(1366, 768);
 
@@ -149,5 +153,151 @@ void main() {
     expect(at('Une pierre d’exemple'), greaterThan(at('Retour')));
     expect(at('Résumé'), greaterThan(at('Une pierre d’exemple')));
     semantics.dispose();
+  });
+
+  /// Ouvre [route], puis touche chacun de ces textes.
+  Future<void> openThen(
+    WidgetTester tester,
+    Size size,
+    String route,
+    List<String> taps,
+  ) async {
+    await open(tester, size, route);
+    for (final text in taps) {
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+  }
+
+  final ruby = RoutesNames.stone('ruby');
+
+  // Un élément qui prend toute la largeur de chaque page, et cette largeur sur
+  // un ordinateur, marges retirées.
+  for (final (name, route, taps, finder, expected) in [
+    ('note', RoutesNames.notes, ['Nouvelle note'], find.byType(TextField), 600),
+    (
+      'choix d\'une pierre',
+      RoutesNames.notes,
+      ['Nouvelle note', 'Lier à une pierre'],
+      find.byType(TextField),
+      600,
+    ),
+    (
+      'ressenti',
+      ruby,
+      ['Dire mon ressenti'],
+      find.byType(TextField).first,
+      600,
+    ),
+    (
+      'correction',
+      ruby,
+      ['Résumé', 'Proposer une correction'],
+      find.byType(TextField).first,
+      600,
+    ),
+    (
+      'photo',
+      ruby,
+      ['Photos', 'Proposer une photo'],
+      find.byType(TextField),
+      600,
+    ),
+    (
+      'sauver ses notes',
+      RoutesNames.backup,
+      <String>[],
+      find.byType(OutlinedButton).first,
+      440,
+    ),
+    (
+      'accueil',
+      RoutesNames.home,
+      <String>[],
+      find.byType(ButtonWidget).last,
+      440,
+    ),
+  ]) {
+    testWidgets('$name : largeur lisible sur un ordinateur, celle de l\'écran '
+        'sur un téléphone', (tester) async {
+      await openThen(tester, computer, route, taps);
+      expect(tester.getSize(finder).width, expected);
+      expect(tester.getCenter(finder).dx, computer.width / 2);
+      await tester.pumpWidget(const SizedBox());
+
+      // Assez haut pour que la liste ait construit jusqu'aux champs.
+      await openThen(tester, const Size(390, 1600), route, taps);
+      expect(tester.getRect(finder).left, 20);
+      expect(tester.getRect(finder).right, 370);
+    });
+  }
+
+  testWidgets('notes et « Mes ressentis » : lisibles sur un ordinateur, '
+      'inchangés sur un téléphone, même couché', (tester) async {
+    await locator<NoteRepository>().save(text: 'Ma note');
+    await locator<FeelingRepository>().publish(
+      stoneId: 'ruby',
+      author: 'Essai',
+      words: {FeelingWord.calme},
+    );
+    for (final (size, width) in const [
+      (computer, 600.0),
+      (Size(390, 844), 350.0),
+      (Size(960, 450), 920.0),
+    ]) {
+      for (final (route, finder) in [
+        (RoutesNames.notes, find.byType(NoteCard)),
+        (RoutesNames.myFeelings, find.byType(FeelingPanel)),
+      ]) {
+        await open(tester, size, route);
+        final box = tester.getRect(finder);
+        expect(box.width, width, reason: '$route, $size');
+        expect(box.center.dx, size.width / 2, reason: '$route, $size');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('les filtres choisis commencent sous la barre de recherche', (
+    tester,
+  ) async {
+    for (final (size, left) in const [
+      (computer, 383.0),
+      (Size(390, 844), 20.0),
+    ]) {
+      await open(tester, size, RoutesNames.stones);
+      await tester.tap(find.byTooltip('Filtrer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Rouge'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Voir 1 pierre'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(InputChip)).dx, left);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('la molette défile aussi à côté du texte', (tester) async {
+    const window = Size(1366, 500);
+    for (final route in [
+      RoutesNames.home,
+      RoutesNames.about,
+      RoutesNames.feelings,
+    ]) {
+      await open(tester, window, route);
+      final list = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .firstWhere((list) => list.position.maxScrollExtent > 0)
+          .position;
+      expect(list.pixels, 0);
+      final mouse = TestPointer(1, PointerDeviceKind.mouse);
+      mouse.hover(const Offset(60, 300));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 50)));
+      await tester.pumpAndSettle();
+      expect(list.pixels, greaterThan(0), reason: route);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

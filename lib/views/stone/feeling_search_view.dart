@@ -47,16 +47,18 @@ class _FeelingSearchViewState extends State<FeelingSearchView> {
             Expanded(
               child: SafeArea(
                 top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _maxWidth),
-                    child: BaseView<FeelingSearchModel>(
-                      onModelReady: (model) => model.load(),
-                      onReturn: (model) => model.refresh(),
-                      builder: (context, model, child) => ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        children: _content(context, model),
+                child: NarrowPage(
+                  maxWidth: _maxWidth,
+                  child: BaseView<FeelingSearchModel>(
+                    onModelReady: (model) => model.load(),
+                    onReturn: (model) => model.refresh(),
+                    builder: (context, model, child) => ListView(
+                      padding: readablePadding(
+                        context,
+                        const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        maxWidth: _maxWidth,
                       ),
+                      children: _content(context, model),
                     ),
                   ),
                 ),

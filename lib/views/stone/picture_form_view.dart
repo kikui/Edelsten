@@ -123,7 +123,7 @@ class _PictureFormViewState extends State<PictureFormView> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: readablePadding(context, const EdgeInsets.all(20)),
             children: [
               const Heading(
                 'Ajouter une photo de Wikimedia Commons',

@@ -28,32 +28,34 @@ class AboutView extends StatelessWidget {
               style: Heading.page,
             ),
             Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _maxWidth),
-                  // Pas une liste paresseuse : la page est courte, et un
-                  // lecteur d'écran doit en trouver tous les titres.
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: SafeArea(
-                      top: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const _Paragraph(
-                            'Edelsten est le grimoire des pierres et de ce '
-                            'qu’elles nous font ressentir. Sans publicité ni '
-                            'mesure d’audience.',
-                          ),
-                          ..._published(isSample),
-                          ..._kept(context),
-                          ..._erase(context, isSample),
-                          ..._moderation(),
-                          ..._origins(context),
-                          const SizedBox(height: 24),
-                          CommunityNotice(isSample: isSample),
-                        ],
-                      ),
+              child: NarrowPage(
+                maxWidth: _maxWidth,
+                // Pas une liste paresseuse : la page est courte, et un
+                // lecteur d'écran doit en trouver tous les titres.
+                child: SingleChildScrollView(
+                  padding: readablePadding(
+                    context,
+                    const EdgeInsets.all(20),
+                    maxWidth: _maxWidth,
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _Paragraph(
+                          'Edelsten est le grimoire des pierres et de ce '
+                          'qu’elles nous font ressentir. Sans publicité ni '
+                          'mesure d’audience.',
+                        ),
+                        ..._published(isSample),
+                        ..._kept(context),
+                        ..._erase(context, isSample),
+                        ..._moderation(),
+                        ..._origins(context),
+                        const SizedBox(height: 24),
+                        CommunityNotice(isSample: isSample),
+                      ],
                     ),
                   ),
                 ),

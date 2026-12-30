@@ -131,7 +131,7 @@ class MyFeelingsView extends StatelessWidget {
       return const Loading();
     }
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: readablePadding(context, const EdgeInsets.all(20)),
       children: [
         if (model.failed)
           RetryMessage(

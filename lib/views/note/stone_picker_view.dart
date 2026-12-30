@@ -1,6 +1,7 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Choisir une pierre par son nom ; se ferme en rendant la pierre touchée.
@@ -32,7 +33,10 @@ class _StonePickerViewState extends State<StonePickerView> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              padding: readablePadding(
+                context,
+                const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              ),
               child: TextField(
                 onChanged: (query) => setState(() => _query = query),
                 decoration: const InputDecoration(
@@ -44,11 +48,18 @@ class _StonePickerViewState extends State<StonePickerView> {
             ),
             Expanded(
               child: found.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text('Aucune pierre à ce nom.'),
+                  ? Padding(
+                      padding: readablePadding(
+                        context,
+                        const EdgeInsets.all(20),
+                      ),
+                      child: const Text('Aucune pierre à ce nom.'),
                     )
                   : ListView(
+                      // Null : les marges de l'appareil, comme sans marge donnée.
+                      padding: isWideScreen(context)
+                          ? readablePadding(context, EdgeInsets.zero)
+                          : null,
                       children: [
                         for (final stone in found)
                           ListTile(

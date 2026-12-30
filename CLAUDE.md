@@ -279,9 +279,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   même couché. Seule question à poser pour ranger un écran autrement ; sous ces tailles, rien ne change.
 - Liste : une grille (`StonesListViewWidget`), des cartes de 400 de large au plus. Fiche : `SideBySide` à la place de
   `SlidingPanel`, photo entière à gauche avec son nom dessous, onglets à droite. Les deux partagent les mêmes onglets et le
-  même en-tête (`stone_view.dart`). Les autres écrans sont ceux du téléphone, élargis.
-- `test/views/wide_screen_test.dart` contrôle les deux présentations et la frontière entre elles ; un écran rangé autrement
-  s'ajoute à `_wideScreens` de `readability_test.dart`.
+  même en-tête (`stone_view.dart`).
+- Une page à lire ou à remplir : une colonne au milieu, 640 au plus marges comprises (480 pour l'accueil, la recherche par
+  ressenti et la sauvegarde). Toute liste qui défile prend `readablePadding(context, …)` comme marges, qui les rend telles quelles
+  sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
+  étroite aussi sur une tablette debout. Les favoris gardent leur grille sur toute la largeur.
+- `test/views/wide_screen_test.dart` contrôle les deux présentations, la frontière entre elles, la largeur des pages et la
+  molette ; un écran nouveau s'ajoute aussi à `_wideScreens` de `readability_test.dart`.
 
 ## Lisible par tous
 

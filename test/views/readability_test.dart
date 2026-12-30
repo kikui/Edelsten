@@ -102,7 +102,7 @@ void main() {
     ('petite fenêtre, texte doublé', Size(900, 500), 2.0),
   ]) {
     for (final MapEntry(key: name, value: open) in _screens.entries) {
-      // Les autres écrans y sont les mêmes que sur un téléphone.
+      // Les autres ne sont que des variantes de ceux-là.
       if (size.width >= 900 && !_wideScreens.contains(name)) continue;
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
@@ -294,7 +294,7 @@ final Map<String, _Open> _screens = {
   'à propos': (tester) => _go(tester, RoutesNames.about),
 };
 
-/// Ceux qui se rangent autrement sur un écran large.
+/// À contrôler aussi sur un écran large, où ils se rangent autrement.
 const _wideScreens = {
   'liste des pierres',
   'liste, recherche ouverte',
@@ -305,6 +305,18 @@ const _wideScreens = {
   'fiche, Photos',
   'fiche, Sources',
   'fiche hors connexion',
+  'accueil',
+  'favoris',
+  'notes',
+  'écrire une note',
+  'choisir une pierre',
+  'dire son ressenti',
+  'proposer une correction',
+  'proposer une photo',
+  'chercher par ressenti, mot choisi',
+  'mes ressentis',
+  'sauver ses notes',
+  'à propos',
 };
 
 /// Coupés exprès, et lisibles en entier en ouvrant la pierre ou la note.
