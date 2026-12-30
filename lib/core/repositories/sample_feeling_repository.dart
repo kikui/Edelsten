@@ -97,6 +97,24 @@ class SampleFeelingRepository implements FeelingRepository {
   }
 
   @override
+  Future<List<Feeling>> getLatest() async {
+    final community = await _load();
+    final all = [
+      for (final stoneId in {...community.others.keys, ...community.mine.keys})
+        for (final feeling in community.feelings(stoneId))
+          if (!community.reports.contains(feeling.id)) feeling,
+    ];
+    // Les dates n'ont pas d'heure : le mien d'abord, puis un ordre fixe.
+    all.sort((a, b) {
+      final byDate = b.date.compareTo(a.date);
+      if (byDate != 0) return byDate;
+      if (a.mine != b.mine) return a.mine ? -1 : 1;
+      return a.id.compareTo(b.id);
+    });
+    return all.take(FeelingRepository.maxLatest).toList();
+  }
+
+  @override
   Future<Map<String, StoneTrends>> getTrends() async {
     final community = await _load();
     return {

@@ -131,6 +131,10 @@ class FlakyFeelings implements FeelingRepository {
   Exception error = Exception('en panne');
   int trendReads = 0;
 
+  /// Faux : seuls les derniers ressentis de l'accueil sont illisibles.
+  bool latestWorking = true;
+  int latestReads = 0;
+
   Future<T> _try<T>(Future<T> Function() action) async =>
       working ? await action() : throw error;
 
@@ -143,6 +147,12 @@ class FlakyFeelings implements FeelingRepository {
 
   @override
   Future<List<Feeling>> getMine() => _try(_real.getMine);
+
+  @override
+  Future<List<Feeling>> getLatest() {
+    latestReads++;
+    return latestWorking ? _try(_real.getLatest) : Future.error(error);
+  }
 
   @override
   Future<Map<String, StoneTrends>> getTrends() {
@@ -205,7 +215,10 @@ class FlakyCorrections implements CorrectionRepository {
   Future<List<Correction>> getMine() => _try(_real.getMine);
 
   @override
-  Future<List<Correction>> getPending() => _try(_real.getPending);
+  Future<List<Correction>> getPending() {
+    reads++;
+    return _try(_real.getPending);
+  }
 
   @override
   Future<Correction> propose({

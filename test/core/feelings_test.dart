@@ -118,6 +118,28 @@ void main() {
       expect(await repository().getMine(), hasLength(2));
     });
 
+    test('les derniers, sur toutes les pierres, sans les signalés', () async {
+      final feelings = repository();
+      Future<List<String>> latest() async => [
+        for (final feeling in await feelings.getLatest()) feeling.author,
+      ];
+      expect(await latest(), ['Peu', 'Beaucoup']);
+      final [_, second] = await feelings.getLatest();
+      await feelings.setVote(second, voted: true);
+      final voted = (await feelings.getLatest()).last;
+      expect((voted.voted, voted.votes), (true, 8));
+      await feelings.report(voted);
+      expect(await latest(), ['Peu']);
+      for (final stoneId in ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+        await feelings.publish(
+          stoneId: stoneId,
+          author: 'Moi',
+          words: {FeelingWord.joie},
+        );
+      }
+      expect(await latest(), List.filled(6, 'Moi'));
+    });
+
     test('des ressentis illisibles ne sont jamais écrasés', () async {
       final store = SharedPreferencesAsync();
       await store.setString(SampleFeelingRepository.mineKey, 'abîmé');

@@ -22,6 +22,13 @@ abstract interface class FeelingRepository {
   /// ([Feeling.gone]).
   Future<List<Feeling>> getMine();
 
+  /// Les derniers écrits, toutes pierres confondues, le mien compris : les plus
+  /// récents d'abord, [maxLatest] au plus. Sans ceux que j'ai signalés, qui
+  /// peuvent donc y laisser un vide, ni ceux que les signalements ont masqués.
+  Future<List<Feeling>> getLatest();
+
+  static const int maxLatest = 6;
+
   /// Les tendances de toutes les pierres qui ont un ressenti, par identifiant
   /// de pierre, mes ressentis et mes votes compris. Une personne ne doit y
   /// compter qu'une fois par pierre. Un ressenti masqué y compte encore : ses

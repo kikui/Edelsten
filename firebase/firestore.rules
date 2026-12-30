@@ -217,6 +217,11 @@ service cloud.firestore {
       allow list: if request.query.limit <= 10 && resource.data.hidden == false;
     }
 
+    // L'accueil aussi : les derniers ressentis, toutes pierres confondues.
+    match /{path=**}/feelings/{id} {
+      allow list: if request.query.limit <= 6 && resource.data.hidden == false;
+    }
+
     match /stones/{stoneId} {
 
       match /feelings/{id} {

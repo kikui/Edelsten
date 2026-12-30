@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
+import 'package:cloud_firestore/cloud_firestore.dart'
+    show FirebaseException, Timestamp;
 import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
@@ -401,6 +402,96 @@ void main() {
     expect(feelings.singleWhere((feeling) => feeling.mine).id, 'mien');
   });
 
+  group('les derniers, sur toutes les pierres', () {
+    Future<void> date(Feeling feeling, int day) => firestore
+        .doc('stones/${feeling.stoneId}/feelings/${feeling.id}')
+        .update({'date': Timestamp.fromDate(DateTime(2026, 1, day))});
+
+    Future<List<String>> latest(FirebaseFeelingRepository app) async => [
+      for (final feeling in await app.getLatest()) feeling.id,
+    ];
+
+    test('du plus récent au plus ancien, avec le mien et ma voix', () async {
+      final ana = appOf('ana');
+      final old = await write(ana, {FeelingWord.calme});
+      final recent = await write(ana, {FeelingWord.joie}, stoneId: 'ruby');
+      final masked = await write(ana, {FeelingWord.joie}, stoneId: 'opal');
+      await date(old, 1);
+      await date(recent, 2);
+      await date(masked, 3);
+      for (final uid in ['cléo', 'dan', 'eve']) {
+        await appOf(uid).report(masked);
+      }
+      expect(await latest(appOf('zoé', signedIn: false)), [recent.id, old.id]);
+      await appOf('bob').setVote(old, voted: true);
+      final [first, second] = await appOf('bob').getLatest();
+      expect((first.stoneId, first.voted, first.votes), ('ruby', false, 0));
+      expect((second.stoneId, second.voted, second.votes), ('quartz', true, 1));
+      expect((await ana.getLatest()).every((one) => one.mine), isTrue);
+
+      await appOf('bob').report(recent);
+      expect(await latest(appOf('bob')), [old.id]);
+    });
+
+    test('six au plus, et rien si personne n\'a écrit', () async {
+      expect(await latest(appOf('bob')), isEmpty);
+      for (var i = 0; i < 8; i++) {
+        await date(await write(appOf('uid$i'), {FeelingWord.calme}), i + 1);
+      }
+      expect(await latest(appOf('bob')), hasLength(6));
+    });
+
+    test('gardés dix minutes, mais ce que je fais s\'y voit', () async {
+      var now = DateTime(2026);
+      final auth = MockFirebaseAuth(
+        mockUser: MockUser(uid: 'bob', isAnonymous: true),
+      );
+      final bob = FirebaseFeelingRepository(
+        OnlineConnection(() async => (firestore: firestore, auth: auth)),
+        now: () => now,
+      );
+      final first = await write(appOf('ana'), {FeelingWord.calme});
+      final second = await write(appOf('cléo'), {FeelingWord.calme});
+      final third = await write(appOf('dan'), {FeelingWord.calme});
+      await date(first, 3);
+      await date(second, 2);
+      await date(third, 1);
+      expect(await latest(bob), [first.id, second.id, third.id]);
+      final unseen = await write(appOf('eve'), {FeelingWord.joie});
+
+      await bob.setVote(first, voted: true);
+      var voted = (await bob.getLatest()).first;
+      expect((voted.id, voted.voted, voted.votes), (first.id, true, 1));
+      await bob.setVote(first, voted: false);
+      voted = (await bob.getLatest()).first;
+      expect((voted.voted, voted.votes), (false, 0));
+      await bob.report(second);
+      expect(await latest(bob), [first.id, third.id]);
+
+      final mine = await write(bob, {FeelingWord.joie});
+      expect(await latest(bob), [mine.id, first.id, third.id]);
+      // Réécrit : il remplace le précédent, sur cette pierre seulement.
+      final again = await write(bob, {FeelingWord.calme});
+      final ruby = await write(bob, {FeelingWord.calme}, stoneId: 'ruby');
+      expect(await latest(bob), [ruby.id, again.id, first.id, third.id]);
+      await bob.delete(again);
+      expect(await latest(bob), [ruby.id, first.id, third.id]);
+
+      await appOf('ana').delete(first);
+      await expectLater(
+        bob.setVote(first, voted: true),
+        throwsA(isA<GoneException>()),
+      );
+      expect(await latest(bob), [ruby.id, third.id]);
+
+      now = now.add(FirebaseFeelingRepository.latestKept);
+      expect(
+        await latest(bob),
+        unorderedEquals([ruby.id, unseen.id, third.id]),
+      );
+    });
+  });
+
   test('une connexion ratée est réessayée', () async {
     var tries = 0;
     final app = FirebaseFeelingRepository(
@@ -503,13 +594,40 @@ void main() {
     });
 
     test('listes assez longues pour l\'appli', () {
-      final limit = int.parse(
-        RegExp(r'match /feelings/[^]*?query\.limit <= (\d+)')
-            .firstMatch(rules)!
-            .group(1)!,
+      for (final (path, asked) in [
+        ('match /feelings/', FirebaseFeelingRepository.mostVoted),
+        ('match /feelings/', FirebaseFeelingRepository.latest),
+        ('/{path=**}/feelings/', FeelingRepository.maxLatest),
+      ]) {
+        final rule = rules.substring(rules.indexOf(path));
+        final limit = RegExp(r'query\.limit <= (\d+)').firstMatch(rule)!;
+        expect(asked, lessThanOrEqualTo(int.parse(limit.group(1)!)));
+      }
+    });
+
+    test('les index des listes sont à publier', () {
+      final indexes =
+          (jsonDecode(
+                File('firebase/firestore.indexes.json').readAsStringSync(),
+              ) as Map)['indexes']
+              as List;
+      expect(
+        [
+          for (final index in indexes.cast<Map>())
+            if (index['collectionGroup'] == 'feelings')
+              [
+                index['queryScope'],
+                for (final field in index['fields'] as List)
+                  (field as Map).values.join(' '),
+              ],
+        ],
+        [
+          ['COLLECTION', 'hidden ASCENDING', 'votes DESCENDING'],
+          ['COLLECTION', 'hidden ASCENDING', 'date DESCENDING'],
+          // Sur l'accueil.
+          ['COLLECTION_GROUP', 'hidden ASCENDING', 'date DESCENDING'],
+        ],
       );
-      expect(FirebaseFeelingRepository.mostVoted, lessThanOrEqualTo(limit));
-      expect(FirebaseFeelingRepository.latest, lessThanOrEqualTo(limit));
     });
   });
 }

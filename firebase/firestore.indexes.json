@@ -29,6 +29,20 @@
       ]
     },
     {
+      "collectionGroup": "feelings",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {
+          "fieldPath": "hidden",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "date",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "corrections",
       "queryScope": "COLLECTION",
       "fields": [

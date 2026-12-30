@@ -16,7 +16,9 @@ typedef _Json = Map<String, dynamic>;
 /// L'offre gratuite compte chaque lecture : une seule pour les tendances de
 /// toutes les pierres, puis rien pendant [trendsKept] ; pour une fiche, une par
 /// ressenti plus ma voix, au plus [mostVoted] + [latest] + 2 ; pour mes
-/// ressentis, une par pierre où j'ai une voix plus une par ressenti.
+/// ressentis, une par pierre où j'ai une voix plus une par ressenti ; pour les
+/// derniers écrits, 12 au plus (6, plus ma voix sur chaque pierre), puis rien
+/// pendant [latestKept].
 class FirebaseFeelingRepository implements FeelingRepository {
   FirebaseFeelingRepository(this._connection, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
@@ -31,6 +33,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
   /// relit pas à chaque fois.
   static const Duration trendsKept = Duration(minutes: 1);
 
+  /// L'accueil s'ouvre et se rouvre sans cesse : il ne relit pas à chaque fois.
+  static const Duration latestKept = Duration(minutes: 10);
+
   /// Jamais le cache : hors ligne, il répondrait « aucun ressenti ».
   static const GetOptions _online = GetOptions(source: Source.server);
 
@@ -39,7 +44,9 @@ class FirebaseFeelingRepository implements FeelingRepository {
 
   ({DateTime readAt, Map<String, StoneTrends> trends})? _trends;
 
-  /// Change à chaque écriture : des tendances demandées avant sont périmées.
+  ({DateTime readAt, List<Feeling> feelings})? _latest;
+
+  /// Change à chaque écriture : ce qui a été demandé avant est périmé.
   int _changes = 0;
 
   @override
@@ -136,6 +143,68 @@ class FirebaseFeelingRepository implements FeelingRepository {
     ]);
     return [...feelings.nonNulls];
   }
+
+  @override
+  Future<List<Feeling>> getLatest() async {
+    if (_latest case final kept?
+        when _now().difference(kept.readAt) < latestKept) {
+      return kept.feelings;
+    }
+    final changes = _changes;
+    return _connection.ask((firestore, auth) async {
+      final uid = auth.currentUser?.uid;
+      // Les règles refusent la liste sans ce filtre ni cette limite. Son index,
+      // sur tout le groupe, est dans firestore.indexes.json.
+      final list = await firestore
+          .collectionGroup('feelings')
+          .where('hidden', isEqualTo: false)
+          .orderBy('date', descending: true)
+          .limit(FeelingRepository.maxLatest)
+          .get(_online);
+      String stoneOf(DocumentSnapshot<_Json> snapshot) =>
+          snapshot.reference.parent.parent!.id;
+      final voices = uid == null
+          ? const <String, _Voice>{}
+          : Map.fromEntries(
+              await Future.wait([
+                for (final stoneId in {
+                  for (final snapshot in list.docs) stoneOf(snapshot),
+                })
+                  _voiceRef(firestore, stoneId, uid)
+                      .get(_online)
+                      .then(
+                        (snapshot) =>
+                            MapEntry(stoneId, _Voice.of(snapshot.data())),
+                      ),
+              ]),
+            );
+      final feelings = <Feeling>[];
+      for (final snapshot in list.docs) {
+        final stoneId = stoneOf(snapshot);
+        final voice = voices[stoneId] ?? const _Voice();
+        if (voice.reported.contains(snapshot.id)) continue;
+        final feeling = _fromMap(stoneId, snapshot.id, snapshot.data(), voice);
+        if (feeling != null) feelings.add(feeling);
+      }
+      if (changes == _changes) {
+        _latest = (readAt: _now(), feelings: feelings);
+      }
+      return feelings;
+    });
+  }
+
+  /// Fait suivre à la liste gardée ce que je viens de changer, sans la relire.
+  void _updateLatest(List<Feeling> Function(List<Feeling> feelings) change) {
+    _changes++;
+    if (_latest case final kept?) {
+      _latest = (readAt: kept.readAt, feelings: change(kept.feelings));
+    }
+  }
+
+  static List<Feeling> _without(List<Feeling> feelings, Feeling feeling) => [
+    for (final other in feelings)
+      if (other.id != feeling.id) other,
+  ];
 
   @override
   Future<Map<String, StoneTrends>> getTrends() async {
@@ -241,7 +310,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
           ),
         );
       });
-      return Feeling(
+      final published = Feeling(
         id: ref.id,
         stoneId: stoneId,
         author: author,
@@ -251,6 +320,14 @@ class FirebaseFeelingRepository implements FeelingRepository {
         text: text,
         mine: true,
       );
+      _updateLatest(
+        (feelings) => [
+          published,
+          for (final other in feelings)
+            if (!other.mine || other.stoneId != stoneId) other,
+        ].take(FeelingRepository.maxLatest).toList(),
+      );
+      return published;
     });
   }
 
@@ -280,6 +357,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
           ),
         );
       });
+      _updateLatest((feelings) => _without(feelings, feeling));
     });
   }
 
@@ -324,6 +402,14 @@ class FirebaseFeelingRepository implements FeelingRepository {
           voted: feeling.id,
         );
       });
+      _updateLatest(
+        (feelings) => gone
+            ? _without(feelings, feeling)
+            : [
+                for (final other in feelings)
+                  other.id == feeling.id ? other.withVote(voted) : other,
+              ],
+      );
       if (gone) throw const GoneException();
     });
   }
@@ -364,6 +450,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
           );
         }),
       );
+      _updateLatest((feelings) => _without(feelings, feeling));
     });
   }
 

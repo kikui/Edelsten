@@ -99,6 +99,24 @@ describe('lire', () => {
     await assertFails(getDocs(all));
   });
 
+  test('les derniers, sur toutes les pierres, six au plus', async () => {
+    await publish('ana', 'a');
+    await publish('ana', 'r', ['courage'], { stone: 'ruby', trends: counts(1, { courage: 1 }, 'ruby') });
+    await publish('bob', 'b');
+    await env.withSecurityRulesDisabled((context) =>
+      updateDoc(feelingRef(context.firestore(), 'b'), { reports: 3, hidden: true }));
+    // La requête de l'accueil, sans compte.
+    const latest = (count, ...filters) =>
+      query(collectionGroup(db(), 'feelings'), ...filters, orderBy('date', 'desc'), limit(count));
+    const visible = where('hidden', '==', false);
+    const found = await assertSucceeds(getDocs(latest(6, visible)));
+    assert.deepEqual(found.docs.map((one) => one.ref.path), [
+      `stones/ruby/feelings/${id('r')}`, `stones/quartz/feelings/${id('a')}`,
+    ]);
+    await assertFails(getDocs(latest(7, visible)));
+    await assertFails(getDocs(latest(6)));
+  });
+
   test('une voix ne se lit que par la sienne', async () => {
     await publish('ana', 'a');
     await assertSucceeds(getDoc(voiceRef(db('ana'), 'ana')));
