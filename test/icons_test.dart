@@ -145,5 +145,6 @@ void main() {
       // L'App Store refuse un canal de transparence.
       expect(icon.colorType, 2, reason: icon.path);
     }
-  });
+    // Vingt images à lire : a dépassé 30 s sur une machine très occupée.
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
