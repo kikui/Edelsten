@@ -4,6 +4,7 @@ import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
+import 'package:edelsten/views/widgets/common/unsaved_guard.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Écrire son ressenti : des mots de la liste commune, des chakras et un texte
@@ -95,94 +96,106 @@ class _FeelingFormViewState extends State<FeelingFormView> {
     final hint = _failed
         ? failureText('Publication impossible', isSample: widget.model.isSample)
         : missing;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Fermer',
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+    return UnsavedGuard(
+      // Pendant l'envoi, partir n'annule rien.
+      unsaved:
+          !_publishing &&
+          (_words.isNotEmpty ||
+              _chakras.isNotEmpty ||
+              _text.text.trim().isNotEmpty),
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Fermer',
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          title: Text(widget.stoneTitle),
         ),
-        title: Text(widget.stoneTitle),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Heading(
-              'Que ressens-tu avec cette pierre ?',
-              style: Heading.light,
-            ),
-            const SizedBox(height: 8),
-            _chips(FeelingWord.values, _words, (word) => word.label),
-            const SizedBox(height: 20),
-            const Heading(
-              'Sur quels chakras agit-elle pour toi ? (facultatif)',
-              style: Heading.light,
-            ),
-            const SizedBox(height: 8),
-            _chips(Chakra.values, _chakras, (chakra) => chakra.label),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _text,
-              minLines: 3,
-              maxLines: 8,
-              maxLength: Feeling.maxTextLength,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FittingLabel('Avec tes mots (facultatif)'),
-                alignLabelWithHint: true,
-                errorMaxLines: 6,
-                errorText: textProblem?.message,
-                border: const OutlineInputBorder(),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Heading(
+                'Que ressens-tu avec cette pierre ?',
+                style: Heading.light,
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _author,
-              maxLength: Feeling.maxAuthorLength,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FittingLabel('Pseudo'),
-                errorMaxLines: 6,
-                errorText: authorProblem?.message,
-                helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
-                helperMaxLines: 4,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 8),
+              _chips(FeelingWord.values, _words, (word) => word.label),
+              const SizedBox(height: 20),
+              const Heading(
+                'Sur quels chakras agit-elle pour toi ? (facultatif)',
+                style: Heading.light,
               ),
-            ),
-            const SizedBox(height: 12),
-            if (hint != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    style: _failed
-                        ? TextStyle(color: Theme.of(context).colorScheme.error)
-                        : null,
-                  ),
+              const SizedBox(height: 8),
+              _chips(Chakra.values, _chakras, (chakra) => chakra.label),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _text,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: Feeling.maxTextLength,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: FittingLabel('Avec tes mots (facultatif)'),
+                  alignLabelWithHint: true,
+                  errorMaxLines: 6,
+                  errorText: textProblem?.message,
+                  border: const OutlineInputBorder(),
                 ),
               ),
-            FilledButton(
-              style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
-              onPressed: missing != null || _publishing ? null : _publish,
-              child: const Text('Publier'),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                widget.model.isSample
-                    ? 'Pour l’instant, ton ressenti reste sur cet appareil.'
-                    : 'Visible par tout le monde. Tu pourras le supprimer, '
-                          'seulement depuis cet appareil.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _author,
+                maxLength: Feeling.maxAuthorLength,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: FittingLabel('Pseudo'),
+                  errorMaxLines: 6,
+                  errorText: authorProblem?.message,
+                  helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
+                  helperMaxLines: 4,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      style: _failed
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.all(16),
+                ),
+                onPressed: missing != null || _publishing ? null : _publish,
+                child: const Text('Publier'),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  widget.model.isSample
+                      ? 'Pour l’instant, ton ressenti reste sur cet appareil.'
+                      : 'Visible par tout le monde. Tu pourras le supprimer, '
+                            'seulement depuis cet appareil.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
+import 'package:edelsten/views/widgets/common/unsaved_guard.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Proposer une correction : la donnée, ce qu'il faudrait lire, la page qui le
@@ -103,127 +104,137 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
     final hint = _failed
         ? failureText('Publication impossible', isSample: widget.model.isSample)
         : missing;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Fermer',
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+    return UnsavedGuard(
+      // Pendant l'envoi, partir n'annule rien.
+      unsaved:
+          !_publishing &&
+          (_value.text.trim() != _current || _source.text.trim().isNotEmpty),
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Fermer',
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          title: Text(widget.stone.title),
         ),
-        title: Text(widget.stone.title),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Heading('Quelle donnée corriger ?', style: Heading.light),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final field in StoneField.facts)
-                  ChoiceChip(
-                    label: FittingLabel(field.label),
-                    selected: _field == field,
-                    onSelected: widget.model.hasMine(field)
-                        ? null
-                        : (_) => _choose(field),
-                  ),
-              ],
-            ),
-            if (StoneField.facts.any(widget.model.hasMine))
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'En gris : tu l’as déjà corrigée. Supprime ta correction pour '
-                  'en proposer une autre.',
-                  style: TextStyle(fontSize: 12),
-                ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Heading('Quelle donnée corriger ?', style: Heading.light),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final field in StoneField.facts)
+                    ChoiceChip(
+                      label: FittingLabel(field.label),
+                      selected: _field == field,
+                      onSelected: widget.model.hasMine(field)
+                          ? null
+                          : (_) => _choose(field),
+                    ),
+                ],
               ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _value,
-              minLines: 2,
-              maxLines: 8,
-              maxLength: Correction.maxValueLength,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FittingLabel('Ce qu’il faudrait lire'),
-                alignLabelWithHint: true,
-                errorMaxLines: 6,
-                errorText: valueProblem?.message,
-                helperText: 'Avec tes mots, sans recopier la page.',
-                helperMaxLines: 4,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _source,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FittingLabel('Source : l’adresse de la page'),
-                hintText: 'https://fr.wikipedia.org/wiki/…',
-                hintMaxLines: 3,
-                errorMaxLines: 6,
-                errorText: sourceRefused
-                    ? 'Pas la page d’un site accepté.'
-                    : null,
-                helperText: 'Sites acceptés : ${SourceUrl.sites.join(', ')}.',
-                helperMaxLines: 8,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _author,
-              maxLength: Feeling.maxAuthorLength,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FittingLabel('Pseudo'),
-                errorMaxLines: 6,
-                errorText: authorProblem?.message,
-                helperText: 'Montré avec ta correction. Évite ton vrai nom.',
-                helperMaxLines: 4,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (hint != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Semantics(
-                  liveRegion: true,
+              if (StoneField.facts.any(widget.model.hasMine))
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
                   child: Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    style: _failed
-                        ? TextStyle(color: Theme.of(context).colorScheme.error)
-                        : null,
+                    'En gris : tu l’as déjà corrigée. Supprime ta correction pour '
+                    'en proposer une autre.',
+                    style: TextStyle(fontSize: 12),
                   ),
                 ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _value,
+                minLines: 2,
+                maxLines: 8,
+                maxLength: Correction.maxValueLength,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: FittingLabel('Ce qu’il faudrait lire'),
+                  alignLabelWithHint: true,
+                  errorMaxLines: 6,
+                  errorText: valueProblem?.message,
+                  helperText: 'Avec tes mots, sans recopier la page.',
+                  helperMaxLines: 4,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            FilledButton(
-              style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
-              onPressed: missing != null || _publishing ? null : _publish,
-              child: const Text('Publier'),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                widget.model.isSample
-                    ? 'Pour l’instant, ta correction reste sur cet appareil.'
-                    : 'Visible par tout le monde. Tu pourras la supprimer, '
-                          'seulement depuis cet appareil.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _source,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: FittingLabel('Source : l’adresse de la page'),
+                  hintText: 'https://fr.wikipedia.org/wiki/…',
+                  hintMaxLines: 3,
+                  errorMaxLines: 6,
+                  errorText: sourceRefused
+                      ? 'Pas la page d’un site accepté.'
+                      : null,
+                  helperText: 'Sites acceptés : ${SourceUrl.sites.join(', ')}.',
+                  helperMaxLines: 8,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 20),
+              TextField(
+                controller: _author,
+                maxLength: Feeling.maxAuthorLength,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: FittingLabel('Pseudo'),
+                  errorMaxLines: 6,
+                  errorText: authorProblem?.message,
+                  helperText: 'Montré avec ta correction. Évite ton vrai nom.',
+                  helperMaxLines: 4,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      style: _failed
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.all(16),
+                ),
+                onPressed: missing != null || _publishing ? null : _publish,
+                child: const Text('Publier'),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  widget.model.isSample
+                      ? 'Pour l’instant, ta correction reste sur cet appareil.'
+                      : 'Visible par tout le monde. Tu pourras la supprimer, '
+                            'seulement depuis cet appareil.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

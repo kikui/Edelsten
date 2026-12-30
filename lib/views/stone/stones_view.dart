@@ -23,20 +23,31 @@ class _StonesViewState extends State<StonesView> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: _pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Pierres'),
-          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'Notes'),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'Favoris'),
-        ],
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: colors.primary,
-        selectedItemColor: colors.secondary,
-        unselectedItemColor: Colors.white,
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Scaffold(
+        body: _pages[_selectedIndex],
+        // Au clavier, avant le contenu : sinon il faudrait passer chaque pierre
+        // et son favori pour changer d'onglet.
+        bottomNavigationBar: FocusTraversalOrder(
+          order: const NumericFocusOrder(0),
+          child: BottomNavigationBar(
+            items: const [
+              BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Pierres'),
+              BottomNavigationBarItem(icon: Icon(Icons.book), label: 'Notes'),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.favorite),
+                label: 'Favoris',
+              ),
+            ],
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: colors.primary,
+            selectedItemColor: colors.secondary,
+            unselectedItemColor: Colors.white,
+            currentIndex: _selectedIndex,
+            onTap: (index) => setState(() => _selectedIndex = index),
+          ),
+        ),
       ),
     );
   }

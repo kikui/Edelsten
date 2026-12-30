@@ -30,6 +30,7 @@ class _PictureFormViewState extends State<PictureFormView> {
   /// Pourquoi la photo cherchée ne peut pas être proposée.
   String? _problem;
   bool _busy = false;
+  bool _publishing = false;
   bool _failed = false;
 
   @override
@@ -73,7 +74,7 @@ class _PictureFormViewState extends State<PictureFormView> {
   Future<void> _publish() async {
     final (:file, :author, :license) = _found!;
     setState(() {
-      _busy = true;
+      _busy = _publishing = true;
       _failed = false;
     });
     final published = await widget.model.propose(
@@ -88,7 +89,7 @@ class _PictureFormViewState extends State<PictureFormView> {
       Navigator.pop(context);
     } else {
       setState(() {
-        _busy = false;
+        _busy = _publishing = false;
         _failed = true;
       });
     }
@@ -108,124 +109,128 @@ class _PictureFormViewState extends State<PictureFormView> {
     final hint = _failed
         ? failureText('Publication impossible', isSample: widget.model.isSample)
         : missing;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Fermer',
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+    return UnsavedGuard(
+      // Pendant l'envoi, partir n'annule rien.
+      unsaved: !_publishing && (typed),
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Fermer',
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          title: Text(widget.stone.title),
         ),
-        title: Text(widget.stone.title),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Heading(
-              'Ajouter une photo de Wikimedia Commons',
-              style: Heading.light,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _link,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              // Pendant la publication, la photo choisie ne change plus.
-              readOnly: _busy && found != null,
-              onChanged: (_) => _changeLink(),
-              decoration: InputDecoration(
-                label: FittingLabel('Le lien de la photo'),
-                hintText: 'https://commons.wikimedia.org/wiki/File:…',
-                hintMaxLines: 3,
-                errorMaxLines: 6,
-                errorText: typed && file == null
-                    ? 'Pas le lien d’une photo JPEG ou PNG de Commons.'
-                    : _problem,
-                helperText:
-                    'Une photo où l’on voit bien cette pierre. Licences '
-                    'acceptées : CC0, domaine public, CC BY et CC BY-SA.',
-                helperMaxLines: 4,
-                border: const OutlineInputBorder(),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Heading(
+                'Ajouter une photo de Wikimedia Commons',
+                style: Heading.light,
               ),
-            ),
-            const SizedBox(height: 12),
-            if (found == null)
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.all(16),
-                ),
-                onPressed: file == null || _busy ? null : _search,
-                child: Text(_busy ? 'Recherche…' : 'Chercher la photo'),
-              )
-            else ...[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: CreditedPicture(
-                    StonePicture.commons(
-                      found.file,
-                      author: found.author,
-                      license: found.license,
-                    ),
-                    stoneTitle: widget.stone.title,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               TextField(
-                controller: _author,
-                maxLength: Feeling.maxAuthorLength,
-                onChanged: (_) => setState(() {}),
+                controller: _link,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                // Pendant la publication, la photo choisie ne change plus.
+                readOnly: _busy && found != null,
+                onChanged: (_) => _changeLink(),
                 decoration: InputDecoration(
-                  label: FittingLabel('Pseudo'),
+                  label: FittingLabel('Le lien de la photo'),
+                  hintText: 'https://commons.wikimedia.org/wiki/File:…',
+                  hintMaxLines: 3,
                   errorMaxLines: 6,
-                  errorText: authorProblem?.message,
-                  helperText: 'Montré avec la photo. Évite ton vrai nom.',
+                  errorText: typed && file == null
+                      ? 'Pas le lien d’une photo JPEG ou PNG de Commons.'
+                      : _problem,
+                  helperText:
+                      'Une photo où l’on voit bien cette pierre. Licences '
+                      'acceptées : CC0, domaine public, CC BY et CC BY-SA.',
                   helperMaxLines: 4,
                   border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
-              if (hint != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      hint,
-                      textAlign: TextAlign.center,
-                      style: _failed
-                          ? TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            )
-                          : null,
+              if (found == null)
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.all(16),
+                  ),
+                  onPressed: file == null || _busy ? null : _search,
+                  child: Text(_busy ? 'Recherche…' : 'Chercher la photo'),
+                )
+              else ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: CreditedPicture(
+                      StonePicture.commons(
+                        found.file,
+                        author: found.author,
+                        license: found.license,
+                      ),
+                      stoneTitle: widget.stone.title,
                     ),
                   ),
                 ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.all(16),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _author,
+                  maxLength: Feeling.maxAuthorLength,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    label: FittingLabel('Pseudo'),
+                    errorMaxLines: 6,
+                    errorText: authorProblem?.message,
+                    helperText: 'Montré avec la photo. Évite ton vrai nom.',
+                    helperMaxLines: 4,
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
-                onPressed: missing != null || _busy ? null : _publish,
-                child: const Text('Publier'),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  widget.model.isSample
-                      ? 'Pour l’instant, ta photo reste sur cet appareil.'
-                      : 'Visible par tout le monde. Tu pourras la supprimer, '
-                            'seulement depuis cet appareil.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12),
+                const SizedBox(height: 12),
+                if (hint != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        hint,
+                        textAlign: TextAlign.center,
+                        style: _failed
+                            ? TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.all(16),
+                  ),
+                  onPressed: missing != null || _busy ? null : _publish,
+                  child: const Text('Publier'),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    widget.model.isSample
+                        ? 'Pour l’instant, ta photo reste sur cet appareil.'
+                        : 'Visible par tout le monde. Tu pourras la supprimer, '
+                              'seulement depuis cet appareil.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

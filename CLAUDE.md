@@ -236,7 +236,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `views/note/` : `NotesView` sert à l'onglet « Notes » du grimoire et à la route `/notes`, qui prend une `Stone` en
   argument pour ne montrer que les notes de cette pierre (ouverte par `StoneNotesButton`, sur la fiche). `NoteFormView`
   demande avant de perdre un texte non enregistré ; `StonePickerView` choisit la pierre à lier.
-- `confirmLoss` (`views/widgets/common/confirm_dialog.dart`) : la question à poser avant toute perte de texte.
+- `confirmLoss` (`views/widgets/common/confirm_dialog.dart`) : la question à poser avant toute perte de texte ; `UnsavedGuard`
+  la pose quand on quitte un formulaire.
 - Partout où la communauté dit ce qu'elle ressent : `CommunityNotice` (exemple inventé, pas des conseils de santé).
 - `views/` : écrans, dans `BaseView<Modèle>` ; `views/widgets/` : morceaux réutilisés (`trend_bar.dart` : une tendance).
   La fiche a cinq onglets : Ressentis (le premier : le cœur de l'appli), Résumé (renvois « [1] » après chaque donnée),
@@ -266,6 +267,20 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `SlidingPanel.caption` : ce qui se pose sur la photo, dans la place que le panneau laisse ; elle suit son ouverture.
 - `main.dart` : sur le web, le lecteur d'écran est servi d'office (sinon il faut trouver un bouton caché, en anglais), et
   les mots de Flutter lui-même sont en français (`french_localizations.dart` : une seule langue, pour le poids).
+
+## Au clavier
+
+- `KeyboardSupport` (`views/widgets/common/keyboard_support.dart`), posé une fois autour de l'appli par `main.dart` : rien à
+  prévoir écran par écran. Il entoure ce qui est choisi (`FocusRing`, dès une touche de déplacement, jusqu'au premier appui),
+  ferme un formulaire plein écran avec Échap (toute route `fullscreenDialog`), et fait défiler la page avec les flèches,
+  Page, Début et Fin. Échap ne quitte pas une page ordinaire.
+- `readability_test.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
+  est entouré, pas recouvert, et rien n'est sauté. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
+- Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
+  viennent d'abord, sinon il faudrait passer 140 boutons pour en changer.
+- Formulaire à remplir : `UnsavedGuard` autour, et une croix qui appelle `Navigator.maybePop` (pas `pop`, qui ne demande rien).
+- Dans un navigateur, Flutter a d'autres raccourcis qu'en test (`_defaultWebShortcuts`) : essayer là aussi. Chromium
+  (Playwright) lit l'élément choisi dans `document.activeElement`, grâce aux noms donnés au lecteur d'écran.
 
 ## À savoir
 

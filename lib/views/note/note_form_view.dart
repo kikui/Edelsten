@@ -63,19 +63,6 @@ class _NoteFormViewState extends State<NoteFormView> {
     }
   }
 
-  Future<void> _close() async {
-    // L'enregistrement en cours fermera la page lui-même.
-    if (_saving) return;
-    final abandoned = await confirmLoss(
-      context,
-      title: 'Quitter sans enregistrer\u00a0?',
-      content: 'Ce que tu viens de changer sera perdu.',
-      action: 'Quitter',
-      keep: 'Rester',
-    );
-    if (abandoned && mounted) Navigator.pop(context);
-  }
-
   Future<void> _pickStone() async {
     final stone = await Navigator.push(
       context,
@@ -90,11 +77,11 @@ class _NoteFormViewState extends State<NoteFormView> {
   @override
   Widget build(BuildContext context) {
     final canSave = _changed && _text.text.trim().isNotEmpty && !_saving;
-    return PopScope(
-      canPop: !_changed && !_saving,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
-      },
+    return UnsavedGuard(
+      unsaved: _changed,
+      locked: _saving,
+      title: 'Quitter sans enregistrer\u00a0?',
+      content: 'Ce que tu viens de changer sera perdu.',
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(

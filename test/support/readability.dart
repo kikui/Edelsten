@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:edelsten/views/widgets/common/visible_area.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +70,7 @@ Future<List<String>> contrastProblems(WidgetTester tester) async {
   final problems = <String>[];
   final screen = Offset.zero & tester.view.physicalSize;
   final areas = [
-    for (final paragraph in paragraphs.keys) _visibleArea(paragraph),
+    for (final paragraph in paragraphs.keys) visibleArea(paragraph),
   ];
   for (final (index, text) in paragraphs.values.indexed) {
     final area = areas[index].intersect(screen);
@@ -188,24 +189,6 @@ SemanticsNode _semanticsRoot(WidgetTester tester) =>
 
 /// Pas sous une fenêtre ouverte par-dessus.
 bool _onTop(Element element) => ModalRoute.of(element)?.isCurrent ?? true;
-
-/// Ce que les listes et les cadres autour en laissent voir.
-Rect _visibleArea(RenderBox box) {
-  var area = Offset.zero & box.size;
-  RenderObject child = box;
-  while (true) {
-    final parent = child.parent;
-    if (parent == null) return area;
-    final clip = parent.describeApproximatePaintClip(child);
-    final toParent = Matrix4.identity();
-    parent.applyPaintTransform(child, toParent);
-    // Le cadre est donné dans les mesures du parent.
-    area = MatrixUtils.transformRect(toParent, area);
-    if (clip != null) area = area.intersect(clip);
-    if (area.isEmpty) return Rect.zero;
-    child = parent;
-  }
-}
 
 bool _disabled(Element element) {
   var disabled = false;

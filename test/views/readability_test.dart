@@ -13,13 +13,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_data.dart';
+import '../support/keyboard.dart';
 import '../support/readability.dart';
 import '../support/sample_catalog.dart';
 import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
 
 /// Chaque écran se lit-il par tous ? Contraste, textes agrandis deux fois, taille
-/// et nom des boutons, titres. Un écran nouveau s'ajoute à [_screens].
+/// et nom des boutons, titres, parcours au clavier. Un écran nouveau s'ajoute à [_screens].
 void main() {
   late FlakyFeelings feelings;
   late FlakyCorrections corrections;
@@ -116,6 +117,21 @@ void main() {
         semantics.dispose();
       });
     }
+  }
+
+  for (final MapEntry(key: name, value: open) in _screens.entries) {
+    testWidgets('$name (au clavier)', (tester) async {
+      await fill();
+      if (name.contains('en panne')) breakAll();
+      await _start(tester, const Size(390, 844), 1);
+      await open(tester);
+      await _settle(tester);
+      final finder = _mainScrollable(tester);
+      final list = finder == null
+          ? null
+          : tester.state<ScrollableState>(finder).position;
+      expect(await tabProblems(tester, list: list), isEmpty);
+    });
   }
 
   testWidgets('une pierre de la liste se dit d\'un bloc, son favori à part', (

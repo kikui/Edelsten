@@ -7,6 +7,7 @@ import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/widgets/common/keyboard_support.dart';
 import 'package:edelsten/views/widgets/common/palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -53,6 +54,8 @@ class MyApp extends StatelessWidget {
       initialRoute: RoutesNames.home,
       onGenerateRoute: AppRouter.generateRoute,
       navigatorObservers: [routeObserver],
+      scrollBehavior: const KeyboardScrollBehavior(),
+      builder: (context, child) => KeyboardSupport(child: child!),
     );
   }
 }

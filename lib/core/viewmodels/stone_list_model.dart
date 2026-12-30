@@ -74,6 +74,8 @@ abstract class StoneListModel extends BaseModel {
   void toggleSearch() {
     searching = !searching;
     filter.clear();
+    // Même si le bouton de recherche a été choisi au clavier.
+    if (searching) searchFocus.requestFocus();
     notifyListeners();
   }
 

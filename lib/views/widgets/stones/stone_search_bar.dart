@@ -13,66 +13,88 @@ class StoneSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterCount = model.filters.count;
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          clipBehavior: Clip.antiAlias,
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: model.searching ? 'Fermer la recherche' : 'Rechercher',
-                icon: Icon(model.searching ? Icons.close : Icons.search),
-                onPressed: model.toggleSearch,
-              ),
-              Expanded(
-                child: model.searching
-                    ? _field()
-                    : InkWell(
-                        onTap: model.toggleSearch,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          child: Text('Chercher une pierre'),
-                        ),
-                      ),
-              ),
-              IconButton(
-                tooltip: 'Filtrer',
-                icon: Badge.count(
-                  count: filterCount,
-                  isLabelVisible: filterCount > 0,
-                  child: const Icon(Icons.tune),
+    return Actions(
+      // Échap referme la recherche, d'où qu'on soit dans la barre. Les
+      // propositions, si elles sont ouvertes, prennent le premier.
+      actions: {
+        if (model.searching)
+          DismissIntent: CallbackAction<DismissIntent>(
+            onInvoke: (_) => model.toggleSearch(),
+          ),
+      },
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: model.searching
+                      ? 'Fermer la recherche'
+                      : 'Rechercher',
+                  icon: Icon(model.searching ? Icons.close : Icons.search),
+                  onPressed: model.toggleSearch,
                 ),
-                onPressed: model.stones.isEmpty
-                    ? null
-                    : () {
-                        model.searchFocus.unfocus();
-                        showStoneFilters(context, model);
-                      },
-              ),
-            ],
+                Expanded(
+                  child: model.searching
+                      ? _field(context)
+                      : InkWell(
+                          onTap: model.toggleSearch,
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 14),
+                            child: Text('Chercher une pierre'),
+                          ),
+                        ),
+                ),
+                IconButton(
+                  tooltip: 'Filtrer',
+                  icon: Badge.count(
+                    count: filterCount,
+                    isLabelVisible: filterCount > 0,
+                    child: const Icon(Icons.tune),
+                  ),
+                  onPressed: model.stones.isEmpty
+                      ? null
+                      : () {
+                          model.searchFocus.unfocus();
+                          showStoneFilters(context, model);
+                        },
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _field() {
+  /// Le clavier du téléphone se ferme : la pierre choisie est visible dans la
+  /// liste. Sur un ordinateur, Tab repart de la barre, pas du haut de la page.
+  void _leaveField() => model.searchFocus.unfocus(
+    disposition: UnfocusDisposition.previouslyFocusedChild,
+  );
+
+  Widget _field(BuildContext context) => Theme(
+    // La proposition choisie avec les flèches : 3 pour 1 sur les autres.
+    data: Theme.of(context).copyWith(focusColor: const Color(0xFF7F95BA)),
+    child: _autocomplete(),
+  );
+
+  Widget _autocomplete() {
     return Autocomplete<Stone>(
       textEditingController: model.filter,
       focusNode: model.searchFocus,
       displayStringForOption: (stone) => stone.title,
       optionsBuilder: (value) => model.suggestions(value.text),
-      // Le clavier se ferme : la pierre choisie est visible dans la liste.
-      onSelected: (_) => model.searchFocus.unfocus(),
+      onSelected: (_) => _leaveField(),
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
           TextField(
             controller: controller,
             focusNode: focusNode,
-            autofocus: true,
             autocorrect: false,
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
@@ -80,7 +102,12 @@ class StoneSearchBar extends StatelessWidget {
               hintMaxLines: 2,
               border: InputBorder.none,
             ),
-            onSubmitted: (_) => onSubmitted(),
+            // Pas la sortie habituelle : elle oublierait d'où l'on vient.
+            onEditingComplete: controller.clearComposing,
+            onSubmitted: (_) {
+              onSubmitted();
+              _leaveField();
+            },
             onTapOutside: (_) => focusNode.unfocus(),
           ),
     );
