@@ -54,13 +54,23 @@ void main() {
       expect(listed.map((image) => image.source), everyElement(isThumbnail));
       expect(listed.length, inInclusiveRange(3, 6));
 
-      await tester.tap(find.byType(StoneListItem).first);
+      final first = find.byType(StoneListItem).first;
+      final thumbnail = tester
+          .widget<StoneImage>(
+            find.descendant(of: first, matching: find.byType(StoneImage)),
+          )
+          .source;
+      await tester.tap(first);
       await tester.pumpAndSettle();
       expect(
         tester
             .widgetList<StoneImage>(find.byType(StoneImage))
             .map((image) => image.source),
-        contains('assets/images/stones/agate.jpg'),
+        contains(
+          thumbnail
+              .replaceFirst('/thumbnails/', '/stones/')
+              .replaceFirst('.webp', '.jpg'),
+        ),
       );
     },
   );
