@@ -385,7 +385,9 @@ void main() {
 
     test('listes assez longues pour l\'appli', () {
       final limit = int.parse(
-        RegExp(r'query\.limit <= (\d+)').firstMatch(rules)!.group(1)!,
+        RegExp(r'match /feelings/[^]*?query\.limit <= (\d+)')
+            .firstMatch(rules)!
+            .group(1)!,
       );
       expect(FirebaseFeelingRepository.mostVoted, lessThanOrEqualTo(limit));
       expect(FirebaseFeelingRepository.latest, lessThanOrEqualTo(limit));

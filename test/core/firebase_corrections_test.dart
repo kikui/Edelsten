@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
@@ -335,6 +336,17 @@ void main() {
         rules,
         contains('data.source.size() <= ${Correction.maxSourceLength}'),
       );
+    });
+
+    test('listes assez longues pour l\'appli', () {
+      for (final (path, asked) in [
+        ('/{path=**}/corrections/', CorrectionRepository.maxPending),
+        ('match /corrections/', FirebaseCorrectionRepository.shown),
+      ]) {
+        final rule = rules.substring(rules.indexOf(path));
+        final limit = RegExp(r'query\.limit <= (\d+)').firstMatch(rule)!;
+        expect(asked, lessThanOrEqualTo(int.parse(limit.group(1)!)));
+      }
     });
 
     test('les index des listes sont à publier', () {

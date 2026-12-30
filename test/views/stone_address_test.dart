@@ -1,3 +1,4 @@
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
@@ -21,6 +22,9 @@ void main() {
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: SampleFeelingRepository(
         bundle: FakeBundle(sampleFeelings),
+      ),
+      correctionRepository: SampleCorrectionRepository(
+        bundle: FakeBundle('[]'),
       ),
     );
   });
