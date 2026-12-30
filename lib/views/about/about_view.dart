@@ -100,7 +100,8 @@ class AboutView extends StatelessWidget {
     ),
     _Paragraph(
       'La version web peut charger son moteur d’affichage et sa police depuis '
-      'les serveurs de Google.',
+      'les serveurs de Google. Les photos proposées par la communauté viennent '
+      'de ceux de Wikimedia Commons.',
     ),
   ];
 
@@ -140,12 +141,13 @@ class AboutView extends StatelessWidget {
     _Paragraph(
       'Un filtre refuse de publier les insultes, les adresses mail, les liens '
       'et les numéros de téléphone. Une correction doit citer un site de '
-      'référence, comme Wikipédia ou Mindat.',
+      'référence, comme Wikipédia ou Mindat ; une photo doit venir de '
+      'Wikimedia Commons, sous licence libre.',
     ),
     _Paragraph(
-      '« Signaler » fait disparaître un texte pour toi, et pour tout le monde '
-      'après ${Feeling.maxReports} signalements de personnes différentes. Seul '
-      'son auteur le voit encore.',
+      '« Signaler » fait disparaître un texte ou une photo pour toi, et pour '
+      'tout le monde après ${Feeling.maxReports} signalements de personnes '
+      'différentes. Seule la personne qui l’a publié le voit encore.',
     ),
     _Paragraph(
       'Ce qu’on propose pour une fiche la rejoint à '

@@ -96,6 +96,7 @@ void main() {
     expect(find.textContaining('Firebase'), findsNothing);
     expect(find.textContaining('Garde cet ordre'), findsNothing);
     expect(find.textContaining('après 3 signalements'), findsOneWidget);
+    expect(find.textContaining('ceux de Wikimedia Commons'), findsOneWidget);
     expect(find.textContaining('à 3 approbations'), findsOneWidget);
   });
 
