@@ -102,6 +102,10 @@ class StoneSearchBar extends StatelessWidget {
               hintMaxLines: 2,
               border: InputBorder.none,
             ),
+            // Dans un navigateur, l'infobulle du bouton, restée sous la souris,
+            // change de place dans la page quand les propositions se ferment :
+            // le champ ne serait plus choisi, et la suite du nom se perdrait.
+            onChanged: (_) => Tooltip.dismissAllToolTips(),
             // Pas la sortie habituelle : elle oublierait d'où l'on vient.
             onEditingComplete: controller.clearComposing,
             onSubmitted: (_) {

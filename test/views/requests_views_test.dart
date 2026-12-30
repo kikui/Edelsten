@@ -8,6 +8,7 @@ import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,6 +100,25 @@ void main() {
     expect(find.byType(StoneRequestsView), findsOneWidget);
     await tap(tester, ask);
     expect(panel('Sugilite'), findsOneWidget);
+  });
+
+  testWidgets('taper ferme l\'infobulle du bouton resté sous la souris', (
+    tester,
+  ) async {
+    await start(tester, RoutesNames.stones);
+    final button = find.byTooltip('Rechercher');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await tap(tester, button);
+    await mouse.moveTo(tester.getCenter(find.byTooltip('Fermer la recherche')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fermer la recherche'), findsOneWidget);
+
+    // Dans un navigateur, elle ferait perdre le champ quand les propositions
+    // se ferment (firebase/essai.parcours.js l'essaie).
+    await type(tester, 'rub');
+    expect(find.text('Fermer la recherche'), findsNothing);
   });
 
   testWidgets('ce qu\'on tape est d\'abord comparé à ce qui existe', (
