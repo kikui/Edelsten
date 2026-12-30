@@ -76,6 +76,7 @@ class HomeView extends StatelessWidget {
                             onResume: model.loadQuote,
                           ),
                           ..._trends(context, model),
+                          const PendingCorrections(),
                         ],
                       ),
                     ),

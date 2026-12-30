@@ -1,7 +1,6 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/my_feelings_model.dart';
-import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/base_view.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +9,6 @@ import 'package:material_ui/material_ui.dart';
 /// par un ou d'un coup.
 class MyFeelingsView extends StatelessWidget {
   const MyFeelingsView({super.key});
-
-  void _openStone(BuildContext context, Stone stone) =>
-      Navigator.pushNamed(context, RoutesNames.stone(stone.id));
 
   static void _say(ScaffoldMessengerState messenger, String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -138,24 +134,7 @@ class MyFeelingsView extends StatelessWidget {
           )
         else ...[
           for (final (:stone, :feelings, :corrections) in model.stones) ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.chevron_right),
-                label: Text(
-                  stone.title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                onPressed: model.clearing
-                    ? null
-                    : () => _openStone(context, stone),
-              ),
-            ),
+            StoneLink(stone, enabled: !model.clearing),
             for (final feeling in feelings)
               FeelingPanel(
                 key: ValueKey((Feeling, feeling.id)),

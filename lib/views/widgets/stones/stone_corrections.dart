@@ -1,4 +1,5 @@
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/viewmodels/correction_list_model.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/views/stone/correction_form_view.dart';
 import 'package:edelsten/views/stone/picture_form_view.dart';
@@ -143,7 +144,7 @@ class CorrectionCard extends StatelessWidget {
 
   final Stone stone;
   final Correction correction;
-  final CorrectionsModel model;
+  final CorrectionListModel model;
 
   static void _say(ScaffoldMessengerState messenger, String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message)));

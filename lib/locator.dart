@@ -50,6 +50,7 @@ void setupLocator({
   locator.registerFactory(() => StoneModel());
   locator.registerFactory(() => FeelingsModel());
   locator.registerFactory(() => CorrectionsModel());
+  locator.registerFactory(() => PendingModel());
   locator.registerFactory(() => MyFeelingsModel());
   locator.registerFactory(() => NotesModel());
 }

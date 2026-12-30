@@ -202,7 +202,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rubis'));
+    await tester.tap(find.text('Rubis').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();

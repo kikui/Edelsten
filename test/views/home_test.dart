@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:edelsten/core/repositories/quote_repository.dart';
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
@@ -11,20 +12,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_data.dart';
 import '../support/sample_catalog.dart';
+import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
 
 void main() {
   late FlakyFeelings feelings;
+  late FlakyCorrections corrections;
   late FakeBundle quotes;
   late DateTime now;
   final opened = <Uri>[];
 
-  void setUpWith(String json) {
+  void setUpWith(String json, {String proposals = '[]'}) {
     useMemoryStore();
+    corrections = FlakyCorrections(
+      SampleCorrectionRepository(bundle: FakeBundle(proposals)),
+    );
     feelings = FlakyFeelings(SampleFeelingRepository(bundle: FakeBundle(json)));
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
+      correctionRepository: corrections,
       quoteRepository: QuoteRepository(bundle: quotes, now: () => now),
       linkOpener: (url) async {
         opened.add(url);
@@ -69,6 +76,82 @@ void main() {
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
     expect(find.text('9 personnes sur 11'), findsOneWidget);
+  });
+
+  testWidgets('approuver une correction depuis l\'accueil', (tester) async {
+    setUpWith(sampleFeelings, proposals: sampleCorrections);
+    await start(tester, const Size(400, 1600));
+    // Celle déjà approuvée n'attend plus.
+    expect(find.byType(CorrectionCard), findsOneWidget);
+    expect(find.text('8,9'), findsOneWidget);
+    expect(find.text('La fiche dit : 9'), findsOneWidget);
+    expect(find.textContaining('approbations inventés'), findsOneWidget);
+    await tester.tap(find.text('J’approuve (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('J’approuve (3)'), findsOneWidget);
+    expect(find.text('Montrée sur la fiche.'), findsOneWidget);
+
+    // Le nom de la pierre ouvre sa fiche ; au retour, plus rien n'attend.
+    await tester.tap(find.widgetWithText(TextButton, 'Rubis'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Résumé'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Selon la communauté (3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('À approuver'), findsNothing);
+    expect(find.byType(StoneTrendCard), findsOneWidget);
+  });
+
+  testWidgets('trois propositions d\'abord, les autres à la demande', (
+    tester,
+  ) async {
+    setUpWith(
+      sampleFeelings,
+      proposals: jsonEncode([
+        for (final stone in ['amethyst', 'emerald', 'obsidian', 'quartz'])
+          {
+            'stone': stone,
+            'field': 'picture',
+            'value': 'Une photographe',
+            'license': 'CC0',
+            'source': 'https://commons.wikimedia.org/wiki/File:$stone.jpg',
+            'author': 'Essai',
+            'date': '2026-01-01',
+          },
+      ]),
+    );
+    await start(tester, const Size(400, 2400));
+    expect(find.byType(CorrectionCard), findsNWidgets(3));
+    // Aucune photo ne se charge sans l'avoir demandé.
+    expect(find.textContaining('Voir la photo'), findsNWidgets(3));
+    await tester.tap(find.text('Voir l’autre'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsNWidgets(4));
+    expect(find.text('Voir l’autre'), findsNothing);
+
+    await tester.tap(find.byTooltip('Signaler cette photo').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Signaler'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsNWidgets(3));
+  });
+
+  testWidgets('propositions illisibles : les tendances restent, on réessaye', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, proposals: sampleCorrections);
+    corrections.working = false;
+    await start(tester, const Size(400, 1600));
+    expect(find.byType(StoneTrendCard), findsOneWidget);
+    expect(
+      find.text('Propositions à approuver indisponibles.'),
+      findsOneWidget,
+    );
+    corrections.working = true;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CorrectionCard), findsOneWidget);
   });
 
   testWidgets('en panne : le grimoire reste ouvert, on peut réessayer', (
@@ -140,6 +223,7 @@ void main() {
           },
         ],
       }),
+      proposals: sampleCorrections,
     );
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -147,6 +231,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Ouvrir le grimoire').hitTestable(), findsOneWidget);
     await tester.scrollUntilVisible(find.byType(StoneTrendCard), 100);
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.byType(CorrectionCard), 100);
     expect(tester.takeException(), isNull);
   });
 }

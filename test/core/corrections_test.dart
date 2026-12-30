@@ -102,6 +102,36 @@ void main() {
       expect(await repository().getMine(), isEmpty);
     });
 
+    test('à approuver : ni les miennes, ni celles déjà traitées', () async {
+      Map<String, Object> other(int day, {int approvals = 0}) => {
+        'stone': 'quartz',
+        'field': 'hardness',
+        'value': '$day',
+        'source': 'https://fr.wikipedia.org/wiki/Quartz',
+        'author': 'Jour $day',
+        'date': '2026-01-${'$day'.padLeft(2, '0')}',
+        'approvals': approvals,
+      };
+      final corrections = repository(
+        jsonEncode([
+          for (var day = 1; day <= 12; day++) other(day),
+          other(20, approvals: 3),
+        ]),
+      );
+      await propose(corrections);
+      Future<List<String>> pending() async => [
+        for (final correction in await corrections.getPending())
+          correction.value,
+      ];
+      expect(await pending(), [for (var day = 12; day > 2; day--) '$day']);
+      final [last, before, ...] = await corrections.getPending();
+      await corrections.setApproval(last, approved: true);
+      await corrections.report(before);
+      expect(await pending(), [for (var day = 10; day > 0; day--) '$day']);
+      await corrections.setApproval(last, approved: false);
+      expect((await pending()).first, '12');
+    });
+
     test('ni approuver ni signaler la mienne', () async {
       final corrections = repository();
       final mine = await propose(corrections);
@@ -159,6 +189,41 @@ void main() {
       );
       await model.open(fixed);
       expect(model.adoptedFor(StoneField.countries), isNull);
+    });
+
+    test('à approuver : ni pierre inconnue, ni déjà dans la fiche', () async {
+      Map<String, Object> other(String stone, String field, String value) => {
+        'stone': stone,
+        'field': field,
+        'value': value,
+        'source': 'https://fr.wikipedia.org/wiki/Exemple',
+        'author': 'Essai',
+        'date': '2026-01-01',
+      };
+      await locator.reset();
+      corrections = FlakyCorrections(
+        repository(
+          jsonEncode([
+            other('kryptonite', 'hardness', '10'),
+            other('ruby', 'hardness', '9'),
+            other('ruby', 'group', 'Autre'),
+          ]),
+        ),
+      );
+      setupLocator(
+        stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+        correctionRepository: corrections,
+      );
+      final pending = PendingModel();
+      await pending.load();
+      final only = pending.corrections.single;
+      expect(only.value, 'Autre');
+      expect(pending.stoneOf(only).title, 'Rubis');
+      // Au retour d'un autre écran, une panne n'efface rien.
+      corrections.working = false;
+      await pending.load();
+      expect(pending.failed, isFalse);
+      expect(pending.corrections, [only]);
     });
 
     test('un échec remet l\'écran dans l\'état d\'avant', () async {
