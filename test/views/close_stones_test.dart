@@ -48,7 +48,7 @@ void main() {
       find.byType(CloseStoneCard),
       find.descendant(
         of: find.byType(FeelingsStoneWidget),
-        matching: find.byType(ListView),
+        matching: find.byType(CustomScrollView),
       ),
       const Offset(0, -60),
     );

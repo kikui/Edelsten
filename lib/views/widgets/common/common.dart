@@ -23,6 +23,7 @@ export 'retry_message.dart';
 export 'share_or_copy.dart';
 export 'side_by_side.dart';
 export 'sliding_panel.dart';
+export 'steady_sliver.dart';
 export 'title_content.dart';
 export 'trend_bar.dart';
 export 'unsaved_guard.dart';

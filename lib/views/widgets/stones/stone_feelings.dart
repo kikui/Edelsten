@@ -108,60 +108,81 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
       for (final feeling in _model.shown)
         FeelingCard(key: ValueKey(feeling.id), feeling: feeling, model: _model),
     ];
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        // D'un seul tenant : la réponse existe dès qu'on touche une tendance,
-        // même loin sous l'écran.
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ..._trends(),
-            if (!_model.hasMine)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondary,
-                    foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                    padding: const EdgeInsets.all(14),
-                  ),
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Dire mon ressenti'),
-                  onPressed: _write,
-                ),
-              ),
-            CommunityNotice(isSample: _model.isSample),
-            const SizedBox(height: 12),
-            Column(
-              key: _answer,
+    // Un vote change les tendances au-dessus de lui, parfois des secondes après :
+    // sans SteadySliver, la carte votée partirait sous l'écran d'un téléphone.
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          sliver: SteadySliver(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_model.isFiltered)
-                  ..._filter(cards.length)
-                else if (cards.isEmpty)
-                  const MessageText('Personne n’a encore dit son ressenti.'),
-                ?cards.firstOrNull,
-              ],
+              children: _trends(),
             ),
-          ],
+          ),
         ),
-        ...cards.skip(1),
-        // En dernier : un vote peut les changer, sans rien déplacer au-dessus.
-        if (_model.close.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          const Heading('Pierres au ressenti proche'),
-          const SizedBox(height: 8),
-          for (final close in _model.close)
-            CloseStoneCard(
-              key: ValueKey('close-${close.stone.id}'),
-              close: close,
-              onTap: () => widget.onOpenStone(close.stone.id),
-            ),
-        ],
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverToBoxAdapter(child: _start(context, cards)),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          sliver: SliverList.list(children: _rest(cards)),
+        ),
       ],
     );
   }
+
+  /// D'un seul tenant : la réponse existe dès qu'on touche une tendance, même
+  /// loin sous l'écran.
+  Widget _start(BuildContext context, List<Widget> cards) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (!_model.hasMine)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.secondary,
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
+              padding: const EdgeInsets.all(14),
+            ),
+            icon: const Icon(Icons.edit),
+            label: const Text('Dire mon ressenti'),
+            onPressed: _write,
+          ),
+        ),
+      CommunityNotice(isSample: _model.isSample),
+      const SizedBox(height: 12),
+      Column(
+        key: _answer,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_model.isFiltered)
+            ..._filter(cards.length)
+          else if (cards.isEmpty)
+            const MessageText('Personne n’a encore dit son ressenti.'),
+          ?cards.firstOrNull,
+        ],
+      ),
+    ],
+  );
+
+  List<Widget> _rest(List<Widget> cards) => [
+    ...cards.skip(1),
+    // En dernier : un vote peut les changer, sans rien déplacer au-dessus.
+    if (_model.close.isNotEmpty) ...[
+      const SizedBox(height: 12),
+      const Heading('Pierres au ressenti proche'),
+      const SizedBox(height: 8),
+      for (final close in _model.close)
+        CloseStoneCard(
+          key: ValueKey('close-${close.stone.id}'),
+          close: close,
+          onTap: () => widget.onOpenStone(close.stone.id),
+        ),
+    ],
+  ];
 
   List<Widget> _trends() {
     final trends = _model.trends;
