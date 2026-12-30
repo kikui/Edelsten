@@ -26,8 +26,8 @@ function publish(t, { config, args = [], failing = 'aucun' } = {}) {
   }
   const log = join(root, 'appels');
   for (const tool of ['flutter', 'npm', 'npx', 'java', 'node']) {
-    // Le vrai node lit la configuration ; seule la vérification en ligne (node --test) est notée, pas lancée
-    const pass = tool === 'node' ? `[ "$1" = --test ] || exec '${process.execPath}' "$@"\n` : '';
+    // Le vrai node lit la configuration ; les pages des pierres et la vérification en ligne sont notées, pas lancées
+    const pass = tool === 'node' ? `case "$1" in --test | tool/pages.mjs) ;; *) exec '${process.execPath}' "$@" ;; esac\n` : '';
     const script = `#!/bin/sh\n${pass}echo "${tool} $*" >> "$APPELS"\ncase "${tool} $*" in *"$ECHEC"*) exit 1 ;; esac\n`;
     writeFileSync(join(root, 'bin', tool), script, { mode: 0o755 });
   }
@@ -50,7 +50,8 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
     'flutter analyze',
     'flutter test --timeout 30s',
     'npm test',
-    'flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS=https://pierres-exemple.web.app/ --dart-define-from-file=firebase/config.json',
+    'flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS=https://pierres-exemple.web.app/ --dart-define=STONE_PAGES=true --dart-define-from-file=firebase/config.json',
+    'node tool/pages.mjs firebase/public https://pierres-exemple.web.app/',
     'npm run verifier-site',
     'npm run essai-hors-ligne',
     'npx firebase deploy --only firestore --project pierres-exemple --non-interactive',
@@ -60,7 +61,7 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
 });
 
 for (const failing of [
-  'npm ci', 'navigateur', 'sites:list', 'analyze', 'flutter test', 'npm test', 'flutter build', 'verifier-site', 'essai-hors-ligne',
+  'npm ci', 'navigateur', 'sites:list', 'analyze', 'flutter test', 'npm test', 'flutter build', 'pages.mjs', 'verifier-site', 'essai-hors-ligne',
 ]) {
   test(`ne publie rien si « ${failing} » échoue`, (t) => {
     const { status, calls, deployed } = publish(t, { config: real, failing });

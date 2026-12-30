@@ -65,6 +65,18 @@ test("l'aperçu d'un lien partagé montre une image, à son adresse complète", 
   assert.equal(response.headers.get('content-type'), 'image/jpeg');
 });
 
+test("l'aperçu du lien d'une pierre montre sa photo, et la page est redemandée à chaque fois", async () => {
+  for (const { id, title } of stones) {
+    const response = await get(`/pierre/${id}.html`);
+    assert.equal(response.status, 200, id);
+    assert.equal(cache(response), 'no-cache', id);
+    const page = await response.text();
+    assert.ok(page.includes(`<meta property="og:title" content="${title} : `), id);
+    const image = /<meta property="og:image" content="([^"]*)">/.exec(page)?.[1];
+    assert.equal(image, `https://${process.env.PROJET}.web.app${publishedAs(`/assets/assets/images/stones/${id}`, '.jpg')}`);
+  }
+});
+
 test("une adresse inconnue n'ouvre pas l'appli", async () => {
   assert.equal((await get('/inconnue')).status, 404);
 });

@@ -56,11 +56,15 @@ etape "Tests des règles"
 
 etape "Compilation"
 rm -rf firebase/public
+site="https://$projet.web.app/"
 # SITE_ADDRESS : l'image de l'aperçu d'un lien partagé veut une adresse complète
 # Des noms de fichiers qui changent avec leur contenu : le navigateur les garde, et l'appli s'ouvre sans réseau
-flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS="https://$projet.web.app/" --dart-define-from-file="firebase/$config"
+# STONE_PAGES : « Partager » donne l'adresse des pages faites juste après
+flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS="$site" --dart-define=STONE_PAGES=true --dart-define-from-file="firebase/$config"
 # Le moteur de dessin vient de Google (voir CLAUDE.md) : sa copie locale ne servirait qu'à remplir l'hébergement
 rm -rf firebase/public/canvaskit
+# Une page par pierre : son nom et sa photo dans l'aperçu de son lien
+node tool/pages.mjs firebase/public "$site"
 
 etape "Vérification du site sur l'émulateur"
 (cd firebase && PROJET="$projet" npm run verifier-site)
