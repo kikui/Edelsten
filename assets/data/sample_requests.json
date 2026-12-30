@@ -1,10 +1,10 @@
 [
-  { "name": "Sugilite", "supports": 14, "date": "2026-05-12" },
-  { "name": "Séraphinite", "supports": 11, "date": "2026-06-03" },
-  { "name": "Lazulite", "supports": 9, "date": "2026-04-21" },
-  { "name": "Œil-de-faucon", "supports": 7, "date": "2026-07-18" },
-  { "name": "Scapolite", "supports": 4, "date": "2026-08-02" },
-  { "name": "Phénacite", "supports": 3, "date": "2026-05-30" },
-  { "name": "Hypersthène", "supports": 2, "date": "2026-09-14" },
-  { "name": "Bronzite", "supports": 1, "date": "2026-10-06" }
+  { "name": "Shungite", "supports": 14, "date": "2026-05-12" },
+  { "name": "Pietersite", "supports": 11, "date": "2026-06-03" },
+  { "name": "Unakite", "supports": 9, "date": "2026-04-21" },
+  { "name": "Vanadinite", "supports": 7, "date": "2026-07-18" },
+  { "name": "Tectite", "supports": 4, "date": "2026-08-02" },
+  { "name": "Zoïsite", "supports": 3, "date": "2026-05-30" },
+  { "name": "Crocoïte", "supports": 2, "date": "2026-09-14" },
+  { "name": "Angélite", "supports": 1, "date": "2026-10-06" }
 ]
