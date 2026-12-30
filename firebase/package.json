@@ -7,7 +7,7 @@
     "emulators": "firebase emulators:start --only firestore,auth --project demo-edelsten",
     "essai": "firebase emulators:exec --only hosting,firestore,auth --project demo-edelsten \"node --test --test-concurrency=1 --test-reporter=spec essai.ressentis.js essai.chakras.js essai.corrections.js essai.demandes.js essai.photos.js essai.quota.js essai.parcours.js\"",
     "essai-quota": "firebase emulators:exec --only hosting,firestore,auth --project demo-edelsten \"node --test --test-reporter=spec essai.quota.js\"",
-    "essai-navigateurs": "firebase emulators:exec --only hosting,firestore,auth --project demo-edelsten \"NAVIGATEUR=firefox node --test --test-concurrency=1 --test-reporter=spec essai.parcours.js essai.hors-ligne.js && NAVIGATEUR=webkit node --test --test-concurrency=1 --test-reporter=spec essai.parcours.js essai.hors-ligne.js\"",
+    "essai-navigateurs": "firebase emulators:exec --only hosting,firestore,auth --project demo-edelsten \"NAVIGATEUR=firefox node --test --test-concurrency=1 --test-reporter=spec essai.parcours.js essai.chakras.js essai.hors-ligne.js && NAVIGATEUR=webkit node --test --test-concurrency=1 --test-reporter=spec essai.parcours.js essai.chakras.js essai.hors-ligne.js\"",
     "navigateur": "playwright install --only-shell chromium",
     "essai-hors-ligne": "firebase emulators:exec --only hosting --project demo-edelsten \"node --test --test-reporter=spec essai.hors-ligne.js\"",
     "essai-installer": "firebase emulators:exec --only hosting --project demo-edelsten \"node --test --test-reporter=spec essai.installer.js\"",

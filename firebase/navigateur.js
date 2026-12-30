@@ -164,6 +164,11 @@ export class Person {
     return this.page.getByRole('button', { name, exact: true });
   }
 
+  /** Un choix dans un groupe : chaque moteur ne donne pas le même rôle à une puce de Flutter. */
+  choice(name) {
+    return this.page.getByRole('checkbox', { name }).or(this.page.getByRole('radio', { name })).or(this.button(name)).first();
+  }
+
   /** Change d'onglet, et attend la fin du glissement : un appui pendant qu'il bouge se perdrait. */
   async tab(name) {
     await this.page.getByRole('tab', { name }).click();
@@ -194,12 +199,15 @@ export class Person {
     await this.page.mouse.move(width / 2, height / 2);
     let last;
     for (let left = 40; left; left--) {
-      const box = await target.first().boundingBox({ timeout: 500 }).catch(() => null);
+      // Présent mais lent à répondre (Firefox dessine ici sans carte graphique) : l'attendre, sinon on le dépasserait
+      const box = await target.count() ? await target.first().boundingBox({ timeout: 5000 }).catch(() => null) : null;
       const end = box && box.y + Math.min(box.height, height / 2);
       // Le bouton du bas de l'accueil couvre le dernier dixième ; ailleurs, le bout de la page peut s'y trouver
       if (box && box.y >= 0 && (end <= height * 0.88 || (end <= height && box.y === last))) return;
       last = box?.y;
-      await this.page.mouse.wheel(0, way * height * 0.4);
+      // Déjà en partie visible : juste ce qu'il manque, sinon un grand élément passerait d'un côté à l'autre de l'écran
+      const missing = box && box.y < height && box.y + box.height > 0 && (box.y + end) / 2 - height * 0.44;
+      await this.page.mouse.wheel(0, missing ? Math.max(-0.4, Math.min(0.4, missing / height)) * height : way * height * 0.4);
       await this.page.waitForTimeout(300);
     }
     throw new Error('introuvable en défilant');
@@ -230,6 +238,13 @@ export class Person {
     await this.page.getByRole('textbox', { name: label }).and(this.page.locator(':focus')).waitFor();
   }
 
+  /** Attend que le champ choisi contienne [text] : Flutter ne le donne à la page qu'un instant après l'avoir choisi. */
+  async holds(label, text) {
+    const field = this.page.getByRole('textbox', { name: label });
+    for (let left = 20; left && (await field.inputValue()) !== text; left--) await this.page.waitForTimeout(250);
+    assert.equal(await field.inputValue(), text);
+  }
+
   /** Combien de lectures coûte [action], réponses tardives comprises. */
   async cost(action) {
     const before = reads.get(this.name) ?? 0;
@@ -243,6 +258,30 @@ export class Person {
   }
 }
 
+/** Un navigateur neuf pour [name], dont les lectures passent par le relais ; [options] de Playwright : un écran tactile… */
+export async function visit(browser, name, options = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 400, height: 1400 },
+    locale: 'fr-FR',
+    // Dans WebKit, les demandes d'une page qui en a un échappent au relais, donc au compte (essai.hors-ligne.js l'essaie)
+    serviceWorkers: engine === 'webkit' ? 'block' : 'allow',
+    ...options,
+  });
+  context.setDefaultTimeout(20_000);
+  // Le bandeau de l'émulateur couvre les onglets du bas ; il n'existe pas en ligne
+  await context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    document.head.appendChild(document.createElement('style')).textContent = '.firebase-emulator-warning { display: none; }';
+  }));
+  await context.route(`http://127.0.0.1:${firestore.port}/**`, (route) => {
+    const request = route.request();
+    return route.continue({
+      url: request.url().replace(`:${firestore.port}/`, `:${relayPort}/`),
+      headers: { ...request.headers(), 'x-personne': name },
+    });
+  });
+  return new Person(name, await context.newPage());
+}
+
 async function people(names) {
   const server = await relay();
   await fetch(`http://127.0.0.1:${firestore.port}/emulator/v1/projects/demo-edelsten/databases/(default)/documents`, { method: 'DELETE' });
@@ -251,25 +290,7 @@ async function people(names) {
   const browser = await launch();
   const all = [];
   for (const name of names) {
-    const context = await browser.newContext({
-      viewport: { width: 400, height: 1400 },
-      locale: 'fr-FR',
-      // Dans WebKit, les demandes d'une page qui en a un échappent au relais, donc au compte (essai.hors-ligne.js l'essaie)
-      serviceWorkers: engine === 'webkit' ? 'block' : 'allow',
-    });
-    context.setDefaultTimeout(20_000);
-    // Le bandeau de l'émulateur couvre les onglets du bas ; il n'existe pas en ligne
-    await context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
-      document.head.appendChild(document.createElement('style')).textContent = '.firebase-emulator-warning { display: none; }';
-    }));
-    await context.route(`http://127.0.0.1:${firestore.port}/**`, (route) => {
-      const request = route.request();
-      return route.continue({
-        url: request.url().replace(`:${firestore.port}/`, `:${relayPort}/`),
-        headers: { ...request.headers(), 'x-personne': name },
-      });
-    });
-    all.push(new Person(name, await context.newPage()));
+    all.push(await visit(browser, name));
   }
   return {
     all,
@@ -350,7 +371,11 @@ export async function write(person, words, text, chakras = []) {
 
 /** « Mes ressentis », puis « Tout effacer » ; rend le nombre de lectures de l'écran. */
 export async function eraseAll(person) {
-  const cost = await person.cost(() => person.open('/my-feelings', 'Tout effacer'));
+  const cost = await person.cost(async () => {
+    await person.open('/my-feelings', /Supprimer mon ressenti|Retirer mon|Tout effacer/);
+    // Tout en bas : hors de l'écran d'un téléphone dès quelques ressentis
+    await person.scrollTo(person.button('Tout effacer'));
+  });
   await person.button('Tout effacer').click();
   await person.button('Tout effacer').last().click();
   await person.text('Tout est effacé.').waitFor();

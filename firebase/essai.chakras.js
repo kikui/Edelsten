@@ -62,8 +62,7 @@ step('toucher une tendance ne laisse que ce qui en parle, sans rien lire', async
 step('chercher une pierre par chakra', async (context, ana, bob, cleo, dan) => {
   const cost = await dan.cost(async () => {
     await dan.open('/feelings', 'Ou sur quel chakra agir ?');
-    await dan.page.getByRole('checkbox', { name: 'Troisième œil' })
-      .or(dan.page.getByRole('radio', { name: 'Troisième œil' })).or(dan.button('Troisième œil')).first().click();
+    await dan.choice('Troisième œil').click();
     await dan.text(/1 pierre pour le chakra « Troisième œil »/).waitFor();
   });
   context.diagnostic(`recherche par chakra : ${cost} lectures`);
@@ -73,24 +72,24 @@ step('chercher une pierre par chakra', async (context, ana, bob, cleo, dan) => {
 
 step('trier la liste par ressentis ne lit que les tendances', async (context, ana, bob, cleo, dan) => {
   // Déjà lues il y a moins d'une minute, elles ne coûteraient rien : bob repart d'une page neuve
-  await bob.open('/stones', 'Chercher une pierre');
-  const cost = await bob.cost(async () => {
+  // L'accueil, ouvert dessous, les lit aussi : une lecture, ou deux si le tri n'attend pas sa réponse
+  const first = await bob.cost(async () => {
+    await bob.open('/stones', 'Chercher une pierre');
     await bob.button('Trier et filtrer').click();
-    await bob.page.getByRole('checkbox', { name: 'Les plus ressenties' })
-      .or(bob.page.getByRole('radio', { name: 'Les plus ressenties' })).or(bob.button('Les plus ressenties')).first().click();
+    await bob.choice('Les plus ressenties').click();
     await bob.button(/^Voir \d+ pierres$/).click();
     await bob.button(/^Quartz,.*, 4 personnes$/s).waitFor();
     await look(bob, 'tri');
-    // Par dureté, puis de nouveau par ressentis : déjà lues
+  });
+  assert.ok(first >= 1 && first <= 2, `ouvrir et trier : ${first} lectures`);
+  // Par dureté, puis de nouveau par ressentis : déjà lues
+  const again = await bob.cost(async () => {
     await bob.button('Trier et filtrer').click();
-    for (const order of ['Les plus dures', 'Les plus ressenties']) {
-      await bob.page.getByRole('checkbox', { name: order })
-        .or(bob.page.getByRole('radio', { name: order })).or(bob.button(order)).first().click();
-    }
+    for (const order of ['Les plus dures', 'Les plus ressenties']) await bob.choice(order).click();
     await bob.button(/^Voir \d+ pierres$/).click();
     await bob.button(/^Quartz,.*, 4 personnes$/s).waitFor();
   });
-  assert.equal(cost, 1);
+  assert.equal(again, 0);
   // La première de la liste, tout en haut
   const cards = await bob.page.getByRole('button', { name: /personne|ressenti$/ }).all();
   assert.match(await cards[0].getAttribute('aria-label') ?? await cards[0].innerText(), /^Quartz/);

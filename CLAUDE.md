@@ -45,12 +45,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   que font les règles elles-mêmes, que Firebase facture aussi.
 - Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 8 min, même site compilé que
   l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
-  ressentis, une pierre demandée, deux pierres comparées et « Tout effacer »), puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
+  ressentis, une pierre demandée, deux pierres comparées, une tendance touchée, les pierres du même pays, le tri, les nouvelles pierres et « Tout effacer »),
+  `essai.chakras.js`, puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
   droits d'administrateur, comme dans l'atelier, `sh installer-navigateurs.sh` (2 min, gardés dans `$HOME`). `tool/publier.sh` ne le lance pas :
   à faire après une montée de version de Flutter ou de Firebase, ou un changement de `web/`.
   - N'importe quel autre essai : `NAVIGATEUR=firefox` ou `webkit` devant. `CAPTURES=/tmp/captures` : les images du parcours, hors du dépôt.
   - Quelques étapes seulement : `--test-name-pattern` ; de « descendre jusqu'aux derniers ressentis » à la fin, elles se passent des premières.
-  - Le texte d'un champ (`inputValue`) : Flutter ne le donne à la page que si le champ est choisi. `scrollTo` défile à la molette.
+  - Le texte d'un champ (`inputValue`) : Flutter ne le donne à la page que si le champ est choisi, et un instant après : `holds`. `scrollTo` défile à la molette.
+  - Un écran tactile, ou une personne de plus : `visit(…, { hasTouch: true })`, puis `tap`. Une puce (tri, filtre, chakra) : `choice`.
+  - Les nouvelles pierres : l'essai se date du lendemain de la dernière entrée au catalogue, sinon il échouerait 60 jours après.
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js` et `essai.ressentis.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).

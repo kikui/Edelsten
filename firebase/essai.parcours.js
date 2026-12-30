@@ -1,10 +1,10 @@
 // Une visite complète, de l'accueil à une note enregistrée, puis la communauté : derniers ressentis, pierres demandées,
-// comparaison de deux pierres. Sert surtout à Firefox et à WebKit, le
+// comparaison de deux pierres, tendance touchée, pierres du même pays, tri de la liste, nouvelles pierres. Sert surtout à Firefox et à WebKit, le
 // moteur de Safari : NAVIGATEUR=firefox ou webkit (npm run essai-navigateurs).
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { engine, eraseAll, list, scenario, site, write } from './navigateur.js';
+import { engine, eraseAll, list, scenario, site, visit, write } from './navigateur.js';
 
 // Ana visite ; Bob, dans un autre navigateur, ne fait qu'écrire ce qu'elle lit
 const step = scenario('ana', 'bob');
@@ -203,6 +203,14 @@ step('sauver ses notes dans un fichier, les effacer, les reprendre', async (cont
   await ana.open('/notes', /Été à l’île/);
 });
 
+/** Les pierres du catalogue, les dernières entrées en tête, et l'une d'elles sous le nom d'une demande. */
+const arrivals = () => {
+  const stones = JSON.parse(readFileSync('../assets/data/stones.json', 'utf8')).sort((a, b) => b.added.localeCompare(a.added));
+  // Un nom sans accent est sa propre demande
+  const asked = stones.findLast(({ added, title }) => added === stones[0].added && /^[A-Z][a-z]+$/.test(title));
+  return { stones, asked: { ...asked, request: asked.title.toLowerCase() } };
+};
+
 /** Un téléphone ordinaire, où il faut défiler. */
 const phone = { width: 390, height: 760 };
 const computer = { width: 1366, height: 768 };
@@ -255,15 +263,14 @@ step('demander une pierre cherchée en vain, puis retirer son soutien', async (c
   // « Pierre » a des propositions, « Pierre in » n'en a plus : le champ reste choisi, et rien ne se perd
   await ana.page.keyboard.type('Pierre inventée');
   await ana.focused(/Nom de la pierre/);
-  assert.equal(await ana.page.getByRole('textbox', { name: /Nom de la pierre/ }).inputValue(), 'Pierre inventée');
+  await ana.holds(/Nom de la pierre/, 'Pierre inventée');
   await ana.button('Demander cette pierre').click();
   await ana.page.waitForURL(/#\/requests$/);
   // Le nom cherché y est déjà écrit, accents compris
   const label = /^Nom de la pierre$/;
-  const field = ana.page.getByRole('textbox', { name: label });
   // Flutter ne donne à la page le texte d'un champ que s'il est choisi
-  await field.focus();
-  assert.equal(await field.inputValue(), 'Pierre inventée');
+  await ana.page.getByRole('textbox', { name: label }).focus();
+  await ana.holds(label, 'Pierre inventée');
   await look(ana);
   await ana.button('Demander cette pierre').click();
   await ana.text(/« Pierre inventée » est demandée, merci/).waitFor();
@@ -325,6 +332,178 @@ step('comparer deux pierres, sur téléphone puis sur ordinateur', async (contex
   await ana.text('Comparer deux pierres').waitFor();
   await ana.page.goBack();
   await ana.text(/Avant un entretien/).waitFor();
+});
+
+step('toucher une tendance ne laisse que les ressentis qui en parlent', async (context, ana) => {
+  await ana.page.setViewportSize(phone);
+  await ana.open('/stones/ruby', /Avant un entretien/);
+  await write(ana, ['Calme'], 'Ma bague préférée', ['Racine']);
+  const trend = (name, checked) => ana.page.getByRole('switch', { name, checked });
+  const mine = ana.text(/Ma bague préférée/);
+  const cost = await ana.cost(async () => {
+    await ana.scrollTo(trend(/^Courage/, false), -1);
+    await trend(/^Courage/, false).click();
+    // La réponse vient d'elle-même à l'écran
+    await ana.text('1 ressenti sur 2 parle de « Courage »').waitFor();
+    await trend(/^Courage/, true).waitFor();
+    await mine.waitFor({ state: 'detached' });
+    await ana.scrollTo(ana.text(/Avant un entretien/));
+    await look(ana);
+    // Une autre à la place, puis la même pour tout revoir
+    await ana.scrollTo(trend(/^Racine/, false), -1);
+    await trend(/^Racine/, false).click();
+    await ana.text('2 ressentis sur 2 parlent du chakra « Racine »').waitFor();
+    await trend(/^Courage/, false).waitFor();
+    await look(ana);
+    await ana.scrollTo(trend(/^Racine/, true), -1);
+    await trend(/^Racine/, true).click();
+    await ana.text(/2 ressentis sur 2/).waitFor({ state: 'detached' });
+    // Au clavier, puis « Tout montrer »
+    await trend(/^Couronne/, false).focus();
+    await ana.page.keyboard.press('Enter');
+    await ana.text('1 ressenti sur 2 parle du chakra « Couronne »').waitFor();
+    await ana.button('Tout montrer').click();
+    await ana.button('Tout montrer').waitFor({ state: 'detached' });
+    await ana.scrollTo(mine);
+  });
+  assert.equal(cost, 0, 'lectures pour une tendance');
+});
+
+/** Une adresse de la liste, telle qu'on la lit. */
+const address = (person) => decodeURIComponent(person.page.url().split('#')[1]).replaceAll('+', ' ');
+
+step('du Résumé aux pierres du même pays, puis retour à la fiche', async (context, ana) => {
+  await ana.open('/stones/ruby', /Avant un entretien/);
+  await ana.tab('Résumé');
+  await ana.scrollTo(ana.button('Thaïlande'));
+  await look(ana);
+  await ana.button('Thaïlande').click();
+  await ana.button(/^Saphir,/).waitFor();
+  assert.equal(address(ana), '/stones?pays=Thaïlande');
+  assert.equal(await ana.button(/^Agate,/).count(), 0);
+  await look(ana);
+  // L'adresse suffit, accent compris
+  await ana.page.reload();
+  await ana.button(/^Hémimorphite,/).waitFor({ timeout: 60_000 });
+  assert.equal(await ana.button(/^Agate,/).count(), 0);
+
+  await ana.open('/stones/ruby', /Avant un entretien/);
+  await ana.tab('Résumé');
+  await ana.scrollTo(ana.button('Sri Lanka'));
+  await ana.button('Sri Lanka').click();
+  await ana.button(/^Alexandrite,/).waitFor();
+  assert.equal(address(ana), '/stones?pays=Sri Lanka');
+  await ana.scrollTo(ana.button(/^Andalousite,/));
+  await ana.button(/^Andalousite,/).click();
+  await ana.page.waitForURL(/#\/stones\/andalusite$/);
+  await ana.page.goBack();
+  await ana.button(/^Andalousite,/).waitFor();
+  await ana.page.goBack();
+  await ana.page.waitForURL(/#\/stones\/ruby$/);
+  // Toujours sur le Résumé, là où on l'avait laissé
+  await ana.button('Sri Lanka').waitFor();
+});
+
+/** Le nom de la première pierre de la liste, d'après sa place à l'écran. */
+const firstStone = async (person) => {
+  const cards = await person.button(/^[^,]+, .+/s).all();
+  const placed = await Promise.all(cards.map(async (card) => ({
+    top: (await card.boundingBox())?.y ?? Infinity,
+    name: await card.getAttribute('aria-label') ?? await card.innerText(),
+  })));
+  return placed.sort((a, b) => a.top - b.top)[0].name;
+};
+
+step('trier la liste, puis les favoris', async (context, ana) => {
+  await ana.open('/stones', /Agate/);
+  assert.match(await firstStone(ana), /^Agate/);
+  await ana.button('Trier et filtrer').click();
+  await ana.choice('Les plus dures').click();
+  await look(ana);
+  await ana.button(/^Voir \d+ pierres$/).click();
+  await ana.button(/^Diamant,.*, Dureté 10$/s).waitFor();
+  assert.match(await firstStone(ana), /^Diamant/);
+  await look(ana);
+  // L'ordre reste au retour d'une fiche
+  await ana.button(/^Diamant,/).click();
+  await ana.page.waitForURL(/#\/stones\/diamond$/);
+  await ana.page.goBack();
+  await ana.button(/^Diamant,.*, Dureté 10$/s).waitFor();
+  await ana.button('Ajouter aux favoris Diamant').click();
+
+  await ana.button('Trier et filtrer').click();
+  await ana.choice('Les plus ressenties').click();
+  await ana.button(/^Voir \d+ pierres$/).click();
+  await ana.button(/^Rubis,.*, 2 personnes$/s).waitFor();
+  assert.match(await firstStone(ana), /^(Améthyste|Rubis)/);
+  await look(ana);
+  // Un appui sur le rappel du tri rend l'ordre des noms
+  await ana.button('Revenir au tri par nom').click();
+  await ana.button(/^Agate,/).waitFor();
+  assert.match(await firstStone(ana), /^Agate/);
+
+  // Les favoris ont leur propre ordre
+  await ana.button('Favoris Onglet 3 sur 3').click();
+  await ana.button(/^Diamant,/).waitFor();
+  await ana.button('Trier et filtrer').click();
+  await ana.choice('Les plus dures').click();
+  await ana.button(/^Voir \d+ pierres?$/).click();
+  await ana.button(/^Diamant,.*, Dureté 10$/s).waitFor();
+  await look(ana);
+});
+
+step('les pierres entrées récemment, celle que j’avais demandée en tête', async (context, ana) => {
+  const { stones, asked } = arrivals();
+  // Une autre visiteuse, sans compte : avancer l'heure périmerait celui d'Ana
+  const visitor = await visit(ana.page.context().browser(), 'cleo', { viewport: phone });
+  const { page } = visitor;
+  // Le lendemain de la dernière entrée : l'essai reste bon quand ces pierres ne seront plus des nouveautés
+  await page.clock.setFixedTime(new Date(Date.parse(stones[0].added) + 36 * 3600 * 1000));
+  // Comme retenue par une demande faite avant que la pierre entre au catalogue
+  await page.addInitScript((id) => {
+    // Pas sur la page vide d'avant, qui n'a pas de stockage
+    if (location.protocol === 'http:') localStorage.setItem('askedStones', JSON.stringify([id]));
+  }, asked.request);
+  await visitor.open('/', 'Ouvrir le grimoire');
+  await visitor.scrollTo(visitor.text('Nouvelles dans le grimoire'));
+  const mine = visitor.button(new RegExp(`^${asked.title}.*Tu l’avais demandée$`, 's'));
+  await visitor.scrollTo(mine);
+  await look(visitor);
+  await visitor.scrollTo(visitor.button('Voir 3 autres nouvelles pierres'));
+  await visitor.button('Voir 3 autres nouvelles pierres').click();
+  await visitor.button('Voir 3 autres nouvelles pierres').waitFor({ state: 'detached' });
+  await look(visitor);
+  await visitor.scrollTo(mine, -1);
+  await mine.click();
+  await page.waitForURL(new RegExp(`#/stones/${asked.id}$`));
+  await page.goBack();
+  // Restée dépliée
+  await mine.waitFor();
+  assert.equal(await visitor.button('Voir 3 autres nouvelles pierres').count(), 0);
+  assert.deepEqual(visitor.errors, []);
+  await page.context().close();
+});
+
+step('tout cela au doigt, comme sur un téléphone', async (context, ana) => {
+  const cleo = await visit(ana.page.context().browser(), 'cleo', { hasTouch: true, viewport: phone });
+  await cleo.open('/stones/ruby', /Avant un entretien/);
+  const courage = (checked) => cleo.page.getByRole('switch', { name: /^Courage/, checked });
+  await courage(false).tap();
+  await courage(true).waitFor();
+  await cleo.text('1 ressenti sur 2 parle de « Courage »').waitFor();
+  await cleo.page.getByRole('tab', { name: 'Résumé' }).tap();
+  await cleo.page.getByRole('tab', { name: 'Résumé', selected: true }).waitFor();
+  await cleo.page.waitForTimeout(600);
+  await cleo.button('Thaïlande').tap();
+  await cleo.button(/^Hémimorphite,/).waitFor();
+  await cleo.button(/^Trier et filtrer/).tap();
+  await cleo.choice('Les plus dures').tap();
+  await cleo.button('Voir 3 pierres').tap();
+  await cleo.button(/^Rubis,.*, Dureté 9$/s).waitFor();
+  assert.match(await firstStone(cleo), /^Rubis/);
+  await look(cleo);
+  assert.deepEqual(cleo.errors, []);
+  await cleo.page.context().close();
 });
 
 step('dire son ressenti en ligne, puis tout effacer', async (context, ana) => {
