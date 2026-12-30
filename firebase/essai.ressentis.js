@@ -8,7 +8,7 @@ const quartz = '/stones/quartz';
 const step = scenario('ana', 'bob', 'cleo', 'dan');
 
 step('lire ne coûte presque rien tant que personne n’a écrit', async (context, ana, bob, cleo, dan) => {
-  assert.equal(await ana.cost(() => ana.open('/', /Pas encore de tendance/)), 2, 'accueil : tendances, à approuver');
+  assert.equal(await ana.cost(() => ana.open('/', /Pas encore de tendance/)), 3, 'accueil : tendances, derniers ressentis, à approuver');
   const cost = await ana.cost(() => ana.open(quartz, /Personne n’a encore/));
   assert.ok(cost <= 3, `fiche vide, et l’accueil dessous : ${cost}`);
 });
@@ -23,6 +23,24 @@ step('écrire, et voter en même temps que d’autres', async (context, ana, bob
   context.diagnostic(`voter : ${costs.join(', ')} lectures`);
   assert.deepEqual((await list(`${quartz}/feelings`)).map((one) => one.votes), ['3']);
   assert.deepEqual(await trends(), { people: 4, calme: 4, joie: 4 });
+});
+
+step('voter depuis l’accueil, pour un des derniers ressentis', async (context, ana, bob, cleo, dan) => {
+  const cost = await bob.cost(() => bob.open('/', /Une nuit tranquille/));
+  assert.ok(cost <= 4, `tendances, un ressenti, ma voix, à approuver : ${cost}`);
+  await bob.text('Les derniers ressentis').waitFor();
+  const votes = async () => (await list(`${quartz}/feelings`))[0].votes;
+  const toggle = async (checked, count) => {
+    await bob.button(/Pareil pour moi/).click();
+    await bob.page.getByRole('switch', { name: /Une nuit tranquille/, checked }).waitFor();
+    for (let left = 20; left && (await votes()) !== count; left--) await bob.page.waitForTimeout(500);
+    assert.equal(await votes(), count);
+  };
+  await toggle(false, '2');
+  assert.deepEqual(await trends(), { people: 3, calme: 3, joie: 3 });
+  await toggle(true, '3');
+  assert.deepEqual(await trends(), { people: 4, calme: 4, joie: 4 });
+  await bob.open(quartz, /Une nuit tranquille/);
 });
 
 step('écrire en même temps : chacun ne compte qu’une fois', async (context, ana, bob, cleo, dan) => {

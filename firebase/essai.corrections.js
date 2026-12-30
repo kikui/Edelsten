@@ -66,13 +66,16 @@ step('une pierre très commentée garde son plafond de lectures', async (context
   });
   const home = await dan.cost(async () => {
     await dan.open('/', /Pas encore de tendance/);
+    // Ce qui suit les derniers ressentis ne se lit qu'une fois eux arrivés
+    await dan.text('Les derniers ressentis').waitFor();
     await dan.scroll();
     await dan.text('À approuver').waitFor();
   });
   context.diagnostic(`fiche : ${sheet}, onglet Résumé : ${overview}, accueil : ${home} lectures`);
   assert.ok(sheet <= 33, `fiche : ${sheet}`);
   assert.ok(overview <= 31, `résumé : ${overview}`);
-  assert.ok(home <= 21, `accueil : ${home}`);
+  // Jusqu'à 33 : tendances, 6 ressentis et 10 propositions, et ce que j'en ai dit sur chaque pierre. Ici, une seule pierre
+  assert.ok(home <= 19, `accueil : ${home}`);
 });
 
 step('tout effacer en même temps', async (context, ...everyone) => {

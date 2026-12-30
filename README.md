@@ -124,6 +124,9 @@ une fois par personne.
 Sous les ressentis d'une pierre, jusqu'à trois pierres au ressenti proche, avec les mots en commun, mènent d'une fiche à
 l'autre.
 
+« Les derniers ressentis », sur l'accueil, montre les plus récents, toutes pierres confondues : on y vote « pareil pour moi »
+ou on les signale sans ouvrir chaque fiche.
+
 « À approuver », en bas de l'accueil, réunit les corrections et les photos les plus récentes qui attendent encore des
 approbations, toutes pierres confondues : on les approuve ou les signale sans ouvrir chaque fiche.
 

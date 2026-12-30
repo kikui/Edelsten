@@ -89,7 +89,18 @@ class HomeView extends StatelessWidget {
                           onResume: model.loadQuote,
                         ),
                         ..._trends(context, model),
-                        const PendingCorrections(),
+                        // Pas avant les tendances : la page, encore courte, les
+                        // ferait lire même à qui ne descend pas. Une clé : le
+                        // nombre de tendances peut changer au-dessus d'eux.
+                        if (model.state != ViewState.busy) ...[
+                          // Même panne que les tendances : un seul message.
+                          if (!model.failed)
+                            LatestFeelings(
+                              key: const ValueKey('latest'),
+                              notice: model.trends.isEmpty,
+                            ),
+                          const PendingCorrections(key: ValueKey('pending')),
+                        ],
                       ],
                     ),
                   ),

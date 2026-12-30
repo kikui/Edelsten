@@ -2,6 +2,7 @@ export 'correction_panel.dart';
 export 'credited_picture.dart';
 export 'favory_button.dart';
 export 'feeling_panel.dart';
+export 'latest_feelings.dart';
 export 'pending_corrections.dart';
 export 'photo_caption.dart';
 export 'share_button.dart';

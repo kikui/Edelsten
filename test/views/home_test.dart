@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -64,7 +65,7 @@ void main() {
     expect(find.byType(StoneTrendCard), findsOneWidget);
     expect(find.text('8 personnes sur 10'), findsOneWidget);
 
-    await tester.tap(find.text('Rubis'));
+    await tester.tap(find.byType(StoneTrendCard));
     await tester.pumpAndSettle();
     expect(find.text('Les plus partagés'), findsOneWidget);
     expect(find.byType(TrendBar), findsNWidgets(3));
@@ -78,9 +79,133 @@ void main() {
     expect(find.text('9 personnes sur 11'), findsOneWidget);
   });
 
+  /// Quatre ressentis, un par pierre, sans aucune tendance.
+  final four = jsonEncode({
+    for (final (day, stone) in [
+      'amethyst',
+      'emerald',
+      'obsidian',
+      'quartz',
+    ].indexed)
+      stone: [
+        {
+          'author': 'Essai$day',
+          'words': ['calme'],
+          'text': 'Texte $day',
+          'date': '2026-01-0${day + 1}',
+          'votes': 0,
+        },
+      ],
+  });
+
+  testWidgets('voter sur place pour un des derniers ressentis', (tester) async {
+    setUpWith(sampleFeelings);
+    await start(tester, const Size(400, 1600));
+    expect(find.text('Les derniers ressentis'), findsOneWidget);
+    expect(find.byType(FeelingCard), findsNWidgets(2));
+    // Le plus récent d'abord, même moins voté.
+    expect(
+      tester.getTopLeft(find.text('Pareil pour moi (1)')).dy,
+      lessThan(tester.getTopLeft(find.text('Pareil pour moi (7)')).dy),
+    );
+    // Les tendances le disent déjà.
+    expect(find.byType(CommunityNotice), findsOneWidget);
+
+    await tester.tap(find.text('Pareil pour moi (7)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (8)'), findsOneWidget);
+
+    // Le nom de la pierre ouvre sa fiche, où mon vote compte.
+    await tester.tap(find.widgetWithText(TextButton, 'Rubis').first);
+    await tester.pumpAndSettle();
+    expect(find.text('9 personnes sur 11'), findsNWidgets(2));
+    await tester.tap(find.text('Pareil pour moi (8)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pareil pour moi (7)'), findsOneWidget);
+    expect(find.text('8 personnes sur 10'), findsOneWidget);
+  });
+
+  testWidgets('trois derniers ressentis d\'abord, les autres à la demande', (
+    tester,
+  ) async {
+    setUpWith(four);
+    await start(tester, const Size(400, 1800));
+    expect(find.byType(FeelingCard), findsNWidgets(3));
+    expect(find.text('Texte 0'), findsNothing);
+    // Sans tendance au-dessus, c'est ici qu'on dit ce que c'est.
+    expect(find.textContaining('pas des conseils de santé'), findsOneWidget);
+    await tester.tap(find.text('Voir l’autre ressenti'));
+    await tester.pumpAndSettle();
+    expect(find.text('Texte 0'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Signaler ce ressenti').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Signaler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Texte 3'), findsNothing);
+    expect(find.byType(FeelingCard), findsNWidgets(3));
+  });
+
+  testWidgets('le mien y est, et s\'y supprime', (tester) async {
+    setUpWith(sampleFeelings);
+    await feelings.publish(
+      stoneId: 'quartz',
+      author: 'Moi',
+      words: {FeelingWord.calme},
+    );
+    await start(tester, const Size(400, 1600));
+    expect(find.textContaining('Moi (toi)'), findsOneWidget);
+    await tester.tap(find.byTooltip('Supprimer mon ressenti'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Moi (toi)'), findsNothing);
+    expect(await feelings.getFeelings('quartz'), isEmpty);
+  });
+
+  testWidgets('derniers ressentis illisibles : le reste s\'affiche', (
+    tester,
+  ) async {
+    setUpWith(sampleFeelings, proposals: sampleCorrections);
+    feelings.latestWorking = false;
+    await start(tester, const Size(400, 1600));
+    expect(find.byType(StoneTrendCard), findsOneWidget);
+    expect(find.byType(CorrectionCard), findsOneWidget);
+    expect(find.text('Derniers ressentis indisponibles.'), findsOneWidget);
+    feelings.latestWorking = true;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FeelingCard), findsNWidgets(2));
+  });
+
+  testWidgets('rien n\'est lu avant d\'approcher du bas', (tester) async {
+    setUpWith(
+      jsonEncode({
+        ...(jsonDecode(sampleFeelings) as Map<String, dynamic>),
+        for (final MapEntry(:key, :value)
+            in (jsonDecode(four) as Map<String, dynamic>).entries)
+          key: [
+            {...((value as List).single as Map), 'votes': 3},
+          ],
+      }),
+      proposals: sampleCorrections,
+    );
+    await start(tester, const Size(400, 600));
+    expect((feelings.latestReads, corrections.reads), (0, 0));
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    // Les derniers ressentis arrivent, sans ce qui les suit.
+    expect((feelings.latestReads, corrections.reads), (1, 0));
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect((feelings.latestReads, corrections.reads), (1, 1));
+  });
+
   testWidgets('approuver une correction depuis l\'accueil', (tester) async {
     setUpWith(sampleFeelings, proposals: sampleCorrections);
-    await start(tester, const Size(400, 1600));
+    await start(tester, const Size(400, 2200));
     // Celle déjà approuvée n'attend plus.
     expect(find.byType(CorrectionCard), findsOneWidget);
     expect(find.text('8,9'), findsOneWidget);
@@ -92,7 +217,7 @@ void main() {
     expect(find.text('Montrée sur la fiche.'), findsOneWidget);
 
     // Le nom de la pierre ouvre sa fiche ; au retour, plus rien n'attend.
-    await tester.tap(find.widgetWithText(TextButton, 'Rubis'));
+    await tester.tap(find.widgetWithText(TextButton, 'Rubis').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Résumé'));
     await tester.pumpAndSettle();
@@ -121,7 +246,7 @@ void main() {
           },
       ]),
     );
-    await start(tester, const Size(400, 2400));
+    await start(tester, const Size(400, 3000));
     expect(find.byType(CorrectionCard), findsNWidgets(3));
     // Aucune photo ne se charge sans l'avoir demandé.
     expect(find.textContaining('Voir la photo'), findsNWidgets(3));

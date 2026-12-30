@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/view_state.dart';
+import 'package:edelsten/core/viewmodels/feeling_list_model.dart';
 import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/stone/feeling_form_view.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
@@ -124,7 +125,7 @@ class FeelingCard extends StatelessWidget {
   const FeelingCard({super.key, required this.feeling, required this.model});
 
   final Feeling feeling;
-  final FeelingsModel model;
+  final FeelingListModel model;
 
   Future<void> _vote(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);

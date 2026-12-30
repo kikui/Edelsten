@@ -15,16 +15,12 @@ import 'package:material_ui/material_ui.dart';
 class PendingCorrections extends StatefulWidget {
   const PendingCorrections({super.key});
 
-  static const int shown = 3;
-
   @override
   State<PendingCorrections> createState() => _PendingCorrectionsState();
 }
 
 class _PendingCorrectionsState extends State<PendingCorrections>
     with AutomaticKeepAliveClientMixin {
-  bool _all = false;
-
   @override
   bool get wantKeepAlive => true;
 
@@ -49,7 +45,6 @@ class _PendingCorrectionsState extends State<PendingCorrections>
     }
     final corrections = model.corrections;
     if (corrections.isEmpty) return const SizedBox.shrink();
-    final others = _all ? 0 : corrections.length - PendingCorrections.shown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -66,32 +61,25 @@ class _PendingCorrectionsState extends State<PendingCorrections>
           style: CommunityPanel.small,
         ),
         const SizedBox(height: 4),
-        for (final correction in corrections.take(
-          _all ? corrections.length : PendingCorrections.shown,
-        ))
-          Column(
-            key: ValueKey(correction.id),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StoneLink(model.stoneOf(correction)),
-              CorrectionCard(
-                stone: model.stoneOf(correction),
-                correction: correction,
-                model: model,
-              ),
-            ],
-          ),
-        if (others > 0)
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.all(14),
-            ),
-            onPressed: () => setState(() => _all = true),
-            child: Text(
+        FirstItems(
+          more: (others) =>
               others == 1 ? 'Voir l’autre' : 'Voir les $others autres',
-            ),
-          ),
+          children: [
+            for (final correction in corrections)
+              Column(
+                key: ValueKey(correction.id),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  StoneLink(model.stoneOf(correction)),
+                  CorrectionCard(
+                    stone: model.stoneOf(correction),
+                    correction: correction,
+                    model: model,
+                  ),
+                ],
+              ),
+          ],
+        ),
       ],
     );
   }

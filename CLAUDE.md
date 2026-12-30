@@ -188,6 +188,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     même vide, plus une par ressenti écrit ou voté. `CorrectionRepository.getMine` fait de même avec mes avis (`reviews`).
   - Ma voix garde aussi mes signalements (`reported`) : la réécrire sans eux est refusé. Le ressenti porte leur nombre
     (`reports`) et `hidden`, sur lequel toute liste doit filtrer, sinon les règles la refusent.
+  - Les derniers ressentis, sur l'accueil (`getLatest`, `LatestFeelingsModel`) : les 6 plus récents de toutes les pierres, le mien
+    compris, une requête sur le groupe de collections `feelings`. 12 lectures au plus (6, plus ma voix sur chaque pierre), gardées
+    10 minutes ; ce que j'écris, vote, supprime ou signale entre-temps s'y reporte sans relire (`_updateLatest`) : toute nouvelle
+    écriture sur un ressenti doit y passer. En lire plus = changer `maxLatest` et la limite dans les règles.
   - `firebase/firestore.indexes.json` : les index de ces listes, à publier avec les règles. L'émulateur ne les réclame pas :
     une requête nouvelle qui marche en test peut échouer en ligne.
   - Écrire, voter, signaler, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
@@ -285,9 +289,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   (`HomeModel`), relues au retour d'un autre écran ; « Ouvrir le grimoire » reste visible même si elles sont illisibles.
   La phrase du jour (`QuoteOfDay`) vient avant elles, courte pour les laisser visibles sans défiler, et se relit quand l'appli revient au premier plan ; illisible, elle
   ne s'affiche pas.
-- `views/widgets/stones/pending_corrections.dart` : « À approuver », en bas de l'accueil, trois propositions puis les autres à
-  la demande, à approuver ou signaler sur place. La liste de l'accueil ne la construit, donc ne lit, que près du bas de
-  l'écran : ne pas passer cette liste en `Column`.
+- `views/widgets/stones/latest_feelings.dart`, « Les derniers ressentis », sous les tendances, puis `pending_corrections.dart`,
+  « À approuver » : trois cartes puis les autres à la demande (`FirstItems`), à voter, approuver ou signaler sur place.
+  - La liste de l'accueil ne les construit, donc ne lit, qu'à leur approche : ne pas la passer en `Column`. Pour la même
+    raison, ils attendent les tendances, et les derniers ressentis gardent la hauteur d'un écran tant qu'ils ne sont pas lus.
+  - Tendances illisibles : pas de derniers ressentis, le même message s'afficherait deux fois.
+  - Un vote donné là ne change les tendances du dessus qu'au retour d'un autre écran : elles se déplaceraient sous le doigt.
 - `views/stone/feeling_search_view.dart` (route `/feelings`, depuis l'accueil) : chercher par effet ressenti ou par
   chakra. Un seul choix à la fois, mot ou chakra, les tendances ne comptant les personnes que nom par nom ; ce qu'une seule
   personne a choisi se trouve aussi, à la différence des tendances. Un chakra dit « Cité par 8 personnes », jamais « sur 20 »,
@@ -297,6 +304,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   texte a été supprimé, masqué ou signalé par moi y reste à retirer, sans ce texte (`Feeling.gone`, `Correction.gone`). «
   Tout effacer » avance un par un, les règles n'acceptant qu'un changement à la fois, et continue si on quitte l'écran ;
   un échec garde ce qui reste.
+- `core/viewmodels/feeling_list_model.dart` : voter, signaler, supprimer un ressenti, commun à la fiche et à l'accueil
+  (`FeelingCard` marche avec les deux).
 - `core/viewmodels/correction_list_model.dart` : approuver, signaler, supprimer, commun à la fiche et à l'accueil
   (`CorrectionCard` marche avec les deux).
 - `views/about/about_view.dart` (route `/about`, depuis l'accueil) : « À propos ». Un texte fixe, qui ne lit rien, en deux

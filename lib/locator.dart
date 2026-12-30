@@ -66,6 +66,7 @@ void setupLocator({
   locator.registerFactory(() => FeelingsModel());
   locator.registerFactory(() => CorrectionsModel());
   locator.registerFactory(() => PendingModel());
+  locator.registerFactory(() => LatestFeelingsModel());
   locator.registerFactory(() => MyFeelingsModel());
   locator.registerFactory(() => NotesModel());
   locator.registerFactory(() => BackupModel());
