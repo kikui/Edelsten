@@ -128,6 +128,21 @@
     <noscript><style>#splash .bar { display: none; }</style>Edelsten a besoin de JavaScript pour s'ouvrir.</noscript>
   </div>
   <script>
+    // L'installation sur l'écran d'accueil, que le navigateur propose parfois avant que l'appli soit là : gardée pour son
+    // bouton (lib/core/services/browser_install.dart), à la place du bandeau du navigateur.
+    (function () {
+      var install = window.edelstenInstall = { prompt: null, onChange: null };
+      function set(prompt) {
+        install.prompt = prompt;
+        if (install.onChange) install.onChange();
+      }
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        set(event);
+      });
+      window.addEventListener('appinstalled', function () { set(null); });
+    })();
+
     (function () {
       // Garder l'appli sur l'appareil, pour l'ouvrir sans réseau : voir service_worker.js. Un navigateur qui refuse (page
       // sans https, navigation privée) n'empêche rien d'autre.

@@ -6,6 +6,7 @@ import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
+import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/backup_files.dart';
 import 'package:edelsten/core/services/commons_lookup.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
@@ -30,6 +31,7 @@ void setupLocator({
   StoneSharing? stoneSharing,
   BackupFiles? backupFiles,
   NetworkStatus? networkStatus,
+  AppInstall? appInstall,
 }) {
   locator.registerLazySingleton<LinkOpener>(() => linkOpener ?? openInBrowser);
   locator.registerLazySingleton<CommonsLookup>(
@@ -37,6 +39,7 @@ void setupLocator({
   );
   locator.registerLazySingleton(() => stoneSharing ?? StoneSharing());
   locator.registerLazySingleton(() => networkStatus ?? NetworkStatus());
+  locator.registerLazySingleton(() => appInstall ?? AppInstall());
   locator.registerLazySingleton(() => backupFiles ?? BackupFiles());
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());

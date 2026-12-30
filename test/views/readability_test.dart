@@ -3,6 +3,7 @@ import 'package:edelsten/core/repositories/quote_repository.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
+import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/locator.dart';
@@ -27,6 +28,7 @@ void main() {
   late FlakyNotes notes;
 
   late NetworkStatus network;
+  late AppInstall install;
 
   setUpAll(loadRoboto);
 
@@ -40,12 +42,14 @@ void main() {
     );
     notes = FlakyNotes();
     network = NetworkStatus();
+    install = AppInstall();
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
       correctionRepository: corrections,
       noteRepository: notes,
       networkStatus: network,
+      appInstall: install,
       quoteRepository: QuoteRepository(
         bundle: FakeBundle(sampleQuotes(['Une phrase'])),
       ),
@@ -109,6 +113,7 @@ void main() {
         await fill();
         if (name.contains('en panne')) breakAll();
         if (name.contains('hors connexion')) goOffline();
+        if (name.contains('installer')) install.value = InstallWay.shareMenu;
         await _start(tester, size, scale);
         await open(tester);
         await _settle(tester);
@@ -130,6 +135,7 @@ void main() {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       await fill();
       if (name.contains('en panne')) breakAll();
+      if (name.contains('installer')) install.value = InstallWay.shareMenu;
       await _start(tester, size, 1);
       await _screens[name]!(tester);
       await _settle(tester);
@@ -218,6 +224,10 @@ final Map<String, _Open> _screens = {
   'accueil': (_) async {},
   'accueil en panne': (_) async {},
   'accueil hors connexion': (_) async {},
+  'accueil, installer': (_) async {},
+  'installer sur iPhone': (tester) =>
+      _tap(tester, find.text('Mettre sur l’écran d’accueil')),
+  'à propos, installer': (tester) => _go(tester, RoutesNames.about),
   'liste des pierres': (tester) => _go(tester, RoutesNames.stones),
   'liste, recherche ouverte': (tester) async {
     await _go(tester, RoutesNames.stones);

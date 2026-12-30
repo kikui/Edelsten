@@ -82,6 +82,7 @@ class HomeView extends StatelessWidget {
                             ),
                           ],
                         ),
+                        const InstallOffer(),
                         const SizedBox(height: 12),
                         QuoteOfDay(
                           quote: model.quote,

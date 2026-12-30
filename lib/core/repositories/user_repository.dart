@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UserRepository {
   static const String favoritesKey = 'favorites';
   static const String pseudoKey = 'pseudo';
+  static const String installHiddenKey = 'installHidden';
 
   // Ouvert au premier usage : l'appli doit démarrer même sans stockage.
   late final SharedPreferencesAsync _store = SharedPreferencesAsync();
@@ -21,4 +22,10 @@ class UserRepository {
   Future<String> getPseudo() async => await _store.getString(pseudoKey) ?? '';
 
   Future<void> savePseudo(String pseudo) => _store.setString(pseudoKey, pseudo);
+
+  /// Vrai si l'accueil ne doit plus proposer d'installer l'appli.
+  Future<bool> isInstallHidden() async =>
+      await _store.getBool(installHiddenKey) ?? false;
+
+  Future<void> hideInstall() => _store.setBool(installHiddenKey, true);
 }

@@ -1,6 +1,7 @@
 import 'package:edelsten/core/licenses.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
+import 'package:edelsten/core/services/app_install.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
@@ -48,6 +49,7 @@ class AboutView extends StatelessWidget {
                           'qu’elles nous font ressentir. Sans publicité ni '
                           'mesure d’audience.',
                         ),
+                        const _Install(),
                         ..._published(isSample),
                         ..._kept(context),
                         ..._erase(context, isSample),
@@ -204,6 +206,34 @@ class AboutView extends StatelessWidget {
           showLicensePage(context: context, applicationName: 'Edelsten'),
     ),
   ];
+}
+
+/// Rien si l'appli est déjà installée, ou ne peut pas l'être d'ici.
+class _Install extends StatelessWidget {
+  const _Install();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: locator<AppInstall>(),
+    builder: (context, way, _) => way == InstallWay.none
+        ? const SizedBox.shrink()
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _Title('L’avoir comme une appli'),
+              const _Paragraph(
+                'Edelsten peut avoir son icône et s’ouvrir en plein écran, '
+                'sans passer par le navigateur.',
+              ),
+              const SizedBox(height: 12),
+              _Action(
+                icon: Icons.add_to_home_screen,
+                label: installLabel(way),
+                onPressed: () => installApp(context),
+              ),
+            ],
+          ),
+  );
 }
 
 class _Title extends StatelessWidget {
