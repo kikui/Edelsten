@@ -26,7 +26,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
   1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code (0,86 le 30/12/2026) ; puis 0,13 Mo pour ouvrir la
-  liste, et environ 30 ko par pierre défilée. Dès la deuxième visite, le reste des vignettes (3,4 Mo, une seule fois). L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
+  liste, et environ 30 ko par pierre défilée. Dès la deuxième visite, le reste des vignettes (4,0 Mo, une seule fois). L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
   8 000 premières visites par mois ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
@@ -64,7 +64,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `assets/data/stones.json` : le catalogue livré (110 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (130 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -79,6 +79,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Sources : chaque fiche a ses `sources` (`title`, `url` de la version lue avec `oldid`, `fields` qu'elle affirme) ;
   chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
+  Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
+  de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
   `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
@@ -436,7 +438,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `readability_test.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
   est entouré, pas recouvert, et rien n'est sauté. Un élément qu'une liste a jeté puis reconstruit est reconnu à son nom et à sa place. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
 - Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
-  viennent d'abord, sinon il faudrait passer 220 boutons pour en changer.
+  viennent d'abord, sinon il faudrait passer 260 boutons pour en changer.
 - Formulaire à remplir : `UnsavedGuard` autour, et une croix qui appelle `Navigator.maybePop` (pas `pop`, qui ne demande rien).
 - Dans un navigateur, ce qui s'ouvre par-dessus la page (infobulle, propositions) change l'ordre de ce que reçoit un lecteur
   d'écran ; Flutter déplace alors la page elle-même, et le champ choisi ne l'est plus : la suite de ce qu'on tape se perd. Vu avec
@@ -457,7 +459,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 110 pierres, champs remplis, sources, photos libres
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 130 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
