@@ -286,6 +286,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
   qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais
   écrasées.
+- Partager une note (`ShareNoteButton`, sur chaque carte) : seulement à l'appui, son texte entier même si la carte n'en montre qu'un
+  extrait, puis « Pierre : Rubis » (`Note.sharedText`). Catalogue illisible : le texte seul. Le formulaire n'a pas ce bouton : on ne
+  saurait pas s'il envoie le texte enregistré ou celui qu'on tape.
 - Chercher dans ses notes (`core/note_search.dart`, champ de `NotesView` dès deux notes) : tous les mots, dans le texte ou le nom de la
   pierre, avec le `searchKey` des noms de pierres. Parmi les notes déjà lues, rien n'est relu ni retenu (`NotesModel.visibleNotes`).
   - Sur les notes d'une seule pierre, son nom ne compte pas : il les trouverait toutes.
@@ -306,11 +309,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/services/favorites_service.dart` : les favoris partagés par les écrans ; appeler `load()` avant de les lire.
 - `core/services/link_opener.dart` : ouvre une source dans le navigateur (`url_launcher`), remplaçable dans les tests
   par `setupLocator(linkOpener: …)`.
-- `core/services/stone_sharing.dart` : l'adresse complète d'une fiche et le partage du téléphone (`share_plus`), pour le
-  bouton « Partager » (`views/widgets/stones/share_button.dart`). Android et iOS, navigateur compris : le menu de partage ;
-  ailleurs, ou s'il échoue : l'adresse est copiée. Sur le web, elle part de la page ouverte ; une version native a besoin de
+- `shareOrCopy` (`views/widgets/common/share_or_copy.dart`) : partager une adresse ou un texte, commun aux fiches et aux notes. Android et
+  iOS, navigateur compris : le menu de partage (`core/services/share_sheet.dart`, `share_plus`) ; ailleurs, ou s'il échoue : copié, et
+  l'appli le dit. Tests : `test/views/share_test.dart`.
+- `core/services/stone_sharing.dart` : l'adresse complète d'une fiche, pour le
+  bouton « Partager » (`views/widgets/stones/share_button.dart`). Sur le web, elle part de la page ouverte ; une version native a besoin de
   `--dart-define=WEB_ADDRESS=https://…`, sinon pas de bouton (donc pas dans les tests, sauf
-  `setupLocator(stoneSharing: StoneSharing(site: …))`). Rien d'attendu entre l'appui et `openSheet` : le navigateur refuserait.
+  `setupLocator(stoneSharing: StoneSharing(site: …))`). Rien d'attendu entre l'appui et `openShareSheet` : le navigateur refuserait.
 - Installer la version web sur l'écran d'accueil : `core/services/app_install.dart` (`AppInstall`, `InstallWay`), proposé sur
   l'accueil (`InstallOffer`, une ligne qu'on masque pour de bon) et dans « À propos ».
   - Chrome et ses cousins : `web/index.html` garde l'événement `beforeinstallprompt`, qui peut venir avant l'appli, pour notre

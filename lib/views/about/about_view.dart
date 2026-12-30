@@ -102,8 +102,10 @@ class AboutView extends StatelessWidget {
   static List<Widget> _kept(BuildContext context, bool isSample) => [
     const _Title('Ce qui reste sur ton appareil'),
     const _Paragraph(
-      'Tes notes et tes favoris : l’appli ne les envoie jamais. Pour les avoir '
-      'sur un autre appareil, sauve-les dans un fichier et reprends-le là-bas.',
+      'Tes notes et tes favoris : l’appli ne les envoie jamais d’elle-même. Une '
+      'note ne part que si tu touches « Partager la note », là où tu choisis de '
+      'l’envoyer ou de la coller. Pour les avoir sur un autre appareil, '
+      'sauve-les dans un fichier et reprends-le là-bas.',
     ),
     const _Paragraph(
       'Ton dernier pseudo, pour te le proposer la fois suivante. Il ne part '

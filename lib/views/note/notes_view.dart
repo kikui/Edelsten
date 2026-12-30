@@ -100,7 +100,8 @@ class NotesView extends StatelessWidget {
           for (final note in shown) _card(context, model, note),
           const Text(
             'Tes notes restent sur cet appareil : personne d’autre ne les voit, '
-            'et effacer les données de l’appli les efface aussi.',
+            'sauf celles que tu partages. Effacer les données de l’appli les '
+            'efface aussi.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Palette.soft, fontSize: 12),
           ),
@@ -184,15 +185,17 @@ class NotesView extends StatelessWidget {
   );
 
   Widget _card(BuildContext context, NotesModel model, Note note) {
-    // Sur les notes d'une pierre, la rappeler sur chacune n'apprend rien.
-    final linked = stone == null ? model.stoneOf(note.stoneId) : null;
+    final linked = stone ?? model.stoneOf(note.stoneId);
     return NoteCard(
       key: ValueKey(note.id),
       note: note,
       excerpt: noteExcerpt(note.text, model.search.text),
       stoneTitle: linked?.title,
       onTap: () => _write(context, model, note),
-      onOpenStone: linked == null ? null : () => _openStone(context, linked),
+      // Sur les notes d'une pierre, la rappeler sur chacune n'apprend rien.
+      onOpenStone: linked == null || stone != null
+          ? null
+          : () => _openStone(context, linked),
       onDelete: () => model.delete(note),
     );
   }

@@ -1,4 +1,5 @@
-/// Une note personnelle, gardée sur l'appareil et jamais publiée.
+/// Une note personnelle, gardée sur l'appareil et jamais publiée. Elle n'en sort
+/// que si on la partage.
 class Note {
   const Note({
     required this.id,
@@ -22,6 +23,10 @@ class Note {
 
   /// La pierre dont elle parle, ou null.
   final String? stoneId;
+
+  /// Ce qui part quand on la partage : tout le texte, puis le nom de sa pierre.
+  String sharedText(String? stoneTitle) =>
+      stoneTitle == null ? text : '$text\n\nPierre : $stoneTitle';
 
   Map<String, dynamic> toMap() => {
     'id': id,

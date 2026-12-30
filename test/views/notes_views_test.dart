@@ -208,11 +208,17 @@ void main() {
     await notes.save(text: 'motsanscoupure' * 200, stoneId: 'obsidian');
     await openNotes(tester, size: const Size(320, 480), textScale: 2);
     expect(tester.takeException(), isNull);
-    await tap(tester, find.byType(NoteCard));
+    // En haut de la carte : son milieu est sous « Nouvelle note ».
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(NoteCard)) + const Offset(40, 40),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ma note'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(
       save,
-      200,
+      400,
+      maxScrolls: 100,
       scrollable: find
           .descendant(
             of: find.byType(ListView),

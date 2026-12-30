@@ -1,6 +1,7 @@
 import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/models/note.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:edelsten/views/widgets/notes/share_note_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Le début d'une note ; la toucher l'ouvre en entier.
@@ -24,8 +25,10 @@ class NoteCard extends StatelessWidget {
   /// Rend faux si la suppression a échoué.
   final Future<bool> Function() onDelete;
 
-  /// La pierre liée, à montrer avec [onOpenStone].
+  /// La pierre liée, dont le nom part avec la note partagée.
   final String? stoneTitle;
+
+  /// Null : la carte ne montre pas la pierre.
   final VoidCallback? onOpenStone;
 
   Future<void> _delete(BuildContext context) async {
@@ -80,7 +83,7 @@ class NoteCard extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
-                          if (stoneTitle != null)
+                          if (stoneTitle != null && onOpenStone != null)
                             TextButton.icon(
                               style: TextButton.styleFrom(
                                 foregroundColor: Colors.white,
@@ -92,6 +95,7 @@ class NoteCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                    ShareNoteButton(note: note, stoneTitle: stoneTitle),
                     IconButton(
                       tooltip: 'Supprimer la note',
                       color: Colors.white,

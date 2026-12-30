@@ -1,8 +1,10 @@
+import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/routes/routes_names.dart';
+import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -55,15 +57,26 @@ void main() {
   });
   tearDown(() => locator.reset());
 
-  Future<void> openRuby(WidgetTester tester, {Uri? site}) async {
+  Future<void> open(
+    WidgetTester tester,
+    Widget view, {
+    Uri? site,
+    String? catalog,
+    List<(String, String?)> notes = const [],
+  }) async {
     useMemoryStore();
     setupLocator(
-      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      stoneRepository: StoneRepository(
+        bundle: FakeBundle(catalog ?? sampleCatalog),
+      ),
       feelingRepository: SampleFeelingRepository(
         bundle: FakeBundle(sampleFeelings),
       ),
       stoneSharing: StoneSharing(site: site),
     );
+    for (final (text, stoneId) in notes) {
+      await locator<NoteRepository>().save(text: text, stoneId: stoneId);
+    }
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       (call) async {
@@ -78,11 +91,12 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      const MaterialApp(home: StoneView(uuidStone: 'ruby')),
-    );
+    await tester.pumpWidget(MaterialApp(home: view));
     await tester.pumpAndSettle();
   }
+
+  Future<void> openRuby(WidgetTester tester, {Uri? site}) =>
+      open(tester, const StoneView(uuidStone: 'ruby'), site: site);
 
   Future<void> share(WidgetTester tester) async {
     await openRuby(
@@ -182,5 +196,100 @@ void main() {
     await openRuby(tester);
     expect(find.byTooltip('Ajouter aux favoris'), findsOneWidget);
     expect(find.byTooltip('Partager'), findsNothing);
+  });
+
+  group('une note', () {
+    // Plus longue que sa carte : elle part en entier.
+    final long = List.generate(20, (line) => 'Ligne $line').join('\n');
+
+    Future<void> shareNote(
+      WidgetTester tester, {
+      String text = 'Portée au réveil.',
+      String? stoneId = 'ruby',
+      NotesView view = const NotesView(),
+      String? catalog,
+    }) async {
+      await open(tester, view, catalog: catalog, notes: [(text, stoneId)]);
+      // Rien ne part tant qu'on ne le demande pas.
+      expect(sheet.shared, isEmpty);
+      expect(copied, isEmpty);
+      await tester.tap(find.byTooltip('Partager la note'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sur un téléphone, part par le menu, avec sa pierre', (
+      tester,
+    ) async {
+      await shareNote(tester, text: long);
+      final params = sheet.shared.single;
+      expect(params.text, '$long\n\nPierre : Rubis');
+      expect(params.uri, isNull);
+      expect(params.mailToFallbackEnabled, isFalse);
+      expect(
+        params.sharePositionOrigin,
+        tester.getRect(find.byType(ShareNoteButton)),
+      );
+      expect(copied, isEmpty);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(NoteFormView), findsNothing);
+    }, variant: onPhone);
+
+    testWidgets('partage impossible sur ce téléphone : copiée', (tester) async {
+      sheet.works = false;
+      await shareNote(tester);
+      expect(copied, ['Portée au réveil.\n\nPierre : Rubis']);
+      expect(find.text('Note copiée.'), findsOneWidget);
+    }, variant: onPhone);
+
+    testWidgets('sur un ordinateur, copiée, avec sa pierre', (tester) async {
+      await shareNote(tester, text: long);
+      expect(sheet.shared, isEmpty);
+      expect(copied, ['$long\n\nPierre : Rubis']);
+      expect(find.text('Note copiée.'), findsOneWidget);
+    }, variant: onComputer);
+
+    testWidgets('sans pierre, le texte seul', (tester) async {
+      await shareNote(tester, stoneId: null);
+      expect(copied, ['Portée au réveil.']);
+    }, variant: onComputer);
+
+    testWidgets('sur les notes d\'une pierre, son nom part aussi', (
+      tester,
+    ) async {
+      final ruby = (await StoneRepository(
+        bundle: FakeBundle(sampleCatalog),
+      ).getAllStones()).firstWhere((stone) => stone.id == 'ruby');
+      await shareNote(tester, view: NotesView(stone: ruby));
+      expect(copied, ['Portée au réveil.\n\nPierre : Rubis']);
+    }, variant: onComputer);
+
+    testWidgets('catalogue illisible : le texte part quand même', (
+      tester,
+    ) async {
+      await shareNote(tester, catalog: 'illisible');
+      expect(copied, ['Portée au réveil.']);
+    }, variant: onComputer);
+
+    testWidgets('trouvée par une recherche, elle part en entier, et seule', (
+      tester,
+    ) async {
+      final text = '${'Loin. ' * 60}Un rêve bleu';
+      await open(
+        tester,
+        const NotesView(),
+        notes: [(text, 'ruby'), ('Une autre', null)],
+      );
+      await tester.enterText(find.byType(TextField), 'reve bleu');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Partager la note'));
+      await tester.pumpAndSettle();
+      expect(copied, ['$text\n\nPierre : Rubis']);
+    }, variant: onComputer);
+
+    testWidgets('copie refusée : le dit', (tester) async {
+      canCopy = false;
+      await shareNote(tester);
+      expect(find.textContaining('Copie impossible.'), findsOneWidget);
+    }, variant: onComputer);
   });
 }

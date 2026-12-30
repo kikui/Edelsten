@@ -111,6 +111,17 @@ step('écrire une note, la lier à une pierre, la retrouver en rechargeant', asy
   await look(ana);
 });
 
+step('partager sa note la copie en entier, avec le nom de sa pierre', async (context, ana) => {
+  if (engine === 'chromium') await ana.page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  await ana.button('Partager la note').click();
+  await ana.text('Note copiée.').waitFor();
+  if (engine === 'chromium') {
+    const copied = await ana.page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, new RegExp(`^${note}\nDeuxième ligne\n\nPierre : Quartz`));
+  }
+  await look(ana);
+});
+
 step('chercher dans ses notes, sans accent, par le texte puis par la pierre', async (context, ana) => {
   await ana.button('Nouvelle note').click();
   await ana.focused('Ta note');
