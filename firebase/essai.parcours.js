@@ -227,6 +227,8 @@ step('comparer deux pierres, sur téléphone puis sur ordinateur', async (contex
   await ana.button('Émeraude').click();
   await ana.text('La plus dure : Rubis').waitFor();
   await look(ana);
+  // La page est restée défilée : la carte peut être au-dessus de l'écran
+  await ana.scrollTo(ana.button(/^Émeraude\s+Voir la fiche$/), -1);
   await ana.button(/^Émeraude\s+Voir la fiche$/).click();
   await ana.page.waitForURL(/#\/stones\/emerald$/);
   await ana.text(/Un jardin après la pluie/).waitFor();
