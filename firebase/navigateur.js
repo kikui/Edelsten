@@ -64,10 +64,43 @@ function listenCounter(who, seen) {
   };
 }
 
-/** Entre les navigateurs et l'émulateur Firestore : laisse tout passer et compte. */
+/** Ce que Firestore refuse, son offre gratuite du jour épuisée : rien, 'writes' (les écritures seules) ou 'reads' (tout). */
+let exhausted;
+/** Comment il refuse une lecture : dans le flux de réponses, ou d'emblée. L'émulateur n'a pas de limite, et on ne sait pas laquelle vient. */
+let refusal;
+export function exhaust(what, how = 'flux') {
+  exhausted = what;
+  refusal = how;
+}
+
+const quotaError = { error: { code: 429, message: 'Quota exceeded.', status: 'RESOURCE_EXHAUSTED' } };
+
+/** Répond à la place de l'émulateur si l'offre est épuisée ; faux s'il faut lui transmettre la demande. */
+function refused(request, response) {
+  if (!exhausted || request.method === 'OPTIONS') return false;
+  const headers = { 'access-control-allow-origin': request.headers.origin ?? '*', 'access-control-allow-credentials': 'true' };
+  if (request.url.includes('/Listen/')) {
+    if (exhausted !== 'reads') return false;
+    if (refusal === 'flux') {
+      // La session s'ouvre, puis son flux ne donne que l'erreur
+      if (request.method !== 'GET') return false;
+      const message = JSON.stringify([[1, [quotaError]]]);
+      response.writeHead(200, { ...headers, 'content-type': 'text/plain; charset=utf-8' });
+      response.end(`${message.length}\n${message}`);
+      return true;
+    }
+  } else if (!request.url.includes(':commit') && exhausted !== 'reads') return false;
+  request.resume();
+  response.writeHead(429, { ...headers, 'content-type': 'application/json' });
+  response.end(JSON.stringify(quotaError));
+  return true;
+}
+
+/** Entre les navigateurs et l'émulateur Firestore : laisse tout passer et compte, sauf offre épuisée ([exhaust]). */
 async function relay() {
   const targets = new Map();
   const server = http.createServer((request, response) => {
+    if (refused(request, response)) return;
     const who = request.headers['x-personne'] ?? '?';
     const body = [];
     const forward = http.request(

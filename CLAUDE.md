@@ -38,7 +38,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `firebase/public` avec `config.essai.json` (`npx playwright install --only-shell chromium` la première fois). `essai.ressentis.js` et
   `essai.corrections.js` : écrire, voter, signaler, corriger, effacer, souvent en même temps, et le plafond de lectures de
   chaque écran ; `essai.chakras.js` ; `essai.parcours.js`, une visite complète, seul ; `essai.photos.js`, avec le vrai Wikimedia Commons, donc du réseau, et des photos qui
-  doivent y rester (il échoue si l'une est renommée ou supprimée) ; un seul : `npx firebase emulators:exec` comme dans
+  doivent y rester (il échoue si l'une est renommée ou supprimée) ; `essai.quota.js`, l'offre gratuite épuisée, que le relais simule
+  (`exhaust`), aussi seul par `npm run essai-quota` (1 min 30) ; un seul : `npx firebase emulators:exec` comme dans
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
@@ -105,6 +106,17 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   échoue alors tout de suite, sans attendre Firebase. Un écran qui lit la communauté : `RetryMessage(online: !isSample)`, qui
   parle du réseau et se relit seul à son retour ; une action ratée : `failureText`. Avec la communauté d'exemple, tout est sur
   l'appareil : ne pas y accuser le réseau.
+- Offre gratuite épuisée (50 000 lectures ou 20 000 écritures par jour) : `core/services/daily_quota.dart` retient quand elle revient,
+  à minuit heure du Pacifique, calculé sans base de fuseaux. `RetryMessage` et `failureText` le disent au lieu d'accuser le réseau.
+  - Toute demande d'un dépôt en ligne passe par `OnlineConnection.ask`, qui reconnaît ce refus. Le SDK le dit mal : une lecture
+    refusée ressort « unavailable », comme sans réseau, et dans une transaction, sur le web, sans code. Dans le doute,
+    `readsExhausted` (`firebase_setup.dart`) lit donc les tendances sans le SDK : 429 = épuisée. Une lecture, seulement après un échec.
+  - Déjà épuisée, `ask` revérifie d'abord ainsi : réponse immédiate, sans les essais du SDK. L'échec d'une écriture, lui, prend
+    quelques secondes, le SDK réessayant.
+  - `DraftKeeper` (`views/widgets/common/draft_keeper.dart`), sur les trois formulaires à publier : ce refus-là, et lui seul, garde ce
+    qui est rempli en brouillon sur l'appareil (`DraftRepository`, un par formulaire et par pierre), l'attente durant des heures.
+    Un champ de plus dans un formulaire = l'ajouter à `draft` et à `fill`.
+  - Jamais vu en vrai : l'émulateur n'a pas de limite, les tests et l'essai imitent le refus.
 - `web/index.html` : l'écran d'ouverture (logo, nom, barre), en HTML et CSS dans la page pour s'afficher avant le code de
   l'appli ; `web/logo.png` est une copie de celui de l'appli, dont le nom en ligne change. Il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
   « Réessayer ». Couleurs recopiées de `GradientBackground` et `LogoWidget`, contrôlées par `test/web_splash_test.dart`.
