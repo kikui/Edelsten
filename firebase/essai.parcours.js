@@ -439,7 +439,7 @@ step('trier la liste, puis les favoris', async (context, ana) => {
   await look(ana);
   // Un appui sur le rappel du tri rend l'ordre des noms
   await ana.button('Revenir au tri par nom').click();
-  await ana.button(/^Agate,/).waitFor();
+  await ana.choice(/^Tri :/).waitFor({ state: 'detached' });
   assert.match(await firstStone(ana), /^Agate/);
 
   // Les favoris ont leur propre ordre
