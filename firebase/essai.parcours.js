@@ -122,6 +122,39 @@ step('partager sa note la copie en entier, avec le nom de sa pierre', async (con
   await look(ana);
 });
 
+step('sur un téléphone, partager sa note ouvre son menu, sans rien copier', async (context, ana) => {
+  // Le menu lui-même n'existe pas ici : on ne voit que ce qui lui est donné
+  const phone = await ana.page.context().browser().newContext({
+    userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36',
+    viewport: { width: 400, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block',
+  });
+  await phone.addInitScript(() => {
+    window.shared = [];
+    navigator.canShare = () => true;
+    // Comme un vrai navigateur, qui refuse hors d'un appui
+    navigator.share = async (data) => {
+      if (navigator.userActivation && !navigator.userActivation.isActive) throw new DOMException('', 'NotAllowedError');
+      window.shared.push(data);
+    };
+  });
+  try {
+    const page = await phone.newPage();
+    const saved = await ana.page.evaluate(() => ({ ...localStorage }));
+    await page.addInitScript((all) => Object.entries(all).forEach(([key, value]) => localStorage.setItem(key, value)), saved);
+    await page.goto(`${site}/#/notes`);
+    await page.getByRole('button', { name: 'Partager la note' }).click({ timeout: 60_000 });
+    await page.waitForFunction(() => window.shared.length > 0);
+    const shared = await page.evaluate(() => window.shared);
+    assert.equal(shared.length, 1);
+    assert.match(shared[0].text, new RegExp(`^${note}\\nDeuxième ligne\\n\\nPierre : Quartz`));
+    assert.equal(shared[0].url, undefined);
+    assert.equal(await page.getByText('Note copiée.').count(), 0);
+    if (shots) await page.screenshot({ path: `${shots}/${engine}-telephone.png` });
+  } finally {
+    await phone.close();
+  }
+});
+
 step('chercher dans ses notes, sans accent, par le texte puis par la pierre', async (context, ana) => {
   await ana.button('Nouvelle note').click();
   await ana.focused('Ta note');

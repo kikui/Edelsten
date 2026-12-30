@@ -311,7 +311,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   par `setupLocator(linkOpener: …)`.
 - `shareOrCopy` (`views/widgets/common/share_or_copy.dart`) : partager une adresse ou un texte, commun aux fiches et aux notes. Android et
   iOS, navigateur compris : le menu de partage (`core/services/share_sheet.dart`, `share_plus`) ; ailleurs, ou s'il échoue : copié, et
-  l'appli le dit. Tests : `test/views/share_test.dart`.
+  l'appli le dit. Tests : `test/views/share_test.dart`, et `essai.parcours.js`, où un faux téléphone reçoit ce que la page donne au menu.
 - `core/services/stone_sharing.dart` : l'adresse complète d'une fiche, pour le
   bouton « Partager » (`views/widgets/stones/share_button.dart`). Sur le web, elle part de la page ouverte ; une version native a besoin de
   `--dart-define=WEB_ADDRESS=https://…`, sinon pas de bouton (donc pas dans les tests, sauf
