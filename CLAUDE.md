@@ -48,6 +48,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), sans rien à corriger dans l'appli. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
+- Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle
+  configuration). Il prête à la page l'événement du navigateur, que Playwright, en navigation privée, ne reçoit pas.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
   Xcode sous la main). La version vérifiée est le web.
 
@@ -250,6 +252,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   ailleurs, ou s'il échoue : l'adresse est copiée. Sur le web, elle part de la page ouverte ; une version native a besoin de
   `--dart-define=WEB_ADDRESS=https://…`, sinon pas de bouton (donc pas dans les tests, sauf
   `setupLocator(stoneSharing: StoneSharing(site: …))`). Rien d'attendu entre l'appui et `openSheet` : le navigateur refuserait.
+- Installer la version web sur l'écran d'accueil : `core/services/app_install.dart` (`AppInstall`, `InstallWay`), proposé sur
+  l'accueil (`InstallOffer`, une ligne qu'on masque pour de bon) et dans « À propos ».
+  - Chrome et ses cousins : `web/index.html` garde l'événement `beforeinstallprompt`, qui peut venir avant l'appli, pour notre
+    bouton. Il ne sert qu'une fois, dans l'appui même (rien d'attendu avant `ask`). Déjà installée : le navigateur ne l'envoie pas.
+  - iPhone et iPad : la marche à suivre, par le menu de partage (`addsFromShareMenu`, d'après le nom du navigateur). Safari ne dit
+    pas à la page si l'appli est déjà installée : d'où « Ne plus proposer ». L'appli installée y a son propre stockage, vide au
+    départ (notes, favoris, compte anonyme) : la marche à suivre le dit, et mène à la sauvegarde.
+  - Ouverte depuis l'écran d'accueil, ou dans un navigateur sans l'un ni l'autre (Firefox) : rien.
+  - Dans les tests : `setupLocator(appInstall: AppInstall(InstallWay.shareMenu))`. Pas essayé : un vrai téléphone.
 - `core/viewmodels/` : un `ChangeNotifier` par écran ; `CommunityModel` (lecture des pierres et des tendances, panne,
   relecture) est commun à l'accueil et à la recherche par ressenti ; `StoneListModel` est commun à la liste et aux favoris (chargement,
   recherche, filtres, favoris). Les filtres proposés sont ceux qui existent parmi les pierres de l'écran.
