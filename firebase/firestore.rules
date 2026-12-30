@@ -14,7 +14,7 @@ rules_version = '2';
 //   trends/all                     les tendances de toutes les pierres, en une seule lecture :
 //       stones  : pierre → { people, words: mot → personnes }
 //       stone   : la dernière pierre changée
-//   stones/{pierre}/corrections/{id}  une correction de la fiche, lisible par tous, sans l'identifiant de
+//   stones/{pierre}/corrections/{id}  une correction de la fiche, ou une photo de Commons (`picture`), lisible par tous, sans l'identifiant de
 //                                  son auteur ; masquée comme un ressenti
 //   stones/{pierre}/reviews/{uid}  mon avis sur les corrections de la pierre, lisible par moi seul :
 //       uid      : le mien, pour retrouver mes avis sur toutes les pierres
@@ -40,7 +40,7 @@ service cloud.firestore {
 
     // Mêmes noms que l'enum StoneField (vérifié par test/core/firebase_corrections_test.dart).
     function allFields() {
-      return ['description', 'ethymology', 'colors', 'hardness', 'group', 'cristallineSystem', 'chemicalComposition', 'countries'];
+      return ['description', 'ethymology', 'colors', 'hardness', 'group', 'cristallineSystem', 'chemicalComposition', 'countries', 'picture'];
     }
 
     // Le motif de lib/core/source_url.dart, recopié tel quel (même test).
@@ -48,6 +48,17 @@ service cloud.firestore {
       return url is string
         && url.size() <= 300
         && url.matches('^https://([a-z0-9-]+[.])*(wikipedia[.]org|wiktionary[.]org|wikisource[.]org|mindat[.]org|gemdat[.]org|webmineral[.]com|handbookofmineralogy[.]org|gia[.]edu|usgs[.]gov|mnhn[.]fr|cnrtl[.]fr|larousse[.]fr|universalis[.]fr|britannica[.]com)/[!-~]+$');
+    }
+
+    // Une photo : `source` est sa page, `value` son auteur. Les motifs de lib/core/commons_file.dart,
+    // recopiés tels quels (même test). Que l'auteur et la licence soient les bons, l'appli l'a demandé à
+    // Commons ; ici, seuls les approbations et les signalements en jugent.
+    function isPicture(data) {
+      return data.source is string
+        && data.source.size() <= 300
+        && data.source.matches('^https://commons[.]wikimedia[.]org/wiki/File:[A-Za-z0-9_.!~*()%-]+[.]([Jj][Pp][Ee]?[Gg]|[Pp][Nn][Gg])$')
+        && data.license is string
+        && data.license.matches('^(CC0|Domaine public|CC BY(-SA)? [1-4][.][0-9]( [a-z]{2,4})?)$');
     }
 
     function correctionPath(stoneId, id) {
@@ -294,12 +305,12 @@ service cloud.firestore {
           return id in review.get('approved', []) || id in review.get('mine', {}).values();
         }
         function isCorrection(data) {
-          return data.keys().hasOnly(['field', 'value', 'source', 'author', 'date', 'approvals', 'reports', 'hidden'])
+          return data.keys().hasOnly(['field', 'value', 'source', 'license', 'author', 'date', 'approvals', 'reports', 'hidden'])
             && data.field in allFields()
             && data.value is string
             && data.value.trim().size() > 0
             && data.value.size() <= 1000
-            && isSource(data.source)
+            && (data.field == 'picture' ? isPicture(data) : isSource(data.source) && !('license' in data))
             && data.author is string
             && data.author.trim().size() > 0
             && data.author.size() <= 80

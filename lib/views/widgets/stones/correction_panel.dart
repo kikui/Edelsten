@@ -2,9 +2,10 @@ import 'package:edelsten/core/french_date.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/source_url.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:edelsten/views/widgets/stones/credited_picture.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Une correction à lire, avec [actions] en dessous.
+/// Une correction ou une photo proposée, avec [actions] en dessous.
 class CorrectionPanel extends StatelessWidget {
   const CorrectionPanel({
     super.key,
@@ -36,7 +37,7 @@ class CorrectionPanel extends StatelessWidget {
       children: [
         if (correction.gone)
           const Text(
-            'Cette correction ne se montre plus : supprimée ou signalée.',
+            'Cette proposition ne se montre plus : supprimée ou signalée.',
             style: CommunityPanel.small,
           )
         else ...[
@@ -50,17 +51,61 @@ class CorrectionPanel extends StatelessWidget {
             correction.field.label,
             style: white.copyWith(fontWeight: FontWeight.bold),
           ),
-          Text(correction.value, style: white),
-          const SizedBox(height: 6),
-          Text(
-            'La fiche dit : ${correction.field.of(stone)}',
-            style: CommunityPanel.small,
-          ),
-          CorrectionSource(correction),
+          if (correction.isPicture)
+            ProposedPicture(correction)
+          else ...[
+            Text(correction.value, style: white),
+            const SizedBox(height: 6),
+            Text(
+              'La fiche dit : ${correction.field.of(stone)}',
+              style: CommunityPanel.small,
+            ),
+            CorrectionSource(correction),
+          ],
           Text(_status, style: CommunityPanel.small),
         ],
         const SizedBox(height: 4),
         actions,
+      ],
+    );
+  }
+}
+
+/// Une photo proposée. Celle d'un autre ne se charge qu'en appuyant : personne
+/// ne l'a peut-être encore regardée.
+class ProposedPicture extends StatefulWidget {
+  const ProposedPicture(this.correction, {super.key});
+
+  final Correction correction;
+
+  @override
+  State<ProposedPicture> createState() => _ProposedPictureState();
+}
+
+class _ProposedPictureState extends State<ProposedPicture> {
+  late bool _shown = widget.correction.mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = widget.correction.picture!;
+    if (_shown) return CreditedPicture(picture);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.white10,
+          ),
+          icon: const Icon(Icons.image_outlined, size: 18),
+          label: Text(
+            widget.correction.adopted
+                ? 'Voir la photo'
+                : 'Voir la photo, pas encore approuvée',
+          ),
+          onPressed: () => setState(() => _shown = true),
+        ),
+        PictureCredit(picture),
       ],
     );
   }
@@ -103,7 +148,9 @@ class MyCorrectionActions extends StatelessWidget {
         }, style: CommunityPanel.small),
       ),
       IconButton(
-        tooltip: 'Supprimer ma correction',
+        tooltip: correction.isPicture
+            ? 'Supprimer ma photo'
+            : 'Supprimer ma correction',
         color: Colors.white,
         icon: const Icon(Icons.delete_outline),
         onPressed: onDelete,
@@ -112,10 +159,15 @@ class MyCorrectionActions extends StatelessWidget {
   );
 }
 
-/// Vrai si la personne veut bien supprimer sa correction.
-Future<bool> confirmCorrectionLoss(BuildContext context) => confirmLoss(
+/// Vrai si la personne veut bien supprimer sa correction ou sa photo.
+Future<bool> confirmCorrectionLoss(
+  BuildContext context,
+  Correction correction,
+) => confirmLoss(
   context,
-  title: 'Supprimer ta correction ?',
+  title: correction.isPicture
+      ? 'Supprimer ta photo ?'
+      : 'Supprimer ta correction ?',
   content: 'Elle disparaîtra de la fiche, avec ses approbations.',
   action: 'Supprimer',
 );

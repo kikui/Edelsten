@@ -20,13 +20,15 @@ abstract interface class CorrectionRepository {
   Future<List<Correction>> getMine();
 
   /// Propose une correction. Échoue si j'en ai déjà une sur cette donnée : la
-  /// supprimer d'abord, ses approbations ne valaient que pour elle.
+  /// supprimer d'abord, ses approbations ne valaient que pour elle. [license] :
+  /// seulement pour une photo ([Correction.license]).
   Future<Correction> propose({
     required String stoneId,
     required StoneField field,
     required String value,
     required String source,
     required String author,
+    String license = '',
   });
 
   /// Supprime une correction que j'ai proposée.

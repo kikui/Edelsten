@@ -120,7 +120,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final field in StoneField.values)
+                for (final field in StoneField.facts)
                   ChoiceChip(
                     label: Text(field.label),
                     selected: _field == field,
@@ -130,7 +130,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView> {
                   ),
               ],
             ),
-            if (StoneField.values.any(widget.model.hasMine))
+            if (StoneField.facts.any(widget.model.hasMine))
               const Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: Text(

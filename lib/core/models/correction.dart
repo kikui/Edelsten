@@ -1,7 +1,12 @@
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/stone_field.dart';
+import 'package:edelsten/core/models/stone_picture.dart';
 
 /// Ce qu'une personne propose de lire à la place d'une donnée de la fiche, avec
 /// la page qui le dit. Une seule par personne et par donnée.
+///
+/// Une photo proposée en est une aussi, sur [StoneField.picture] : approuvée,
+/// signalée et supprimée de la même façon.
 class Correction {
   const Correction({
     required this.id,
@@ -9,6 +14,7 @@ class Correction {
     required this.field,
     required this.value,
     required this.source,
+    this.license = '',
     required this.author,
     required this.date,
     this.approvals = 0,
@@ -22,6 +28,7 @@ class Correction {
     : field = StoneField.description,
       value = '',
       source = '',
+      license = '',
       author = '',
       date = DateTime.fromMillisecondsSinceEpoch(0),
       approvals = 1,
@@ -40,10 +47,16 @@ class Correction {
   final String id;
   final String stoneId;
   final StoneField field;
+
+  /// Ce qu'il faudrait lire ; pour une photo, le nom de son auteur.
   final String value;
 
-  /// L'adresse d'un site de `SourceUrl.sites`.
+  /// L'adresse d'un site de `SourceUrl.sites` ; pour une photo, celle de sa page
+  /// sur Commons ([CommonsFile.url]).
   final String source;
+
+  /// La licence d'une photo ; vide pour une donnée.
+  final String license;
 
   /// Un simple pseudo.
   final String author;
@@ -67,6 +80,17 @@ class Correction {
   /// `getMine`.
   final bool gone;
 
+  bool get isPicture => field == StoneField.picture;
+
+  /// La photo proposée et son crédit ; null pour une donnée.
+  StonePicture? get picture {
+    if (!isPicture) return null;
+    final photo = CommonsFile.parse(source);
+    return photo == null
+        ? StonePicture(file: '', author: value, license: license, url: source)
+        : StonePicture.commons(photo, author: value, license: license);
+  }
+
   bool get adopted => !hidden && approvals >= minApprovals;
 
   /// La même, avec ou sans mon approbation.
@@ -76,6 +100,7 @@ class Correction {
     field: field,
     value: value,
     source: source,
+    license: license,
     author: author,
     date: date,
     approvals: approvals + (approved ? 1 : 0) - (this.approved ? 1 : 0),

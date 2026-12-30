@@ -1,0 +1,222 @@
+import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/services/commons_lookup.dart';
+import 'package:edelsten/core/text_filter.dart';
+import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Proposer une photo de Wikimedia Commons : son lien, puis un pseudo. L'auteur
+/// et la licence viennent de Commons, jamais de la personne. Se ferme une fois
+/// publiée ; en cas d'échec, rien de tapé n'est perdu.
+class PictureFormView extends StatefulWidget {
+  const PictureFormView({super.key, required this.stone, required this.model});
+
+  final Stone stone;
+  final CorrectionsModel model;
+
+  @override
+  State<PictureFormView> createState() => _PictureFormViewState();
+}
+
+class _PictureFormViewState extends State<PictureFormView> {
+  final TextEditingController _link = TextEditingController();
+  late final TextEditingController _author = TextEditingController(
+    text: widget.model.pseudo,
+  );
+
+  CommonsPicture? _found;
+
+  /// Pourquoi la photo cherchée ne peut pas être proposée.
+  String? _problem;
+  bool _busy = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _link.dispose();
+    _author.dispose();
+    super.dispose();
+  }
+
+  void _changeLink() => setState(() {
+    _found = null;
+    _problem = null;
+  });
+
+  Future<void> _search() async {
+    final link = _link.text;
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    CommonsPicture? found;
+    String? problem;
+    try {
+      found = await widget.model.findPicture(CommonsFile.parse(link)!);
+    } on PictureProblem catch (refusal) {
+      problem = refusal.message;
+    } catch (_) {
+      problem = 'Wikimedia Commons ne répond pas, réessaye.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      // Le lien a changé entre-temps : cette réponse n'est plus la sienne.
+      if (_link.text != link) return;
+      _found = found;
+      _problem = problem;
+    });
+  }
+
+  Future<void> _publish() async {
+    final (:file, :author, :license) = _found!;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    final published = await widget.model.propose(
+      field: StoneField.picture,
+      value: author,
+      source: file.url,
+      license: license,
+      author: _author.text,
+    );
+    if (!mounted) return;
+    if (published) {
+      Navigator.pop(context);
+    } else {
+      setState(() {
+        _busy = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final found = _found;
+    final typed = _link.text.trim().isNotEmpty;
+    final file = CommonsFile.parse(_link.text);
+    final authorProblem = TextProblem.of(_author.text);
+    final missing = authorProblem != null
+        ? 'Corrige ce qui est en rouge pour publier.'
+        : _author.text.trim().isEmpty
+        ? 'Choisis un pseudo.'
+        : null;
+    final hint = _failed ? 'Publication impossible, réessaye.' : missing;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Fermer',
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(widget.stone.title),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text(
+              'Ajouter une photo de Wikimedia Commons',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _link,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              // Pendant la publication, la photo choisie ne change plus.
+              readOnly: _busy && found != null,
+              onChanged: (_) => _changeLink(),
+              decoration: InputDecoration(
+                labelText: 'Le lien de la photo',
+                hintText: 'https://commons.wikimedia.org/wiki/File:…',
+                errorText: typed && file == null
+                    ? 'Pas le lien d’une photo JPEG ou PNG de Commons.'
+                    : _problem,
+                errorMaxLines: 4,
+                helperText:
+                    'Une photo où l’on voit bien cette pierre. Licences '
+                    'acceptées : CC0, domaine public, CC BY et CC BY-SA.',
+                helperMaxLines: 4,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (found == null)
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.all(16),
+                ),
+                onPressed: file == null || _busy ? null : _search,
+                child: Text(_busy ? 'Recherche…' : 'Chercher la photo'),
+              )
+            else ...[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: CreditedPicture(
+                    StonePicture.commons(
+                      found.file,
+                      author: found.author,
+                      license: found.license,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _author,
+                maxLength: Feeling.maxAuthorLength,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'Pseudo',
+                  errorText: authorProblem?.message,
+                  helperText: 'Montré avec la photo. Évite ton vrai nom.',
+                  helperMaxLines: 2,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    style: _failed
+                        ? TextStyle(color: Theme.of(context).colorScheme.error)
+                        : null,
+                  ),
+                ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.all(16),
+                ),
+                onPressed: missing != null || _busy ? null : _publish,
+                child: const Text('Publier'),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  widget.model.isSample
+                      ? 'Pour l’instant, ta photo reste sur cet appareil.'
+                      : 'Visible par tout le monde. Tu pourras la supprimer, '
+                            'seulement depuis cet appareil.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

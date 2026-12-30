@@ -1,11 +1,13 @@
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
+import 'package:edelsten/core/services/commons_lookup.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
 import 'package:edelsten/locator.dart';
 
-/// Les corrections proposées sur une fiche. Les actions rendent faux en cas
-/// d'échec, après avoir remis l'écran dans l'état d'avant.
+/// Les corrections et les photos proposées sur une fiche. Les actions rendent
+/// faux en cas d'échec, après avoir remis l'écran dans l'état d'avant.
 class CorrectionsModel extends BaseModel {
   final CorrectionRepository _correctionRepo = locator<CorrectionRepository>();
   final UserRepository _userRepo = locator<UserRepository>();
@@ -22,11 +24,54 @@ class CorrectionsModel extends BaseModel {
   /// Le dernier pseudo utilisé, proposé pour la prochaine correction.
   String pseudo = '';
 
+  /// [corrections] sans les photos, ou les photos seules.
+  List<Correction> get facts => [
+    for (final correction in corrections)
+      if (!correction.isPicture) correction,
+  ];
+  List<Correction> get pictures => [
+    for (final correction in corrections)
+      if (correction.isPicture) correction,
+  ];
+
+  /// Les photos approuvées, à montrer après celles de la fiche, qui ne les a
+  /// pas déjà.
+  List<Correction> get adoptedPictures {
+    final shipped = _shippedPictures;
+    return [
+      for (final picture in pictures)
+        if (picture.adopted &&
+            !shipped.contains(CommonsFile.parse(picture.source)))
+          picture,
+    ]..sort(_byApprovals);
+  }
+
+  Set<CommonsFile?> get _shippedPictures => {
+    for (final picture in _stone?.pictures ?? const <StonePicture>[])
+      CommonsFile.parse(picture.url),
+  };
+
+  /// La photo d'un lien collé, prête à proposer. Échoue comme [CommonsLookup],
+  /// aussi si elle est déjà là.
+  Future<CommonsPicture> findPicture(CommonsFile file) async {
+    final found = await locator<CommonsLookup>()(file);
+    if (_shippedPictures.contains(found.file)) {
+      throw const PictureProblem('Cette photo est déjà sur la fiche.');
+    }
+    if (pictures.any((other) => other.source == found.file.url)) {
+      throw const PictureProblem(
+        'Cette photo est déjà proposée : approuve-la.',
+      );
+    }
+    return found;
+  }
+
   bool get isSample => _correctionRepo.isSample;
 
   /// Lit les corrections la première fois que l'onglet s'ouvre : en ligne,
-  /// chaque lecture compte, et tout le monde n'ouvre pas le résumé. N'avertit
-  /// pas tout de suite : appelé pendant la construction de l'onglet.
+  /// chaque lecture compte, et tout le monde n'ouvre pas le résumé ou les
+  /// photos. N'avertit pas tout de suite : appelé pendant la construction de
+  /// l'onglet.
   Future<void> open(Stone stone) async {
     if (_stone != null) return;
     _stone = stone;
@@ -95,6 +140,7 @@ class CorrectionsModel extends BaseModel {
     required String value,
     required String source,
     required String author,
+    String license = '',
   }) async {
     final Correction proposed;
     try {
@@ -104,6 +150,7 @@ class CorrectionsModel extends BaseModel {
         value: value.trim(),
         source: source,
         author: author.trim(),
+        license: license,
       );
     } catch (_) {
       return false;

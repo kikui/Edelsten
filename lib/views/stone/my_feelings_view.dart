@@ -51,7 +51,7 @@ class MyFeelingsView extends StatelessWidget {
     Correction correction,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (await confirmCorrectionLoss(context) &&
+    if (await confirmCorrectionLoss(context, correction) &&
         !await model.removeCorrection(correction)) {
       _say(messenger, 'Suppression impossible, réessaye.');
     }
@@ -79,7 +79,7 @@ class MyFeelingsView extends StatelessWidget {
         if (model.voted > 0)
           '« Pareil pour moi » donnés, à retirer : ${model.voted}.',
         if (model.proposed > 0)
-          'Corrections proposées, à supprimer : ${model.proposed}.',
+          'Corrections et photos proposées, à supprimer : ${model.proposed}.',
         if (model.approved > 0)
           'Approbations données, à retirer : ${model.approved}.',
         'Tu ne pourras pas les retrouver.',
@@ -134,7 +134,7 @@ class MyFeelingsView extends StatelessWidget {
           const MessageText(
             'Rien pour l’instant. Ouvre une pierre, dis ton ressenti ou vote '
             '« pareil pour moi » : tu les retrouveras ici, avec tes corrections '
-            'de fiches et tes approbations.',
+            'de fiches, tes photos et tes approbations.',
           )
         else ...[
           for (final (:stone, :feelings, :corrections) in model.stones) ...[

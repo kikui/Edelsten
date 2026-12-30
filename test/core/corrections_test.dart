@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -173,7 +174,7 @@ void main() {
 
   test('les données corrigeables sont celles qui ont une source', () {
     expect([
-      for (final field in StoneField.values) field.name,
+      for (final field in StoneField.facts) field.name,
     ], unorderedEquals(Stone.sourcedFields));
   });
 
@@ -220,12 +221,26 @@ void main() {
         ...await repository(json).getCorrections(id as String),
     ];
     expect(sample, hasLength((jsonDecode(json) as List).length));
-    expect({for (final correction in sample) correction.id}, hasLength(4));
+    expect({for (final correction in sample) correction.id}, hasLength(6));
+    expect(sample.where((correction) => correction.isPicture), hasLength(2));
     for (final correction in sample) {
-      expect(SourceUrl.parse(correction.source), correction.source);
-      expect(correction.source, contains('oldid='));
       expect(TextProblem.of(correction.value), isNull);
       expect(TextProblem.of(correction.author), isNull);
+      if (correction.isPicture) {
+        expect(
+          CommonsFile.parse(correction.source)?.url,
+          correction.source,
+          reason: correction.id,
+        );
+        expect(CommonsFile.licenseOf(correction.license), isNotNull);
+        expect([
+          for (final picture in stones[correction.stoneId]!.pictures)
+            CommonsFile.parse(picture.url),
+        ], isNot(contains(CommonsFile.parse(correction.source))));
+        continue;
+      }
+      expect(SourceUrl.parse(correction.source), correction.source);
+      expect(correction.source, contains('oldid='));
       expect(
         correction.value,
         isNot(correction.field.of(stones[correction.stoneId]!)),

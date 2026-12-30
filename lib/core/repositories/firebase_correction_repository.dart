@@ -123,6 +123,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
     required String value,
     required String source,
     required String author,
+    String license = '',
   }) async {
     final (:firestore, auth: _) = await _connection.services();
     final uid = await _connection.signIn();
@@ -137,6 +138,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
         'field': field.name,
         'value': value,
         'source': source,
+        if (field == StoneField.picture) 'license': license,
         'author': author,
         'date': FieldValue.serverTimestamp(),
         'approvals': 0,
@@ -156,6 +158,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       field: field,
       value: value,
       source: source,
+      license: license,
       author: author,
       date: DateTime.now(),
       mine: true,
@@ -289,6 +292,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       field: field,
       value: data['value'] as String,
       source: data['source'] as String,
+      license: data['license'] as String? ?? '',
       author: data['author'] as String,
       date: (data['date'] as Timestamp).toDate(),
       approvals: data['approvals'] as int,

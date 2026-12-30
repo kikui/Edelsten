@@ -91,7 +91,7 @@ class _StoneSheet extends StatelessWidget {
             ),
             OverviewStoneWidget(stone: stone, corrections: corrections),
             HistoriesStoneWidget(stone: stone),
-            PicturesStoneWidget(pictures: stone.pictures),
+            PicturesStoneWidget(stone: stone, corrections: corrections),
             SourcesStoneWidget(stone: stone),
           ],
         ),

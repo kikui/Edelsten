@@ -1,7 +1,8 @@
 import 'package:edelsten/core/models/stone.dart';
 
-/// Une donnée de la fiche qu'on peut corriger, sous son nom dans le catalogue
-/// ([Stone.sourcedFields]). Ne plus renommer : les corrections le gardent.
+/// Ce que la communauté peut proposer sur une fiche : corriger une donnée
+/// ([facts], sous son nom de [Stone.sourcedFields]) ou ajouter une [picture]. Ne
+/// plus renommer : les corrections le gardent.
 enum StoneField {
   description('Aspect'),
   ethymology('Étymologie'),
@@ -10,13 +11,20 @@ enum StoneField {
   group('Famille'),
   cristallineSystem('Système cristallin'),
   chemicalComposition('Composition chimique'),
-  countries('Provenance');
+  countries('Provenance'),
+  picture('Photo');
 
   const StoneField(this.label);
 
   final String label;
 
-  /// Ce qu'en dit la fiche livrée.
+  /// Les données de la fiche, sans la photo.
+  static final List<StoneField> facts = [
+    for (final field in values)
+      if (field != picture) field,
+  ];
+
+  /// Ce qu'en dit la fiche livrée ; rien pour la photo, qui s'ajoute aux autres.
   String of(Stone stone) => switch (this) {
     description => stone.description,
     ethymology => stone.ethymology,
@@ -26,5 +34,6 @@ enum StoneField {
     cristallineSystem => stone.cristallineSystem,
     chemicalComposition => stone.chemicalComposition,
     countries => stone.countries.join(', '),
+    picture => '',
   };
 }

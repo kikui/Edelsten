@@ -86,6 +86,7 @@ class SampleCorrectionRepository implements CorrectionRepository {
     required String value,
     required String source,
     required String author,
+    String license = '',
   }) async {
     final mine = (await _load()).mine;
     final now = DateTime.now();
@@ -95,6 +96,7 @@ class SampleCorrectionRepository implements CorrectionRepository {
       field: field,
       value: value,
       source: source,
+      license: license,
       author: author,
       date: DateTime(now.year, now.month, now.day),
       mine: true,
@@ -183,6 +185,7 @@ class SampleCorrectionRepository implements CorrectionRepository {
       field: StoneField.values.byName(field),
       value: data['value'] as String,
       source: data['source'] as String,
+      license: data['license'] as String? ?? '',
       author: author,
       date: DateTime.parse(data['date'] as String),
       approvals: data['approvals'] as int? ?? 0,
@@ -195,6 +198,7 @@ class SampleCorrectionRepository implements CorrectionRepository {
     'field': correction.field.name,
     'value': correction.value,
     'source': correction.source,
+    if (correction.isPicture) 'license': correction.license,
     'author': correction.author,
     'date': correction.date.toIso8601String().substring(0, 10),
   };

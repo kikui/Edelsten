@@ -1,6 +1,7 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/viewmodels/corrections_model.dart';
 import 'package:edelsten/views/stone/correction_form_view.dart';
+import 'package:edelsten/views/stone/picture_form_view.dart';
 import 'package:edelsten/views/widgets/common/common.dart';
 import 'package:edelsten/views/widgets/stones/correction_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,34 +39,43 @@ class AdoptedCorrection extends StatelessWidget {
   }
 }
 
-/// En bas du résumé : proposer une correction, approuver celles des autres.
+/// En bas du résumé, les corrections ; en bas des photos, celles proposées : en
+/// proposer une, approuver celles des autres.
 class CorrectionsSection extends StatelessWidget {
   const CorrectionsSection({
     super.key,
     required this.stone,
     required this.model,
+    this.pictures = false,
   });
 
   final Stone stone;
   final CorrectionsModel model;
+
+  /// Vrai : les photos ; faux : les corrections des données.
+  final bool pictures;
 
   void _propose(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => CorrectionFormView(stone: stone, model: model),
+        builder: (_) => pictures
+            ? PictureFormView(stone: stone, model: model)
+            : CorrectionFormView(stone: stone, model: model),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // Une par personne, comme pour une donnée.
+    final full = pictures && model.hasMine(StoneField.picture);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Corrections proposées',
+          pictures ? 'Photos proposées' : 'Corrections proposées',
           style: TextStyle(
             color: Theme.of(context).colorScheme.secondary,
             fontSize: 15,
@@ -75,19 +85,27 @@ class CorrectionsSection extends StatelessWidget {
         if (model.loading)
           const Center(child: CircularProgressIndicator())
         else if (model.failed)
-          RetryMessage('Corrections indisponibles.', onRetry: model.retry)
+          RetryMessage(
+            pictures
+                ? 'Photos proposées indisponibles.'
+                : 'Corrections indisponibles.',
+            onRetry: model.retry,
+          )
         else ...[
           Text(
             [
               if (model.isSample)
                 'Communauté d’exemple : pseudos et approbations inventés.',
-              'Avec ${Correction.minApprovals} approbations, une correction se '
-                  'montre sur la fiche.',
+              'Avec ${Correction.minApprovals} approbations, une '
+                  '${pictures ? 'photo' : 'correction'} se montre sur la fiche.',
+              if (full)
+                'Une photo par personne : supprime la tienne pour en proposer '
+                    'une autre.',
             ].join('\n'),
             style: CommunityPanel.small,
           ),
           const SizedBox(height: 12),
-          for (final correction in model.corrections)
+          for (final correction in pictures ? model.pictures : model.facts)
             CorrectionCard(
               key: ValueKey(correction.id),
               stone: stone,
@@ -97,12 +115,17 @@ class CorrectionsSection extends StatelessWidget {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
+              disabledForegroundColor: Colors.white54,
               side: const BorderSide(color: Colors.white54),
               padding: const EdgeInsets.all(14),
             ),
-            icon: const Icon(Icons.edit_note),
-            label: const Text('Proposer une correction'),
-            onPressed: () => _propose(context),
+            icon: Icon(
+              pictures ? Icons.add_photo_alternate_outlined : Icons.edit_note,
+            ),
+            label: Text(
+              pictures ? 'Proposer une photo' : 'Proposer une correction',
+            ),
+            onPressed: full ? null : () => _propose(context),
           ),
         ],
       ],
@@ -125,6 +148,10 @@ class CorrectionCard extends StatelessWidget {
   static void _say(ScaffoldMessengerState messenger, String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message)));
 
+  String get _reportLabel => correction.isPicture
+      ? 'Signaler cette photo'
+      : 'Signaler cette correction';
+
   Future<void> _approve(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await model.toggleApproval(correction)) {
@@ -134,7 +161,7 @@ class CorrectionCard extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (await confirmCorrectionLoss(context) &&
+    if (await confirmCorrectionLoss(context, correction) &&
         !await model.delete(correction)) {
       _say(messenger, 'Suppression impossible, réessaye.');
     }
@@ -144,9 +171,10 @@ class CorrectionCard extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmLoss(
       context,
-      title: 'Signaler cette correction ?',
+      title: '$_reportLabel ?',
       content:
-          'Insulte, publicité, information inventée… Tu ne la verras plus. '
+          '${correction.isPicture ? 'Image choquante, autre pierre, mauvais crédit' : 'Insulte, publicité, information inventée'}'
+          '… Tu ne la verras plus. '
           'Signalée par ${Feeling.maxReports} personnes, elle est masquée pour '
           'tout le monde.',
       action: 'Signaler',
@@ -156,7 +184,7 @@ class CorrectionCard extends StatelessWidget {
     _say(
       messenger,
       await model.report(correction)
-          ? 'Correction signalée, merci.'
+          ? '${correction.isPicture ? 'Photo' : 'Correction'} signalée, merci.'
           : 'Signalement impossible, réessaye.',
     );
   }
@@ -198,7 +226,7 @@ class CorrectionCard extends StatelessWidget {
         ),
       ),
       IconButton(
-        tooltip: 'Signaler cette correction',
+        tooltip: _reportLabel,
         color: Colors.white70,
         icon: const Icon(Icons.flag_outlined),
         onPressed: () => _report(context),

@@ -159,6 +159,7 @@ class FlakyCorrections implements CorrectionRepository {
     required String value,
     required String source,
     required String author,
+    String license = '',
   }) => _try(
     () => _real.propose(
       stoneId: stoneId,
@@ -166,6 +167,7 @@ class FlakyCorrections implements CorrectionRepository {
       value: value,
       source: source,
       author: author,
+      license: license,
     ),
   );
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
 import 'package:edelsten/core/repositories/firebase_feeling_repository.dart';
@@ -60,6 +61,36 @@ void main() {
     // Déjà supprimée : rien à refaire.
     await ana.delete(mine);
     await propose(ana);
+  });
+
+  test('une photo : même chemin, avec sa licence', () async {
+    final ana = appOf('ana');
+    Future<Correction> photo() => ana.propose(
+      stoneId: 'quartz',
+      field: StoneField.picture,
+      value: 'Une photographe',
+      source: 'https://commons.wikimedia.org/wiki/File:Quartz.jpg',
+      license: 'CC BY 4.0',
+      author: 'Essai',
+    );
+    await photo();
+    await expectLater(photo(), throwsStateError);
+    await propose(ana);
+    final bob = appOf('bob');
+    final seen = (await bob.getCorrections('quartz'))
+        .singleWhere((correction) => correction.isPicture);
+    expect((seen.value, seen.license), ('Une photographe', 'CC BY 4.0'));
+    await bob.setApproval(seen, approved: true);
+    expect(
+      (await bob.getMine()).single.withApproval(false).license,
+      'CC BY 4.0',
+    );
+    // Une donnée n'a pas de licence : les règles la refuseraient.
+    final docs = await firestore.collection('stones/quartz/corrections').get();
+    expect(
+      docs.docs.where((doc) => doc.data().containsKey('license')),
+      hasLength(1),
+    );
   });
 
   test('trois approbations la montrent sur la fiche', () async {
@@ -210,6 +241,17 @@ void main() {
       expect(SourceUrl.pattern, isNot(matches(r"['\\]")));
       expect(rules, contains("url.matches('^${SourceUrl.pattern}\$')"));
       expect(rules, contains('url.size() <= ${Correction.maxSourceLength}'));
+    });
+
+    test('mêmes photos', () {
+      for (final pattern in [CommonsFile.pattern, CommonsFile.licensePattern]) {
+        expect(pattern, isNot(matches(r"['\\]")));
+        expect(rules, contains(".matches('^$pattern\$')"));
+      }
+      expect(
+        rules,
+        contains('data.source.size() <= ${Correction.maxSourceLength}'),
+      );
     });
 
     test('l\'index de la liste est à publier', () {

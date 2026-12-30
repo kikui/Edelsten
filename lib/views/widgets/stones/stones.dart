@@ -1,4 +1,5 @@
 export 'correction_panel.dart';
+export 'credited_picture.dart';
 export 'favory_button.dart';
 export 'feeling_panel.dart';
 export 'share_button.dart';

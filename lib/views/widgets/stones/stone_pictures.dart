@@ -1,38 +1,61 @@
-import 'package:edelsten/core/models/stone_picture.dart';
-import 'package:edelsten/views/widgets/common/link_line.dart';
-import 'package:edelsten/views/widgets/common/message_text.dart';
-import 'package:edelsten/views/widgets/stones/stone_image.dart';
+import 'package:edelsten/core/models/stone.dart';
+import 'package:edelsten/core/viewmodels/corrections_model.dart';
+import 'package:edelsten/views/widgets/common/common.dart';
+import 'package:edelsten/views/widgets/stones/credited_picture.dart';
+import 'package:edelsten/views/widgets/stones/stone_corrections.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Les photos entières, chacune avec son crédit.
-class PicturesStoneWidget extends StatelessWidget {
-  const PicturesStoneWidget({super.key, required this.pictures});
+/// Les photos entières, chacune avec son crédit : celles de la fiche, celles que
+/// la communauté a approuvées, puis toutes celles qu'elle propose.
+class PicturesStoneWidget extends StatefulWidget {
+  const PicturesStoneWidget({
+    super.key,
+    required this.stone,
+    required this.corrections,
+  });
 
-  final List<StonePicture> pictures;
+  final Stone stone;
+  final CorrectionsModel corrections;
+
+  @override
+  State<PicturesStoneWidget> createState() => _PicturesStoneWidgetState();
+}
+
+class _PicturesStoneWidgetState extends State<PicturesStoneWidget> {
+  @override
+  void initState() {
+    super.initState();
+    widget.corrections.open(widget.stone);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (pictures.isEmpty) {
-      return const Center(child: MessageText('Aucune photo.'));
-    }
-    return ListView.builder(
+    final pictures = widget.stone.pictures;
+    final adopted = widget.corrections.adoptedPictures;
+    return ListView(
       padding: const EdgeInsets.all(20),
-      itemCount: pictures.length,
-      itemBuilder: (context, index) {
-        final picture = pictures[index];
-        return Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: StoneImage(picture.file, fit: BoxFit.contain),
-            ),
-            LinkLine(
-              label: 'Photo : ${picture.author}, ${picture.license}',
-              url: picture.url,
-            ),
-          ],
-        );
-      },
+      children: [
+        if (pictures.isEmpty && adopted.isEmpty)
+          const Center(child: MessageText('Aucune photo.')),
+        for (final picture in pictures) CreditedPicture(picture),
+        for (final correction in adopted) ...[
+          const SizedBox(height: 12),
+          Text(
+            'Selon la communauté (${correction.approvals} approbations)',
+            style: CommunityPanel.small,
+          ),
+          CreditedPicture(correction.picture!),
+        ],
+        const SizedBox(height: 20),
+        CorrectionsSection(
+          // Une photo approuvée la décale : sans clé, les photos ouvertes se
+          // refermeraient.
+          key: const ValueKey('proposées'),
+          stone: widget.stone,
+          model: widget.corrections,
+          pictures: true,
+        ),
+      ],
     );
   }
 }

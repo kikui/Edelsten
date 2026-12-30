@@ -1,3 +1,5 @@
+import 'package:edelsten/core/commons_file.dart';
+
 /// Une photo et son crédit, que sa licence demande d'afficher.
 class StonePicture {
   const StonePicture({
@@ -6,6 +8,17 @@ class StonePicture {
     this.license = '',
     this.url = '',
   });
+
+  StonePicture.commons(
+    CommonsFile photo, {
+    required String author,
+    required String license,
+  }) : this(
+         file: photo.image,
+         author: author,
+         license: license,
+         url: photo.url,
+       );
 
   StonePicture.fromMap(Map<String, dynamic> data)
     : this(

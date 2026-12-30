@@ -165,6 +165,52 @@ describe('proposer', () => {
     for (const source of examples.refused) await assertFails(propose('bob', 'b', { source }));
   });
 
+  const photo = (extra = {}) => ({
+    field: 'picture', value: 'Une photographe', license: 'CC BY-SA 4.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Quartz.jpg', ...extra,
+  });
+
+  test('une photo de Commons, une par personne, approuvée comme le reste', async () => {
+    await assertSucceeds(propose('ana', 'a', photo()));
+    await assertFails(write('ana', { b: correction(photo()) }, { mine: { picture: 'b' }, last: 'b' }));
+    await assertSucceeds(write('ana', { c: correction() }, { mine: { picture: 'a', hardness: 'c' }, last: 'c' }));
+    await assertSucceeds(approve('bob', 'a'));
+    assert.equal((await read('a')).approvals, 1);
+    await assertFails(updateDoc(correctionRef(db('ana'), 'a'), { license: 'CC0' }));
+    for (const [index, uid] of ['cléo', 'dan', 'eve'].entries()) {
+      await assertSucceeds(report(uid, 'a', index + 1));
+    }
+    await assertFails(getDoc(correctionRef(db(), 'a')));
+    await assertSucceeds(write('ana', { a: 'delete' }, { mine: { hardness: 'c' }, last: 'a' }));
+  });
+
+  test('pages et licences de photo, comme dans l’appli', async () => {
+    const examples = JSON.parse(readFileSync('commons.examples.json', 'utf8'));
+    for (const [index, source] of examples.accepted.entries()) {
+      await assertSucceeds(propose(`ana${index}`, `a${index}`, photo({ source })));
+    }
+    for (const [index, license] of examples.licenses.entries()) {
+      await assertSucceeds(propose(`bob${index}`, `b${index}`, photo({ license })));
+    }
+    for (const source of examples.refused) await assertFails(propose('dan', 'd', photo({ source })));
+    for (const license of examples.refusedLicenses) await assertFails(propose('dan', 'd', photo({ license })));
+  });
+
+  for (const [name, change] of Object.entries({
+    'une licence qui n’est pas un texte': photo({ license: 4 }),
+    'une page trop longue': photo({ source: `https://commons.wikimedia.org/wiki/File:${'a'.repeat(300)}.jpg` }),
+    'sans auteur': photo({ value: ' ' }),
+    'un lien comme auteur': photo({ value: 'www.example' }),
+    'une insulte comme auteur': photo({ value: 'Connard' }),
+    'une licence sur une donnée': { license: 'CC0' },
+    'une page de Commons pour une donnée': { source: photo().source },
+  })) test(`refusé : ${name}`, () => assertFails(propose('ana', 'a', change)));
+
+  test('refusé : une photo sans licence', () => {
+    const { license, ...rest } = photo();
+    return assertFails(propose('ana', 'a', rest));
+  });
+
   test('refusé : une pierre inconnue', () => assertFails(propose('ana', 'a', {}, 'kryptonite')));
 
   test('refusé : un avis sans correction, ou au nom d’un autre', async () => {

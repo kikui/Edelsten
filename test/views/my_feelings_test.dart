@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.text('Tout effacer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Approbations données'), findsOneWidget);
-    expect(find.textContaining('Corrections proposées'), findsNothing);
+    expect(find.textContaining('photos proposées'), findsNothing);
     await tester.tap(find.widgetWithText(TextButton, 'Tout effacer'));
     await tester.pumpAndSettle();
     expect(find.byType(CorrectionPanel), findsNothing);
@@ -353,7 +353,7 @@ void main() {
       200,
     );
     await tester.scrollUntilVisible(
-      find.textContaining('Cette correction ne se montre plus'),
+      find.textContaining('Cette proposition ne se montre plus'),
       200,
     );
     await tester.scrollUntilVisible(find.text('Tout effacer'), 200);
