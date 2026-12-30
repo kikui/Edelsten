@@ -10,7 +10,8 @@ const requests = () => list('/requests?pageSize=100');
 
 step('la même pierre, demandée à quatre au même moment, ne fait qu’une demande', async (context, ...everyone) => {
   await together(everyone, open);
-  const spellings = ['Œil de faucon', 'œil-de-faucon', 'ŒIL DE FAUCON', 'oeil de faucon'];
+  // Inventé : une vraie pierre finirait par entrer au catalogue, et ne se demanderait plus
+  const spellings = ['Œuf de dragon', 'œuf-de-dragon', 'ŒUF DE DRAGON', 'oeuf de dragon'];
   await together(everyone, (person) => person.type(field, spellings[everyone.indexOf(person)]));
   await together(everyone, (person) => person.button('Demander cette pierre').click());
   await together(everyone, (person) => person.text(/est demandée, merci/).waitFor());
@@ -18,7 +19,7 @@ step('la même pierre, demandée à quatre au même moment, ne fait qu’une dem
   assert.deepEqual(all.map(({ supports, hidden }) => [supports, hidden]), [['4', false]]);
   // Retenue sur l'appareil : l'accueil pourra dire « Tu l'avais demandée » sans rien lire
   for (const { page } of everyone) {
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('askedStones'))), ['oeil-de-faucon']);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('askedStones'))), ['oeuf-de-dragon']);
   }
 });
 
