@@ -25,6 +25,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Essayer la version en ligne sans projet Firebase : `sh tool/publier.sh --essai`, puis `npm run site` dans `firebase/`
   (http://127.0.0.1:5005, plus les ports 8085 et 9099). Ou `npm run emulators`, et compiler avec
   `--dart-define-from-file=firebase/config.essai.json`. L'appli charge le SDK Firebase depuis `www.gstatic.com`.
+- Essai de bout en bout, à quatre personnes dans Chromium : `npm run essai` dans `firebase/` (2 à 4 min), sur le site compilé dans
+  `firebase/public` avec `config.essai.json` (`npx playwright install --only-shell chromium` la première fois). `essai.ressentis.js` et
+  `essai.corrections.js` : écrire, voter, signaler, corriger, effacer, souvent en même temps, et le plafond de lectures de
+  chaque écran ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
+  règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
+  que font les règles elles-mêmes, que Firebase facture aussi.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
   Xcode sous la main). La version vérifiée est le web.
 
@@ -119,8 +125,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   Functions, ni Storage). `firebase_setup.dart` la choisit si les valeurs `FIREBASE_…` sont données à la compilation
   (`firebase/config.example.json` ; `firebase/config.json` est ignoré par git) ; sans elles, la communauté d'exemple, et
   rien n'est contacté. À moitié données : l'appli refuse de démarrer.
-  - `trends/all` : les tendances de toutes les pierres, 1 lecture. Une fiche en coûte 32 au plus : les 20 ressentis les
-    plus votés, les 10 derniers, le mien, ma voix. Lecture toujours sur le serveur : hors ligne, le cache dirait « aucun ».
+  - `trends/all` : les tendances de toutes les pierres, 1 lecture, puis rien pendant une minute sauf si j'écris. Une fiche en
+    coûte 32 au plus : les 20 ressentis les plus votés, les 10 derniers seulement s'il y en a 20 ou plus (sinon chacun
+    serait compté deux fois), le mien, ma voix. Lecture toujours sur le serveur : hors ligne, le cache dirait « aucun ».
   - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.
     C'est elle qui fait compter une personne une seule fois par pierre et par mot. L'identifiant de l'auteur n'est jamais
     dans le ressenti public.
@@ -133,6 +140,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     une requête nouvelle qui marche en test peut échouer en ligne.
   - Écrire, voter, signaler, supprimer = une transaction (ressenti, voix, tendances) ; les tendances bougent par `increment`, sans
     être lues.
+  - Lever ses propres exceptions après la transaction, jamais dedans : sur le web, elles ressortent sous un autre type.
+  - Signaler écrit un compte exact, que les règles comparent à celui du moment : à plusieurs en même temps, l'un est refusé, et
+    Firestore ne réessaie pas un refus. `retryReport` recommence donc, pour les ressentis comme pour les corrections.
+  - Un texte disparu depuis que je l'ai lu (`GoneException`) quitte l'écran, qui le dit, au lieu de proposer de réessayer.
   - Compte anonyme créé au premier vote ou ressenti, pas avant. Données du navigateur effacées = compte perdu.
   - Un ressenti supprimé : ceux qui avaient voté « pareil pour moi » comptent encore.
 - `core/services/online_connection.dart` : la connexion à Firebase et le compte anonyme, une seule pour tous les dépôts en

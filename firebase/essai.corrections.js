@@ -1,0 +1,84 @@
+// Les corrections en ligne, de bout en bout, et les lectures d'une pierre très commentée. Voir essai.ressentis.js.
+import assert from 'node:assert/strict';
+import { database, eraseAll, list, scenario, together } from './navigateur.js';
+
+const quartz = '/stones/quartz';
+const step = scenario('ana', 'bob', 'cleo', 'dan');
+
+step('corriger, et approuver en même temps', async (context, ana, bob, cleo, dan) => {
+  await together([ana, bob, cleo, dan], (person) => person.open(quartz, /Personne n’a encore/));
+  await ana.tab('Résumé');
+  await ana.button('Proposer une correction').click();
+  await ana.page.getByRole('radio', { name: 'Dureté' }).or(ana.page.getByRole('checkbox', { name: 'Dureté' })).click();
+  await ana.type(/Ce qu’il faudrait lire/, '7,1');
+  await ana.type(/Source/, 'https://fr.wikipedia.org/wiki/Quartz');
+  await ana.type('Pseudo', ana.name);
+  await ana.button('Publier').click();
+  await ana.text(/Encore 3 approbations/).waitFor();
+
+  const others = [bob, cleo, dan];
+  const opened = await together(others, (person) => person.cost(async () => {
+    await person.tab('Résumé');
+    await person.button(/J’approuve/).waitFor();
+  }));
+  assert.deepEqual(opened, [1, 1, 1], 'onglet Résumé : une correction, sans compte donc sans avis à lire');
+  const approvals = async () => (await list(`${quartz}/corrections`))[0].approvals;
+  const costs = await together(others, (person) => person.cost(async () => {
+    await person.button(/J’approuve/).click();
+    // L'écran la compte tout de suite, la base après d'éventuels nouveaux essais, de plus en plus espacés
+    for (let left = 20; left && (await approvals()) !== '3'; left--) await person.page.waitForTimeout(500);
+  }));
+  context.diagnostic(`approuver : ${costs.join(', ')} lectures`);
+  assert.equal(await approvals(), '3');
+  await bob.open(quartz, /Personne n’a encore/);
+  await bob.tab('Résumé');
+  await bob.text(/Selon la communauté \(3 approbations\)/).waitFor();
+});
+
+step('une pierre très commentée garde son plafond de lectures', async (context, ana, bob, cleo, dan) => {
+  const text = (value) => ({ stringValue: value });
+  const number = (value) => ({ integerValue: value });
+  const item = (path, i, fields) => ({
+    update: {
+      name: `projects/demo-edelsten/databases/(default)/documents/stones/ruby/${path}/essai${i}`,
+      fields: {
+        author: text('Essai'), reports: number(0), hidden: { booleanValue: false },
+        date: { timestampValue: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() }, ...fields,
+      },
+    },
+  });
+  await database(':commit', {
+    method: 'POST',
+    body: {
+      writes: Array.from({ length: 40 }, (_, i) => [
+        item('feelings', i, { words: { arrayValue: { values: [text('calme')] } }, text: text(`Rubis ${i}`), votes: number(40 - i) }),
+        item('corrections', i, {
+          field: text('hardness'), value: text(`9,${i}`), source: text('https://fr.wikipedia.org/wiki/Rubis'), approvals: number(i % 3),
+        }),
+      ]).flat(),
+    },
+  });
+  const sheet = await dan.cost(() => dan.open('/stones/ruby', /Rubis 0/));
+  const overview = await dan.cost(async () => {
+    await dan.tab('Résumé');
+    await dan.text(/Encore 1 approbation /).waitFor();
+  });
+  const home = await dan.cost(async () => {
+    await dan.open('/', /Pas encore de tendance/);
+    await dan.scroll();
+    await dan.text('À approuver').waitFor();
+  });
+  context.diagnostic(`fiche : ${sheet}, onglet Résumé : ${overview}, accueil : ${home} lectures`);
+  assert.ok(sheet <= 33, `fiche : ${sheet}`);
+  assert.ok(overview <= 31, `résumé : ${overview}`);
+  assert.ok(home <= 21, `accueil : ${home}`);
+});
+
+step('tout effacer en même temps', async (context, ...everyone) => {
+  const costs = await together(everyone, eraseAll);
+  context.diagnostic(`« Mes ressentis » : ${costs.join(', ')} lectures`);
+  assert.deepEqual(await list(`${quartz}/corrections`), []);
+  for (const review of await list(`${quartz}/reviews`)) {
+    assert.deepEqual([review.mine.fields ?? {}, review.approved.values ?? []], [{}, []]);
+  }
+});

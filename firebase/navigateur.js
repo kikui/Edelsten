@@ -1,0 +1,250 @@
+// Outils de l'essai dans un navigateur (essai.navigateur.js) : des personnes, chacune avec son navigateur, sur le site compilé
+// et les émulateurs, et le compte des lectures que Firestore facturerait à chacune.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import http from 'node:http';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+
+const { hosting, firestore } = JSON.parse(readFileSync('firebase.json', 'utf8')).emulators;
+const site = `http://127.0.0.1:${hosting.port}`;
+const relayPort = 8087;
+
+/** Lectures par personne : ce que les réponses de Firestore contiennent, sans les règles, qui en coûtent d'autres. */
+const reads = new Map();
+const add = (who, count) => reads.set(who, (reads.get(who) ?? 0) + count);
+
+/** Une réponse de Listen : des morceaux « longueur, retour à la ligne, JSON », au fil de l'eau. */
+function listenCounter(who, seen) {
+  const decoder = new TextDecoder();
+  let left = '';
+  return (chunk) => {
+    left += decoder.decode(chunk, { stream: true });
+    for (;;) {
+      const [head] = left.split('\n', 1);
+      const start = head.length + 1;
+      if (!/^\d+$/.test(head) || left.length < start + Number(head)) return;
+      const message = left.slice(start, start + Number(head));
+      left = left.slice(start + Number(head));
+      // Seules les réponses à un envoi, sans documents, ont autre chose que des couples [numéro, événements]
+      for (const event of JSON.parse(message).flatMap((part) => part[1] ?? [])) {
+        const change = event.documentChange ?? event.documentDelete;
+        for (const target of change?.targetIds ?? change?.removedTargetIds ?? []) {
+          // Le premier est déjà compté avec la demande : ne rien trouver coûte aussi 1
+          if (seen.has(target)) add(who, 1);
+          seen.add(target);
+        }
+      }
+    }
+  };
+}
+
+/** Entre les navigateurs et l'émulateur Firestore : laisse tout passer et compte. */
+async function relay() {
+  const targets = new Map();
+  const server = http.createServer((request, response) => {
+    const who = request.headers['x-personne'] ?? '?';
+    const body = [];
+    const forward = http.request(
+      {
+        host: '127.0.0.1', port: firestore.port, path: request.url, method: request.method,
+        headers: { ...request.headers, 'accept-encoding': 'identity' },
+      },
+      (answer) => {
+        response.writeHead(answer.statusCode, answer.headers);
+        if (request.url.includes('/Listen/')) {
+          // Les numéros des lectures repartent de zéro à chaque page ouverte
+          const session = new URL(request.url, site).searchParams.get('SID') ?? '';
+          if (!targets.has(session)) targets.set(session, new Set());
+          answer.on('data', listenCounter(who, targets.get(session)));
+        } else if (request.url.includes(':batchGet')) {
+          const chunks = [];
+          answer.on('data', (chunk) => chunks.push(chunk));
+          answer.on('end', () => {
+            const found = Buffer.concat(chunks).toString();
+            if (answer.statusCode === 200) add(who, JSON.parse(found).filter((one) => one.found ?? one.missing).length);
+          });
+        }
+        answer.pipe(response);
+      },
+    );
+    request.on('data', (chunk) => body.push(chunk));
+    request.on('end', () => {
+      const sent = decodeURIComponent(Buffer.concat(body).toString());
+      if (request.url.includes('/Listen/')) add(who, sent.match(/"addTarget"/g)?.length ?? 0);
+    });
+    forward.on('error', () => response.destroy());
+    response.on('close', () => forward.destroy());
+    request.pipe(forward);
+  });
+  await new Promise((ready) => server.listen(relayPort, '127.0.0.1', ready));
+  return server;
+}
+
+/**
+ * Une personne : son navigateur, vide au départ, et des gestes nommés comme à l'écran. L'appli est dessinée : elle se manie par
+ * ce qu'elle dit aux lecteurs d'écran, toujours présent sur le web (main.dart).
+ */
+class Person {
+  constructor(name, page) {
+    this.name = name;
+    this.page = page;
+    this.errors = [];
+    page.on('pageerror', (error) => this.errors.push(error.message));
+  }
+
+  /** Le nom exact, ou un motif. */
+  button(name) {
+    return this.page.getByRole('button', { name, exact: true });
+  }
+
+  tab(name) {
+    return this.page.getByRole('tab', { name }).click();
+  }
+
+  /** Ce qui est à l'écran, tel qu'un lecteur d'écran le reçoit. */
+  screen() {
+    return this.page.locator('flt-semantics-host').ariaSnapshot({ timeout: 1000 }).catch(() => '(rien)');
+  }
+
+  /** Jusqu'en bas. */
+  async scroll() {
+    await this.page.mouse.move(200, 700);
+    await this.page.mouse.wheel(0, 10_000);
+    await this.page.waitForTimeout(500);
+  }
+
+  text(text) {
+    return this.page.getByText(text).or(this.page.getByLabel(text)).first();
+  }
+
+  /** Ouvre une adresse comme à la première visite, puis attend [ready] à l'écran. */
+  async open(path, ready) {
+    await this.page.goto('about:blank');
+    await this.page.goto(`${site}/#${path}`);
+    await this.text(ready).waitFor();
+  }
+
+  /** Tape dans un champ, à la place de ce qui y était. */
+  async type(label, text) {
+    const field = this.page.getByRole('textbox', { name: label });
+    await field.focus();
+    await field.press('ControlOrMeta+a');
+    await this.page.keyboard.type(text);
+  }
+
+  /** Combien de lectures coûte [action], réponses tardives comprises. */
+  async cost(action) {
+    const before = reads.get(this.name) ?? 0;
+    await action();
+    let last;
+    do {
+      last = reads.get(this.name) ?? 0;
+      await this.page.waitForTimeout(1000);
+    } while (last !== (reads.get(this.name) ?? 0));
+    return last - before;
+  }
+}
+
+async function people(names) {
+  const server = await relay();
+  await fetch(`http://127.0.0.1:${firestore.port}/emulator/v1/projects/demo-edelsten/databases/(default)/documents`, { method: 'DELETE' });
+  // Tout juste lancé, l'émulateur met plus de 10 s à lire ses règles, et l'appli se croirait hors ligne
+  await fetch(`http://127.0.0.1:${firestore.port}/v1/projects/demo-edelsten/databases/(default)/documents/trends/all`);
+  const browser = await chromium.launch();
+  const all = [];
+  for (const name of names) {
+    const context = await browser.newContext({ viewport: { width: 400, height: 1400 }, locale: 'fr-FR' });
+    context.setDefaultTimeout(20_000);
+    await context.route(`http://127.0.0.1:${firestore.port}/**`, (route) => {
+      const request = route.request();
+      return route.continue({
+        url: request.url().replace(`:${firestore.port}/`, `:${relayPort}/`),
+        headers: { ...request.headers(), 'x-personne': name },
+      });
+    });
+    all.push(new Person(name, await context.newPage()));
+  }
+  return {
+    all,
+    close: async () => {
+      await browser.close();
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
+
+/** Lit ou remplit l'émulateur sans passer par les règles. */
+export async function database(path, { method = 'GET', body } = {}) {
+  const response = await fetch(
+    `http://127.0.0.1:${firestore.port}/v1/projects/demo-edelsten/databases/(default)/documents${path}`,
+    { method, headers: { authorization: 'Bearer owner' }, body: body && JSON.stringify(body) },
+  );
+  if (!response.ok && response.status !== 404) throw new Error(`${path} : ${await response.text()}`);
+  return response.json();
+}
+
+/**
+ * Les personnes d'un fichier d'essai et ses étapes. Chaque étape part de la précédente, donc rien après un échec, qui montre
+ * alors ce que chacun a sous les yeux.
+ */
+export function scenario(...names) {
+  const everyone = [];
+  let close;
+  let failed = false;
+  before(async () => {
+    const opened = await people(names);
+    everyone.push(...opened.all);
+    close = opened.close;
+  });
+  after(() => close?.());
+  const step = (name, run) => test(name, async (context) => {
+    if (failed) return context.skip('une étape d’avant a échoué');
+    try {
+      await run(context, ...everyone);
+      assert.deepEqual(everyone.flatMap((person) => person.errors), [], 'erreurs dans les navigateurs');
+    } catch (error) {
+      failed = true;
+      for (const person of everyone) context.diagnostic(`${person.name} voit :\n${await person.screen()}`);
+      throw error;
+    }
+  });
+  return step;
+}
+
+export const together = (persons, action) => Promise.all(persons.map(action));
+
+/** Les documents d'une liste, en valeurs simples. */
+export const list = async (path) =>
+  ((await database(path)).documents ?? []).map(({ fields }) =>
+    Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, Object.values(value)[0]])));
+/** Les tendances du quartz. */
+export const trends = async () => {
+  const stones = (await database('/trends/all')).fields?.stones.mapValue.fields ?? {};
+  const { people: count, words } = stones.quartz?.mapValue.fields ?? {};
+  return {
+    people: Number(count?.integerValue ?? 0),
+    ...Object.fromEntries(Object.entries(words?.mapValue.fields ?? {})
+      .map(([word, value]) => [word, Number(value.integerValue)]).filter(([, value]) => value)),
+  };
+};
+
+/** Dire son ressenti, depuis la fiche. */
+export async function write(person, words, text) {
+  await person.button('Dire mon ressenti').click();
+  for (const word of words) await person.page.getByRole('checkbox', { name: word }).click();
+  await person.type(/Avec tes mots/, text);
+  await person.type('Pseudo', person.name);
+  await person.button('Publier').click();
+  await person.text(`${person.name} (toi)`).waitFor();
+}
+
+/** « Mes ressentis », puis « Tout effacer » ; rend le nombre de lectures de l'écran. */
+export async function eraseAll(person) {
+  const cost = await person.cost(() => person.open('/my-feelings', 'Tout effacer'));
+  await person.button('Tout effacer').click();
+  await person.button('Tout effacer').last().click();
+  await person.text('Tout est effacé.').waitFor();
+  return cost;
+}

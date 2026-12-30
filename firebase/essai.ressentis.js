@@ -1,0 +1,67 @@
+// Les ressentis en ligne, de bout en bout : quatre personnes, chacune dans son navigateur, sur le site compilé et les
+// émulateurs, souvent en même temps. Les lectures comptées sont celles de l'offre gratuite : 50 000 par jour pour tous.
+// Lancer : npm run essai (voir CLAUDE.md).
+import assert from 'node:assert/strict';
+import { eraseAll, list, scenario, together, trends, write } from './navigateur.js';
+
+const quartz = '/stones/quartz';
+const step = scenario('ana', 'bob', 'cleo', 'dan');
+
+step('lire ne coûte presque rien tant que personne n’a écrit', async (context, ana, bob, cleo, dan) => {
+  assert.equal(await ana.cost(() => ana.open('/', /Pas encore de tendance/)), 2, 'accueil : tendances, à approuver');
+  const cost = await ana.cost(() => ana.open(quartz, /Personne n’a encore/));
+  assert.ok(cost <= 3, `fiche vide, et l’accueil dessous : ${cost}`);
+});
+
+step('écrire, et voter en même temps que d’autres', async (context, ana, bob, cleo, dan) => {
+  context.diagnostic(`écrire : ${await ana.cost(() => write(ana, ['Calme', 'Joie'], 'Une nuit tranquille'))} lectures`);
+  await together([bob, cleo, dan], (person) => person.open(quartz, /Une nuit tranquille/));
+  const costs = await together([bob, cleo, dan], (person) => person.cost(async () => {
+    await person.button(/Pareil pour moi/).click();
+    await person.text('Les plus partagés').waitFor();
+  }));
+  context.diagnostic(`voter : ${costs.join(', ')} lectures`);
+  assert.deepEqual((await list(`${quartz}/feelings`)).map((one) => one.votes), ['3']);
+  assert.deepEqual(await trends(), { people: 4, calme: 4, joie: 4 });
+});
+
+step('écrire en même temps : chacun ne compte qu’une fois', async (context, ana, bob, cleo, dan) => {
+  await together([bob, cleo, dan], (person) => write(person, ['Calme', 'Courage'], `Texte de ${person.name}`));
+  assert.deepEqual(await trends(), { people: 4, calme: 4, joie: 4, courage: 3 });
+  const cost = await ana.cost(() => ana.open(quartz, /Texte de dan/));
+  assert.ok(cost <= 7, `quatre ressentis, ma voix, tendances, accueil dessous : ${cost}`);
+});
+
+step('voter pour un ressenti supprimé entre-temps', async (context, ana, bob, cleo, dan) => {
+  await dan.button('Supprimer mon ressenti').click();
+  await dan.button('Supprimer').click();
+  await dan.button('Dire mon ressenti').waitFor();
+  const card = ana.page.getByRole('switch', { name: /Texte de dan/ });
+  await card.getByRole('button', { name: /Pareil pour moi/ }).click();
+  await ana.text(/vient d’être supprimé/).waitFor();
+  await card.waitFor({ state: 'detached' });
+  assert.deepEqual(await trends(), { people: 4, calme: 4, joie: 4, courage: 2 });
+});
+
+step('trois signalements en même temps masquent un ressenti', async (context, ana, bob, cleo, dan) => {
+  await together([bob, cleo, dan], (person) => person.open(quartz, /Une nuit tranquille/));
+  await together([bob, cleo, dan], async (person) => {
+    await person.page.getByRole('switch', { name: /Une nuit tranquille/ })
+      .getByRole('button', { name: 'Signaler ce ressenti' }).click();
+    await person.button('Signaler').click();
+    await person.text(/Ressenti signalé/).waitFor();
+  });
+  const hidden = (await list(`${quartz}/feelings`)).filter((one) => one.hidden);
+  assert.deepEqual(hidden.map((one) => [one.author, one.reports]), [['ana', '3']]);
+  await ana.open(quartz, /Masqué après 3 signalements/);
+});
+
+step('tout effacer en même temps', async (context, ...everyone) => {
+  const costs = await together(everyone.slice(0, 3), eraseAll);
+  context.diagnostic(`« Mes ressentis » : ${costs.join(', ')} lectures`);
+  assert.deepEqual(await list(`${quartz}/feelings`), []);
+  // Dan n'a plus de ressenti, mais son vote compte jusqu'à ce qu'il le retire.
+  assert.deepEqual(await trends(), { people: 1, calme: 1, joie: 1 });
+  await eraseAll(everyone[3]);
+  assert.deepEqual(await trends(), { people: 0 });
+});

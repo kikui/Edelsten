@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/gone_exception.dart';
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
