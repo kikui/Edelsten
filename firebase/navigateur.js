@@ -188,6 +188,23 @@ export class Person {
     await this.page.waitForTimeout(500);
   }
 
+  /** Défile à la molette, écran par écran, jusqu'à ce que [target] soit tout entier à l'écran ; [way] à -1 pour remonter. */
+  async scrollTo(target, way = 1) {
+    const { width, height } = this.page.viewportSize();
+    await this.page.mouse.move(width / 2, height / 2);
+    let last;
+    for (let left = 40; left; left--) {
+      const box = await target.first().boundingBox({ timeout: 500 }).catch(() => null);
+      const end = box && box.y + Math.min(box.height, height / 2);
+      // Le bouton du bas de l'accueil couvre le dernier dixième ; ailleurs, le bout de la page peut s'y trouver
+      if (box && box.y >= 0 && (end <= height * 0.88 || (end <= height && box.y === last))) return;
+      last = box?.y;
+      await this.page.mouse.wheel(0, way * height * 0.4);
+      await this.page.waitForTimeout(300);
+    }
+    throw new Error('introuvable en défilant');
+  }
+
   text(text) {
     return this.page.getByText(text).or(this.page.getByLabel(text)).first();
   }

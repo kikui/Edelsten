@@ -43,14 +43,16 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
-- Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 4 min, même site compilé que
-  l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde et ressenti en ligne compris), puis
-  `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
+- Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 8 min, même site compilé que
+  l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
+  ressentis, une pierre demandée, deux pierres comparées et « Tout effacer »), puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
   droits d'administrateur, comme dans l'atelier, `sh installer-navigateurs.sh` (2 min, gardés dans `$HOME`). `tool/publier.sh` ne le lance pas :
   à faire après une montée de version de Flutter ou de Firebase, ou un changement de `web/`.
   - N'importe quel autre essai : `NAVIGATEUR=firefox` ou `webkit` devant. `CAPTURES=/tmp/captures` : les images du parcours, hors du dépôt.
+  - Quelques étapes seulement : `--test-name-pattern` ; de « descendre jusqu'aux derniers ressentis » à la fin, elles se passent des premières.
+  - Le texte d'un champ (`inputValue`) : Flutter ne le donne à la page que si le champ est choisi. `scrollTo` défile à la molette.
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
-  - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), sans rien à corriger dans l'appli. Pas vus : un vrai iPhone (son clavier, son menu de
+  - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js` et `essai.ressentis.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
 - Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle
   configuration). Il prête à la page l'événement du navigateur, que Playwright, en navigation privée, ne reçoit pas.
@@ -394,6 +396,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
   viennent d'abord, sinon il faudrait passer 180 boutons pour en changer.
 - Formulaire à remplir : `UnsavedGuard` autour, et une croix qui appelle `Navigator.maybePop` (pas `pop`, qui ne demande rien).
+- Dans un navigateur, ce qui s'ouvre par-dessus la page (infobulle, propositions) change l'ordre de ce que reçoit un lecteur
+  d'écran ; Flutter déplace alors la page elle-même, et le champ choisi ne l'est plus : la suite de ce qu'on tape se perd. Vu avec
+  l'infobulle du bouton de recherche, que taper ferme donc (`StoneSearchBar`). Aucun test Flutter ne le voit, seul un navigateur.
 - Dans un navigateur, Flutter a d'autres raccourcis qu'en test (`_defaultWebShortcuts`) : essayer là aussi. Chromium
   (Playwright) lit l'élément choisi dans `document.activeElement`, grâce aux noms donnés au lecteur d'écran.
 
