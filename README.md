@@ -106,6 +106,10 @@ site de référence (Wikipédia, Mindat…). On approuve celles des autres ; à 
 fiche, sous la donnée livrée. Le même filtre et les mêmes signalements s'appliquent. Les corrections livrées
 (`assets/data/sample_corrections.json`) ont des pseudos et des approbations inventés.
 
+En bas de l'onglet « Photos », on propose de même une photo de Wikimedia Commons en collant son lien ; l'appli y lit l'auteur
+et la licence, et n'accepte que les licences libres qui ne demandent qu'un crédit. À 3 approbations, la photo rejoint celles
+de la fiche. L'image reste chez Commons, d'où chaque appareil la charge.
+
 Les ressentis les plus partagés ressortent en tendances (« Calme, 12 personnes sur 20 ») : les trois premiers sur chaque
 fiche, et les cinq pierres qui rassemblent le plus de monde dès l'accueil. Écrire un ressenti et voter comptent pareil,
 une fois par personne.
@@ -114,7 +118,7 @@ une fois par personne.
 pierres où le plus de personnes l'ont ressenti viennent d'abord.
 
 « Mes ressentis », sur l'accueil, réunit pierre par pierre ce qu'on a écrit et les « pareil pour moi » qu'on a donnés,
-ainsi que les corrections proposées et les approbations, à effacer un par un ou tous d'un coup.
+ainsi que les corrections et les photos proposées, et les approbations, à effacer un par un ou tous d'un coup.
 
 Sur l'accueil, une phrase du jour sur les pierres ou la nature, tirée de 41 citations du domaine public livrées avec
 l'appli (`assets/data/quotes.json`). L'auteur et l'œuvre ouvrent la page de Wikisource où elle a été lue.

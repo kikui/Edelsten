@@ -120,9 +120,23 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     aussi dans les règles (`isSource`) ; exemples lus par les deux suites : `firebase/sources.examples.json`.
   - Même filtre de texte et mêmes 3 signalements que les ressentis.
   - En ligne : `stones/{pierre}/corrections/{id}`, et mon avis privé `stones/{pierre}/reviews/{uid}`, dont `last` dit aux
-    règles quelle correction vérifier. Une requête (30 au plus) plus mon avis, seulement à l'ouverture de l'onglet Résumé.
+    règles quelle correction vérifier. Une requête (30 au plus, photos comprises) plus mon avis, seulement à l'ouverture de
+    l'onglet Résumé ou Photos.
   - `assets/data/sample_corrections.json` : pseudos et approbations inventés, mais contenu vrai, lu dans la page citée
-    (`oldid`) : ne pas y inventer de fait.
+    (`oldid`) : ne pas y inventer de fait. Ses photos existent sur Commons, avec leur vrai auteur et leur vraie licence.
+- Photos proposées : une `Correction` de plus, sur `StoneField.picture` (donc même avis, mêmes règles, mêmes requêtes, « Mes
+  ressentis » compris), où `value` est l'auteur de la photo, `source` sa page sur Commons, et `license` en plus. Une par
+  personne et par pierre. `StoneField.facts` : les données seules, sans la photo.
+  - `core/commons_file.dart` : une photo est connue par son nom ; sa page et son image (960 px au plus) s'en déduisent. Rien d'autre
+    n'est gardé : personne ne peut citer une page et montrer une autre image. Motifs du lien et des licences recopiés dans
+    les règles (`isPicture`) ; exemples lus par les deux suites : `firebase/commons.examples.json`.
+  - `core/services/commons_lookup.dart` : demande à Commons, au moment de proposer seulement, l'auteur et la licence, jamais
+    tapés à la main. Remplaçable dans les tests par `setupLocator(commonsLookup: …)`. Les règles ne peuvent pas vérifier
+    qu'ils sont vrais : restent les approbations et les signalements.
+  - Non approuvée, la photo d'un autre ne se charge que si on appuie sur « Voir la photo » : Commons a aussi des images
+    choquantes.
+  - Un en-tête `Content-Security-Policy` chez l'hébergeur doit autoriser `https://commons.wikimedia.org` (`connect-src`) et
+    `https://thumb.wikimedia.org` (`connect-src` et `img-src`).
 - `firebase/firebase.json`, partie `hosting` : photos gardées 7 jours par le navigateur, tout le reste redemandé à chaque visite
   (`no-cache` : une réponse vide si rien n'a changé), car Flutter donne toujours les mêmes noms à ses fichiers. Une photo
   remplacée sous le même nom met donc jusqu'à 7 jours à changer chez ceux qui l'ont vue. Le site doit être sous `firebase/` :
@@ -161,8 +175,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   Tout effacer » avance un par un, les règles n'acceptant qu'un changement à la fois, et continue si on quitte l'écran ;
   un échec garde ce qui reste.
 - `views/widgets/stones/stone_corrections.dart` : la correction approuvée sous une donnée, et la liste en bas du Résumé ;
-  `views/stone/correction_form_view.dart` : le formulaire. `correction_panel.dart` : une correction à lire,
-  commune à la fiche et à « Mes ressentis ».
+  `views/stone/correction_form_view.dart` et `picture_form_view.dart` : les formulaires. `correction_panel.dart` : une correction
+  ou une photo proposée, commune à la fiche et à « Mes ressentis ». `CorrectionsSection(pictures: true)` : la même liste, pour
+  les photos, dans l'onglet Photos.
 - `views/widgets/stones/feeling_panel.dart` : un ressenti à lire, commun à la fiche et à « Mes ressentis ».
 - `views/note/` : `NotesView` sert à l'onglet « Notes » du grimoire et à la route `/notes`, qui prend une `Stone` en
   argument pour ne montrer que les notes de cette pierre (ouverte par `StoneNotesButton`, sur la fiche). `NoteFormView`
