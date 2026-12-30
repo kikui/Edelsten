@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
@@ -105,7 +106,8 @@ class FirebaseFeelingRepository implements FeelingRepository {
           return Feeling.gone(
             id: id,
             stoneId: stoneId,
-            words: _known(names.split(',')),
+            words: _known(FeelingWord.values, names.split(',')),
+            chakras: _known(Chakra.values, names.split(',')),
           );
         }),
     ]);
@@ -130,6 +132,10 @@ class FirebaseFeelingRepository implements FeelingRepository {
               for (final word in FeelingWord.values)
                 word: words[word.name] as int? ?? 0,
             },
+            chakras: {
+              for (final chakra in Chakra.values)
+                chakra: words[chakra.name] as int? ?? 0,
+            },
           ),
     };
   }
@@ -139,6 +145,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
     required String stoneId,
     required String author,
     required Set<FeelingWord> words,
+    Set<Chakra> chakras = const {},
     String text = '',
   }) async {
     if (words.isEmpty) throw ArgumentError.value(words, 'words', 'vide');
@@ -149,7 +156,15 @@ class FirebaseFeelingRepository implements FeelingRepository {
       for (final word in FeelingWord.values)
         if (words.contains(word)) word,
     ];
-    final names = [for (final word in sorted) word.name];
+    final sortedChakras = [
+      for (final chakra in Chakra.values)
+        if (chakras.contains(chakra)) chakra,
+    ];
+    final data = {
+      'words': [for (final word in sorted) word.name],
+      if (sortedChakras.isNotEmpty)
+        'chakras': [for (final chakra in sortedChakras) chakra.name],
+    };
     final ref = feelings.doc();
     await firestore.runTransaction((transaction) async {
       final voiceRef = _voiceRef(firestore, stoneId, uid);
@@ -159,7 +174,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
       }
       transaction.set(ref, {
         'author': author,
-        'words': names,
+        ...data,
         'text': text,
         'date': FieldValue.serverTimestamp(),
         'votes': 0,
@@ -175,7 +190,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
           choices: {
             for (final MapEntry(:key, :value) in voice.choices.entries)
               if (key != voice.mine) key: value,
-            ref.id: names.join(','),
+            ref.id: _said(data),
           },
           mine: ref.id,
           reported: voice.reported,
@@ -187,6 +202,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
       stoneId: stoneId,
       author: author,
       words: sorted,
+      chakras: sortedChakras,
       date: DateTime.now(),
       text: text,
       mine: true,
@@ -237,7 +253,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
         });
       }
       final choices = {...voice.choices}..remove(feeling.id);
-      if (voted) choices[feeling.id] = (data!['words'] as List).join(',');
+      if (voted) choices[feeling.id] = _said(data!);
       _saveVoice(
         transaction,
         voiceRef,
@@ -360,10 +376,17 @@ class FirebaseFeelingRepository implements FeelingRepository {
     String uid,
   ) => firestore.doc('stones/$stoneId/voices/$uid');
 
-  /// Les mots que cette version de l'appli connaît, dans l'ordre de la liste.
-  static List<FeelingWord> _known(List names) => [
-    for (final word in FeelingWord.values)
-      if (names.contains(word.name)) word,
+  /// Ce qu'un ressenti fait compter, comme ma voix le garde : ses mots, puis
+  /// ses chakras.
+  static String _said(_Json feeling) => [
+    ...feeling['words'] as List,
+    ...feeling['chakras'] as List? ?? const [],
+  ].join(',');
+
+  /// Les noms que cette version de l'appli connaît, dans l'ordre de [all].
+  static List<T> _known<T extends Enum>(List<T> all, List names) => [
+    for (final one in all)
+      if (names.contains(one.name)) one,
   ];
 
   /// Null si cette version de l'appli ne connaît aucun de ses mots.
@@ -373,7 +396,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
     _Json data,
     _Voice voice,
   ) {
-    final words = _known(data['words'] as List);
+    final words = _known(FeelingWord.values, data['words'] as List);
     if (words.isEmpty) return null;
     final mine = voice.mine == id;
     return Feeling(
@@ -381,6 +404,7 @@ class FirebaseFeelingRepository implements FeelingRepository {
       stoneId: stoneId,
       author: data['author'] as String,
       words: words,
+      chakras: _known(Chakra.values, data['chakras'] as List? ?? const []),
       date: (data['date'] as Timestamp).toDate(),
       text: data['text'] as String,
       votes: data['votes'] as int,
@@ -402,7 +426,8 @@ class _Voice {
     reported: [...?(data?['reported'] as List?)?.cast<String>()],
   );
 
-  /// Identifiant du ressenti → ses mots, séparés par des virgules.
+  /// Identifiant du ressenti → ses mots et ses chakras, séparés par des
+  /// virgules.
   final Map<String, String> choices;
 
   /// Celui que j'ai écrit.
@@ -411,7 +436,7 @@ class _Voice {
   /// Ceux que j'ai signalés, dans l'ordre.
   final List<String> reported;
 
-  /// Chaque mot une fois : c'est ce qui compte dans les tendances.
+  /// Chaque mot et chaque chakra une fois : c'est ce qui compte dans les tendances.
   Set<String> get words => {
     for (final words in choices.values) ...words.split(','),
   };

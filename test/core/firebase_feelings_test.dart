@@ -42,6 +42,8 @@ void main() {
       'people': trends?.people ?? 0,
       for (final word in trends?.words ?? const <WordTrend>[])
         word.word.name: word.people,
+      for (final chakra in trends?.chakras ?? const <ChakraTrend>[])
+        chakra.chakra.name: chakra.people,
     };
   }
 
@@ -115,6 +117,33 @@ void main() {
     expect(await trends(), {'people': 3, 'calme': 3, 'joie': 1, 'ancrage': 1});
     await write(cleo, {FeelingWord.joie}, stoneId: 'ruby');
     expect(await trends('ruby'), {'people': 1, 'joie': 1});
+  });
+
+  test('les chakras, facultatifs, suivent les votes comme les mots', () async {
+    final ana = appOf('ana');
+    final bob = appOf('bob');
+    final feeling = await ana.publish(
+      stoneId: 'quartz',
+      author: 'Essai',
+      words: {FeelingWord.calme},
+      chakras: {Chakra.gorge, Chakra.coeur},
+    );
+    await bob.setVote(feeling, voted: true);
+    final seen = (await bob.getFeelings('quartz')).single;
+    expect(seen.words, [FeelingWord.calme]);
+    expect(seen.chakras, [Chakra.coeur, Chakra.gorge]);
+    expect(await trends(), {'people': 2, 'calme': 2, 'coeur': 2, 'gorge': 2});
+
+    // Réécrit sans chakra : le vote de Bob garde les siens.
+    await write(ana, {FeelingWord.calme});
+    expect(await trends(), {'people': 2, 'calme': 2, 'coeur': 1, 'gorge': 1});
+    expect((await ana.getMine()).single.chakras, isEmpty);
+    final gone = (await bob.getMine()).single;
+    expect(gone.gone, isTrue);
+    expect(gone.words, [FeelingWord.calme]);
+    expect(gone.chakras, [Chakra.coeur, Chakra.gorge]);
+    await bob.setVote(gone, voted: false);
+    expect(await trends(), {'people': 1, 'calme': 1});
   });
 
   test('un ressenti supprimé pendant que je le lis', () async {
@@ -345,20 +374,27 @@ void main() {
       });
     });
 
-    test('mêmes mots que la liste commune', () {
-      final names = {for (final word in FeelingWord.values) word.name};
-      final list = RegExp(r'function allWords\(\) \{\s*return \[(.*)\];')
-          .firstMatch(rules)!
-          .group(1)!;
-      expect({
-        for (final match in RegExp("'([a-z]+)'").allMatches(list)) match[1],
-      }, names);
-      expect({
-        for (final match in RegExp(
-          r"isWordCounted\('([a-z]+)'",
-        ).allMatches(rules))
+    test('mêmes mots et mêmes chakras que les listes communes', () {
+      Set<String?> list(String function) => {
+        for (final match in RegExp("'([a-z]+)'").allMatches(
+          RegExp('function $function\\(\\) \\{\\s*return \\[(.*)\\];')
+              .firstMatch(rules)!
+              .group(1)!,
+        ))
           match[1],
-      }, names);
+      };
+      final words = {for (final word in FeelingWord.values) word.name};
+      final chakras = {for (final chakra in Chakra.values) chakra.name};
+      expect(list('allWords'), words);
+      expect(list('allChakras'), chakras);
+      // Comptés au même endroit : un nom commun mélangerait les deux.
+      expect(words.intersection(chakras), isEmpty);
+      for (final set in ['added', 'removed']) {
+        final counted = RegExp(
+          "\\(!\\('([a-z]+)' in $set\\) \\|\\| new\\.\\1 == ",
+        ).allMatches(rules);
+        expect({for (final match in counted) match[1]}, {...words, ...chakras});
+      }
     });
 
     test('les index qui retrouvent mes voix et mes avis sont à publier', () {

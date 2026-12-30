@@ -94,7 +94,8 @@ iOS ne connaît pas l'adresse web de l'appli : la donner à la compilation (`--d
 bouton n'y est pas.
 
 Sur chaque fiche, l'onglet « Ressentis » montre ce que d'autres ressentent avec la pierre : on dit le sien (des mots d'une
-liste commune, plus un texte libre) et on vote « pareil pour moi ». La communauté livrée est un exemple inventé
+liste commune, plus un texte libre) et on vote « pareil pour moi ». On peut aussi y citer les chakras sur lesquels la pierre
+agit pour soi : les plus cités se montrent là, jamais parmi les faits de la fiche. La communauté livrée est un exemple inventé
 (`assets/data/sample_feelings.json`) ; ce qu'on écrit reste sur l'appareil. Ce sont des impressions personnelles, pas des
 conseils de santé.
 

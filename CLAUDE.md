@@ -65,6 +65,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `core/models/feeling.dart` et `feeling_word.dart` : un ressenti = un ou plusieurs mots de la liste commune
   `FeelingWord` (ne plus renommer un nom d'enum : les données le gardent), plus un texte libre facultatif. Un seul par
   personne et par pierre, pour que les tendances comptent des personnes. Il se supprime et se réécrit, sans « modifier ».
+- `core/models/chakra.dart` : les sept chakras, facultatifs dans un ressenti (`Feeling.chakras`). Une croyance : ils se montrent
+  avec les ressentis, jamais parmi les faits ni dans `stones.json`. Un vote compte aussi pour eux. En tendances
+  (`StoneTrends.sharedChakras`), sans « sur 20 personnes » : ceux qui n'en citent pas n'ont pas dit non. En ligne, ils sont
+  comptés avec les mots (`trends/all`, `choices`) : aucun nom ne doit être à la fois un mot et un chakra.
 - Modération, sans personne pour relire :
   - `core/text_filter.dart` (`TextProblem.of`) : ce qui empêche de publier (insultes, mails et « @ », liens, téléphones). Le
     formulaire l'affiche sous le champ ; les règles Firestore refusent les mêmes motifs, recopiés tels quels
@@ -153,7 +157,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
   documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
-  pierre ou un mot = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.
+  pierre, un mot ou un chakra = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.
+  Firestore refuse un envoi au-delà de 1 000 opérations dans les règles, et un appel de fonction par mot y mène vite : d'où
+  `areAdded` et `areRemoved`, écrits en entier, et un décompte vérifié une seule fois, par la règle des tendances. Mesuré le
+  30/12/2026 sur l'émulateur : de la place pour au moins 14 noms de plus que les 21 actuels, moins de 28. Le test « tous les
+  mots, tous les chakras » est le pire cas : le garder à jour.
 - `core/repositories/note_repository.dart` : mes notes (`Note` : texte, date, `stoneId` facultatif), sur l'appareil
   seulement, jamais publiées, même avec une version en ligne. Pas de copie en mémoire : chaque écriture relit d'abord ce
   qui est enregistré (un autre onglet a pu écrire) et passe après la précédente ; des notes illisibles ne sont jamais

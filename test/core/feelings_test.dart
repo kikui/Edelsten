@@ -31,6 +31,7 @@ void main() {
         stoneId: 'quartz',
         author: 'Essai',
         words: {FeelingWord.sommeil, FeelingWord.calme},
+        chakras: {Chakra.gorge, Chakra.racine},
         text: 'Une « nuit » calme',
       );
 
@@ -39,6 +40,7 @@ void main() {
       expect(mine.mine, isTrue);
       expect(mine.author, 'Essai');
       expect(mine.words, [FeelingWord.calme, FeelingWord.sommeil]);
+      expect(mine.chakras, [Chakra.racine, Chakra.gorge]);
       expect(mine.text, 'Une « nuit » calme');
       expect(await reopened.getFeelings('ruby'), hasLength(2));
 
@@ -208,6 +210,7 @@ void main() {
     final repository = SampleFeelingRepository();
     expect(repository.isSample, isTrue);
     final used = <FeelingWord>{};
+    final chakras = <Chakra>{};
     var count = 0;
     for (final stone in await StoneRepository().getAllStones()) {
       final feelings = await repository.getFeelings(stone.id);
@@ -226,9 +229,11 @@ void main() {
         );
         expect(feeling.text.length, lessThanOrEqualTo(Feeling.maxTextLength));
         used.addAll(feeling.words);
+        chakras.addAll(feeling.chakras);
       }
     }
     expect(used, FeelingWord.values.toSet());
+    expect(chakras, Chakra.values.toSet());
     expect(count, greaterThan(100));
   });
 }

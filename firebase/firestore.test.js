@@ -151,6 +151,61 @@ describe('publier', () => {
     assert.equal((await trends()).words.intuition, 2);
   });
 
+  const allNames = [
+    'calme', 'energie', 'courage', 'sommeil', 'joie', 'confiance', 'concentration',
+    'creativite', 'douceur', 'reconfort', 'protection', 'ancrage', 'clarte', 'intuition',
+    'racine', 'sacre', 'plexus', 'coeur', 'gorge', 'oeil', 'couronne',
+  ];
+  const publishAll = (uid, name, text = '') => publish(uid, name, allNames, {
+    feelings: {
+      [name]: feeling(allNames.slice(0, 14), { chakras: allNames.slice(14), text }),
+    },
+  });
+
+  // Le plus long à vérifier : les règles ont un nombre limité d'opérations par envoi.
+  test('avec tous les mots, tous les chakras et un long texte', async () => {
+    await assertSucceeds(publishAll('ana', 'a', 'Je dors bien. '.repeat(70)));
+    await assertSucceeds(vote('bob', 'a', allNames));
+    await assertSucceeds(write('ana', {
+      feelings: { a: 'delete', b: feeling(['calme'], { chakras: ['coeur'] }) },
+      voice: { choices: choices({ b: 'calme,coeur' }), mine: id('b') },
+      trends: counts(0, Object.fromEntries(
+        allNames.filter((name) => !['calme', 'coeur'].includes(name)).map((name) => [name, -1]),
+      )),
+    }));
+    const { people, words } = await trends();
+    assert.deepEqual([people, words.calme, words.coeur, words.joie, words.gorge], [2, 2, 2, 1, 1]);
+    // Bob retire son vote : tout ce qu'il comptait part d'un coup.
+    await assertSucceeds(write('bob', {
+      voice: { choices: {}, voted: id('a') },
+      trends: counts(-1, Object.fromEntries(allNames.map((name) => [name, -1]))),
+    }));
+    assert.equal((await trends()).words.couronne, 0);
+  });
+
+  test('sans chakra, comme avant ; avec, ils comptent comme les mots', async () => {
+    const send = (chakras, by = { calme: 1, coeur: 1 }, said = 'calme,coeur') => write('ana', {
+      feelings: { a: feeling(['calme'], { chakras }) },
+      voice: { choices: choices({ a: said }), mine: id('a') },
+      trends: counts(1, by),
+    });
+    await assertFails(send(['coeur'], { calme: 1 }));
+    await assertFails(send(['coeur'], { calme: 1, coeur: 5 }));
+    await assertFails(send(['coeur'], { calme: 1 }, 'calme'));
+    await assertFails(send(['coeur', 'coeur'], undefined, 'calme,coeur,coeur'));
+    await assertFails(send(['foie'], { calme: 1, foie: 1 }, 'calme,foie'));
+    await assertFails(send(['joie'], { calme: 1, joie: 1 }, 'calme,joie'));
+    await assertFails(send('coeur'));
+    await assertSucceeds(send(['coeur']));
+    assert.deepEqual(await trends(), { people: 1, words: { calme: 1, coeur: 1 } });
+    // Voter sans les chakras du ressenti est refusé.
+    await assertFails(vote('bob', 'a', ['calme']));
+    await assertSucceeds(vote('bob', 'a', ['calme', 'coeur']));
+    assert.deepEqual(await trends(), { people: 2, words: { calme: 2, coeur: 2 } });
+  });
+
+  test('refusé : un chakra à la place d’un mot', () => assertFails(publish('ana', 'a', ['coeur'])));
+
   test('sur plusieurs pierres', async () => {
     await publish('ana', 'a');
     await assertSucceeds(publish('ana', 'r', ['courage'], {
@@ -382,6 +437,15 @@ describe('tendances', () => {
     await assertFails(setDoc(trendsRef(db('bob')), { stone: 'quartz', stones: {} }));
     await assertFails(updateDoc(trendsRef(db('bob')), { note: 'x' }));
     await assertFails(deleteDoc(trendsRef(db('bob'))));
+  });
+
+  test('refusées : voter sans les changer, quand la dernière pierre changée est la même', async () => {
+    await publish('ana', 'a');
+    await assertFails(vote('bob', 'a', undefined, { trends: null }));
+    await assertFails(vote('bob', 'a', undefined, { trends: { stone: 'quartz' } }));
+    await assertFails(vote('bob', 'a', undefined, { trends: counts(0, {}) }));
+    await assertFails(vote('bob', 'a', undefined, { trends: counts(1, { calme: 1 }) }));
+    await assertSucceeds(vote('bob', 'a'));
   });
 
   test('changer une autre pierre au passage est refusé', async () => {

@@ -17,7 +17,7 @@ void main() {
   testWidgets('en ligne, la fiche dit que tout le monde lit mon ressenti', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(400, 1100);
+    tester.view.physicalSize = const Size(400, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     useMemoryStore();

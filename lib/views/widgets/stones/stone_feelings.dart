@@ -51,6 +51,7 @@ class FeelingsStoneWidget extends StatelessWidget {
     }
     final trends = model.trends;
     final shared = trends?.shared.take(_shownTrends).toList() ?? const [];
+    final chakras = trends?.sharedChakras.take(_shownTrends).toList() ?? [];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -63,6 +64,22 @@ class FeelingsStoneWidget extends StatelessWidget {
               child: TrendBar(trend: trend, total: trends.people),
             ),
           const SizedBox(height: 6),
+        ],
+        // Sans « sur 20 » : les autres n'ont pas dit non, c'est facultatif.
+        if (chakras.isNotEmpty) ...[
+          const Text(
+            'Chakras les plus cités',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            [
+              for (final (:chakra, :people) in chakras)
+                '${chakra.label} ($people personnes)',
+            ].join(', '),
+            style: const TextStyle(color: Colors.white),
+          ),
+          const SizedBox(height: 16),
         ],
         if (!model.hasMine)
           Padding(

@@ -1,55 +1,75 @@
-import 'dart:math';
-
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 
 /// Un mot choisi pour une pierre, et combien de personnes s'y retrouvent.
 typedef WordTrend = ({FeelingWord word, int people});
 
+/// Un chakra cité pour une pierre, et par combien de personnes.
+typedef ChakraTrend = ({Chakra chakra, int people});
+
 /// Ce que la communauté ressent avec une pierre, compté en personnes : dire
-/// son ressenti ou voter « pareil pour moi » compte pour les mêmes mots.
+/// son ressenti ou voter « pareil pour moi » compte pour les mêmes mots et les
+/// mêmes chakras.
 class StoneTrends {
   StoneTrends({
     required this.stoneId,
     required this.people,
     required Map<FeelingWord, int> words,
-  }) : words =
-           [
-             for (final word in FeelingWord.values)
-               if ((words[word] ?? 0) > 0) (word: word, people: words[word]!),
-           ]..sort((a, b) {
-             final byPeople = b.people.compareTo(a.people);
-             return byPeople != 0
-                 ? byPeople
-                 : a.word.index.compareTo(b.word.index);
-           });
+    Map<Chakra, int> chakras = const {},
+  }) : words = [
+         for (final (word, people) in _ranked(words))
+           (word: word, people: people),
+       ],
+       chakras = [
+         for (final (chakra, people) in _ranked(chakras))
+           (chakra: chakra, people: people),
+       ];
 
   /// Compte les [feelings] d'une pierre. Je compte pour une personne, même en
   /// ayant écrit et voté plusieurs fois. Des autres votants on ne connaît que
   /// le nombre : chacun est supposé n'avoir voté qu'une fois sur la pierre.
-  factory StoneTrends.count(String stoneId, Iterable<Feeling> feelings) {
-    final words = <FeelingWord, int>{};
-    final myWords = <FeelingWord>{};
-    var people = 0;
+  factory StoneTrends.count(String stoneId, Iterable<Feeling> feelings) =>
+      StoneTrends(
+        stoneId: stoneId,
+        people:
+            feelings.fold(0, (sum, feeling) => sum + _others(feeling)) +
+            (feelings.any(_isMine) ? 1 : 0),
+        words: _count(feelings, (feeling) => feeling.words),
+        chakras: _count(feelings, (feeling) => feeling.chakras),
+      );
+
+  static bool _isMine(Feeling feeling) => feeling.mine || feeling.voted;
+
+  /// L'auteur et ses votants, sans moi.
+  static int _others(Feeling feeling) =>
+      feeling.votes + 1 - (_isMine(feeling) ? 1 : 0);
+
+  static Map<T, int> _count<T>(
+    Iterable<Feeling> feelings,
+    List<T> Function(Feeling) said,
+  ) {
+    final counts = <T, int>{};
     for (final feeling in feelings) {
-      final involved = feeling.mine || feeling.voted;
-      if (involved) myWords.addAll(feeling.words);
-      // L'auteur et ses votants, sans moi.
-      final others = feeling.votes + 1 - (involved ? 1 : 0);
-      people += others;
-      for (final word in feeling.words) {
-        words[word] = (words[word] ?? 0) + others;
+      for (final name in said(feeling)) {
+        counts[name] = (counts[name] ?? 0) + _others(feeling);
       }
     }
-    for (final word in myWords) {
-      words[word] = (words[word] ?? 0) + 1;
+    for (final name in {...feelings.where(_isMine).expand(said)}) {
+      counts[name] = counts[name]! + 1;
     }
-    return StoneTrends(
-      stoneId: stoneId,
-      people: people + min(1, myWords.length),
-      words: words,
-    );
+    return counts;
   }
+
+  /// Le plus partagé d'abord ; à égalité, l'ordre de la liste.
+  static List<(T, int)> _ranked<T extends Enum>(Map<T, int> counts) =>
+      [
+        for (final MapEntry(:key, :value) in counts.entries)
+          if (value > 0) (key, value),
+      ]..sort((a, b) {
+        final byPeople = b.$2.compareTo(a.$2);
+        return byPeople != 0 ? byPeople : a.$1.index.compareTo(b.$1.index);
+      });
 
   final String stoneId;
 
@@ -59,10 +79,18 @@ class StoneTrends {
   /// Tous les mots choisis, le plus partagé d'abord.
   final List<WordTrend> words;
 
+  /// Tous les chakras cités, le plus partagé d'abord. Facultatifs : les autres
+  /// personnes n'ont pas dit non, elles n'en ont pas parlé.
+  final List<ChakraTrend> chakras;
+
   /// Ce que [word] compte sur la pierre, ou null si personne ne l'a choisi.
   WordTrend? of(FeelingWord word) =>
       words.where((trend) => trend.word == word).firstOrNull;
 
   /// Les tendances : un mot choisi par une seule personne n'en est pas une.
   Iterable<WordTrend> get shared => words.where((trend) => trend.people > 1);
+
+  /// De même pour les chakras.
+  Iterable<ChakraTrend> get sharedChakras =>
+      chakras.where((trend) => trend.people > 1);
 }

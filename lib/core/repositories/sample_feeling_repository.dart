@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
@@ -89,6 +90,7 @@ class SampleFeelingRepository implements FeelingRepository {
                     id: feeling.id,
                     stoneId: stoneId,
                     words: feeling.words,
+                    chakras: feeling.chakras,
                   )
                 : feeling,
     ];
@@ -108,6 +110,7 @@ class SampleFeelingRepository implements FeelingRepository {
     required String stoneId,
     required String author,
     required Set<FeelingWord> words,
+    Set<Chakra> chakras = const {},
     String text = '',
   }) async {
     if (words.isEmpty) throw ArgumentError.value(words, 'words', 'vide');
@@ -116,7 +119,8 @@ class SampleFeelingRepository implements FeelingRepository {
       id: stoneId,
       stoneId: stoneId,
       author: author,
-      words: _sorted(words),
+      words: _sorted(FeelingWord.values, words),
+      chakras: _sorted(Chakra.values, chakras),
       date: DateTime(now.year, now.month, now.day),
       text: text,
       mine: true,
@@ -177,9 +181,9 @@ class SampleFeelingRepository implements FeelingRepository {
     }
   }
 
-  static List<FeelingWord> _sorted(Set<FeelingWord> words) => [
-    for (final word in FeelingWord.values)
-      if (words.contains(word)) word,
+  static List<T> _sorted<T>(List<T> all, Set<T> chosen) => [
+    for (final one in all)
+      if (chosen.contains(one)) one,
   ];
 
   static Feeling _fromMap(
@@ -192,9 +196,13 @@ class SampleFeelingRepository implements FeelingRepository {
       id: mine ? stoneId : '$stoneId/$author',
       stoneId: stoneId,
       author: author,
-      words: _sorted({
+      words: _sorted(FeelingWord.values, {
         for (final word in data['words'] as List)
           FeelingWord.values.byName(word as String),
+      }),
+      chakras: _sorted(Chakra.values, {
+        for (final chakra in data['chakras'] as List? ?? const [])
+          Chakra.values.byName(chakra as String),
       }),
       date: DateTime.parse(data['date'] as String),
       text: data['text'] as String? ?? '',
@@ -206,6 +214,8 @@ class SampleFeelingRepository implements FeelingRepository {
   static Map<String, dynamic> _toMap(Feeling feeling) => {
     'author': feeling.author,
     'words': [for (final word in feeling.words) word.name],
+    if (feeling.chakras.isNotEmpty)
+      'chakras': [for (final chakra in feeling.chakras) chakra.name],
     'date': feeling.date.toIso8601String().substring(0, 10),
     'text': feeling.text,
   };

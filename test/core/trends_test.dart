@@ -17,11 +17,13 @@ void main() {
     int votes = 0,
     bool voted = false,
     bool mine = false,
+    List<Chakra> chakras = const [],
   }) => Feeling(
     id: '$words$mine',
     stoneId: 'ruby',
     author: 'Essai',
     words: words,
+    chakras: chakras,
     date: DateTime(2026),
     votes: votes,
     voted: voted,
@@ -60,6 +62,28 @@ void main() {
       // 2 votants du mien, 1 auteur, 1 auteur et 4 votants, et moi.
       expect(trends.people, 9);
       expect(counts(trends), {FeelingWord.calme: 4, FeelingWord.joie: 7});
+    });
+
+    test('les chakras comptent de même, sans compter ceux qui se taisent', () {
+      final trends = StoneTrends.count('ruby', [
+        feeling([FeelingWord.calme], votes: 4),
+        feeling([FeelingWord.joie], votes: 2, chakras: [Chakra.coeur]),
+        feeling(
+          [FeelingWord.joie],
+          voted: true,
+          votes: 1,
+          chakras: [Chakra.racine, Chakra.coeur],
+        ),
+        feeling([FeelingWord.calme], mine: true, chakras: [Chakra.coeur]),
+        feeling([FeelingWord.calme], chakras: [Chakra.gorge]),
+      ]);
+      expect(trends.people, 11);
+      expect(trends.chakras, [
+        (chakra: Chakra.coeur, people: 5),
+        (chakra: Chakra.racine, people: 2),
+        (chakra: Chakra.gorge, people: 1),
+      ]);
+      expect(trends.sharedChakras, hasLength(2));
     });
 
     test('sans ressenti, personne', () {

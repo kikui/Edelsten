@@ -152,12 +152,14 @@ class FlakyFeelings implements FeelingRepository {
     required String stoneId,
     required String author,
     required Set<FeelingWord> words,
+    Set<Chakra> chakras = const {},
     String text = '',
   }) => _try(
     () => _real.publish(
       stoneId: stoneId,
       author: author,
       words: words,
+      chakras: chakras,
       text: text,
     ),
   );

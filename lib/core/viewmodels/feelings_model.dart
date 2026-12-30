@@ -82,6 +82,7 @@ class FeelingsModel extends BaseModel {
   Future<bool> publish({
     required String author,
     required Set<FeelingWord> words,
+    Set<Chakra> chakras = const {},
     required String text,
   }) async {
     final Feeling published;
@@ -90,6 +91,7 @@ class FeelingsModel extends BaseModel {
         stoneId: _stoneId,
         author: author.trim(),
         words: words,
+        chakras: chakras,
         text: text.trim(),
       );
     } catch (_) {

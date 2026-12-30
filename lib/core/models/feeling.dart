@@ -1,3 +1,4 @@
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 
 /// Ce qu'une personne dit ressentir avec une pierre : un seul par personne et
@@ -9,6 +10,7 @@ class Feeling {
     required this.author,
     required this.words,
     required this.date,
+    this.chakras = const [],
     this.text = '',
     this.votes = 0,
     this.voted = false,
@@ -16,16 +18,21 @@ class Feeling {
     this.hidden = false,
   }) : gone = false;
 
-  /// Voté, mais plus à montrer (voir [gone]) : il n'en reste que les mots.
-  Feeling.gone({required this.id, required this.stoneId, required this.words})
-    : author = '',
-      date = DateTime.fromMillisecondsSinceEpoch(0),
-      text = '',
-      votes = 1,
-      voted = true,
-      mine = false,
-      hidden = false,
-      gone = true;
+  /// Voté, mais plus à montrer (voir [gone]) : il n'en reste que les mots et
+  /// les chakras.
+  Feeling.gone({
+    required this.id,
+    required this.stoneId,
+    required this.words,
+    this.chakras = const [],
+  }) : author = '',
+       date = DateTime.fromMillisecondsSinceEpoch(0),
+       text = '',
+       votes = 1,
+       voted = true,
+       mine = false,
+       hidden = false,
+       gone = true;
 
   static const int maxTextLength = 500;
   static const int maxAuthorLength = 20;
@@ -41,6 +48,10 @@ class Feeling {
 
   /// Au moins un, dans l'ordre de [FeelingWord].
   final List<FeelingWord> words;
+
+  /// Ceux sur lesquels la pierre agit pour son auteur, dans l'ordre de
+  /// [Chakra]. Facultatif.
+  final List<Chakra> chakras;
   final DateTime date;
 
   /// Facultatif.
@@ -69,6 +80,7 @@ class Feeling {
     stoneId: stoneId,
     author: author,
     words: words,
+    chakras: chakras,
     date: date,
     text: text,
     votes: votes + (voted ? 1 : 0) - (this.voted ? 1 : 0),

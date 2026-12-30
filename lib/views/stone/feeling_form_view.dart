@@ -5,8 +5,8 @@ import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Écrire son ressenti : des mots de la liste commune, un texte libre, un
-/// pseudo. Se ferme une fois publié ; en cas d'échec, rien de tapé n'est perdu.
+/// Écrire son ressenti : des mots de la liste commune, des chakras et un texte
+/// libre si on veut, un pseudo. Se ferme une fois publié ; en cas d'échec, rien de tapé n'est perdu.
 class FeelingFormView extends StatefulWidget {
   const FeelingFormView({
     super.key,
@@ -23,6 +23,7 @@ class FeelingFormView extends StatefulWidget {
 
 class _FeelingFormViewState extends State<FeelingFormView> {
   final Set<FeelingWord> _words = {};
+  final Set<Chakra> _chakras = {};
   final TextEditingController _text = TextEditingController();
   late final TextEditingController _author = TextEditingController(
     text: widget.model.pseudo,
@@ -52,6 +53,7 @@ class _FeelingFormViewState extends State<FeelingFormView> {
     final published = await widget.model.publish(
       author: _author.text,
       words: {..._words},
+      chakras: {..._chakras},
       text: _text.text,
     );
     if (!mounted) return;
@@ -64,6 +66,22 @@ class _FeelingFormViewState extends State<FeelingFormView> {
       });
     }
   }
+
+  Widget _chips<T>(List<T> all, Set<T> chosen, String Function(T) label) =>
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final one in all)
+            FilterChip(
+              label: Text(label(one)),
+              selected: chosen.contains(one),
+              onSelected: (selected) => setState(
+                () => selected ? chosen.add(one) : chosen.remove(one),
+              ),
+            ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -92,20 +110,14 @@ class _FeelingFormViewState extends State<FeelingFormView> {
               style: Heading.light,
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final word in FeelingWord.values)
-                  FilterChip(
-                    label: Text(word.label),
-                    selected: _words.contains(word),
-                    onSelected: (selected) => setState(
-                      () => selected ? _words.add(word) : _words.remove(word),
-                    ),
-                  ),
-              ],
+            _chips(FeelingWord.values, _words, (word) => word.label),
+            const SizedBox(height: 20),
+            const Text(
+              'Sur quels chakras agit-elle pour toi ? (facultatif)',
+              style: title,
             ),
+            const SizedBox(height: 8),
+            _chips(Chakra.values, _chakras, (chakra) => chakra.label),
             const SizedBox(height: 20),
             TextField(
               controller: _text,

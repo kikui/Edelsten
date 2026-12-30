@@ -7,12 +7,12 @@ rules_version = '2';
 //                                  signalé par 3 personnes, il est `hidden` : seuls son auteur et ses votants le lisent
 //   stones/{pierre}/voices/{uid}   ma voix sur la pierre, lisible par moi seul :
 //       uid     : le mien, pour retrouver mes voix sur toutes les pierres
-//       choices : ressenti écrit ou voté → ses mots (« calme,joie »)
+//       choices : ressenti écrit ou voté → ses mots, puis ses chakras (« calme,joie,coeur »)
 //       mine    : le ressenti que j'ai écrit
 //       voted   : le dernier ressenti dont j'ai changé le vote
 //       reported : ceux que j'ai signalés, dans l'ordre
 //   trends/all                     les tendances de toutes les pierres, en une seule lecture :
-//       stones  : pierre → { people, words: mot → personnes }
+//       stones  : pierre → { people, words: mot ou chakra → personnes }
 //       stone   : la dernière pierre changée
 //   stones/{pierre}/corrections/{id}  une correction de la fiche, ou une photo de Commons (`picture`), lisible par tous, sans l'identifiant de
 //                                  son auteur ; masquée comme un ressenti
@@ -36,6 +36,11 @@ service cloud.firestore {
     // Mêmes noms que l'enum FeelingWord (vérifié par le même test).
     function allWords() {
       return ['calme', 'energie', 'courage', 'sommeil', 'joie', 'confiance', 'concentration', 'creativite', 'douceur', 'reconfort', 'protection', 'ancrage', 'clarte', 'intuition'];
+    }
+
+    // Mêmes noms que l'enum Chakra (même test) ; aucun ne doit être aussi un mot.
+    function allChakras() {
+      return ['racine', 'sacre', 'plexus', 'coeur', 'gorge', 'oeil', 'couronne'];
     }
 
     // Mêmes noms que l'enum StoneField (vérifié par test/core/firebase_corrections_test.dart).
@@ -83,12 +88,16 @@ service cloud.firestore {
       return existsAfter(path) ? getAfter(path).data : {};
     }
 
-    // Les mots d'une voix, chacun une fois.
+    // Les mots et les chakras d'une voix, chacun une fois.
     function wordsOf(voice) {
       let choices = voice.get('choices', {});
       return choices.size() == 0
         ? [].toSet()
         : choices.values().join(',').split(',').toSet();
+    }
+    // Ce qu'un ressenti fait compter, comme une voix le garde.
+    function said(feeling) {
+      return feeling.words.concat(feeling.get('chakras', [])).join(',');
     }
     function one(yes) {
       return yes ? 1 : 0;
@@ -104,37 +113,79 @@ service cloud.firestore {
         && !text.matches('(?s).*((^|[^0-9])(0|([+]|00) ?33[ .()0-]*)[ ._-]*[1-9]([ ._-]*[0-9]){8}([^0-9]|$)|[+] ?[1-9]([ .()-]*[0-9]){7,13}|(^|[^0-9])[2-9][0-9]{2}[ .-][0-9]{3}[ .-][0-9]{4}([^0-9]|$)).*');
     }
 
-    // Les tendances de la pierre suivent exactement ma voix.
+    // Les tendances de la pierre suivent exactement ma voix : seuls ses mots ajoutés ou retirés bougent.
     function isCounted(stoneId) {
       let mineBefore = wordsOf(before(voicePath(stoneId)));
       let mineAfter = wordsOf(after(voicePath(stoneId)));
       let old = before(trendsPath()).get('stones', {}).get(stoneId, {});
       let new = after(trendsPath()).get('stones', {}).get(stoneId, {});
+      let oldWords = old.get('words', {});
+      let newWords = new.get('words', {});
+      let added = mineAfter.difference(mineBefore);
+      let removed = mineBefore.difference(mineAfter);
       return new.get('people', 0) == old.get('people', 0)
           + one(mineAfter.size() > 0) - one(mineBefore.size() > 0)
-        && areCounted(old.get('words', {}), new.get('words', {}), mineBefore, mineAfter);
+        && newWords.diff(oldWords).affectedKeys() == added.union(removed)
+        && added.hasOnly(allWords().concat(allChakras()))
+        && (added.size() == 0 || areAdded(oldWords, newWords, added))
+        && (removed.size() == 0 || areRemoved(oldWords, newWords, removed));
     }
-    function isWordCounted(word, old, new, mineBefore, mineAfter) {
-      return new.get(word, 0) == old.get(word, 0)
-        + one(word in mineAfter) - one(word in mineBefore);
+    // Pour ma voix : ses mots n'ont pas changé, ou les tendances de cette pierre changent dans le même
+    // envoi, et leur propre règle les recompte (isCounted). Recompter ici aussi dépasserait les 1 000
+    // opérations permises par envoi.
+    function isCountedByTrends(stoneId) {
+      let old = before(trendsPath());
+      let new = after(trendsPath());
+      return wordsOf(before(voicePath(stoneId))) == wordsOf(after(voicePath(stoneId)))
+        || new.get('stone', null) == stoneId && new != old;
     }
-    // Les règles n'ont pas de boucle.
-    function areCounted(old, new, b, a) {
-      return new.keys().hasOnly(allWords())
-        && isWordCounted('calme', old, new, b, a)
-        && isWordCounted('energie', old, new, b, a)
-        && isWordCounted('courage', old, new, b, a)
-        && isWordCounted('sommeil', old, new, b, a)
-        && isWordCounted('joie', old, new, b, a)
-        && isWordCounted('confiance', old, new, b, a)
-        && isWordCounted('concentration', old, new, b, a)
-        && isWordCounted('creativite', old, new, b, a)
-        && isWordCounted('douceur', old, new, b, a)
-        && isWordCounted('reconfort', old, new, b, a)
-        && isWordCounted('protection', old, new, b, a)
-        && isWordCounted('ancrage', old, new, b, a)
-        && isWordCounted('clarte', old, new, b, a)
-        && isWordCounted('intuition', old, new, b, a);
+    // Les règles n'ont pas de boucle, et 1 000 opérations au plus : tout est écrit ici sans appel de
+    // fonction, bien plus cher. Marge mesurée dans CLAUDE.md, à refaire avant d'allonger ces listes.
+    function areAdded(old, new, added) {
+      return (!('calme' in added) || new.calme == old.get('calme', 0) + 1)
+        && (!('energie' in added) || new.energie == old.get('energie', 0) + 1)
+        && (!('courage' in added) || new.courage == old.get('courage', 0) + 1)
+        && (!('sommeil' in added) || new.sommeil == old.get('sommeil', 0) + 1)
+        && (!('joie' in added) || new.joie == old.get('joie', 0) + 1)
+        && (!('confiance' in added) || new.confiance == old.get('confiance', 0) + 1)
+        && (!('concentration' in added) || new.concentration == old.get('concentration', 0) + 1)
+        && (!('creativite' in added) || new.creativite == old.get('creativite', 0) + 1)
+        && (!('douceur' in added) || new.douceur == old.get('douceur', 0) + 1)
+        && (!('reconfort' in added) || new.reconfort == old.get('reconfort', 0) + 1)
+        && (!('protection' in added) || new.protection == old.get('protection', 0) + 1)
+        && (!('ancrage' in added) || new.ancrage == old.get('ancrage', 0) + 1)
+        && (!('clarte' in added) || new.clarte == old.get('clarte', 0) + 1)
+        && (!('intuition' in added) || new.intuition == old.get('intuition', 0) + 1)
+        && (!('racine' in added) || new.racine == old.get('racine', 0) + 1)
+        && (!('sacre' in added) || new.sacre == old.get('sacre', 0) + 1)
+        && (!('plexus' in added) || new.plexus == old.get('plexus', 0) + 1)
+        && (!('coeur' in added) || new.coeur == old.get('coeur', 0) + 1)
+        && (!('gorge' in added) || new.gorge == old.get('gorge', 0) + 1)
+        && (!('oeil' in added) || new.oeil == old.get('oeil', 0) + 1)
+        && (!('couronne' in added) || new.couronne == old.get('couronne', 0) + 1);
+    }
+    function areRemoved(old, new, removed) {
+      return (!('calme' in removed) || new.calme == old.calme - 1)
+        && (!('energie' in removed) || new.energie == old.energie - 1)
+        && (!('courage' in removed) || new.courage == old.courage - 1)
+        && (!('sommeil' in removed) || new.sommeil == old.sommeil - 1)
+        && (!('joie' in removed) || new.joie == old.joie - 1)
+        && (!('confiance' in removed) || new.confiance == old.confiance - 1)
+        && (!('concentration' in removed) || new.concentration == old.concentration - 1)
+        && (!('creativite' in removed) || new.creativite == old.creativite - 1)
+        && (!('douceur' in removed) || new.douceur == old.douceur - 1)
+        && (!('reconfort' in removed) || new.reconfort == old.reconfort - 1)
+        && (!('protection' in removed) || new.protection == old.protection - 1)
+        && (!('ancrage' in removed) || new.ancrage == old.ancrage - 1)
+        && (!('clarte' in removed) || new.clarte == old.clarte - 1)
+        && (!('intuition' in removed) || new.intuition == old.intuition - 1)
+        && (!('racine' in removed) || new.racine == old.racine - 1)
+        && (!('sacre' in removed) || new.sacre == old.sacre - 1)
+        && (!('plexus' in removed) || new.plexus == old.plexus - 1)
+        && (!('coeur' in removed) || new.coeur == old.coeur - 1)
+        && (!('gorge' in removed) || new.gorge == old.gorge - 1)
+        && (!('oeil' in removed) || new.oeil == old.oeil - 1)
+        && (!('couronne' in removed) || new.couronne == old.couronne - 1);
     }
 
     match /trends/all {
@@ -191,7 +242,7 @@ service cloud.firestore {
         // Le texte et le pseudo sont limités dans l'appli en caractères vus à
         // l'écran, ici en unités plus petites (un émoji en compte plusieurs).
         function isFeeling(data) {
-          return data.keys().hasOnly(['author', 'words', 'text', 'date', 'votes', 'reports', 'hidden'])
+          return data.keys().hasOnly(['author', 'words', 'chakras', 'text', 'date', 'votes', 'reports', 'hidden'])
             && data.author is string
             && data.author.trim().size() > 0
             && data.author.size() <= 80
@@ -199,6 +250,9 @@ service cloud.firestore {
             && data.words.size() > 0
             && data.words.hasOnly(allWords())
             && data.words.toSet().size() == data.words.size()
+            && data.get('chakras', []) is list
+            && data.get('chakras', []).hasOnly(allChakras())
+            && data.get('chakras', []).toSet().size() == data.get('chakras', []).size()
             && data.text is string
             && data.text.size() <= 1000
             && data.date == request.time
@@ -231,7 +285,7 @@ service cloud.firestore {
         allow create, update: if isMe()
           && isStone(stoneId)
           && isVoice(request.resource.data, before(voicePath(stoneId)))
-          && isCounted(stoneId);
+          && isCountedByTrends(stoneId);
 
         function isMe() {
           return request.auth != null && request.auth.uid == uid;
@@ -266,7 +320,7 @@ service cloud.firestore {
             && id != mine
             && (id in choices
               ? !(id in had)
-                && choices[id] == get(feelingPath(stoneId, id)).data.words.join(',')
+                && choices[id] == said(get(feelingPath(stoneId, id)).data)
                 && votesMoved(id, 1)
               // Il a pu être supprimé depuis par son auteur.
               : !existsAfter(feelingPath(stoneId, id)) || votesMoved(id, -1));
@@ -283,7 +337,7 @@ service cloud.firestore {
               || !(old in choices) && !existsAfter(feelingPath(stoneId, old)))
             && (new == null
               || !exists(feelingPath(stoneId, new))
-                && choices[new] == getAfter(feelingPath(stoneId, new)).data.words.join(','));
+                && choices[new] == said(getAfter(feelingPath(stoneId, new)).data));
         }
       }
 

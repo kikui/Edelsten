@@ -1,3 +1,4 @@
+import 'package:edelsten/core/models/chakra.dart';
 import 'package:edelsten/core/models/feeling.dart';
 import 'package:edelsten/core/models/feeling_word.dart';
 import 'package:edelsten/core/models/stone_trends.dart';
@@ -23,7 +24,7 @@ abstract interface class FeelingRepository {
   /// Les tendances de toutes les pierres qui ont un ressenti, par identifiant
   /// de pierre, mes ressentis et mes votes compris. Une personne ne doit y
   /// compter qu'une fois par pierre. Un ressenti masqué y compte encore : ses
-  /// mots viennent de la liste commune, seul son texte gênait.
+  /// mots et ses chakras viennent de listes communes, seul son texte gênait.
   Future<Map<String, StoneTrends>> getTrends();
 
   /// Publie mon ressenti sur une pierre, à la place du précédent s'il existe.
@@ -31,6 +32,7 @@ abstract interface class FeelingRepository {
     required String stoneId,
     required String author,
     required Set<FeelingWord> words,
+    Set<Chakra> chakras = const {},
     String text = '',
   });
 

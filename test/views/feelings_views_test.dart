@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -55,7 +57,7 @@ void main() {
   testWidgets('écrire son ressenti, le retrouver, le supprimer', (
     tester,
   ) async {
-    const size = Size(400, 1100);
+    const size = Size(400, 1400);
     await open(tester, 'quartz', size);
     expect(find.text('Personne n’a encore dit son ressenti.'), findsOneWidget);
     expect(find.textContaining('ressentis inventés'), findsOneWidget);
@@ -111,10 +113,83 @@ void main() {
     expect(find.text('Dire mon ressenti'), findsOneWidget);
   });
 
+  testWidgets(
+    'citer des chakras, avec les ressentis et jamais parmi les faits',
+    (tester) async {
+      const size = Size(400, 1400);
+      await open(tester, 'ruby', size);
+      expect(find.textContaining('Chakra'), findsNothing);
+      await tester.tap(find.text('Dire mon ressenti'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Calme'));
+      for (final label in ['Gorge', 'Cœur', 'Racine', 'Racine']) {
+        await tester.tap(find.widgetWithText(FilterChip, label));
+        await tester.pumpAndSettle();
+      }
+      await tester.enterText(find.byType(TextField).last, 'Essai');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Publier'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chakras : Cœur, Gorge'), findsOneWidget);
+      // Une seule personne n'est pas une tendance.
+      expect(find.text('Chakras les plus cités'), findsNothing);
+
+      for (final tab in ['Résumé', 'Histoires', 'Sources']) {
+        await tester.tap(find.text(tab));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(RegExp('chakra', caseSensitive: false)),
+          findsNothing,
+        );
+      }
+    },
+  );
+
+  testWidgets('les chakras les plus cités, sur un petit écran aussi', (
+    tester,
+  ) async {
+    await locator.reset();
+    setupLocator(
+      stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
+      feelingRepository: SampleFeelingRepository(
+        bundle: FakeBundle(
+          jsonEncode({
+            'ruby': [
+              {
+                'author': 'Essai',
+                'words': ['joie'],
+                'chakras': ['oeil', 'plexus', 'coeur', 'racine'],
+                'date': '2026-05-02',
+                'votes': 3,
+              },
+              {
+                'author': 'Autre',
+                'words': ['joie'],
+                'chakras': ['oeil'],
+                'date': '2026-05-02',
+                'votes': 1,
+              },
+            ],
+          }),
+        ),
+      ),
+    );
+    await open(tester, 'ruby', const Size(320, 900));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Chakras les plus cités'), findsOneWidget);
+    expect(
+      find.text(
+        'Troisième œil (6 personnes), Racine (4 personnes), '
+        'Plexus solaire (4 personnes)',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('voter « pareil pour moi », puis retirer son vote', (
     tester,
   ) async {
-    await open(tester, 'ruby', const Size(400, 1100));
+    await open(tester, 'ruby', const Size(400, 1400));
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
     expect(find.text('Pareil pour moi (8)'), findsOneWidget);
@@ -135,7 +210,7 @@ void main() {
   });
 
   testWidgets('un texte ou un pseudo refusé ne se publie pas', (tester) async {
-    await open(tester, 'quartz', const Size(400, 1100));
+    await open(tester, 'quartz', const Size(400, 1400));
     await tester.tap(find.text('Dire mon ressenti'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterChip, 'Calme'));
@@ -167,7 +242,7 @@ void main() {
   });
 
   testWidgets('signaler un ressenti, après confirmation', (tester) async {
-    await open(tester, 'ruby', const Size(400, 1100));
+    await open(tester, 'ruby', const Size(400, 1400));
     Future<void> report(String answer) async {
       await tester.tap(find.byTooltip('Signaler ce ressenti').first);
       await tester.pumpAndSettle();
@@ -189,7 +264,7 @@ void main() {
     await report('Signaler');
     expect(find.text('Ressenti signalé, merci.'), findsOneWidget);
     expect(find.text('Elle me réveille.'), findsNothing);
-    await open(tester, 'ruby', const Size(400, 1100));
+    await open(tester, 'ruby', const Size(400, 1400));
     expect(find.byType(FeelingCard), findsOneWidget);
   });
 
@@ -214,6 +289,7 @@ void main() {
       stoneId: 'quartz',
       author: 'W' * Feeling.maxAuthorLength,
       words: FeelingWord.values.toSet(),
+      chakras: Chakra.values.toSet(),
       text: 'mot' * 160,
     );
     await open(tester, 'quartz', const Size(320, 480));

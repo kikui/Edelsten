@@ -28,6 +28,14 @@ class FeelingPanel extends StatelessWidget {
           runSpacing: 6,
           children: [for (final word in feeling.words) _word(word.label)],
         ),
+        if (feeling.chakras.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            '${feeling.chakras.length > 1 ? 'Chakras' : 'Chakra'} : '
+            '${feeling.chakras.map((chakra) => chakra.label).join(', ')}',
+            style: CommunityPanel.small,
+          ),
+        ],
         if (feeling.text.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(feeling.text, style: const TextStyle(color: Colors.white)),
