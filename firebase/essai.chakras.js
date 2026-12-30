@@ -66,13 +66,15 @@ step('chercher une pierre par chakra', async (context, ana, bob, cleo, dan) => {
     await dan.text(/1 pierre pour le chakra « Troisième œil »/).waitFor();
   });
   context.diagnostic(`recherche par chakra : ${cost} lectures`);
+  // L'accueil, construit dessous, demande les mêmes tendances en même temps
+  assert.equal(cost, 1);
   await dan.button(/Quartz.*Cité par 4 personnes/s).click();
   await dan.text(/Texte de ana/).waitFor();
 });
 
 step('trier la liste par ressentis ne lit que les tendances', async (context, ana, bob, cleo, dan) => {
   // Déjà lues il y a moins d'une minute, elles ne coûteraient rien : bob repart d'une page neuve
-  // L'accueil, ouvert dessous, les lit aussi : une lecture, ou deux si le tri n'attend pas sa réponse
+  // L'accueil, ouvert dessous, les demande aussi, parfois en même temps : une seule lecture pour les deux
   const first = await bob.cost(async () => {
     await bob.open('/stones', 'Chercher une pierre');
     await bob.button('Trier et filtrer').click();
@@ -81,7 +83,7 @@ step('trier la liste par ressentis ne lit que les tendances', async (context, an
     await bob.button(/^Quartz,.*, 4 personnes$/s).waitFor();
     await look(bob, 'tri');
   });
-  assert.ok(first >= 1 && first <= 2, `ouvrir et trier : ${first} lectures`);
+  assert.equal(first, 1, 'lectures pour ouvrir et trier');
   // Par dureté, puis de nouveau par ressentis : déjà lues
   const again = await bob.cost(async () => {
     await bob.button('Trier et filtrer').click();
