@@ -545,12 +545,15 @@ step('téléphone couché, chercher dans ses notes, le clavier ouvert', async (c
   const lying = { width: 568, height: 290 };
   await turn(lying);
   await ana.open('/notes', 'Mes notes');
-  await touch(ana.button('Nouvelle note'));
-  await ready('Ta note');
-  await page.keyboard.type('Un rêve bleu, posée sous l’oreiller');
-  await touch(ana.button('Enregistrer'));
+  // Deux, pour que cette étape se passe des autres : le champ n'est là qu'à partir de deux notes
+  for (const text of ['Un matin gris', 'Un rêve bleu, posée sous l’oreiller']) {
+    await touch(ana.button('Nouvelle note'));
+    await ready('Ta note');
+    await page.keyboard.type(text);
+    await touch(ana.button('Enregistrer'));
+    await ana.text(new RegExp(text)).waitFor();
+  }
   const card = ana.text(/Un rêve bleu/);
-  await card.waitFor();
   await page.waitForTimeout(1000);
   assert.equal(await typing(), 0);
   await place(ana.button('Retour'));
