@@ -64,6 +64,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - `touch` appuie là où l'élément se voit et refuse ce que le clavier cache ; le `tap` de Playwright, lui, ferait défiler sans le dire.
   - Taper seulement une fois le clavier ouvert (`ready`) : dans WebKit en iPhone, les lettres des tout premiers instants se perdent.
   - Un iPhone imité doit aussi changer `navigator.platform` : sans cela, Flutter se croit sur un ordinateur (« Partager » copie).
+- La liste et les favoris sur un téléphone couché, puis redressé : `npm run essai-couche` dans `firebase/` (1 min, même site compilé que
+  l'essai de bout en bout), `NAVIGATEUR=firefox` ou `webkit` devant. Cartes entières, même pierre en haut. `CAPTURES=dossier` : des images.
+  À relancer après un changement de `StonesSliver` ou de `KeepPlace`.
 - Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle
   configuration). Il prête à la page l'événement du navigateur, que Playwright, en navigation privée, ne reçoit pas.
 - Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
@@ -431,15 +434,18 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `isWideScreen` (`views/widgets/common/wide_screen.dart`) : au moins 900 de large et 500 de haut, donc jamais un téléphone,
   même couché. Seule question à poser pour ranger un écran autrement ; sous ces tailles, rien ne change.
 - `isLowScreen` (même fichier) : un téléphone couché, au moins 560 de large et moins de 500 de haut. Une fenêtre d'ordinateur aussi basse
-  l'est aussi. La fiche et la liste s'y rangent autrement. Fiche : `SideBySide`, sans marges, la photo et ses boutons à gauche (276 au moins, plus
+  l'est aussi. La fiche, la liste et les favoris s'y rangent autrement. Fiche : `SideBySide`, sans marges, la photo et ses boutons à gauche (276 au moins, plus
   l'encoche), le texte à droite sur toute la hauteur. Un bouton de plus dans l'en-tête de la fiche = élargir ce minimum.
 - Tourner le téléphone, ou changer la fenêtre de taille, garde l'onglet et l'endroit lu, et ne relit rien : les onglets de la fiche
   ont une `GlobalKey` et passent d'une présentation à l'autre sans être refaits.
 - Liste : une grille (`StonesListViewWidget`), des cartes de 400 de large au plus. Fiche : `SideBySide` à la place de
   `SlidingPanel`, photo entière à gauche avec son nom dessous, onglets à droite. Les deux partagent les mêmes onglets et le
   même en-tête (`stone_view.dart`).
-- Liste sur un téléphone couché (`isLowScreen`) : deux ou trois cartes par ligne, moins hautes (150 px marge comprise au lieu de 200), hors de
-  l'encoche. Tourner le téléphone garde en haut la première pierre visible (`_keepPlace`), pas le même nombre de pixels.
+- Liste et favoris partagent leurs cartes (`StonesSliver`) : sur un téléphone couché, deux ou trois par ligne, 150 px de haut marge
+  comprise, hors de l'encoche ; ailleurs, chacun donne les siennes (200 px dans la liste, carrées dans les favoris).
+- Tourner le téléphone garde en haut la première pierre visible, pas le même nombre de pixels (`KeepPlace`, autour de la grille, la
+  dernière de sa page), et y revient d'un tour à l'autre tant qu'on ne défile pas.
+- Favoris couchés : le résumé (`FavoritesSummary`) passe sous les pierres, il prendrait tout l'écran.
 - Une page à lire ou à remplir : une colonne au milieu, 640 au plus marges comprises (480 pour l'accueil, la recherche par
   ressenti et la sauvegarde). Toute liste qui défile prend `readablePadding(context, …)` comme marges, qui les rend telles quelles
   sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
@@ -450,7 +456,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
-  avec le texte doublé, et couché (la fiche et la liste, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  avec le texte doublé, et couché (la fiche, la liste et les favoris, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
   désactivé, le texte tapé dans un champ, les bordures.
