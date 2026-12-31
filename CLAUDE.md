@@ -100,6 +100,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
   Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
   de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
+  - `brain-atelier node tool/relire.mjs --de 66 --a 150` (rangs du catalogue) : télécharge les pages citées en texte dans
+    `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
+    suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
+    fond : chaque affirmation se vérifie en lisant la page (les 65 premières fiches, le 31/12/2026 : 86 corrections sur 52).
+    Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
+    que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
   `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
