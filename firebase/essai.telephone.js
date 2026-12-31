@@ -16,7 +16,7 @@ const step = (name, run) => scene(name, async (context, bob) => {
   }
 });
 const android = engine === 'chromium';
-const screen = { width: 360, height: 640 };
+let screen = { width: 360, height: 640 };
 const keyboard = 280;
 
 /** CAPTURES=dossier : une image de chaque moment, le clavier en rouge. */
@@ -96,13 +96,15 @@ async function touch(target) {
 
 /** Fait glisser le doigt de [distance], vers le haut si elle est négative. */
 async function swipe(distance, from = 330) {
+  // Couché, le texte est à droite
+  const across = screen.width > screen.height ? screen.width * 0.7 : 180;
   if (android) {
-    await cdp.send('Input.synthesizeScrollGesture', { x: 180, y: from, yDistance: distance, gestureSourceType: 'touch', speed: 900 });
+    await cdp.send('Input.synthesizeScrollGesture', { x: across, y: from, yDistance: distance, gestureSourceType: 'touch', speed: 900 });
   } else {
-    await page.evaluate(async ([distance, from]) => {
-      const send = (type, y) => document.elementFromPoint(180, Math.max(1, Math.min(innerHeight - 1, y))).dispatchEvent(new PointerEvent(type, {
+    await page.evaluate(async ([distance, from, across]) => {
+      const send = (type, y) => document.elementFromPoint(across, Math.max(1, Math.min(innerHeight - 1, y))).dispatchEvent(new PointerEvent(type, {
         pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, composed: true,
-        clientX: 180, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1,
+        clientX: across, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1,
       }));
       send('pointerdown', from);
       for (let step = 1; step <= 15; step++) {
@@ -110,7 +112,7 @@ async function swipe(distance, from = 330) {
         send('pointermove', from + (distance * step) / 15);
       }
       send('pointerup', from + distance);
-    }, [distance, from]);
+    }, [distance, from, across]);
   }
   await page.waitForTimeout(600);
 }
@@ -200,6 +202,48 @@ step('lire plus bas agrandit la fiche, et la carte votée reste à l’écran', 
   // La fin de la page, juste dessous, peut le faire descendre un peu : `feelings_views_test.dart` contrôle le reste au pixel près
   assert.ok(Math.abs(after.y - before.y) < 60, `le vote était à ${before.y}, puis à ${after.y}`);
   await look();
+});
+
+step('coucher le téléphone : la photo à gauche, le texte sur toute la hauteur', async (context) => {
+  const upright = screen;
+  const tab = (name) => page.getByRole('tab', { name });
+  const turn = async (size) => {
+    screen = size;
+    await page.setViewportSize(size);
+    await page.waitForTimeout(800);
+  };
+  const reads = await ana.cost(async () => {
+    await turn({ width: 740, height: 360 });
+    const { x, y, height } = await place(tab('Ressentis'));
+    context.diagnostic(`texte : ${screen.height - y - height} px de haut sur ${screen.height}`);
+    assert.ok(x > 250 && y < 10 && screen.height - y - height > 290, `onglets à ${x}, ${y}`);
+    // Les boutons de la fiche restent sur la photo
+    for (const name of ['Retour', 'Partager']) {
+      const box = await place(ana.button(name));
+      assert.ok(box.x + box.width <= x, `${name} : jusqu'à ${box.x + box.width}`);
+    }
+    await look();
+    // Le doigt, sur le texte, le fait défiler
+    const say = ana.button('Dire mon ressenti');
+    const before = await place(say);
+    await swipe(90, 180);
+    const after = await place(say);
+    assert.ok(after.y > before.y + 40, `défilé de ${after.y - before.y} px`);
+    await look();
+    await touch(tab('Histoires'));
+    await page.getByRole('tab', { name: 'Histoires', selected: true }).waitFor();
+    await look();
+    // Un petit iPhone, dont la barre d'adresse prend encore de la hauteur
+    await turn({ width: 568, height: 260 });
+    await place(ana.button('Partager'));
+    await look();
+    await turn(upright);
+    await page.getByRole('tab', { name: 'Histoires', selected: true }).waitFor();
+    await touch(tab('Ressentis'));
+    await page.getByRole('tab', { name: 'Ressentis', selected: true }).waitFor();
+    await page.waitForTimeout(600);
+  });
+  assert.equal(reads, 0, 'tourner le téléphone ne relit rien');
 });
 
 const long = 'Je la garde en poche les jours de grand oral. '.repeat(5).trim();
