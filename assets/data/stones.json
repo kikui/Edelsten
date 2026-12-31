@@ -5,7 +5,7 @@
   "added": "2026-12-30",
   "overview": "L’amphibole en rayons verts",
   "ethymology": "Du grec aktis, « rayon », pour ses fibres",
-  "description": "Une amphibole, un silicate de calcium, de magnésium et de fer, souvent verte, en baguettes ou en fibres. Avec la trémolite, elle compose la néphrite, l’un des deux jades. Sa forme fibreuse est une amiante, dangereuse à respirer.",
+  "description": "Une amphibole, un silicate de calcium, de magnésium et de fer, souvent verte, en baguettes ou en fibres. Avec la trémolite, elle compose la néphrite, l’un des deux jades. Sa forme fibreuse est un amiante, dangereux à respirer.",
   "colors": [
    "vert",
    "noir",
@@ -75,7 +75,7 @@
   "added": "2026-12-29",
   "overview": "La calcédoine à bandes",
   "ethymology": "Du grec akhatês : les Anciens le rattachaient à la rivière Achates, en Sicile, mais l’origine du nom reste incertaine",
-  "description": "Une variété de calcédoine reconnaissable à ses bandes de couleurs ou de tons différents, le plus souvent concentriques, parfois parallèles. Généralement translucide, elle prend au polissage un éclat vitreux. Beaucoup d’agates ternes vendues dans le commerce sont traitées pour raviver leur couleur.",
+  "description": "Une variété de calcédoine reconnaissable à ses bandes aux teintes et aux nuances variées, le plus souvent concentriques, parfois parallèles. Généralement translucide, elle prend au polissage un éclat vitreux. Beaucoup d’agates ternes vendues dans le commerce sont traitées pour raviver leur couleur.",
   "colors": [
    "incolore",
    "blanc",
@@ -128,6 +128,7 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Agate&oldid=241452894",
     "fields": [
      "description",
+     "ethymology",
      "cristallineSystem",
      "countries"
     ]
@@ -228,8 +229,8 @@
   "title": "Alexandrite",
   "added": "2026-12-29",
   "overview": "La pierre qui change de couleur",
-  "ethymology": "Nommée en l’honneur du futur tsar Alexandre II de Russie ; le minéralogiste finlandais Nils Gustaf Nordenskiöld la lui a dédiée.",
-  "description": "Une variété de chrysobéryl qui change de couleur avec l’éclairage : verte à vert bleuté à la lumière du jour, rouge à rouge pourpré sous une lampe à incandescence. Les belles pierres sont extrêmement rares.",
+  "ethymology": "Nordenskiöld, un minéralogiste de Finlande, l’a baptisée en hommage à celui qui allait devenir le tsar Alexandre II.",
+  "description": "Un chrysobéryl dont la teinte dépend de la lumière : verte à vert bleuté au jour, elle vire au rouge ou au rouge pourpré sous un éclairage à incandescence. Les pierres aux belles couleurs sont extrêmement rares.",
   "colors": [
    "vert",
    "rouge"
@@ -257,14 +258,14 @@
   "histories": [
    {
     "title": "Prise pour une émeraude",
-    "period": "Années 1830",
+    "period": "XIXe siècle",
     "description": "Examinant un nouvel échantillon, Nordenskiöld l’identifie d’abord comme une émeraude. Des recherches récentes suggèrent toutefois que la pierre a été découverte par Yakov Kokovin.",
     "source": "https://en.wikipedia.org/w/index.php?title=Chrysoberyl&oldid=1390608595"
    },
    {
     "title": "Aux couleurs du tsar",
     "period": "XIXe siècle",
-    "description": "La principale mine se trouvait en Russie, et est aujourd’hui épuisée. Ses plus belles pierres passaient du vert au rouge, les couleurs du tsar.",
+    "description": "C’est en Russie que s’exploitait le principal gisement, désormais épuisé. On y trouvait les plus beaux spécimens, où le vert et le rouge reprenaient les teintes du tsar.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Alexandrite&oldid=239991239"
    }
   ],
@@ -310,7 +311,7 @@
   "added": "2026-12-29",
   "overview": "Le feldspath vert",
   "ethymology": "Du nom du fleuve Amazone, d’où l’on croyait autrefois tirer des pierres vertes, sans certitude qu’il s’agissait d’amazonite",
-  "description": "Une variété verte à bleu-vert du microcline, un feldspath, translucide à opaque et d’éclat vitreux. Sa couleur viendrait notamment de petites quantités de plomb et d’eau.",
+  "description": "Une variété verte à bleu-vert du microcline, un feldspath, translucide à opaque et d’éclat vitreux. Sa teinte serait due en particulier au plomb et à l’eau que le feldspath renferme en faible quantité.",
   "colors": [
    "vert",
    "bleu"
@@ -379,8 +380,8 @@
   "title": "Ambre",
   "added": "2026-12-29",
   "overview": "La résine fossile",
-  "ethymology": "De l’arabe anbar, qui désignait d’abord l’ambre gris, une substance issue du cachalot et employée en parfumerie",
-  "description": "Une résine d’arbre fossilisée, le plus souvent jaune, orange ou brune, qui peut aller du blanchâtre au presque noir et, plus rarement, être rouge, verte ou bleue. L’ambre renferme parfois des animaux ou des végétaux piégés dans la résine. Il est si léger qu’il flotte sur l’eau très salée.",
+  "ethymology": "Issu de l’arabe anbar, un mot qui nommait au départ l’ambre gris : une matière produite par le cachalot, dont on faisait des parfums.",
+  "description": "Une résine d’arbre fossilisée, le plus souvent jaune, orange ou brune, qui peut aller du blanchâtre au presque noir et, plus rarement, être rouge, verte ou bleue. Il arrive qu’il emprisonne des animaux ou des débris de plantes. Il est si léger qu’il flotte sur l’eau très salée.",
   "colors": [
    "jaune",
    "orange",
@@ -422,7 +423,7 @@
    {
     "title": "La Chambre d’ambre",
     "period": "Début du XVIIIe siècle",
-    "description": "Le roi de Prusse Frédéric-Guillaume Ier offre au tsar Pierre le Grand une pièce aux murs couverts d’éléments sculptés dans l’ambre, installée au palais Catherine, à Tsarskoïe Selo.",
+    "description": "Cadeau royal : Frédéric-Guillaume Ier de Prusse fait don à Pierre le Grand d’une salle dont les parois sont ornées d’ambre sculpté. Elle prendra place à Tsarskoïe Selo, dans le palais Catherine.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Ambre&oldid=242103833"
    }
   ],
@@ -465,7 +466,7 @@
   "added": "2026-12-29",
   "overview": "Le quartz violet",
   "ethymology": "Du grec ancien améthustos, « qui n’est pas ivre »",
-  "description": "Une variété de quartz violette, transparente à translucide, à l’éclat vitreux, dont la teinte vient de traces de fer. Ses cristaux forment typiquement des prismes à six faces terminés en pointe. Chauffée, elle change de couleur : c’est ainsi que l’on obtient des citrines.",
+  "description": "Une variété violette du quartz, transparente à translucide, à l’éclat vitreux, que des traces de fer colorent. Ses cristaux forment typiquement des prismes à six faces terminés en pointe. Chauffée, elle change de couleur : c’est ainsi que l’on obtient des citrines.",
   "colors": [
    "violet"
   ],
@@ -489,7 +490,7 @@
    {
     "title": "La pierre contre l’ivresse",
     "period": "Antiquité",
-    "description": "Les Romains aimaient servir du vin dans des coupes d’améthyste pour se prémunir contre l’ivresse. Pline l’Ancien rapporte cette croyance avec scepticisme.",
+    "description": "Chez les Romains, on aimait offrir le vin dans de l’améthyste : une telle coupe était censée tenir l’ivresse à distance. Pline l’Ancien, qui relate cette idée, se montre sceptique.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Am%C3%A9thyste&oldid=242264250"
    },
    {
@@ -528,7 +529,7 @@
   "title": "Amétrine",
   "added": "2026-12-30",
   "overview": "Le quartz violet et jaune",
-  "ethymology": "De la réunion des mots « améthyste » et « citrine »",
+  "ethymology": "Mot-valise formé sur « améthyste » et « citrine »",
   "description": "Une variété de quartz où voisinent des zones violettes et des zones jaunes à orangées. Les deux couleurs viennent de traces de fer, dans des états différents. Les tailleurs cherchent la limite entre elles, pour obtenir des gemmes de deux couleurs.",
   "colors": [
    "violet",
@@ -556,7 +557,7 @@
    {
     "title": "Presque toute bolivienne",
     "period": "Aujourd’hui",
-    "description": "La quasi-totalité de l’amétrine naturelle vient d’une mine de Bolivie, d’où son nom de commerce, bolivianite. Il en existe aussi au Brésil et en Inde. Beaucoup de pierres vendues sont toutefois de l’améthyste chauffée ou irradiée.",
+    "description": "La quasi-totalité de l’amétrine naturelle vient d’une mine de Bolivie. Dans le commerce, on l’appelle aussi bolivianite. Il en existe aussi au Brésil et en Inde. Beaucoup de pierres vendues sont toutefois de l’améthyste chauffée ou irradiée.",
     "source": "https://en.wikipedia.org/w/index.php?title=Ametrine&oldid=1369723575"
    }
   ],
@@ -590,7 +591,7 @@
   "title": "Ammolite",
   "added": "2026-12-30",
   "overview": "La nacre fossile des ammonites",
-  "ethymology": "Contraction d’ammonite, avec le suffixe -lite, du grec líthos, « pierre »",
+  "ethymology": "Formé sur « ammonite » et la terminaison -lite, venue du grec líthos, « pierre »",
   "description": "Une gemme organique, faite de coquilles fossiles d’ammonites où domine l’aragonite, le minéral de la nacre. Ses reflets irisés, surtout rouges et verts, naissent de la lumière qui rebondit sur de fines lamelles empilées. La couche colorée fait moins d’un millimètre : dans la plupart des bijoux, elle est collée sur un support.",
   "colors": [
    "rouge",
@@ -820,7 +821,7 @@
   "added": "2026-12-30",
   "overview": "L’anhydrite bleu gris",
   "ethymology": "« Angélite » est un nom de commerce ; le minéral, l’anhydrite, doit le sien au grec « sans eau »",
-  "description": "La variété bleu gris à violacée, un peu translucide, de l’anhydrite, un sulfate de calcium sans eau. Tendre et facile à fendre, elle est souvent consolidée à la résine. On en fait surtout des galets, des cabochons et des perles.",
+  "description": "La variété bleu gris à violacée, un peu translucide, de l’anhydrite, un sulfate de calcium sans eau. Tendre et facile à fendre, elle est stabilisée à la résine pour la protéger. On en fait surtout des galets, des cabochons et des perles.",
   "colors": [
    "bleu",
    "gris",
@@ -931,7 +932,7 @@
    {
     "title": "Un nom tardif",
     "period": "1786",
-    "description": "Longtemps confondue avec des minéraux très divers, elle ne reçoit son nom qu’en 1786, du minéralogiste allemand Abraham Gottlob Werner. Sa composition chimique n’a été déterminée que vers la fin du XVIIIe siècle.",
+    "description": "Sous ses aspects et ses teintes multiples, on l’a prise pendant longtemps pour toutes sortes d’autres pierres. Sa chimie n’est établie que vers la fin du XVIIIe siècle, et c’est en 1786 que l’Allemand Abraham Gottlob Werner, minéralogiste, la baptise.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Apatite&oldid=240622777"
    }
   ],
@@ -1012,7 +1013,7 @@
    {
     "title": "Le nom d’une propriété",
     "period": "1806",
-    "description": "René Just Haüy décrit le minéral et choisit un nom qui « peint cette propriété » : sa tendance à s’exfolier par le feu, par les acides et par le frottement.",
+    "description": "René Just Haüy décrit le minéral et choisit un nom qui « peint cette propriété » : sa tendance à se détacher en feuillets quand on le chauffe, qu’on le traite à l’acide ou qu’on le frotte.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Apophyllite&oldid=227899141"
    },
    {
@@ -1065,7 +1066,7 @@
   "added": "2026-12-30",
   "overview": "La jumelle instable de la calcite",
   "ethymology": "De Molina de Aragón, ville d’Espagne près de laquelle se trouve son gisement de référence",
-  "description": "Un carbonate de calcium, de même formule que la calcite mais aux cristaux différents : avec le temps, elle se transforme en calcite. Ses prismes allongés, très souvent maclés, imitent un prisme à six faces ; elle forme aussi des masses fibreuses ou en forme de corail. C’est elle qui constitue la nacre des huîtres.",
+  "description": "Un carbonate de calcium, de même formule que la calcite mais aux cristaux différents : avec le temps, elle se transforme en calcite. Ses cristaux, de longs prismes qui s’accolent très souvent en macles, imitent alors un prisme à six faces ; elle forme aussi des masses fibreuses ou en forme de corail. C’est elle qui constitue la nacre des huîtres.",
   "colors": [
    "incolore",
    "blanc",
@@ -1100,7 +1101,7 @@
    {
     "title": "Les « torrecillas » de Molina",
     "period": "1754",
-    "description": "José Torrubia signale, sur une colline proche de Molina de Aragón, une grande quantité de cristaux « hexagonaux » que les habitants appellent torrecillas. En 1797, Abraham Gottlob Werner nomme le minéral d’après la ville, qu’il croit à tort située en Aragon.",
+    "description": "José Torrubia signale, sur une colline de Molina de Aragón, près de la rivière Gallo, une grande quantité de cristaux « hexagonaux » que les habitants appellent torrecillas. En 1797, Abraham Gottlob Werner nomme le minéral d’après la ville, qu’il croit à tort située en Aragon.",
     "source": "https://en.wikipedia.org/w/index.php?title=Aragonite&oldid=1390675643"
    },
    {
@@ -1180,7 +1181,7 @@
   "histories": [
    {
     "title": "Les fils de Kongsberg",
-    "period": "Depuis le XVIIe siècle",
+    "period": "De 1623 à 1958",
     "description": "Le district minier de Kongsberg, en Norvège, exploité de 1623 à 1958, est célèbre dans le monde entier pour ses épais fils d’argent natif.",
     "source": "https://en.wikipedia.org/w/index.php?title=Native_silver&oldid=1370741190"
    }
@@ -1227,7 +1228,7 @@
   "added": "2026-12-30",
   "overview": "Les étoiles de feuilles dorées",
   "ethymology": "Des mots grecs astron, « étoile », et phyllon, « feuille »",
-  "description": "Un silicate très rare de potassium, de fer et de titane, brun à jaune d’or, à l’éclat presque métallique. Ses lames s’étalent souvent en étoiles. Lourd, tendre et fragile, il intéresse surtout les collectionneurs.",
+  "description": "Un silicate très rare de potassium, de fer et de titane, brun à jaune d’or, à l’éclat presque métallique. Ses lames s’étalent souvent en étoiles. Dense, tendre et cassant, c’est avant tout une pierre de savants et de collectionneurs.",
   "colors": [
    "brun",
    "jaune",
@@ -1256,7 +1257,7 @@
    {
     "title": "Des étoiles en Norvège",
     "period": "1854",
-    "description": "Theodor Scheerer la décrit d’après l’île de Låven, en Norvège, et la nomme pour ses lames en étoiles.",
+    "description": "Découverte sur l’île de Låven, en Norvège, elle est décrite par Theodor Scheerer, qui la nomme pour ses lames disposées en étoiles.",
     "source": "https://de.wikipedia.org/w/index.php?title=Astrophyllit&oldid=270829609"
    }
   ],
@@ -1372,7 +1373,7 @@
   "title": "Azurite",
   "added": "2026-12-29",
   "overview": "Le carbonate bleu du cuivre",
-  "ethymology": "Formé sur « azur » ; le nom a été créé par François Sulpice Beudant en 1824",
+  "ethymology": "Formé sur « azur » ; le mot a été forgé en 1824 par François Sulpice Beudant",
   "description": "Un minéral de cuivre tendre, d’un bleu profond, transparent à translucide et d’éclat vitreux. On le trouve dans les mêmes gisements que la malachite, verte, mais il est en général moins abondant.",
   "colors": [
    "bleu"
@@ -1485,7 +1486,7 @@
    {
     "title": "La pierre de Bologne",
     "period": "Vers 1603",
-    "description": "On attribue à Vincenzo Cascariolo une découverte faite par accident : des nodules de barytine de la région de Bologne, une fois chauffés, émettent de la lumière. On les appelle « pierre de Bologne » ou « pierre magique ».",
+    "description": "On attribue à Vincenzo Cascariolo une découverte faite par accident : des nodules de barytine des environs de Bologne, une fois chauffés, émettent de la lumière. On les appelle « pierre de Bologne » ou « pierre magique ».",
     "source": "https://fr.wikipedia.org/w/index.php?title=Barytine&oldid=241546804"
    },
    {
@@ -1613,7 +1614,7 @@
   "added": "2026-12-31",
   "overview": "Le métal aux reflets roses",
   "ethymology": "De l’allemand Wismut, d’origine incertaine, peut-être de weisse Masse, « masse blanche »",
-  "description": "Un élément natif rare, à l’éclat de métal, d’un blanc argenté teinté de rose, qui peut s’iriser en ternissant. Lourd, tendre et cassant, il forme surtout des masses à lamelles ou des grains dans les veines hydrothermales et les pegmatites. Les cristaux irisés en escalier se font par l’homme, en fondant le métal. Bien moins toxique que le plomb, il reste à ne pas avaler, surtout en poussière.",
+  "description": "Un élément natif rare, à l’éclat de métal, d’un blanc argenté teinté de rose, qui peut s’iriser en ternissant. Lourd, tendre et cassant, il forme surtout des masses à lamelles ou des grains dans les filons hydrothermaux et les pegmatites. Les cristaux irisés en escalier, presque introuvables dans la nature, s’obtiennent en fondant le métal. Beaucoup moins nocif que le plomb, il n’est pas anodin pour autant : avalés, ses poussières et ses sels sont toxiques.",
   "colors": [
    "blanc",
    "rose",
@@ -1703,7 +1704,7 @@
   "added": "2026-12-31",
   "overview": "Des arbres devenus pierre",
   "ethymology": "Du grec petra, « pierre » : du bois transformé en pierre",
-  "description": "Un bois fossile dont la matière a été remplacée par des minéraux, surtout de la silice, en gardant parfois les cernes et les détails des cellules. Ses couleurs viennent surtout du fer et d’autres métaux apportés par l’eau. On en fait des bijoux, des tables et des objets de décoration ; les collectionneurs le recherchent.",
+  "description": "Un bois fossile dont la matière a cédé la place à des minéraux, surtout de la silice, en gardant parfois les cernes et les détails des cellules. Ses couleurs viennent surtout du fer et d’autres métaux apportés par l’eau. On en fait des bijoux, des tables et des objets de décoration ; les collectionneurs le recherchent.",
   "colors": [
    "brun",
    "rouge",
@@ -1736,7 +1737,7 @@
    {
     "title": "La forêt vue par Darwin",
     "period": "1835",
-    "description": "En 1835, Charles Darwin va voir des arbres pétrifiés à Paramillos de Uspallata, dans la province argentine de Mendoza. Aucune forêt ni flore fossile n’avait encore été décrite en Amérique.",
+    "description": "En 1835, dans la province argentine de Mendoza, Charles Darwin visite les arbres pétrifiés de Paramillos de Uspallata. C’est le premier ensemble de végétaux fossiles à avoir été décrit en Amérique.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Bois_p%C3%A9trifi%C3%A9&oldid=241189090"
    },
    {
@@ -1897,7 +1898,7 @@
   "added": "2026-12-30",
   "overview": "L’éclat du bronze",
   "ethymology": "De « bronze », pour son éclat ou, selon d’autres, pour sa couleur de vieux bronze",
-  "description": "Une variété d’enstatite riche en fer, brune ou verte. En s’altérant, elle a pris sur ses faces un éclat de bronze, presque métallique. Quand elle est fibreuse, son reflet rappelle un œil-de-chat. On la polit en petits objets, bombés le plus souvent.",
+  "description": "Une variété d’enstatite riche en fer, brune ou verte. En s’altérant, elle a pris sur ses faces de clivage un éclat de bronze, presque métallique. Quand elle est fibreuse, son reflet rappelle un œil-de-chat. On la polit en petits objets, bombés le plus souvent.",
   "colors": [
    "brun",
    "vert"
@@ -1924,7 +1925,7 @@
    {
     "title": "Un « fossile » de Styrie",
     "period": "1808",
-    "description": "Les Annales de chimie publient l’analyse du chimiste Martin Heinrich Klaproth : ce « fossile très remarquable », venu de couches de serpentine de Styrie, est fait surtout de silice, de magnésie et de fer.",
+    "description": "Les Annales de chimie publient l’analyse de Martin Heinrich Klaproth : ce « fossile très remarquable », venu de couches de serpentine de Styrie, est fait surtout de silice, de magnésie et de fer.",
     "source": "https://fr.wiktionary.org/w/index.php?title=bronzite&oldid=40068466"
    }
   ],
@@ -1970,7 +1971,7 @@
   "added": "2026-12-29",
   "overview": "La silice aux cristaux invisibles",
   "ethymology": "Du latin chalcedonius, probablement tiré de Chalcédoine, ville d’Asie Mineure",
-  "description": "Une forme de silice faite de cristaux trop petits pour être vus à l’œil nu, translucide, à l’éclat cireux. On la voit le plus souvent blanche à grise, bleutée ou brune, parfois en bandes. Elle tapisse souvent des cavités dans les roches.",
+  "description": "Une forme de silice faite de cristaux trop petits pour être vus à l’œil nu, translucide, à l’éclat cireux. On la voit le plus souvent blanche à grise, bleutée ou brune, parfois en bandes. Elle forme souvent le revêtement intérieur de cavités rocheuses.",
   "colors": [
    "blanc",
    "gris",
@@ -2263,6 +2264,7 @@
     "title": "Cavansit (Wikipédia en allemand)",
     "url": "https://de.wikipedia.org/w/index.php?title=Cavansit&oldid=273286666",
     "fields": [
+     "description",
      "countries"
     ]
    }
@@ -2273,8 +2275,8 @@
   "title": "Célestine",
   "added": "2026-12-30",
   "overview": "Le cristal qui doit son nom au ciel",
-  "ethymology": "Du latin caelestis, « céleste », pour la couleur bleue des premiers échantillons",
-  "description": "Un sulfate de strontium en cristaux aplatis ou allongés, transparents à translucides, d’éclat vitreux à nacré. On la connaît pour son bleu pâle, mais elle est le plus souvent incolore. Les belles pièces sont en général trop tendres et trop fragiles pour être portées. Elle tapisse l’intérieur de certaines géodes.",
+  "ethymology": "Du latin caelestis, « céleste » : les premiers cristaux découverts étaient bleutés",
+  "description": "Un sulfate de strontium en cristaux aplatis ou allongés, transparents à translucides, d’éclat vitreux à nacré. On la connaît pour son bleu pâle, mais elle est le plus souvent incolore. Tendres et fragiles, les beaux spécimens de collection se taillent souvent mal pour la parure, mais on trouve tout de même des cabochons et des pierres à facettes. Elle tapisse l’intérieur de certaines géodes.",
   "colors": [
    "bleu",
    "incolore",
@@ -2446,7 +2448,7 @@
   "added": "2026-12-30",
   "overview": "Le premier minerai de cuivre",
   "ethymology": "Du grec chalkos, « cuivre », et de pyrite",
-  "description": "Un sulfure de cuivre et de fer, jaune laiton à doré, opaque et d’éclat métallique. Avec le temps, il s’irise de rouge, de bleu, de mauve ou de vert. On le prend pour de la pyrite, mais il se raye au couteau ; ou pour de l’or, mais il est cassant.",
+  "description": "Un sulfure de cuivre et de fer, jaune laiton à doré, opaque et d’éclat métallique. À l’air, il se ternit et se pare souvent de reflets irisés : rouges, bleus, verts ou mauves. On le prend pour de la pyrite, mais il se raye au couteau ; ou pour de l’or, mais il est cassant.",
   "colors": [
    "jaune"
   ],
@@ -2481,7 +2483,7 @@
    {
     "title": "Première description",
     "period": "1725",
-    "description": "Le chimiste saxon Johann Friedrich Henckel décrit la pierre.",
+    "description": "Johann Friedrich Henckel, un chimiste de Saxe, décrit la pierre.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Chalcopyrite&oldid=230622662"
    }
   ],
@@ -2546,7 +2548,7 @@
    {
     "title": "Trop belle pour être vraie",
     "period": "1978",
-    "description": "Découverte, dit-on, dans les années 1940, elle n’est décrite qu’en 1978. Lors de sa découverte, on la prit pour un faux, teint en violet pour lui donner son aspect étonnant.",
+    "description": "Elle aurait été trouvée dans les années 1940, mais sa description ne date que de 1978. Lors de sa découverte, on la prit pour un faux, teint en violet pour lui donner son aspect étonnant.",
     "source": "https://en.wikipedia.org/w/index.php?title=Charoite&oldid=1382602072"
    }
   ],
@@ -2589,7 +2591,7 @@
   "added": "2026-12-31",
   "overview": "La pierre à la croix",
   "ethymology": "Du grec chiastos, « en forme de croix », d’après la lettre grecque chi",
-  "description": "Une variété d’andalousite dont la tranche montre une croix sombre, dessinée par des inclusions de carbone, souvent du graphite. Le plus souvent opaque, elle va du gris au jaune, au rose ou au brun. Elle se forme dans des roches riches en argile transformées par la chaleur. On la polit pour en faire des bijoux et des objets d’ornement, et on la porte comme amulette.",
+  "description": "Une variété d’andalousite dont la tranche montre une croix sombre, dessinée par des inclusions de carbone, souvent du graphite. Opaque, elle va du gris au jaune, au rose ou au brun. Elle se forme dans des roches riches en argile transformées par la chaleur. On la polit pour en faire des bijoux et des objets d’ornement, et on la porte comme amulette.",
   "colors": [
    "gris",
    "jaune",
@@ -2723,7 +2725,7 @@
    {
     "title": "Le béryl d’or",
     "period": "1790",
-    "description": "Le géologue allemand Abraham Gottlob Werner décrit le minéral sous le nom de « Krisoberil ».",
+    "description": "Le géologue allemand Abraham Gottlob Werner décrit le minéral et le nomme « Krisoberil ».",
     "source": "https://fr.wikipedia.org/w/index.php?title=Chrysob%C3%A9ryl&oldid=236910283"
    },
    {
@@ -2769,7 +2771,7 @@
   "added": "2026-12-30",
   "overview": "La « colle d’or » des orfèvres",
   "ethymology": "Du grec khrusos, « or », et kolla, « colle » : elle servait à souder les bijoux en or",
-  "description": "Un silicate de cuivre hydraté, bleu à vert, né de la décomposition des minerais de cuivre. Translucide à opaque, il se présente en croûtes, en veines ou en masses arrondies, jamais en cristaux. On peut le confondre avec la turquoise. Pur, il est tendre et se craquelle : on le taille surtout associé à du quartz.",
+  "description": "Un silicate de cuivre hydraté, bleu à vert, qui se forme là où les gisements de cuivre s’oxydent. Translucide à opaque, il se présente en croûtes, en veines ou en masses arrondies, jamais en cristaux. On peut le confondre avec la turquoise. Pur, il est tendre et se craquelle : on le taille surtout associé à du quartz.",
   "colors": [
    "bleu",
    "vert",
@@ -2802,7 +2804,7 @@
    {
     "title": "Un nom, plusieurs matières",
     "period": "315 av. J.-C.",
-    "description": "Théophraste décrit la chrysocolle. Son nom désigne alors divers matériaux qui servent à la préparation de l’or ; il ne s’applique plus aujourd’hui qu’à un seul minéral, qu’on emploie en joaillerie depuis l’Antiquité.",
+    "description": "Théophraste décrit la chrysocolle. À l’origine, ce mot recouvrait plusieurs matières qui entraient dans le travail de l’or ; désormais, il est réservé à un seul minéral, que les joailliers utilisent depuis l’Antiquité.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Chrysocolle&oldid=231981619"
    }
   ],
@@ -2877,8 +2879,8 @@
   "histories": [
    {
     "title": "Portée par les puissants",
-    "period": "Depuis l’Antiquité",
-    "description": "Connue depuis très longtemps, la chrysoprase aurait été portée par Alexandre le Grand et par Frédéric II de Prusse.",
+    "period": "Gemme des plus anciennes",
+    "description": "Elle compte parmi les gemmes connues depuis le plus longtemps. Alexandre le Grand et Frédéric II de Prusse s’en seraient parés.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Chrysoprase&oldid=200648440"
    }
   ],
@@ -2913,7 +2915,7 @@
   "added": "2026-12-30",
   "overview": "Le rouge du mercure",
   "ethymology": "Du grec kinnabari",
-  "description": "Le sulfure de mercure, rouge vif à rouge brique, lourd et tendre. C’est le principal minerai de mercure et l’ancienne source du pigment vermillon. Il est toxique : à ne pas porter à même la peau ni réduire en poudre.",
+  "description": "Le sulfure de mercure, rouge vif à rouge brique, lourd et tendre. C’est le principal minerai de mercure et l’ancienne source du pigment vermillon. Il est toxique : à manipuler avec précaution, surtout en poudre.",
   "colors": [
    "rouge",
    "brun",
@@ -3101,7 +3103,8 @@
      "description",
      "ethymology",
      "group",
-     "countries"
+     "countries",
+     "chemicalComposition"
     ]
    },
    {
@@ -3189,13 +3192,13 @@
    {
     "title": "Le regard de Méduse",
     "period": "Antiquité",
-    "description": "Dans les Métamorphoses, Ovide raconte comment Persée, après avoir sauvé Andromède, pose la tête de Méduse sur un lit d’algues. Le regard de la Gorgone, puissant même après sa mort, change les plantes en pierre : ainsi serait né le corail.",
+    "description": "Dans les Métamorphoses, Ovide raconte comment Persée, après avoir sauvé Andromède, dépose sur des algues la tête de Méduse. Même morte, la Gorgone pétrifie encore du regard les plantes alentour : ainsi serait né le corail.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Corail&oldid=241312333"
    },
    {
     "title": "Contre le mauvais œil",
     "period": "Moyen Âge et Renaissance",
-    "description": "En Italie, les enfants portent des brins de corail rouge en amulette contre le mauvais œil : la couleur rappelle le sang du Christ. Vers 1370-1375, Barnaba da Modena peint l’Enfant Jésus avec un collier de corail.",
+    "description": "En Italie, les enfants portent en amulette de petites branches de corail rouge contre le mauvais œil, car sa teinte évoque le sang du Christ. Vers 1370-1375, sur un panneau de Barnaba da Modena, le Christ porte au cou un collier de corail.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Corail_rouge&oldid=241055666"
    }
   ],
@@ -3244,7 +3247,7 @@
   "added": "2026-12-29",
   "overview": "La calcédoine rouge",
   "ethymology": "Du latin cornum, la cornouille, un fruit rouge et translucide auquel la pierre ressemble",
-  "description": "Une variété de calcédoine rouge brunâtre, translucide à opaque, à l’éclat cireux à résineux, colorée par des oxydes de fer. Sa teinte va de l’orange pâle à un ton presque noir. Beaucoup de pierres vendues sous ce nom sont en fait des agates teintées.",
+  "description": "Une calcédoine d’un rouge tirant sur le brun, translucide à opaque, à l’éclat cireux à résineux, colorée par des oxydes de fer. Sa teinte va de l’orange pâle à un ton presque noir. Dans le commerce, beaucoup de prétendues cornalines sont en réalité de l’agate passée à la teinture.",
   "colors": [
    "rouge",
    "orange",
@@ -3354,9 +3357,9 @@
     "source": "https://fr.wikipedia.org/w/index.php?title=Covellite&oldid=242446640"
    },
    {
-    "title": "Le courant sans perte",
-    "period": "Près du zéro absolu",
-    "description": "Refroidie sous 1,63 kelvin, tout près du zéro absolu, la covellite devient supraconductrice. C’est le premier supraconducteur naturel que l’on ait découvert.",
+    "title": "Une supraconductrice naturelle",
+    "period": "Sous 1,63 kelvin",
+    "description": "Refroidie à 1,63 kelvin ou moins, la covellite devient supraconductrice. Aucun supraconducteur naturel n’avait été découvert avant elle.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Covellite&oldid=242446640"
    }
   ],
@@ -3426,7 +3429,7 @@
    {
     "title": "La découverte du chrome",
     "period": "1797",
-    "description": "En étudiant ce minéral trouvé dans l’Oural en 1766, le chimiste Louis-Nicolas Vauquelin découvre un élément, le chrome, en même temps que Klaproth.",
+    "description": "En étudiant ce minéral trouvé dans l’Oural en 1766, Louis-Nicolas Vauquelin découvre un élément, le chrome, en même temps que Klaproth.",
     "source": "https://en.wikipedia.org/w/index.php?title=Crocoite&oldid=1389411394"
    }
   ],
@@ -3462,7 +3465,7 @@
   "title": "Cuivre natif",
   "added": "2026-12-30",
   "overview": "Le métal rouge à l’état brut",
-  "ethymology": "Du latin cyprium, « de Chypre », île connue pour ses gisements de cuivre",
+  "ethymology": "Du latin cyprium, « de Chypre », une île réputée pour son cuivre",
   "description": "Du cuivre tel que la nature l’a formé, souvent très pur : un des rares métaux qu’on trouve ainsi. Rose à rouge sur une cassure fraîche, il s’assombrit vite, puis se couvre d’une patine verte ou bleu-vert. Il forme surtout des masses irrégulières, et rarement des cristaux. Il est tendre et se travaille au marteau.",
   "colors": [
    "rouge",
@@ -3495,7 +3498,7 @@
    {
     "title": "Au marteau",
     "period": "Âge de pierre",
-    "description": "Le travail du cuivre au marteau, en fils, en feuilles ou en tablettes, remonte à l’âge de pierre.",
+    "description": "Dès l’âge de pierre, on martelait le cuivre pour en tirer des fils, des feuilles ou des tablettes.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Cuivre_natif&oldid=236643841"
    },
    {
@@ -3548,7 +3551,7 @@
   "added": "2026-12-30",
   "overview": "Le cuivre rubis",
   "ethymology": "Du latin cuprum, « cuivre »",
-  "description": "Un oxyde de cuivre rouge sombre, parfois presque noir, aux reflets intérieurs rouges : on l’a surnommée « cuivre rubis ». Ses cristaux sont des cubes, des octaèdres ou des dodécaèdres ; une variété, la chalcotrichite, pousse en fins cheveux. Elle se change très souvent en malachite. Peu dure, elle sert rarement en bijouterie.",
+  "description": "Un oxyde de cuivre rouge sombre, parfois presque noir, aux reflets intérieurs rouges : on l’a surnommée « cuivre rubis ». Ses cristaux sont des cubes, des octaèdres ou des dodécaèdres ; une variété, la chalcotrichite, pousse en fins cheveux. La malachite vient très souvent prendre sa place. Peu dure, elle sert rarement en bijouterie.",
   "colors": [
    "rouge",
    "brun",
@@ -3578,7 +3581,7 @@
    {
     "title": "Un nom après bien d’autres",
     "period": "1845",
-    "description": "Wilhelm von Haidinger décrit la cuprite et lui donne son nom. On l’avait déjà appelée minerai rouge de cuivre, cuivre oxidulé, ziguéline ou rubérite.",
+    "description": "Wilhelm von Haidinger est le premier à décrire la cuprite. Avant cela, on l’avait appelée minerai rouge de cuivre, cuivre oxidulé, ziguéline ou rubérite.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Cuprite&oldid=229862523"
    },
    {
@@ -3664,7 +3667,7 @@
    {
     "title": "La pierre de Danbury",
     "period": "1839",
-    "description": "Le minéralogiste Charles Upham Shepard décrit un minéral trouvé à Danbury, dans le Connecticut, et lui donne le nom de la ville.",
+    "description": "Le minéralogiste Charles Upham Shepard décrit un minéral trouvé à Danbury, dans le Connecticut ; c’est de cette ville que la danburite tient son nom.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Danburite&oldid=227738888"
    }
   ],
@@ -3712,7 +3715,7 @@
   "added": "2026-12-29",
   "overview": "Le plus dur des minéraux naturels",
   "ethymology": "Du grec ancien adámas, « indomptable », passé en français par le bas latin diamas.",
-  "description": "Du carbone cristallisé, souvent jaune, brun, gris ou incolore, plus rarement d’une autre couleur. C’est le matériau naturel le plus dur, et son éclat caractéristique est dit « adamantin ».",
+  "description": "Du carbone cristallisé, le plus souvent incolore ou teinté de jaune, de brun ou de gris ; les autres couleurs sont plus rares. Aucun matériau naturel n’est plus dur que lui, et l’on qualifie d’« adamantin » l’éclat qui le distingue.",
   "colors": [
    "incolore",
    "jaune",
@@ -3752,8 +3755,8 @@
   "histories": [
    {
     "title": "Les diamants de l’Inde",
-    "period": "Il y a au moins 3 000 ans",
-    "description": "Les premiers diamants sont tirés des alluvions des rivières indiennes. La région de Golconde est restée pendant des siècles le grand centre de leur commerce.",
+    "period": "Il y a 3 000 ans",
+    "description": "Les premiers diamants sont tirés des alluvions des rivières indiennes. Des siècles durant, c’est surtout dans la région de Golconde qu’ils se négocient.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Diamant&oldid=242178818"
    },
    {
@@ -3804,7 +3807,7 @@
   "added": "2026-12-30",
   "overview": "Le pyroxène vert, parfois étoilé",
   "ethymology": "Du grec di, « deux », et opsis, « vue », pour les deux façons d’orienter son cristal",
-  "description": "Un silicate de calcium et de magnésium, présent dans le manteau de la Terre et jusque dans des météorites. Souvent d’un vert terne, il devient d’un vert profond quand il contient du chrome. Taillés en cabochon, certains montrent une étoile à quatre branches, due à de fines inclusions de magnétite. Sa variété violane est violette à bleu pâle.",
+  "description": "Un silicate de calcium et de magnésium, présent dans le manteau de la Terre et jusque dans des météorites. Souvent d’un vert terne, il devient d’un vert profond quand il contient du chrome. Certains, taillés en cabochon, portent une étoile à quatre rayons : de fines inclusions de magnétite en sont la cause. Sa variété violane est violette à bleu pâle.",
   "colors": [
    "vert",
    "brun",
@@ -3844,7 +3847,7 @@
    {
     "title": "La mussite de l’Empire",
     "period": "1806",
-    "description": "Le minéralogiste Bonvoisin nomme mussite un diopside de La Balme-de-Mussa, dans le Piémont alors rattaché à l’Empire français.",
+    "description": "Un diopside trouvé à La Balme-de-Mussa, dans le département du Pô, reçoit du minéralogiste Bonvoisin le nom de mussite. Ce département faisait alors partie de l’Empire français.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Diopside&oldid=241989756"
    }
   ],
@@ -3854,6 +3857,7 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Diopside&oldid=241989756",
     "fields": [
      "description",
+     "ethymology",
      "colors",
      "hardness",
      "group",
@@ -3884,7 +3888,7 @@
   "added": "2026-12-30",
   "overview": "Le vert qu’on prit pour l’émeraude",
   "ethymology": "Du grec dia, « à travers », et optazo, « je vois » : ses plans de clivage se voient à travers le cristal",
-  "description": "Un silicate de cuivre plutôt rare, d’un vert émeraude intense à bleu-vert foncé, en cristaux transparents à translucides et d’éclat vitreux. Trop tendre et trop fragile pour se monter aisément en bijou, elle est surtout appréciée des collectionneurs pour sa couleur.",
+  "description": "Un silicate de cuivre plutôt rare, aux cristaux vitreux, transparents à translucides, dont la couleur va d’un vert émeraude soutenu au bleu-vert sombre. Sa faible dureté et sa fragilité compliquent la monture en bijou ; ce sont surtout les collectionneurs qui la recherchent, pour sa teinte.",
   "colors": [
    "vert",
    "bleu"
@@ -4004,7 +4008,7 @@
    {
     "title": "Le « schorl bleu de Sibérie »",
     "period": "1789",
-    "description": "Abraham Gottlob Werner lui donne le nom de cyanite. Autrefois appelée schorl bleu de Sibérie, la pierre avait d’abord été trouvée sur le versant occidental de l’Oural, dans des blocs isolés de quartz blanc.",
+    "description": "Abraham Gottlob Werner lui donne le nom de cyanite. Elle a aussi porté celui de « schorl bleu de Sibérie » : on l’a d’abord découverte sur le flanc ouest de l’Oural, le plus souvent prise dans des blocs de quartz blanc épars.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Disth%C3%A8ne&oldid=233016878"
    },
    {
@@ -4052,7 +4056,7 @@
   "added": "2026-12-31",
   "overview": "Le carbonate de Dolomieu",
   "ethymology": "Du nom du naturaliste français Déodat de Dolomieu",
-  "description": "Un carbonate de calcium et de magnésium, incolore, blanc, gris, rose ou brun, à l’éclat de verre ou de nacre. Très commun, on le trouve dans les terrains sédimentaires et les filons. Contrairement à la calcite, il ne mousse presque pas sous l’acide dilué à froid. On appelle dolomie la roche qu’il forme.",
+  "description": "Un carbonate de calcium et de magnésium, incolore, blanc, gris, rose ou brun, à l’éclat de verre ou de nacre. C’est un minéral courant des terrains sédimentaires et des filons. Contrairement à la calcite, il ne mousse presque pas sous l’acide dilué à froid. On appelle dolomie la roche qu’il forme.",
   "colors": [
    "incolore",
    "blanc",
@@ -4122,8 +4126,8 @@
   "title": "Dumortiérite",
   "added": "2026-12-30",
   "overview": "La bleue découverte près de Lyon",
-  "ethymology": "En l’honneur du paléontologue français Eugène Dumortier",
-  "description": "Un silicate d’aluminium et de bore, en fibres ou en fines aiguilles serrées. Le plus souvent bleue, parfois violette, rose, rouge, verte ou brune, d’éclat vitreux à terne. On la confond avec la sodalite, et on l’a fait passer pour du lapis-lazuli. Elle sert aussi à fabriquer de la porcelaine de grande qualité.",
+  "ethymology": "Du nom d’Eugène Dumortier, paléontologue français",
+  "description": "Un silicate d’aluminium et de bore, en fibres ou en fines aiguilles serrées. Elle est bleue, brune ou verte, plus rarement violette ou rose ; on en trouve aussi des rouges. Son éclat va du vitreux au terne. On la confond avec la sodalite, et on l’a fait passer pour du lapis-lazuli. Elle sert aussi à fabriquer de la porcelaine de grande qualité.",
   "colors": [
    "bleu",
    "violet",
@@ -4203,7 +4207,7 @@
   "added": "2026-12-29",
   "overview": "Le béryl vert",
   "ethymology": "Du grec ancien smáragdos, lui-même peut-être venu d’Orient",
-  "description": "Une variété de béryl dont le vert vient de traces de chrome, de vanadium et parfois de fer. D’éclat vitreux, elle va du transparent à l’opaque. Elle contient très souvent des inclusions, poétiquement appelées son « jardin ».",
+  "description": "Une variété de béryl que des traces de chrome et de vanadium, parfois aussi de fer, colorent en vert. D’éclat vitreux, elle va du transparent à l’opaque. Les inclusions y sont très fréquentes : on les surnomme joliment son « jardin ».",
   "colors": [
    "vert"
   ],
@@ -4228,13 +4232,13 @@
    {
     "title": "Les mines de la mer Rouge",
     "period": "Antiquité",
-    "description": "L’Égypte antique avait des mines d’émeraude près de la mer Rouge. L’explorateur Frédéric Cailliaud les a redécouvertes en 1816.",
+    "description": "Dans l’Antiquité, l’Égypte tirait des émeraudes de mines situées non loin de la mer Rouge. En 1816, le Français Frédéric Cailliaud a retrouvé ces gisements.",
     "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89meraude&oldid=241071712"
    },
    {
     "title": "Chivor et Muzo",
     "period": "XVIe siècle",
-    "description": "Les Espagnols découvrent de nouveaux gisements en Amérique du Sud, surtout en Colombie : la mine de Chivor est exploitée à partir de 1545, celle de Muzo en 1594.",
+    "description": "En Amérique du Sud, et avant tout en Colombie, les Espagnols mettent au jour d’autres gisements. L’exploitation commence en 1545 à Chivor, puis en 1594 à Muzo.",
     "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89meraude&oldid=241071712"
    }
   ],
@@ -4517,7 +4521,7 @@
   "added": "2026-12-31",
   "overview": "Le mica vert au chrome",
   "ethymology": "Du nom de Johann Nepomuk von Fuchs, chimiste et minéralogiste allemand",
-  "description": "Une variété de muscovite, un mica, colorée en vert pomme à vert émeraude par le chrome. Elle forme des amas de fines paillettes brillantes, très tendres, dans des roches transformées. La verdite, une roche faite surtout de fuchsite, se prête à la sculpture.",
+  "description": "Une variété de muscovite, un mica, que le chrome colore du vert pâle au vert émeraude. Elle forme des amas de fines paillettes brillantes, très tendres, dans des roches transformées. La verdite, une roche faite surtout de fuchsite, se prête à la sculpture.",
   "colors": [
    "vert",
    "gris"
@@ -4641,7 +4645,7 @@
    {
     "title": "Le poste à galène",
     "period": "De 1874 à 1906",
-    "description": "Karl Ferdinand Braun découvre qu’une pointe de métal posée sur un cristal de galène ne laisse passer le courant que dans un sens. Il s’en sert ensuite pour capter la radio : c’est le poste à galène.",
+    "description": "Karl Ferdinand Braun découvre que la galène est un semi-conducteur : avec une pointe de métal, un cristal peut former une diode. En 1906, il met cette propriété à profit pour capter la radio avec un poste à galène.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Gal%C3%A8ne&oldid=239299726"
    }
   ],
@@ -4679,7 +4683,7 @@
   "title": "Goethite",
   "added": "2026-12-31",
   "overview": "L’oxyde de fer des ocres",
-  "ethymology": "Du nom de l’écrivain allemand Goethe, qui s’occupa aussi des mines du duc de Weimar",
+  "ethymology": "Du nom de l’écrivain allemand Goethe, qui servit aussi le duc de Weimar comme ministre et s’occupa des mines",
   "description": "Un oxyhydroxyde de fer noir, brun ou jaunâtre, très répandu dans les sols. Il forme des aiguilles, des masses arrondies ou des stalactites, et remplace souvent d’autres minéraux en gardant leur forme. C’est un minerai de fer et un composant des ocres.",
   "colors": [
    "noir",
@@ -4711,7 +4715,7 @@
    {
     "title": "La couleur de Lascaux",
     "period": "Préhistoire",
-    "description": "Les artistes de la préhistoire s’en sont servis pour colorer leurs œuvres : on en a retrouvé dans les peintures de la grotte de Lascaux.",
+    "description": "Les peintres préhistoriques de Lascaux l’ont employée comme pigment pour orner la grotte.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Goethite&oldid=233088373"
    }
   ],
@@ -4751,7 +4755,7 @@
   "added": "2026-12-29",
   "overview": "Une famille de pierres colorées",
   "ethymology": "Du latin granatus, de granum, « grain », peut-être en référence à la grenade.",
-  "description": "Une famille de minéraux souvent rouge-brun, mais que l’on trouve aussi en jaune, orange, vert ou noir. Les grenats ont un éclat vitreux à résineux, et ceux de qualité gemme sont des pierres fines.",
+  "description": "Une famille de minéraux souvent rouge-brun, mais que l’on trouve aussi en jaune, orange, vert ou noir. Leur éclat va du vitreux au résineux, et les grenats assez beaux pour la joaillerie sont classés parmi les pierres fines.",
   "colors": [
    "rouge",
    "brun",
@@ -4792,7 +4796,7 @@
    {
     "title": "Des balles de grenat",
     "period": "1892",
-    "description": "Au Cachemire, les Hunzas tirent contre les troupes britanniques des projectiles faits de grenats, qu’ils pensaient plus meurtriers que des balles de plomb.",
+    "description": "Au Cachemire, les Hunzas opposent aux Britanniques des munitions en grenat, qu’ils jugent plus mortelles que le plomb.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Grenat&oldid=240820970"
    }
   ],
@@ -4878,8 +4882,8 @@
    },
    {
     "title": "Les caravanes du sel",
-    "period": "Longtemps",
-    "description": "Deux fois par an, l’azalaï, une caravane de dromadaires, traverse près de 1 000 km de Sahara. Elle porte le sel des mines de Taoudeni jusqu’à Tombouctou et aux marchés du Sahel.",
+    "period": "Routes du sel",
+    "description": "Deux fois l’an, l’azalaï, convoi de dromadaires, parcourt presque 1 000 km à travers le Sahara. Le sel tiré des mines de Taoudeni gagne ainsi Tombouctou et d’autres marchés sahéliens.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Halite&oldid=242802523"
    }
   ],
@@ -4920,7 +4924,7 @@
   "added": "2026-12-31",
   "overview": "Le béryl couleur de soleil",
   "ethymology": "Du grec hêlios, « soleil », et dôron, « don » : le don du soleil",
-  "description": "La variété jaune du béryl, du jaune pâle à l’orangé, souvent nuancée de vert, à l’éclat de verre. Il pousse en prismes à six côtés, surtout dans les pegmatites, et se taille en pierre fine. La forte chaleur le décolore, et certaines pierres de Namibie, qui contiennent un peu d’uranium, sont faiblement radioactives.",
+  "description": "La variété jaune du béryl, du jaune pâle à l’orangé, parfois nuancée de vert, à l’éclat de verre. Il pousse en prismes à six côtés, dans les pegmatites ou les gîtes hydrothermaux, et se taille en pierre fine. La forte chaleur le décolore, et les pierres de Namibie, qui contiennent un peu d’uranium, sont faiblement radioactives.",
   "colors": [
    "jaune",
    "vert",
@@ -5017,7 +5021,7 @@
   "title": "Héliotrope",
   "added": "2026-12-29",
   "overview": "La pierre de sang",
-  "ethymology": "Du grec hêlios, « soleil », et trépein, « tourner » : plongée dans l’eau et tournée vers le soleil, la pierre était réputée montrer des traînées couleur de sang.",
+  "ethymology": "Du grec hêlios, « soleil », et trépein, « tourner » : on croyait qu’une fois dans l’eau, face au soleil, elle laissait voir des coulées rouge sang.",
   "description": "Une variété de calcédoine vert sombre, parsemée de taches rouges qui évoquent des gouttes de sang. Translucide à opaque, elle a un éclat vitreux.",
   "colors": [
    "vert",
@@ -5047,7 +5051,7 @@
    {
     "title": "Déjà chez Pline",
     "period": "Ier siècle",
-    "description": "Pline l’Ancien la cite dans son Histoire naturelle. Il rapporte que, selon des mages qu’il juge impudents, elle rendrait invisible si on l’associe à la plante héliotrope et à certaines incantations.",
+    "description": "Pline l’Ancien la cite dans son Histoire naturelle. Il rapporte les dires de mages qu’il juge impudents : jointe à la plante du même nom et à des formules magiques, elle déroberait aux regards quiconque la porte.",
     "source": "https://fr.wikipedia.org/w/index.php?title=H%C3%A9liotrope_%28min%C3%A9ral%29&oldid=212639368"
    },
    {
@@ -5098,7 +5102,7 @@
   "added": "2026-12-29",
   "overview": "L’oxyde de fer à la trace rouge",
   "ethymology": "Du grec haima, « sang », à cause de la coloration rouge de certaines variétés",
-  "description": "Un oxyde de fer opaque : ses cristaux, d’un noir brillant à gris argenté, ont un éclat métallique, tandis que ses amas terreux sont bruns à rouges. Toutes ses formes laissent une trace rouge rouille. C’est le minerai de fer le plus abondant.",
+  "description": "Un oxyde de fer opaque. Ses cristaux, gris acier à noirs, ont un éclat métallique ; en masses terreuses, il vire au brun ou au rouge. Quelle que soit sa forme, il laisse une trace couleur rouille. Aucun minerai de fer n’est plus abondant.",
   "colors": [
    "gris",
    "noir",
@@ -5128,13 +5132,13 @@
    {
     "title": "Une poudre employée depuis la Préhistoire",
     "period": "Préhistoire",
-    "description": "La plus ancienne utilisation connue de sa poudre remonte à 164 000 ans, dans les grottes de Pinnacle Point, en Afrique du Sud. Au Paléolithique supérieur, elle sert à dessiner et à peindre les parois des grottes.",
+    "description": "La plus ancienne utilisation connue de sa poudre remonte à 164 000 ans, dans les grottes de Pinnacle Point, en Afrique du Sud. On en tire des pigments depuis les débuts de la peinture, par exemple sur les parois des grottes.",
     "source": "https://en.wikipedia.org/w/index.php?title=Hematite&oldid=1393071031"
    },
    {
     "title": "La pierre du sang en Égypte",
     "period": "Antiquité",
-    "description": "Les anciens Égyptiens prêtaient à l’hématite le pouvoir de guérir les maladies du sang : comme elle teinte l’eau en rouge, ils pensaient qu’elle favorisait la production de sang.",
+    "description": "En Égypte ancienne, on voit dans l’hématite un remède contre les affections sanguines. L’eau rougit à son contact : de là l’idée qu’elle aide le corps à fabriquer du sang.",
     "source": "https://fr.wikipedia.org/w/index.php?title=H%C3%A9matite&oldid=241673734"
    }
   ],
