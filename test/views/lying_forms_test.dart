@@ -522,8 +522,14 @@ void main() {
     await turn(tester, upright, 280);
     await tester.enterText(search, 'bleu');
     final state = tester.state(find.byType(EditableText));
+    // Un autre nœud serait un autre champ pour le navigateur : celui de Safari
+    // le rend vide.
+    final semantics = tester.ensureSemantics();
+    await tester.pumpAndSettle();
+    final node = tester.getSemantics(find.byType(EditableText)).id;
     for (final (size, keyboard) in const [(lying, 190.0), (upright, 280.0)]) {
       await turn(tester, size, keyboard);
+      expect(tester.getSemantics(find.byType(EditableText)).id, node);
       expect(tester.state(find.byType(EditableText)), same(state));
       expect(tester.testTextInput.isVisible, isTrue);
       expect(find.text('1 note trouvée'), findsOneWidget);
@@ -533,6 +539,7 @@ void main() {
         size == upright ? findsOneWidget : findsNothing,
       );
     }
+    semantics.dispose();
   });
 
   testWidgets('couché : sans note, illisibles, puis dans le grimoire', (

@@ -463,6 +463,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - `FormColumns` (même fichier) : ces trois colonnes seules, pour un écran qui n'est pas qu'un formulaire. « Pierres demandées » : la flèche,
     le champ et les demandes, le bouton. `StonePickerView` : la croix, le champ, les pierres trouvées à côté au lieu d'être dessous.
     Mes notes (`NotesView`), même sans clavier : la flèche, le champ et « Nouvelle note » (pas de bouton flottant, il cacherait les notes), les notes à côté.
+    Le champ y garde sa place dans l'arbre, debout comme couché : une `GlobalKey` garde son texte dans Flutter et dans Chromium, mais dans WebKit en
+    iPhone, tourner le téléphone le vide (le navigateur reçoit un autre champ). Le test compare le nœud lu par un lecteur d'écran.
   - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
     clavier n'en laissant voir qu'une l'une sous l'autre.
   - Ouvrir un écran à champ depuis un champ : fermer d'abord le clavier (`NoteFormView._pickStone`). Sinon, au retour, le premier champ le reprend
