@@ -2,8 +2,8 @@
 // fichiers (precache_manifest.json) et leurs noms, qui changent avec leur contenu, viennent de là. Sans elle, rien n'est gardé.
 // Le moteur de dessin n'est gardé que s'il vient de Google, comme en ligne (donc pas avec `--no-web-resources-cdn`).
 //
-// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : toutes les vignettes (environ 4,4 Mo),
-// sauf en économie de données ; le faire à la première triplerait ce que coûte chaque visiteur à l'hébergeur.
+// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : les autres vignettes, quelques-unes par
+// jour de visite, sauf en économie de données. Toutes d'un coup (4,4 Mo) coûteraient à l'hébergeur trois premières visites.
 'use strict';
 
 const PAGES = 'edelsten-pages';
@@ -18,6 +18,10 @@ const FIXED = [BOOTSTRAP, 'logo.png'];
 
 /** La petite page d'une pierre (tool/pages.mjs), adresse des liens partagés. */
 const stonePage = /^pierre\/([a-z-]+)\.html$/;
+
+/** Les vignettes jamais vues gardées par jour de visite, environ 30 ko chacune, et où est noté le dernier jour servi. */
+const THUMBNAILS_A_DAY = 15;
+const LAST_DAY = 'dernier-jour-de-vignettes';
 
 /** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
 const PATIENCE = 4000;
@@ -117,7 +121,20 @@ async function visit({ loaded, frugal }) {
   await forget(files, new Set([...shipped, ...known.map(address)]));
   await forgetOldVersions(loaded);
 
-  if (known.length && !frugal) await addMissing(files, shipped.filter((url) => thumbnails.test(url)));
+  if (known.length && !frugal) await addThumbnailsOfTheDay(pages, files, shipped.filter((url) => thumbnails.test(url)));
+}
+
+/** La suite des vignettes, une fois par jour : ouvrir l'appli dix fois ne coûte pas dix fois plus. */
+async function addThumbnailsOfTheDay(pages, files, urls) {
+  const today = String(Math.floor(Date.now() / 86_400_000));
+  const last = await pages.match(address(LAST_DAY));
+  if (last && (await last.text()) === today) return;
+  const kept = new Set((await files.keys()).map(({ url }) => url));
+  const missing = urls.filter((url) => !kept.has(url)).slice(0, THUMBNAILS_A_DAY);
+  if (!missing.length) return;
+  // Noté avant : une visite interrompue ne recommence pas une part entière à la suivante
+  await pages.put(address(LAST_DAY), new Response(today));
+  await addMissing(files, missing);
 }
 
 const paths = (manifest) => manifest.entries.map(({ url }) => url);

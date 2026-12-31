@@ -27,7 +27,7 @@ function version(hash, assets = [data, photo, thumbnail, notices]) {
 function browser(published) {
   const stores = new Map();
   const listeners = {};
-  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [] };
+  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [], day: 20_000 };
   const urlOf = (request) => (typeof request === 'string' ? request : request.url);
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -55,7 +55,7 @@ function browser(published) {
     addEventListener: (type, listener) => (listeners[type] = listener),
   };
   // Les minuteries passent tout de suite : seul leur ordre compte.
-  const context = { self, caches: { open }, fetch, URL, Response, Promise, setTimeout: (action) => setTimeout(action, 5) };
+  const context = { self, caches: { open }, fetch, URL, Response, Promise, Date: { now: () => state.day * 86_400_000 }, setTimeout: (action) => setTimeout(action, 5) };
   vm.runInNewContext(readFileSync('../web/service_worker.js', 'utf8'), context);
 
   return Object.assign(state, {
@@ -129,6 +129,46 @@ test('la deuxième visite garde les vignettes, sauf en économie de données', a
   await state.visit();
   assert.ok(state.kept().includes(site + thumbnail));
   assert.ok(!state.kept().includes(site + photo));
+});
+
+test('les vignettes jamais vues arrivent par parts, une par jour de visite', async () => {
+  const all = Array.from({ length: 40 }, (_, i) => `assets/assets/images/thumbnails/pierre-${i}.${String(i).padStart(8, '0')}.webp`);
+  const state = browser(version('aaaaaaaa', [data, ...all]));
+  const count = () => state.kept().filter((url) => /thumbnails/.test(url)).length;
+  // Vues dans la liste : gardées en plus de la part du jour
+  await state.visit({ loaded: [site + all[0], site + all[39]] });
+  assert.equal(count(), 2);
+  await state.visit();
+  assert.equal(count(), 17);
+  await state.visit();
+  assert.equal(count(), 17, 'une seule part par jour');
+  state.day += 1;
+  await state.visit({ frugal: true });
+  assert.equal(count(), 17);
+  await state.visit();
+  assert.equal(count(), 32, 'l’économie de données n’use pas la part du jour');
+  state.day += 7;
+  await state.visit();
+  assert.equal(count(), 40);
+  state.day += 1;
+  await state.visit();
+  assert.deepEqual(state.asked.filter((url) => /thumbnails/.test(url)), []);
+  state.network = 'absent';
+  for (const path of all) assert.equal((await state.get(site + path)).status, 200, path);
+});
+
+test('une visite interrompue pendant les vignettes n’enlève rien, et la suite vient le lendemain', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  const lost = state.site[site + thumbnail];
+  delete state.site[site + thumbnail];
+  await state.visit();
+  state.site[site + thumbnail] = lost;
+  state.day += 1;
+  await state.visit();
+  state.network = 'absent';
+  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  assert.equal((await state.get(site + thumbnail)).status, 200);
 });
 
 test('avec du réseau, la nouvelle version s’ouvre tout de suite', async () => {

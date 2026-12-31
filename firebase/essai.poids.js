@@ -11,6 +11,9 @@ import { database, launch, Person } from './navigateur.js';
 /** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 7 000 premières visites : chercher ce qui a grossi. */
 const mostForFirstVisit = 1400;
 
+/** Ce que coûte, chaque jour de visite, la part de vignettes jamais vues que garde le service worker. */
+const mostForNextDay = 700;
+
 const types = {
   html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png',
   jpg: 'image/jpeg', otf: 'font/otf', ttf: 'font/ttf',
@@ -125,18 +128,34 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         await visitor.text(/Agate/).waitFor();
         await quiet(page);
       }));
-      await step('deuxième visite : le reste des vignettes', async (t) => {
-        await weigh(t, async () => {
-          await page.goto('about:blank');
-          await openHome(visitor);
-        });
+      const comeBack = (t) => weigh(t, async () => {
+        await page.goto('about:blank');
+        await openHome(visitor);
       });
-      await step('troisième visite : plus rien', async (t) => {
-        const { total } = await weigh(t, async () => {
-          await page.goto('about:blank');
-          await openHome(visitor);
-        });
+      const thumbnails = ({ files }) => files.filter(({ path }) => /images\/thumbnails\//.test(path)).map(({ path }) => path);
+      let first;
+      await step('deuxième visite : une part des vignettes', async (t) => {
+        const back = await comeBack(t);
+        first = thumbnails(back);
+        assert.ok(first.length > 0, 'aucune vignette gardée');
+        assert.ok(back.total <= mostForNextDay, `${back.total} ko à la deuxième visite, ${mostForNextDay} au plus`);
+      });
+      await step('troisième visite le même jour : plus rien', async (t) => {
+        const { total } = await comeBack(t);
         assert.ok(total <= 20, `${total} ko à la troisième visite`);
+      });
+      await step('le lendemain : la part suivante', async (t) => {
+        // Le service worker croit que la dernière part date d'un autre jour
+        await page.evaluate(async () => {
+          const pages = await caches.open('edelsten-pages');
+          const day = (await pages.keys()).find(({ url }) => url.endsWith('/dernier-jour-de-vignettes'));
+          await pages.put(day, new Response('0'));
+        });
+        const back = await comeBack(t);
+        const next = thumbnails(back);
+        assert.ok(next.length > 0, 'aucune vignette de plus');
+        assert.deepEqual(next.filter((path) => first.includes(path)), [], 'déjà envoyées la veille');
+        assert.ok(back.total <= mostForNextDay, `${back.total} ko le lendemain, ${mostForNextDay} au plus`);
       });
       assert.deepEqual(visitor.errors, []);
     } catch (error) {
