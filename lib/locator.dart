@@ -1,3 +1,4 @@
+import 'package:edelsten/core/online_build.dart';
 import 'package:edelsten/core/repositories/correction_repository.dart';
 import 'package:edelsten/core/repositories/draft_repository.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
@@ -52,13 +53,19 @@ void setupLocator({
   locator.registerLazySingleton(() => userRepository ?? UserRepository());
   locator.registerLazySingleton(() => stoneRepository ?? StoneRepository());
   locator.registerLazySingleton<FeelingRepository>(
-    () => feelingRepository ?? SampleFeelingRepository(),
+    () =>
+        feelingRepository ??
+        (isOnlineBuild ? _notGiven() : SampleFeelingRepository()),
   );
   locator.registerLazySingleton<CorrectionRepository>(
-    () => correctionRepository ?? SampleCorrectionRepository(),
+    () =>
+        correctionRepository ??
+        (isOnlineBuild ? _notGiven() : SampleCorrectionRepository()),
   );
   locator.registerLazySingleton<RequestRepository>(
-    () => requestRepository ?? SampleRequestRepository(),
+    () =>
+        requestRepository ??
+        (isOnlineBuild ? _notGiven() : SampleRequestRepository()),
   );
   locator.registerLazySingleton(() => noteRepository ?? NoteRepository());
   locator.registerLazySingleton(() => draftRepository ?? DraftRepository());
@@ -78,3 +85,8 @@ void setupLocator({
   locator.registerFactory(() => NotesModel());
   locator.registerFactory(() => BackupModel());
 }
+
+/// `isOnlineBuild` ne garde aucun dépôt d'exemple : le montrer ferait passer
+/// l'exemple pour vrai.
+Never _notGiven() =>
+    throw StateError('Version en ligne sans dépôt de la communauté');
