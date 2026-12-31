@@ -82,62 +82,32 @@ class _NoteFormViewState extends State<NoteFormView> {
       locked: _saving,
       title: 'Quitter sans enregistrer\u00a0?',
       content: 'Ce que tu viens de changer sera perdu.',
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Fermer',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.maybePop(context),
+      child: FormPage(
+        title: widget.note == null ? 'Nouvelle note' : 'Ma note',
+        action: 'Enregistrer',
+        onAction: canSave ? _save : null,
+        message: _failed ? 'Enregistrement impossible, réessaye.' : null,
+        failed: _failed,
+        fields: [
+          TextField(
+            controller: _text,
+            readOnly: _saving,
+            autofocus: widget.note == null,
+            // Couché, de quoi voir aussi ce qui suit.
+            minLines: isLowScreen(context) ? 3 : 6,
+            maxLines: null,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              label: FittingLabel('Ta note'),
+              alignLabelWithHint: true,
+              border: OutlineInputBorder(),
+            ),
           ),
-          title: Text(widget.note == null ? 'Nouvelle note' : 'Ma note'),
-        ),
-        body: SafeArea(
-          child: ListView(
-            padding: readablePadding(context, const EdgeInsets.all(20)),
-            children: [
-              TextField(
-                controller: _text,
-                readOnly: _saving,
-                autofocus: widget.note == null,
-                minLines: 6,
-                maxLines: null,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  label: FittingLabel('Ta note'),
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Align(alignment: Alignment.centerLeft, child: _stoneLink()),
-              const SizedBox(height: 12),
-              if (_failed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Semantics(
-                    container: true,
-                    liveRegion: true,
-                    child: Text(
-                      'Enregistrement impossible, réessaye.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.all(16),
-                ),
-                onPressed: canSave ? _save : null,
-                child: const Text('Enregistrer'),
-              ),
-            ],
-          ),
-        ),
+          const SizedBox(height: 12),
+          Align(alignment: Alignment.centerLeft, child: _stoneLink()),
+        ],
       ),
     );
   }

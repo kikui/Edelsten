@@ -1,7 +1,7 @@
 import 'package:edelsten/views/widgets/common/gradient_background.dart';
+import 'package:edelsten/views/widgets/common/reading_order.dart';
 import 'package:edelsten/views/widgets/common/sliding_panel.dart';
 import 'package:edelsten/views/widgets/common/wide_screen.dart';
-import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sur un écran large, ce que `SlidingPanel` superpose : [picture] à gauche, à
@@ -53,13 +53,13 @@ class SideBySide extends StatelessWidget {
         child: MediaQuery.removePadding(
           context: context,
           removeRight: true,
-          child: _side(0, picture),
+          child: ReadingOrder(0, child: picture),
         ),
       ),
       Expanded(
-        child: _side(
+        child: ReadingOrder(
           1,
-          DecoratedBox(
+          child: DecoratedBox(
             decoration: const BoxDecoration(gradient: SlidingPanel.gradient),
             child: SafeArea(left: false, child: _content()),
           ),
@@ -76,7 +76,7 @@ class SideBySide extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _side(0, picture)),
+              Expanded(child: ReadingOrder(0, child: picture)),
               SafeArea(
                 left: false,
                 child: Padding(
@@ -88,7 +88,7 @@ class SideBySide extends StatelessWidget {
                   ),
                   child: SizedBox(
                     width: panelWidth(context),
-                    child: _side(1, _panel()),
+                    child: ReadingOrder(1, child: _panel()),
                   ),
                 ),
               ),
@@ -98,15 +98,6 @@ class SideBySide extends StatelessWidget {
       ),
     );
   }
-
-  /// Au clavier comme pour un lecteur d'écran, un côté en entier puis l'autre,
-  /// plutôt que ligne par ligne à travers les deux.
-  Widget _side(double order, Widget child) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    sortKey: OrdinalSortKey(order),
-    child: FocusTraversalGroup(child: child),
-  );
 
   Widget _panel() => Container(
     clipBehavior: Clip.antiAlias,

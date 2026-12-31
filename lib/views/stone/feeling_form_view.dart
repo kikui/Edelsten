@@ -4,6 +4,7 @@ import 'package:edelsten/core/viewmodels/feelings_model.dart';
 import 'package:edelsten/views/widgets/common/draft_keeper.dart';
 import 'package:edelsten/views/widgets/common/failure_text.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
+import 'package:edelsten/views/widgets/common/form_page.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/unsaved_guard.dart';
 import 'package:edelsten/views/widgets/common/wide_screen.dart';
@@ -146,102 +147,64 @@ class _FeelingFormViewState extends State<FeelingFormView> with DraftKeeper {
           (_words.isNotEmpty ||
               _chakras.isNotEmpty ||
               _text.text.trim().isNotEmpty),
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Fermer',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.maybePop(context),
+      child: FormPage(
+        title: widget.stoneTitle,
+        action: _publishing ? 'Publication…' : 'Publier',
+        onAction: missing != null || _publishing ? null : _publish,
+        message: hint,
+        failed: _failed,
+        footnote: widget.model.isSample
+            ? 'Pour l’instant, ton ressenti reste sur cet appareil.'
+            : 'Visible par tout le monde. Tu pourras le supprimer, '
+                  'seulement depuis cet appareil.',
+        fields: [
+          draftNotice,
+          const Heading(
+            'Que ressens-tu avec cette pierre ?',
+            style: Heading.light,
           ),
-          title: Text(widget.stoneTitle),
-        ),
-        body: SafeArea(
-          child: ListView(
-            padding: readablePadding(context, const EdgeInsets.all(20)),
-            children: [
-              draftNotice,
-              const Heading(
-                'Que ressens-tu avec cette pierre ?',
-                style: Heading.light,
-              ),
-              const SizedBox(height: 8),
-              _chips(FeelingWord.values, _words, (word) => word.label),
-              const SizedBox(height: 20),
-              const Heading(
-                'Sur quels chakras agit-elle pour toi ? (facultatif)',
-                style: Heading.light,
-              ),
-              const SizedBox(height: 8),
-              _chips(Chakra.values, _chakras, (chakra) => chakra.label),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _text,
-                minLines: 3,
-                maxLines: 8,
-                maxLength: Feeling.maxTextLength,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  label: FittingLabel('Avec tes mots (facultatif)'),
-                  alignLabelWithHint: true,
-                  errorMaxLines: 6,
-                  errorText: textProblem?.message,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _author,
-                maxLength: Feeling.maxAuthorLength,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  label: FittingLabel('Pseudo'),
-                  errorMaxLines: 6,
-                  errorText: authorProblem?.message,
-                  helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
-                  helperMaxLines: 4,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (hint != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Semantics(
-                    container: true,
-                    liveRegion: true,
-                    child: Text(
-                      hint,
-                      textAlign: TextAlign.center,
-                      style: _failed
-                          ? TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            )
-                          : null,
-                    ),
-                  ),
-                ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.all(16),
-                ),
-                onPressed: missing != null || _publishing ? null : _publish,
-                child: Text(_publishing ? 'Publication…' : 'Publier'),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  widget.model.isSample
-                      ? 'Pour l’instant, ton ressenti reste sur cet appareil.'
-                      : 'Visible par tout le monde. Tu pourras le supprimer, '
-                            'seulement depuis cet appareil.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
-            ],
+          const SizedBox(height: 8),
+          _chips(FeelingWord.values, _words, (word) => word.label),
+          const SizedBox(height: 20),
+          const Heading(
+            'Sur quels chakras agit-elle pour toi ? (facultatif)',
+            style: Heading.light,
           ),
-        ),
+          const SizedBox(height: 8),
+          _chips(Chakra.values, _chakras, (chakra) => chakra.label),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _text,
+            minLines: 3,
+            // Couché, le champ remplit l'écran : s'il défilait lui-même, le
+            // doigt n'en sortirait plus.
+            maxLines: isLowScreen(context) ? null : 8,
+            maxLength: Feeling.maxTextLength,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              label: FittingLabel('Avec tes mots (facultatif)'),
+              alignLabelWithHint: true,
+              errorMaxLines: 6,
+              errorText: textProblem?.message,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _author,
+            maxLength: Feeling.maxAuthorLength,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              label: FittingLabel('Pseudo'),
+              errorMaxLines: 6,
+              errorText: authorProblem?.message,
+              helperText: 'Montré avec ton ressenti. Évite ton vrai nom.',
+              helperMaxLines: 4,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -11,6 +11,9 @@ Future<bool> confirmLoss(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      // Téléphone couché, le clavier met un instant à se fermer.
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
       title: Text(title),
       content: Text(content),
       actions: [

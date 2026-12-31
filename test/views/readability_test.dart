@@ -463,12 +463,15 @@ final Map<String, _Open> _screens = {
   'à propos': (tester) => _go(tester, RoutesNames.about),
 };
 
-/// La fiche, les listes de pierres et les favoris : elles se rangent autrement sur un
-/// téléphone couché.
+/// La fiche, les listes de pierres, les favoris, écrire un ressenti ou une note :
+/// ils se rangent autrement sur un téléphone couché.
 bool _isLow(String name) =>
     name.startsWith('fiche') ||
     name.startsWith('liste') ||
     name.startsWith('favoris') ||
+    name == 'écrire une note' ||
+    name == 'dire son ressenti' ||
+    name == 'brouillon gardé' ||
     name == 'pierres de la même famille';
 
 /// À contrôler aussi sur un écran large, où ils se rangent autrement.
