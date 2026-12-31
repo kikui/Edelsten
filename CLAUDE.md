@@ -11,9 +11,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   de 560 à 650, 221 s d'attente au lieu de 240 à 280. À la fin, deux lignes « All tests passed! », une par moitié.
   - Pas un fichier qui importe les autres : ils partageraient `locator` et le stockage en mémoire.
   - Jamais deux `--experimental-faster-testing` à la fois dans le même dossier : ils s'écrasent (code 245). Le script en copie un.
-  - « The Dart compiler exited unexpectedly » alors qu'aucun test n'échoue : la mémoire manque sans doute (vu deux fois avec 4 Go). Lancer
-    les moitiés l'une après l'autre (2,8 Go au plus) : `flutter test --no-pub --experimental-faster-testing --timeout 30s
-    --reporter failures-only --total-shards 2 --shard-index 0`, puis `1`.
+  - Une moitié arrêtée par manque de mémoire (« The Dart compiler exited unexpectedly », ou code 137 ou 247) sans test en échec
+    est relancée une fois, seule, quand l'autre a fini : rien à faire à la main, le script le dit et c'est son code de fin
+    qui compte. Fréquent avec 4 Go. « La suite n'est pas complète » : arrêtée aussi seule (2,8 Go au plus), libérer de la mémoire.
   - Si Flutter retire l'option ou qu'un doute survient : `flutter test --timeout 30s`, la commande stable, que `tool/publier.sh` garde.
 - Un seul fichier : `flutter test --timeout 30s test/core/search_test.dart`. L'option arrête un `test` qui attend sans fin, pas un
   `testWidgets`, qui bloque alors jusqu'à 10 minutes, dans les deux modes.
@@ -310,7 +310,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
   sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
   l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
-  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, et `tester.test.js` les deux moitiés de `tool/tester.sh`.
+  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, et `tester.test.js` les deux moitiés
+  de `tool/tester.sh` et leur relance.
 - `firebase/firestore.rules` : seules garantes des comptes, puisqu'il n'y a pas de serveur ; elles vérifient les trois
   documents ensemble (`getAfter`). Changer ce que le dépôt écrit = changer les règles et `firestore.test.js`. Ajouter une
   pierre, un mot ou un chakra = l'ajouter aussi dans les règles (`test/core/firebase_feelings_test.dart` échoue sinon) et les republier.
