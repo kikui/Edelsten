@@ -13,7 +13,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Jamais deux `--experimental-faster-testing` à la fois dans le même dossier : ils s'écrasent (code 245). Le script en copie un.
   - Une moitié arrêtée par manque de mémoire (« The Dart compiler exited unexpectedly », ou code 137 ou 247) sans test en échec
     est relancée une fois, seule, quand l'autre a fini : rien à faire à la main, le script le dit et c'est son code de fin
-    qui compte. Fréquent avec 4 Go. « La suite n'est pas complète » : arrêtée aussi seule (2,8 Go au plus), libérer de la mémoire.
+    qui compte. Fréquent avec 4 Go
+    (mesuré le 31/12/2026 sur 910 tests : 12 min, relance comprise). « La suite n'est pas complète » : arrêtée aussi seule (2,8 Go au plus), libérer de la mémoire.
   - Si Flutter retire l'option ou qu'un doute survient : `flutter test --timeout 30s`, la commande stable, que `tool/publier.sh` garde.
 - Un seul fichier : `flutter test --timeout 30s test/core/search_test.dart`. L'option arrête un `test` qui attend sans fin, pas un
   `testWidgets`, qui bloque alors jusqu'à 10 minutes, dans les deux modes.
