@@ -4,6 +4,7 @@
 //
 // Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : les autres vignettes, quelques-unes par
 // jour de visite, sauf en économie de données. Toutes d'un coup (5,3 Mo) coûteraient à l'hébergeur quatre premières visites.
+// Les miniatures (petites cartes) ne se gardent que vues : une vignette déjà là les remplace, sans rien télécharger.
 'use strict';
 
 const PAGES = 'edelsten-pages';
@@ -36,6 +37,7 @@ const address = (path) => new URL(path, root).href;
  */
 const onDemand = /^assets\/(NOTICES|AssetManifest\.[0-9a-f]{8}\.bin$)|\/data\/sample_|\/images\//;
 const thumbnails = /\/images\/thumbnails\//;
+const miniatures = /\/images\/miniatures\//;
 
 /**
  * Ce que l'appli charge d'ailleurs : son moteur de dessin, ses polices et le code de Firebase, à des adresses qui portent leur
@@ -63,6 +65,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fresh(event, url));
   } else if (isOutside(request.url)) {
     event.respondWith(kept(event, OUTSIDE, request.url));
+  } else if (isHashed(url) && miniatures.test(url)) {
+    event.respondWith(miniature(event, url));
+  } else if (isHashed(url) && thumbnails.test(url)) {
+    event.respondWith(thumbnail(event, url));
   } else if (isHashed(url)) {
     event.respondWith(kept(event, FILES, url));
   }
@@ -89,6 +95,30 @@ async function kept(event, name, url) {
   return response;
 }
 
+/** La miniature gardée, sinon la vignette de la même photo si elle l'est : la même image, en plus grand. */
+async function miniature(event, url) {
+  const cache = await caches.open(FILES);
+  return (await cache.match(url)) ?? (await otherSize(cache, url)) ?? kept(event, FILES, url);
+}
+
+/** La vignette ; si elle ne peut pas venir, la miniature gardée, moins nette mais mieux que rien. */
+async function thumbnail(event, url) {
+  const response = await kept(event, FILES, url).catch(() => undefined);
+  if (response?.ok) return response;
+  return (await otherSize(await caches.open(FILES), url)) ?? response ?? Response.error();
+}
+
+/** La vignette gardée d'une miniature, ou l'inverse. Dans la même version du site : la photo a pu changer depuis. */
+async function otherSize(cache, url) {
+  const manifest = await (await caches.open(PAGES)).match(address(MANIFEST));
+  const current = manifest ? paths(await manifest.json()) : [];
+  if (!current.includes(url.slice(root.length))) return undefined;
+  const start = url.slice(root.length).replace(/[0-9a-f]{8}\.webp$/, '')
+    .replace(/(thumbnails|miniatures)/, (size) => (size === 'miniatures' ? 'thumbnails' : 'miniatures'));
+  const other = current.find((path) => path.startsWith(start));
+  return other && cache.match(address(other));
+}
+
 // La page dit à chaque ouverture ce qu'elle a chargé : à la première, ce fichier n'était pas encore là pour le voir.
 let work = Promise.resolve();
 self.addEventListener('message', (event) => {
@@ -110,7 +140,10 @@ async function visit({ loaded, frugal }) {
   if (!main) return;
 
   const shipped = current.map(address).filter(isHashed);
-  await addMissing(files, shipped.filter((url) => !onDemand.test(url.slice(root.length)) || loaded.includes(url)));
+  // Une miniature que sa vignette a remplacée est dite chargée, sans l'avoir été
+  const replaced = new Set();
+  for (const url of loaded.filter((one) => miniatures.test(one))) if (await otherSize(files, url)) replaced.add(url);
+  await addMissing(files, shipped.filter((url) => !onDemand.test(url.slice(root.length)) || (loaded.includes(url) && !replaced.has(url))));
   await addMissing(await caches.open(OUTSIDE), loaded.filter(isOutside));
 
   // En dernier, et ensemble : sans réseau, la page ne demande que des fichiers déjà là.

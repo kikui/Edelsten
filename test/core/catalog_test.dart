@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show ImageDescriptor, ImmutableBuffer;
 
 import 'package:edelsten/core/countries.dart';
 import 'package:edelsten/core/models/model.dart';
@@ -156,9 +157,36 @@ void main() {
     expect(shipped.toSet(), used);
   });
 
+  test('chaque photo a une miniature carrée, nette sur un téléphone, et '
+      'aucune ne traîne', () async {
+    final used = <String>{};
+    var total = 0;
+    for (final picture in stones.expand((stone) => stone.pictures)) {
+      final reason = '${picture.miniature} : lancer sh tool/vignettes.sh';
+      expect(picture.miniature, isNot(picture.file));
+      final miniature = File(picture.miniature);
+      expect(miniature.existsSync(), isTrue, reason: reason);
+      used.add(picture.miniature);
+      final bytes = miniature.readAsBytesSync();
+      final image = await ImageDescriptor.encoded(
+        await ImmutableBuffer.fromUint8List(bytes),
+      );
+      // 64 points, 3 pixels par point.
+      expect((image.width, image.height), (192, 192), reason: reason);
+      total += bytes.length;
+    }
+    expect(total / used.length, lessThan(7 * 1000));
+    final shipped = Directory('assets/images/miniatures')
+        .listSync()
+        .map((file) => file.path);
+    expect(shipped.toSet(), used);
+  });
+
   test('une photo qui n’est pas livrée est sa propre vignette', () {
     const url = 'https://exemple.test/ruby.jpg';
     expect(const StonePicture(file: url).thumbnail, url);
+    expect(const StonePicture(file: url).miniature, url);
     expect(const Stone(id: 'ruby', title: 'Rubis').thumbnail, isEmpty);
+    expect(const Stone(id: 'ruby', title: 'Rubis').miniature, isEmpty);
   });
 }

@@ -35,9 +35,14 @@ class StonePicture {
 
   /// La même photo en plus léger, faite par `tool/vignettes.sh` pour celles
   /// qui sont livrées. Une autre n'en a pas : elle-même.
-  String get thumbnail => file.replaceFirstMapped(
+  String get thumbnail => _lighter('thumbnails');
+
+  /// Son centre, carré et bien plus léger encore, pour une petite carte.
+  String get miniature => _lighter('miniatures');
+
+  String _lighter(String folder) => file.replaceFirstMapped(
     _shipped,
-    (match) => 'assets/images/thumbnails/${match[1]}.webp',
+    (match) => 'assets/images/$folder/${match[1]}.webp',
   );
 
   final String author;

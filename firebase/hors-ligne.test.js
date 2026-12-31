@@ -10,11 +10,12 @@ const font = 'https://fonts.gstatic.com/s/roboto/v1/r.woff2';
 const data = 'assets/assets/data/stones.11111111.json';
 const photo = 'assets/assets/images/stones/ruby.22222222.jpg';
 const thumbnail = 'assets/assets/images/thumbnails/ruby.33333333.webp';
+const miniature = 'assets/assets/images/miniatures/ruby.99999999.webp';
 const notices = 'assets/NOTICES.44444444';
 const mainOf = (hash) => `main.dart.${hash}.js`;
 
 /** Un site publié : adresse → contenu. */
-function version(hash, assets = [data, photo, thumbnail, notices]) {
+function version(hash, assets = [data, photo, thumbnail, miniature, notices]) {
   const paths = ['index.html', 'flutter_bootstrap.js', 'logo.png', 'icons/Icon-512.png', mainOf(hash), ...assets];
   return {
     [site]: `page ${hash}`,
@@ -131,7 +132,48 @@ test('une photo vue avant ou après est gardée, une autre non', async () => {
   state.network = 'absent';
   assert.equal((await state.get(site + photo)).status, 200);
   assert.equal((await state.get(site + notices)).status, 200);
-  await assert.rejects(state.get(site + thumbnail));
+  // Ni l'une ni l'autre taille : une panne de réseau, comme sans service worker
+  for (const path of [thumbnail, miniature]) assert.notEqual((await state.get(site + path).catch(() => undefined))?.status, 200);
+});
+
+test('une vignette gardée remplace la miniature, sans rien télécharger', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + thumbnail] });
+  assert.equal((await state.get(site + miniature)).text, `${thumbnail} aaaaaaaa`);
+  assert.deepEqual(state.asked, []);
+  // Le navigateur la dit pourtant chargée
+  await state.visit({ loaded: [site + miniature] });
+  assert.ok(!state.asked.includes(site + miniature));
+  assert.ok(!state.kept().includes(site + miniature));
+});
+
+test('une photo changée ne se montre pas par sa vignette d’avant', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + thumbnail] });
+  const changed = miniature.replace('99999999', 'abcdabcd');
+  state.site[site + changed] = 'nouvelle photo';
+  assert.equal((await state.get(site + changed)).text, 'nouvelle photo');
+});
+
+test('une miniature vue est gardée, et remplace sa vignette tant que le réseau manque', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + miniature] });
+  assert.ok(state.kept().includes(site + miniature));
+  for (const network of ['absent', 'coupé']) {
+    state.network = network;
+    assert.equal((await state.get(site + miniature)).text, `${miniature} aaaaaaaa`);
+    assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
+  }
+  state.network = 'ok';
+  assert.equal((await state.get(site + thumbnail)).text, `${thumbnail} aaaaaaaa`);
+});
+
+test('les miniatures jamais vues ne se téléchargent pas d’avance', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  await state.visit();
+  assert.ok(state.kept().includes(site + thumbnail));
+  assert.ok(!state.kept().includes(site + miniature));
 });
 
 test('la deuxième visite garde les vignettes, sauf en économie de données', async () => {

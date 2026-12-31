@@ -137,8 +137,10 @@ class _StoneCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: SizedBox.square(
+                        // Plus grand, il faudrait des miniatures plus
+                        // grandes : 3 pixels par point (tool/vignettes.sh).
                         dimension: 64,
-                        child: StoneImage(stone.thumbnail),
+                        child: StoneImage(stone.miniature),
                       ),
                     ),
                     const SizedBox(width: 12),

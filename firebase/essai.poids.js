@@ -66,17 +66,13 @@ async function weigh(context, action) {
   return { total: kilo(sent), files: sent };
 }
 
+const titles = new Map(JSON.parse(readFileSync('../assets/data/stones.json', 'utf8')).map(({ id, title }) => [id, title]));
+
 let browser;
 let site;
 before(async () => {
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   site = `http://127.0.0.1:${server.address().port}`;
-  // Une communauté qui a déjà parlé : l'accueil montre alors ses cinq pierres et leurs photos
-  const count = (value) => ({ integerValue: String(value) });
-  const stones = Object.fromEntries(['amethyst', 'quartz', 'ruby', 'emerald', 'agate'].map((stone) => [stone, {
-    mapValue: { fields: { people: count(9), words: { mapValue: { fields: { calme: count(7) } } } } },
-  }]));
-  await database('/trends/all', { method: 'PATCH', body: { fields: { stones: { mapValue: { fields: stones } } } } });
   browser = await launch();
 });
 after(async () => {
@@ -84,6 +80,15 @@ after(async () => {
   server.closeAllConnections();
   server.close();
 });
+
+/** Une communauté qui a déjà parlé : l'accueil montre alors ces cinq pierres et leurs photos. */
+async function talkAbout(ids) {
+  const count = (value) => ({ integerValue: String(value) });
+  const stones = Object.fromEntries(ids.map((stone) => [stone, {
+    mapValue: { fields: { people: count(9), words: { mapValue: { fields: { calme: count(7) } } } } },
+  }]));
+  await database('/trends/all', { method: 'PATCH', body: { fields: { stones: { mapValue: { fields: stones } } } } });
+}
 
 const arrive = async (viewport) => {
   const context = await browser.newContext({ viewport, locale: 'fr-FR' });
@@ -112,6 +117,8 @@ async function openHome(visitor) {
 
 for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }], ['un ordinateur', { width: 1366, height: 768 }]]) {
   test(`première ouverture sur ${name}, puis la liste et une deuxième visite`, async (context) => {
+    const usual = ['amethyst', 'quartz', 'ruby', 'emerald', 'agate'];
+    await talkAbout(usual);
     const visitor = await arrive(viewport);
     const { page } = visitor;
     const step = (title, run) => context.test(title, run);
@@ -119,8 +126,10 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
       await step('première ouverture', async (t) => {
         const { total, files } = await weigh(t, () => openHome(visitor));
         assert.ok(total <= mostForFirstVisit, `${total} ko à la première ouverture, ${mostForFirstVisit} au plus`);
-        assert.deepEqual(files.filter(({ path }) => /images\/stones\//.test(path)), [], 'une photo entière dès l’accueil');
         const paths = files.map(({ path }) => path);
+        const large = /images\/(stones|thumbnails)\//;
+        assert.deepEqual(paths.filter((path) => large.test(path)), [], 'plus grand qu’une miniature dès l’accueil');
+        assert.ok(paths.some((path) => /images\/miniatures\//.test(path)), 'aucune photo sur l’accueil');
         // Par contenu : le même fichier sous deux adresses coûte aussi deux fois
         const contents = paths.map((path) => file(path).etag);
         assert.deepEqual(paths.filter((_, i) => contents.indexOf(contents[i]) !== i && !/shaders/.test(paths[i])), [], 'envoyé deux fois');
@@ -147,6 +156,13 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
       await step('troisième visite le même jour : plus rien', async (t) => {
         const { total } = await comeBack(t);
         assert.ok(total <= 20, `${total} ko à la troisième visite`);
+      });
+      await step('une pierre de plus sur l’accueil, sa vignette déjà gardée : pas de miniature', async (t) => {
+        const id = first[0].split('/').at(-1).split('.')[0];
+        await talkAbout([...usual.slice(1), id]);
+        const { files } = await comeBack(t);
+        await visitor.text(titles.get(id)).waitFor();
+        assert.deepEqual(files.filter(({ path }) => /images\//.test(path)), []);
       });
       await step('le lendemain : la part suivante', async (t) => {
         // Le service worker croit que la dernière part date d'un autre jour

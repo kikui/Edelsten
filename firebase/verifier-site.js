@@ -39,6 +39,7 @@ test('photos, textes et polices, dont le nom change avec le contenu, sont gardé
   for (const { id } of stones) {
     assert.ok(publishedAs(`/assets/assets/images/stones/${id}`, '.jpg'), id);
     assert.ok(publishedAs(`/assets/assets/images/thumbnails/${id}`, '.webp'), id);
+    assert.ok(publishedAs(`/assets/assets/images/miniatures/${id}`, '.webp'), id);
   }
   assert.ok(publishedAs('/assets/assets/data/stones', '.json'));
   for (const path of assets) {

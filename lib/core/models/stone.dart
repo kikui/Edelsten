@@ -113,6 +113,9 @@ class Stone {
   /// La même en léger, pour les listes : bien moins à télécharger sur le web.
   String get thumbnail => pictures.isEmpty ? '' : pictures.first.thumbnail;
 
+  /// Son centre, carré, pour un emplacement de 64 points au plus.
+  String get miniature => pictures.isEmpty ? '' : pictures.first.miniature;
+
   /// Les renvois vers [sources] d'une donnée : « [1][2] », ou rien.
   String marksFor(String field) => [
     for (final (index, source) in sources.indexed)

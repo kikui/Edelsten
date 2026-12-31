@@ -20,7 +20,8 @@ class WhitePhotos extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async =>
       key.startsWith('assets/images/stones/') ||
-          key.startsWith('assets/images/thumbnails/')
+          key.startsWith('assets/images/thumbnails/') ||
+          key.startsWith('assets/images/miniatures/')
       ? ByteData.sublistView(_white)
       : rootBundle.load(key);
 }

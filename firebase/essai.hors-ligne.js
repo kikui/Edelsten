@@ -10,8 +10,8 @@ import { engine, launch, Person, site } from './navigateur.js';
 const outside = ['www.gstatic.com', 'fonts.gstatic.com'];
 /** Le manifeste (nom et icône de l'appli installée), que WebKit redemande à chaque page, ne sert pas à l'ouvrir. */
 const needed = (url) => (url.startsWith(site) && url !== `${site}/manifest.json`) || outside.includes(new URL(url).hostname);
-/** Une photo ou une vignette jamais vue n'est pas gardée : c'est voulu. */
-const picture = /\/images\/(stones|thumbnails)\//;
+/** Une photo, une vignette ou une miniature jamais vue n'est pas gardée : c'est voulu. */
+const picture = /\/images\/(stones|thumbnails|miniatures)\//;
 
 /**
  * Tout le réseau du navigateur, service worker compris. Coupé, il ne répond plus à rien : `setOffline` seul ne dirait que ce que
