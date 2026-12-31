@@ -620,5 +620,76 @@
   ],
   "stibnite": [
     {"author": "Marmotte_7", "words": ["concentration", "courage"], "text": "Ses longues lames grises filent droit, elles me donnent de l’élan.", "date": "2026-06-09", "votes": 3}
+  ],
+  "adamite": [
+    {"author": "Sentier42", "words": ["joie", "energie"], "text": "Son jaune citron me réveille quand je passe devant la vitrine.", "date": "2026-08-16", "votes": 4}
+  ],
+  "moss-agate": [
+    {"author": "Mousse_et_lichen", "words": ["calme", "ancrage"], "chakras": ["coeur", "racine"], "text": "J’y vois une forêt miniature et je respire mieux.", "date": "2026-04-26", "votes": 11},
+    {"author": "Pomme_de_pin", "words": ["calme"], "date": "2026-07-13", "votes": 5},
+    {"author": "Tisane_du_soir", "words": ["reconfort", "calme"], "chakras": ["coeur"], "text": "Je la garde à côté de ma tasse, le soir.", "date": "2026-10-28", "votes": 4}
+  ],
+  "basalt": [
+    {"author": "Racine", "words": ["ancrage", "protection"], "chakras": ["racine"], "text": "Un galet noir ramassé en voyage : lourd, mat, il me stabilise.", "date": "2026-05-23", "votes": 6},
+    {"author": "Cabane", "words": ["ancrage"], "date": "2026-09-08", "votes": 3}
+  ],
+  "euclase": [
+    {"author": "Encre_violette", "words": ["clarte", "intuition"], "chakras": ["gorge"], "text": "Son bleu si net m’aide à trouver le mot juste.", "date": "2026-06-30", "votes": 3}
+  ],
+  "hackmanite": [
+    {"author": "Lune_rousse", "words": ["intuition", "joie"], "chakras": ["oeil"], "text": "Je la pose au soleil et j’attends qu’elle rougisse, comme un rituel.", "date": "2026-07-19", "votes": 8},
+    {"author": "Nuage_lent", "words": ["intuition"], "date": "2026-11-14", "votes": 2}
+  ],
+  "heulandite": [
+    {"author": "Fougere", "words": ["douceur", "calme"], "chakras": ["coeur"], "text": "Ses reflets de nacre m’adoucissent en fin de journée.", "date": "2026-03-22", "votes": 5}
+  ],
+  "marble": [
+    {"author": "Orage_doux", "words": ["calme", "clarte"], "text": "Le froid du marbre sous la main m’apaise tout de suite.", "date": "2026-08-05", "votes": 7},
+    {"author": "Grain_de_sable", "words": ["calme"], "date": "2026-10-11", "votes": 2}
+  ],
+  "mimetite": [
+    {"author": "Le_ramasseur", "words": ["creativite"], "text": "Ses petites boules orange me donnent envie de sortir mes pinceaux.", "date": "2026-09-20", "votes": 2}
+  ],
+  "natrolite": [
+    {"author": "Luciole", "words": ["clarte", "concentration"], "chakras": ["couronne"], "text": "Toutes ces aiguilles tendues : mes idées s’alignent aussi.", "date": "2026-05-11", "votes": 4}
+  ],
+  "okenite": [
+    {"author": "Ecume", "words": ["douceur", "reconfort"], "chakras": ["couronne"], "text": "On dirait des boules de neige, je souris à chaque fois.", "date": "2026-06-18", "votes": 9},
+    {"author": "Marmotte_7", "words": ["douceur"], "date": "2026-12-05", "votes": 3}
+  ],
+  "phlogopite": [
+    {"author": "Brume_du_matin", "words": ["confiance"], "text": "Ses feuilles dorées me rappellent d’avancer couche par couche.", "date": "2026-04-09", "votes": 2}
+  ],
+  "prasiolite": [
+    {"author": "Galet_bleu", "words": ["joie", "douceur"], "chakras": ["coeur"], "text": "Un vert de jeune feuille, elle me met de bonne humeur.", "date": "2026-05-28", "votes": 5}
+  ],
+  "desert-rose": [
+    {"author": "Vent_d_ouest", "words": ["calme", "ancrage"], "chakras": ["racine"], "text": "Un souvenir de famille : je la regarde et tout ralentit.", "date": "2026-07-04", "votes": 12},
+    {"author": "PetitCaillou", "words": ["reconfort"], "date": "2026-08-27", "votes": 4},
+    {"author": "Fougere", "words": ["calme"], "text": "Fragile et solide à la fois, elle me touche.", "date": "2026-11-17", "votes": 5}
+  ],
+  "rubellite": [
+    {"author": "Lune_rousse", "words": ["courage", "energie"], "chakras": ["coeur"], "text": "Son rouge rosé me donne du cœur avant une journée difficile.", "date": "2026-06-08", "votes": 7}
+  ],
+  "sardonyx": [
+    {"author": "Racine", "words": ["courage", "protection"], "chakras": ["sacre"], "text": "Je la porte en bague les jours où il faut tenir bon.", "date": "2026-04-30", "votes": 6},
+    {"author": "Sentier42", "words": ["courage"], "date": "2026-10-02", "votes": 2}
+  ],
+  "septarian": [
+    {"author": "Cabane", "words": ["reconfort", "ancrage"], "chakras": ["racine"], "text": "Fendue puis réparée de l’intérieur : elle me parle.", "date": "2026-05-15", "votes": 10},
+    {"author": "Brume_du_matin", "words": ["ancrage"], "date": "2026-09-29", "votes": 3}
+  ],
+  "flint": [
+    {"author": "Le_ramasseur", "words": ["energie", "ancrage"], "text": "Le tenir en main me relie à des gens très anciens.", "date": "2026-08-02", "votes": 4}
+  ],
+  "tsavorite": [
+    {"author": "PetitCaillou", "words": ["energie", "joie"], "chakras": ["coeur"], "text": "Un vert éclatant, comme un matin de vacances.", "date": "2026-07-26", "votes": 4}
+  ],
+  "tugtupite": [
+    {"author": "Nuage_lent", "words": ["douceur"], "chakras": ["coeur"], "text": "Son rose se ravive à la lumière, et moi avec.", "date": "2026-09-13", "votes": 3}
+  ],
+  "libyan-desert-glass": [
+    {"author": "Encre_violette", "words": ["confiance", "joie"], "chakras": ["plexus"], "text": "Du soleil figé : je la garde dans ma poche les jours gris.", "date": "2026-06-21", "votes": 9},
+    {"author": "Marmotte_7", "words": ["confiance"], "date": "2026-10-24", "votes": 3}
   ]
 }

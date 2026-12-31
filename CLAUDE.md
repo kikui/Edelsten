@@ -93,7 +93,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `assets/data/stones.json` : le catalogue livré (150 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (170 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -110,7 +110,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
   Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
   de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
-  - `brain-atelier node node tool/relire.mjs --de 1 --a 150` (rangs du catalogue) : télécharge les pages citées en texte dans
+  - `brain-atelier node node tool/relire.mjs --de 1 --a 170` (rangs du catalogue) : télécharge les pages citées en texte dans
     `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
     suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
     fond : chaque affirmation se vérifie en lisant la page (les 150 fiches l’ont été le 31/12/2026).
@@ -556,7 +556,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 150 pierres, champs remplis, sources, photos libres
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 170 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue

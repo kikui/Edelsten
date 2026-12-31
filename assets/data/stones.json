@@ -70,6 +70,81 @@
   ]
  },
  {
+  "id": "adamite",
+  "title": "Adamite",
+  "added": "2027-01-01",
+  "overview": "La pierre jaune citron du zinc",
+  "ethymology": "Du nom de Gilbert-Joseph Adam, minéralogiste français qui avait fourni les premiers échantillons",
+  "description": "Un arséniate de zinc, en petits cristaux serrés les uns contre les autres ou en boules lisses. Pure, elle n’a pas de couleur ; un peu de cuivre la verdit, un peu de manganèse la rend violette. Elle peut luire en jaune citron sous les ultraviolets, ce qui plaît aux collectionneurs.",
+  "colors": [
+   "jaune",
+   "vert",
+   "incolore",
+   "blanc",
+   "bleu",
+   "violet",
+   "rose",
+   "brun"
+  ],
+  "hardness": "3,5",
+  "group": "Phosphates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "Zn2AsO4(OH)",
+  "countries": [
+   "Chili",
+   "Mexique",
+   "Grèce",
+   "France",
+   "Namibie",
+   "États-Unis"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/adamite.jpg",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Adamitemexique1.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Venue d’une mine du Chili",
+    "period": "1866",
+    "description": "Charles Friedel la décrit en 1866 d’après des morceaux trouvés à Chañarcillo, au Chili. Il lui donne le nom de celui qui les lui a procurés.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Adamite_%28min%C3%A9ral%29&oldid=229270107"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Adamite (minéral) (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Adamite_%28min%C3%A9ral%29&oldid=229270107",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Adamite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Adamite&oldid=1386492664",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "agate",
   "title": "Agate",
   "added": "2026-12-29",
@@ -144,6 +219,86 @@
      "group",
      "chemicalComposition",
      "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "moss-agate",
+  "title": "Agate mousse",
+  "added": "2027-01-01",
+  "overview": "Un sous-bois dans la pierre",
+  "ethymology": "De ses filaments verts, qui font penser à de la mousse",
+  "description": "Une calcédoine claire ou laiteuse, parcourue de filaments verts, parfois rouges ou noirs. Rien de végétal là-dedans : ce sont surtout des oxydes de fer ou de manganèse. Sans bandes concentriques, elle n’est pas une agate au sens strict.",
+  "colors": [
+   "vert",
+   "blanc",
+   "incolore",
+   "rouge",
+   "noir"
+  ],
+  "hardness": "6,5 à 7",
+  "group": "Silicates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "SiO2",
+  "countries": [
+   "Inde",
+   "Brésil",
+   "Uruguay",
+   "États-Unis"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/moss-agate.jpg",
+    "author": "W.carter",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Four_moss_agate_cabochons.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "La pierre de Moka",
+    "period": "Date inconnue",
+    "description": "On l’a aussi appelée « pierre de Moka », comme la ville du Yémen d’où elle venait autrefois.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Moss_agate&oldid=1383369353"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Moss agate (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Moss_agate&oldid=1383369353",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Moosachat (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Moosachat&oldid=221001559",
+    "fields": [
+     "description",
+     "colors",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Calcédoine (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Calc%C3%A9doine&oldid=237784658",
+    "fields": [
+     "hardness",
+     "cristallineSystem"
+    ]
+   },
+   {
+    "title": "Chalcedony (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Chalcedony&oldid=1393565958",
+    "fields": [
+     "group",
+     "chemicalComposition"
     ]
    }
   ]
@@ -1523,6 +1678,79 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "basalt",
+  "title": "Basalte",
+  "added": "2027-01-01",
+  "overview": "La lave refroidie",
+  "ethymology": "Du latin basaltes, sans doute une déformation d’un mot venu du grec, « pierre de touche »",
+  "description": "Une roche volcanique gris foncé à noire, au grain très fin, née d’une lave fluide qui a vite refroidi. Elle forme l’essentiel du fond des océans. En se contractant, une coulée peut se fendre en colonnes à six côtés : les orgues basaltiques.",
+  "colors": [
+   "noir",
+   "gris"
+  ],
+  "hardness": "4,8 à 6,5",
+  "group": "Roches",
+  "cristallineSystem": "Variable (roche)",
+  "chemicalComposition": "Plagioclases et pyroxènes, souvent avec de l’olivine",
+  "countries": [
+   "Russie",
+   "Inde",
+   "États-Unis",
+   "Algérie",
+   "Irlande du Nord",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/basalt.jpg",
+    "author": "James St. John",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Vesicular_basalt_(16128028613).jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le mot d’Agricola",
+    "period": "1546",
+    "description": "Dans son livre « De Natura Fossilium », Georgius Agricola nomme ainsi la roche volcanique noire qui porte le château de Stolpen, en Allemagne. Le mot est resté.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Basalt&oldid=1393599625"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Basalte (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Basalte&oldid=241934656",
+    "fields": [
+     "description",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Basalt (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Basalt&oldid=1393599625",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Basalto (Wikipédia en portugais)",
+    "url": "https://pt.wikipedia.org/w/index.php?title=Basalto&oldid=73513121",
+    "fields": [
+     "hardness"
     ]
    }
   ]
@@ -4356,6 +4584,76 @@
   ]
  },
  {
+  "id": "euclase",
+  "title": "Euclase",
+  "added": "2027-01-01",
+  "overview": "La bleue qui se fend d’un rien",
+  "ethymology": "Du grec eu, « facilement », et klasis, « cassure »",
+  "description": "Un minéral de béryllium proche du béryl, en prismes fins, limpides, du bleu très pâle au bleu profond, parfois sans couleur ou verts. Assez dure, mais fragile : elle se clive si facilement qu’on la monte peu en bijou. Taillée, elle peut passer pour un béryl ou une topaze.",
+  "colors": [
+   "bleu",
+   "incolore",
+   "blanc",
+   "vert",
+   "rose"
+  ],
+  "hardness": "7,5",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "BeAlSiO4(OH)",
+  "countries": [
+   "Brésil",
+   "Russie",
+   "Autriche"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/euclase.jpg",
+    "author": "Robert M. Lavinsky",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Euclase-ed02a.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Dans les graviers de l’Oural",
+    "period": "1792",
+    "description": "Le premier signalement date de 1792, au sud de l’Oural. Elle s’y trouvait dans des graviers aurifères, à côté de topazes et de chrysobéryls.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Euclase&oldid=1374957570"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Euclase (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Euclase&oldid=226877960",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Euclase (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Euclase&oldid=1374957570",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "eudialyte",
   "title": "Eudialyte",
   "added": "2026-12-30",
@@ -4830,6 +5128,73 @@
   ]
  },
  {
+  "id": "hackmanite",
+  "title": "Hackmanite",
+  "added": "2027-01-01",
+  "overview": "La pierre qui change de couleur au soleil",
+  "ethymology": "Du nom de Victor Hackman",
+  "description": "Une variété de sodalite dont la couleur bouge avec la lumière. Celle d’Afghanistan ou de Birmanie, presque blanche, vire au violet ou au rose en plein soleil, puis pâlit dans le noir. Celle du Québec ou du Groenland fait l’inverse : violette au sortir de la roche, elle s’efface vite.",
+  "colors": [
+   "violet",
+   "rose",
+   "blanc",
+   "gris",
+   "vert"
+  ],
+  "hardness": "5,5 à 6",
+  "group": "Silicates",
+  "cristallineSystem": "Cubique",
+  "chemicalComposition": "Na8(Al6Si6O24)Cl2",
+  "countries": [
+   "Canada",
+   "Groenland",
+   "Afghanistan",
+   "Birmanie",
+   "Russie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/hackmanite.jpg",
+    "author": "Symbioosi",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Hackmaniittikivet.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Un témoin de la radioactivité",
+    "period": "2022",
+    "description": "Des chercheurs réunis autour de Sami Vuori montrent en 2022 que les rayonnements radioactifs la colorent aussi. Elle se décolore ensuite, et peut resservir : de quoi imaginer des appareils de mesure.",
+    "source": "https://de.wikipedia.org/w/index.php?title=Sodalith&oldid=273464498"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Sodalite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Sodalite&oldid=1385780459",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Sodalith (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Sodalith&oldid=273464498",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "halite",
   "title": "Halite",
   "added": "2026-12-30",
@@ -5246,6 +5611,84 @@
    {
     "title": "Hemimorphite (Wikipédia en anglais)",
     "url": "https://en.wikipedia.org/w/index.php?title=Hemimorphite&oldid=1359819981",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "heulandite",
+  "title": "Heulandite",
+  "added": "2027-01-01",
+  "overview": "La zéolite aux reflets de nacre",
+  "ethymology": "Du nom de John Henry Heuland, collectionneur de minéraux",
+  "description": "Une zéolite des cavités du basalte, voisine de la stilbite. Ses cristaux aplatis, dont la forme rappelle un cercueil, ont une face nacrée et les autres vitreuses. Souvent blanche ou sans couleur, elle peut être rose, orangée, rouge brique ou verte. Le nom couvre en fait cinq espèces, impossibles à distinguer à l’œil.",
+  "colors": [
+   "incolore",
+   "blanc",
+   "rose",
+   "orange",
+   "rouge",
+   "jaune",
+   "brun",
+   "gris",
+   "vert",
+   "noir"
+  ],
+  "hardness": "3,5 à 4",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "(Ca,Na)5(Si27Al9)O72·26H2O",
+  "countries": [
+   "Islande",
+   "Inde",
+   "Italie",
+   "Écosse",
+   "Canada",
+   "France",
+   "Norvège"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/heulandite.jpg",
+    "author": "Shinichi",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Heulandita.JPG"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Nommée deux fois",
+    "period": "1818 et 1822",
+    "description": "August Breithaupt la sépare de la stilbite en 1818 et l’appelle « euzéolite », la belle zéolite. Quatre ans plus tard, H. J. Brooke arrive seul au même résultat ; c’est son nom qui reste.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Heulandite&oldid=1335906015"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Heulandite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Heulandite&oldid=233976411",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Heulandite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Heulandite&oldid=1335906015",
     "fields": [
      "description",
      "ethymology",
@@ -6569,6 +7012,88 @@
   ]
  },
  {
+  "id": "marble",
+  "title": "Marbre",
+  "added": "2027-01-01",
+  "overview": "La pierre des sculpteurs",
+  "ethymology": "Du grec marmaros, « pierre resplendissante », passé par le latin marmor",
+  "description": "Un calcaire ou une dolomie que la chaleur et la pression ont recristallisé en grains serrés. Pur, il est blanc ; argile, sable et oxydes de fer y dessinent des veines, et la serpentine le verdit. Il prend un beau poli, mais les acides l’attaquent, vinaigre compris.",
+  "colors": [
+   "blanc",
+   "rose",
+   "gris",
+   "noir",
+   "vert",
+   "jaune",
+   "rouge"
+  ],
+  "hardness": "3",
+  "group": "Roches",
+  "cristallineSystem": "Variable (roche)",
+  "chemicalComposition": "Surtout calcite (CaCO3) ou dolomite",
+  "countries": [
+   "Italie",
+   "Grèce",
+   "Turquie",
+   "Espagne",
+   "Inde",
+   "Chine",
+   "États-Unis",
+   "France"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/marble.jpg",
+    "author": "Albtalkourtaki",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Marmor_2.JPG"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Une pierre que l’on croyait vivante",
+    "period": "De l’Antiquité au XVIIIe siècle",
+    "description": "On a longtemps pensé que le marbre poussait, au point de reboucher tout seul les trous laissés dans les carrières. Pline l’Ancien le rapportait déjà.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Marbre&oldid=239760455"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Marbre (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Marbre&oldid=239760455",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Marble (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Marble&oldid=1391464065",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Mramor (Wikipédia en tchèque)",
+    "url": "https://cs.wikipedia.org/w/index.php?title=Mramor&oldid=26207604",
+    "fields": [
+     "hardness"
+    ]
+   }
+  ]
+ },
+ {
   "id": "marcasite",
   "title": "Marcassite",
   "added": "2026-12-30",
@@ -6646,6 +7171,85 @@
    {
     "title": "marcassite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=marcassite&oldid=39400891",
+    "fields": [
+     "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mimetite",
+  "title": "Mimétite",
+  "added": "2027-01-01",
+  "overview": "L’imitatrice de la pyromorphite",
+  "ethymology": "Du grec mimetes, « imitateur » : on la confond avec la pyromorphite",
+  "description": "Un arséniate de plomb, lourd et cassant, à l’éclat de résine. Elle vient en petits prismes à six côtés ou en boules serrées, jaunes, orangées ou brunes. Elle naît là où la galène s’altère. Trop tendre pour la bijouterie, elle se garde en vitrine.",
+  "colors": [
+   "jaune",
+   "orange",
+   "brun",
+   "blanc",
+   "incolore"
+  ],
+  "hardness": "3,5 à 4",
+  "group": "Phosphates",
+  "cristallineSystem": "Hexagonal",
+  "chemicalComposition": "Pb5(AsO4)3Cl",
+  "countries": [
+   "Allemagne",
+   "Namibie",
+   "Mexique",
+   "Angleterre",
+   "États-Unis",
+   "Australie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/mimetite.jpg",
+    "author": "Holger Krause",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2993,Mimetesit,vlt._Gr.Haus_Badem,_b._Badenweiler,_840g_(3).jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Trois noms pour une pierre",
+    "period": "De 1832 à 1845",
+    "description": "François Sulpice Beudant l’appelle « mimétèse » en 1832, August Breithaupt « Mimetesit » en 1841 et Wilhelm von Haidinger « Mimetit » en 1845. L’allemand a gardé le deuxième nom, l’anglais le troisième.",
+    "source": "https://de.wikipedia.org/w/index.php?title=Mimetesit&oldid=272392648"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Mimétite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Mim%C3%A9tite&oldid=239574102",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Mimetite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Mimetite&oldid=1371459535",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Mimetesit (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Mimetesit&oldid=272392648",
     "fields": [
      "ethymology"
     ]
@@ -7048,6 +7652,81 @@
   ]
  },
  {
+  "id": "natrolite",
+  "title": "Natrolite",
+  "added": "2027-01-01",
+  "overview": "Un hérisson d’aiguilles blanches",
+  "ethymology": "Du grec natron, « soude », et lithos, « pierre », pour le sodium qu’elle contient",
+  "description": "Une zéolite en aiguilles très fines, réunies en touffes ou en éventail dans les cavités du basalte. Blanche ou sans couleur le plus souvent, elle brille comme du verre ou de la soie. La flamme d’une bougie suffit à la faire fondre.",
+  "colors": [
+   "blanc",
+   "incolore",
+   "gris",
+   "jaune",
+   "rose",
+   "rouge"
+  ],
+  "hardness": "5 à 5,5",
+  "group": "Silicates",
+  "cristallineSystem": "Orthorhombique",
+  "chemicalComposition": "Na2Al2Si3O10·2H2O",
+  "countries": [
+   "Allemagne",
+   "France",
+   "Inde",
+   "Italie",
+   "Canada",
+   "Russie",
+   "Irlande du Nord"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/natrolite.jpg",
+    "author": "Adam Kelliher / Rubble Rock and Gem",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Natrolite_crystal_cluster,_Tirrhist,_Imilchil_area,_Morocco.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le nom de Klaproth",
+    "period": "1803",
+    "description": "Martin Heinrich Klaproth lui donne ce nom en 1803. Ses échantillons venaient du Hohentwiel, dans le Hegau, en Allemagne.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Natrolite&oldid=229253882"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Natrolite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Natrolite&oldid=229253882",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Natrolite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Natrolite&oldid=1386567160",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "nephrite",
   "title": "Néphrite",
   "added": "2026-12-29",
@@ -7332,6 +8011,76 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "okenite",
+  "title": "Okénite",
+  "added": "2027-01-01",
+  "overview": "La boule de coton",
+  "ethymology": "Du nom de Lorenz Oken, naturaliste allemand",
+  "description": "Des fibres blanches si fines qu’elles forment de petites boules, comme du coton, au creux des géodes de basalte. Elles plient mais restent fragiles. Des exemplaires vert, bleu ou mauve vif sont vendus : ils ont été teints.",
+  "colors": [
+   "blanc",
+   "jaune",
+   "bleu"
+  ],
+  "hardness": "4,5 à 5",
+  "group": "Silicates",
+  "cristallineSystem": "Triclinique",
+  "chemicalComposition": "Ca3Si6O15·6H2O",
+  "countries": [
+   "Inde",
+   "Groenland",
+   "Azerbaïdjan",
+   "Nouvelle-Zélande",
+   "Chili",
+   "Irlande du Nord"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/okenite.jpg",
+    "author": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Okenite_Maharashtra_M%C3%A9tamorphoses_min%C3%A9rales_Min%C3%A9raux_SU.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "L’île de Disko",
+    "period": "1828",
+    "description": "Franz von Kobell la décrit en 1828. Le lieu de référence de l’espèce est l’île de Disko, à l’ouest du Groenland.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Ok%C3%A9nite&oldid=227740019"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Okénite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Ok%C3%A9nite&oldid=227740019",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Okenite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Okenite&oldid=1331295477",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
      "countries"
     ]
    }
@@ -7961,6 +8710,80 @@
   ]
  },
  {
+  "id": "phlogopite",
+  "title": "Phlogopite",
+  "added": "2027-01-01",
+  "overview": "Le mica couleur de flamme",
+  "ethymology": "Du grec phlogopos, « semblable à la flamme », pour sa teinte parfois rousse",
+  "description": "Un mica riche en magnésium, brun, roux, jaune ou vert, aux reflets de nacre ou de métal. Comme tous les micas, il se sépare en feuilles minces et souples. Sa teinte plus claire le distingue de la biotite, sa proche parente.",
+  "colors": [
+   "brun",
+   "rouge",
+   "jaune",
+   "vert",
+   "incolore",
+   "blanc",
+   "gris"
+  ],
+  "hardness": "2 à 3",
+  "group": "Silicates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "KMg3AlSi3O10(OH,F)2",
+  "countries": [
+   "Canada",
+   "Russie",
+   "États-Unis",
+   "France",
+   "Italie",
+   "Zimbabwe"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/phlogopite.jpg",
+    "author": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Phlogopite_Ampandrandava_MNHN_Min%C3%A9ralogie.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Un cristal de 330 tonnes",
+    "period": "Date inconnue",
+    "description": "Le plus grand cristal connu a été trouvé à la mine Lacey, en Ontario : dix mètres de long, un peu plus de quatre de large, environ 330 tonnes.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Phlogopite&oldid=1378043561"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Phlogopite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Phlogopite&oldid=239978506",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Phlogopite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Phlogopite&oldid=1378043561",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "moonstone",
   "title": "Pierre de lune",
   "added": "2026-12-29",
@@ -8158,6 +8981,79 @@
     "fields": [
      "cristallineSystem",
      "chemicalComposition"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "prasiolite",
+  "title": "Prasiolite",
+  "added": "2027-01-01",
+  "overview": "Le quartz vert poireau",
+  "ethymology": "Du grec prason, « poireau », et lithos, « pierre »",
+  "description": "Un quartz vert et transparent, teinté par du fer. La nature en donne très peu : presque toute celle du commerce est une améthyste chauffée ou un quartz jaunâtre irradié. On la vend aussi comme « améthyste verte », un nom trompeur. Au soleil, sa couleur peut passer.",
+  "colors": [
+   "vert"
+  ],
+  "hardness": "7",
+  "group": "Silicates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "SiO2",
+  "countries": [
+   "Pologne",
+   "Brésil",
+   "Canada",
+   "Namibie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/prasiolite.jpg",
+    "author": "Albarubescens",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ametista_verde.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "L’améthyste qui verdit",
+    "period": "Années 1950",
+    "description": "On découvre que les améthystes de la mine de Montezuma, au Brésil, deviennent vertes quand on les chauffe, alors que la plupart jaunissent. La production démarre vraiment à ce moment-là.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Prasiolite&oldid=1339808705"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Prasiolite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Prasiolite&oldid=1339808705",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Quartz prase (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Quartz_prase&oldid=232018924",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Prasiolith (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Prasiolith&oldid=257750303",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "countries"
     ]
    }
   ]
@@ -8785,6 +9681,175 @@
   ]
  },
  {
+  "id": "desert-rose",
+  "title": "Rose des sables",
+  "added": "2027-01-01",
+  "overview": "La fleur du désert",
+  "ethymology": "De sa forme, qui rappelle les pétales d’une rose",
+  "description": "Un bouquet de cristaux de gypse, parfois de barytine, qui ont emprisonné des grains de sable. Elle pousse dans le sol des déserts, quand l’eau chargée de sels s’évapore. Beige, blanche ou rosée, elle est rousse si le sable contient du fer. Très tendre, elle se raye à l’ongle.",
+  "colors": [
+   "brun",
+   "blanc",
+   "rose",
+   "rouge"
+  ],
+  "hardness": "2",
+  "group": "Sulfates",
+  "cristallineSystem": "Monoclinique",
+  "chemicalComposition": "CaSO4·2H2O (gypse) et sable",
+  "countries": [
+   "Tunisie",
+   "Algérie",
+   "Libye",
+   "Namibie",
+   "Arabie saoudite",
+   "États-Unis"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/desert-rose.jpg",
+    "author": "Tiia Monto",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Desert_rose_3.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "L’emblème de l’Oklahoma",
+    "period": "1968",
+    "description": "L’Oklahoma en fait sa roche officielle en 1968. Les siennes sont en barytine, rougies par le grès, et datent d’environ 250 millions d’années.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Desert_rose_%28crystal%29&oldid=1379256100"
+   },
+   {
+    "title": "Un musée en forme de rose",
+    "period": "2019",
+    "description": "Le musée national du Qatar ouvre à Doha en 2019. L’architecte Jean Nouvel s’est inspiré de la rose des sables pour le dessiner.",
+    "source": "https://de.wikipedia.org/w/index.php?title=Sandrose&oldid=265955203"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Rose des sables (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Rose_des_sables&oldid=232165639",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Desert rose (crystal) (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Desert_rose_%28crystal%29&oldid=1379256100",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "countries"
+    ]
+   },
+   {
+    "title": "Sandrose (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Sandrose&oldid=265955203",
+    "fields": [
+     "description",
+     "countries"
+    ]
+   },
+   {
+    "title": "Gypse (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Gypse&oldid=241159232",
+    "fields": [
+     "description",
+     "hardness",
+     "cristallineSystem",
+     "chemicalComposition"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rubellite",
+  "title": "Rubellite",
+  "added": "2027-01-01",
+  "overview": "La tourmaline rouge",
+  "ethymology": "Du latin rubellus, « rougeâtre »",
+  "description": "La variété rose à rouge de l’elbaïte, une tourmaline. Elle vient en longs prismes striés, et montre souvent des inclusions visibles à l’œil nu. Les plus recherchées sont d’un rouge franc, sans brun. Sa couleur est attribuée surtout au manganèse.",
+  "colors": [
+   "rouge",
+   "rose",
+   "violet"
+  ],
+  "hardness": "7 à 7,5",
+  "group": "Silicates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "Na(Li,Al)3Al6(BO3)3Si6O18(OH)4",
+  "countries": [
+   "Brésil",
+   "Nigeria",
+   "Madagascar",
+   "Mozambique",
+   "Afghanistan",
+   "Birmanie",
+   "Russie",
+   "Italie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/rubellite.jpg",
+    "author": "Robert M. Lavinsky",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Elbaite-tmu61a.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Les faux rubis du tsar",
+    "period": "Date inconnue",
+    "description": "Dans le trésor de Pierre Ier de Russie, de nombreuses pierres passaient pour des rubis. On a compris bien plus tard que c’étaient des rubellites.",
+    "source": "https://it.wikipedia.org/w/index.php?title=Rubellite&oldid=152609307"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Rubellite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Rubellite&oldid=1348180528",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "countries"
+    ]
+   },
+   {
+    "title": "Rubellite (Wikipédia en italien)",
+    "url": "https://it.wikipedia.org/w/index.php?title=Rubellite&oldid=152609307",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Elbaïte (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Elba%C3%AFte&oldid=241991752",
+    "fields": [
+     "description",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "ruby",
   "title": "Rubis",
   "added": "2026-12-29",
@@ -9012,6 +10077,90 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sardonyx",
+  "title": "Sardonyx",
+  "added": "2027-01-01",
+  "overview": "L’onyx aux bandes rousses",
+  "ethymology": "Du grec sardonyx, peut-être « onyx de Sardaigne » ; une autre piste mène à la ville de Sardes",
+  "description": "Une calcédoine rayée, où des bandes brunes, rousses ou rouges alternent avec du blanc ou du noir. Les graveurs de camées en profitent : l’image et le fond n’ont pas la même couleur. Depuis très longtemps, on renforce artificiellement ses rouges et ses jaunes.",
+  "colors": [
+   "brun",
+   "rouge",
+   "orange",
+   "blanc",
+   "noir"
+  ],
+  "hardness": "6,5 à 7",
+  "group": "Silicates",
+  "cristallineSystem": "Trigonal",
+  "chemicalComposition": "SiO2",
+  "countries": [
+   "Inde",
+   "Brésil",
+   "Uruguay",
+   "Allemagne",
+   "Madagascar",
+   "Yémen"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/sardonyx.jpg",
+    "author": "Warclachaja (photo recadrée)",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sardonyx_Top_View.JPG"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Mars en amulette",
+    "period": "Antiquité romaine",
+    "description": "Des soldats romains partaient au combat avec une sardonyx gravée à l’image de Mars, dieu de la guerre. Elle devait leur donner du courage.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Onyx&oldid=1382859079"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Onyx (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Onyx&oldid=1382859079",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Onyx (minéral) (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Onyx_%28min%C3%A9ral%29&oldid=238771793",
+    "fields": [
+     "description",
+     "colors",
+     "cristallineSystem",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Sardoine (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Sardoine&oldid=204259460",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors"
+    ]
+   },
+   {
+    "title": "sardonyx (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=sardonyx&oldid=39733499",
+    "fields": [
+     "ethymology"
     ]
    }
   ]
@@ -9332,6 +10481,103 @@
   ]
  },
  {
+  "id": "septarian",
+  "title": "Septaria",
+  "added": "2027-01-01",
+  "overview": "La boule au cœur fendu",
+  "ethymology": "Du latin septum, « cloison », pour les fentes qui la partagent",
+  "description": "Une boule de calcaire argileux, fendue de l’intérieur puis ressoudée par des minéraux, de la calcite surtout. Sciée et polie, elle montre une étoile ou un réseau de veines claires. La façon dont elle se fissure est encore discutée. La dureté donnée ici est celle de la calcite.",
+  "colors": [
+   "gris",
+   "brun",
+   "jaune",
+   "blanc"
+  ],
+  "hardness": "3",
+  "group": "Roches",
+  "cristallineSystem": "Variable (roche)",
+  "chemicalComposition": "Carbonates et argile, veines de calcite (CaCO3)",
+  "countries": [
+   "Nouvelle-Zélande",
+   "Angleterre",
+   "Écosse",
+   "Mozambique",
+   "Italie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/septarian.jpg",
+    "author": "Marie-Lan Taÿ Pamart",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Septarian_concretion_Nancy_Caillois_Donation_MNHN.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Les paniers du canoë échoué",
+    "period": "Tradition maorie",
+    "description": "Sur la plage de Moeraki, en Nouvelle-Zélande, reposent de gros septarias ronds. Un récit maori y voit les paniers à anguilles, les calebasses et les patates douces d’un grand canoë naufragé, l’Araiteuru.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Moeraki_Boulders&oldid=1354769667"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Concretion (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Concretion&oldid=1386571977",
+    "fields": [
+     "description",
+     "ethymology",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Septarie (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Septarie&oldid=261498645",
+    "fields": [
+     "description",
+     "ethymology",
+     "group",
+     "chemicalComposition"
+    ]
+   },
+   {
+    "title": "Septaria (Wikipédia en italien)",
+    "url": "https://it.wikipedia.org/w/index.php?title=Septaria&oldid=131663067",
+    "fields": [
+     "description",
+     "ethymology",
+     "countries"
+    ]
+   },
+   {
+    "title": "septaria (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=septaria&oldid=39878210",
+    "fields": [
+     "description"
+    ]
+   },
+   {
+    "title": "Moeraki Boulders (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Moeraki_Boulders&oldid=1354769667",
+    "fields": [
+     "description",
+     "countries"
+    ]
+   },
+   {
+    "title": "Calcite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Calcite&oldid=242116448",
+    "fields": [
+     "colors",
+     "hardness"
+    ]
+   }
+  ]
+ },
+ {
   "id": "seraphinite",
   "title": "Séraphinite",
   "added": "2026-12-30",
@@ -9626,6 +10872,90 @@
      "group",
      "cristallineSystem",
      "chemicalComposition"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flint",
+  "title": "Silex",
+  "added": "2027-01-01",
+  "overview": "L’outil des premiers hommes",
+  "ethymology": "Du latin silex, « caillou », « pierre dure »",
+  "description": "Une roche faite presque toute de calcédoine, en rognons dans la craie et le calcaire. Gris, noir, blond ou brun, il porte une croûte plus claire. Il casse en éclats aux bords coupants, et donne des étincelles quand on le frappe contre l’acier.",
+  "colors": [
+   "gris",
+   "noir",
+   "brun",
+   "jaune",
+   "blanc"
+  ],
+  "hardness": "6,5 à 7",
+  "group": "Roches",
+  "cristallineSystem": "Variable (roche)",
+  "chemicalComposition": "SiO2 (calcédoine)",
+  "countries": [
+   "France",
+   "Angleterre",
+   "Belgique",
+   "Pologne",
+   "Italie",
+   "Suisse",
+   "États-Unis"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/flint.jpg",
+    "author": "Otis Crandell",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Miorcani_flint.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Trois millions d’années d’outils",
+    "period": "Préhistoire",
+    "description": "Des outils taillés dans cette pierre remontent à plus de trois millions d’années. À l’âge de la pierre, on parcourait de longues distances pour s’en procurer.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Flint&oldid=1391592897"
+   },
+   {
+    "title": "La pierre à fusil",
+    "period": "À partir du XVIIe siècle",
+    "description": "On recherche alors les silex blonds et translucides pour les platines des fusils : assez durs pour faire des étincelles, pas trop pour ne pas les user.",
+    "source": "https://fr.wikipedia.org/w/index.php?title=Silex&oldid=239757665"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Silex (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Silex&oldid=239757665",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Flint (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Flint&oldid=1391592897",
+    "fields": [
+     "description",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "silex (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=silex&oldid=39781128",
+    "fields": [
+     "ethymology"
     ]
    }
   ]
@@ -11006,6 +12336,142 @@
   ]
  },
  {
+  "id": "tsavorite",
+  "title": "Tsavorite",
+  "added": "2027-01-01",
+  "overview": "Le grenat vert du Kenya",
+  "ethymology": "Du parc national de Tsavo Est, au Kenya",
+  "description": "Un grenat vert, du clair au profond, coloré par un peu de vanadium ou de chrome. Bien moins chargée d’inclusions que l’émeraude, elle se passe de traitement. Au-delà de quelques carats, elle devient rare.",
+  "colors": [
+   "vert"
+  ],
+  "hardness": "7 à 7,5",
+  "group": "Silicates",
+  "cristallineSystem": "Cubique",
+  "chemicalComposition": "Ca3Al2Si3O12",
+  "countries": [
+   "Tanzanie",
+   "Kenya",
+   "Madagascar",
+   "Pakistan"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/tsavorite.jpg",
+    "author": "Lech Darski",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Granat._grossular,tsaworyt_(Tsavorite)_-_Merelani_Hills,_Arusha_Region,_Tanzania.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Deux découvertes, un joaillier",
+    "period": "De 1967 à 1974",
+    "description": "Campbell R. Bridges en trouve en Tanzanie en 1967, mais ne peut pas l’exporter. Il en retrouve au Kenya en 1971. Tiffany la fait connaître au public en 1974.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Tsavorite&oldid=1348181564"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tsavorite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Tsavorite&oldid=209648851",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Tsavorite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Tsavorite&oldid=1348181564",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tugtupite",
+  "title": "Tugtupite",
+  "added": "2027-01-01",
+  "overview": "Le « sang de renne » du Groenland",
+  "ethymology": "Du mot groenlandais tuttu, « renne » ; le nom veut dire « sang de renne »",
+  "description": "Un minéral rare, cousin de la sodalite, blanc, rose ou rouge vif, plus rarement bleu ou vert. Sa couleur change avec la lumière, comme celle de la hackmanite, et elle luit en rouge sous les ultraviolets. Seul le Groenland a donné jusqu’ici des morceaux dignes d’être taillés.",
+  "colors": [
+   "rose",
+   "rouge",
+   "blanc",
+   "bleu",
+   "vert"
+  ],
+  "hardness": "4",
+  "group": "Silicates",
+  "cristallineSystem": "Quadratique",
+  "chemicalComposition": "Na4AlBeSi4O12Cl",
+  "countries": [
+   "Groenland",
+   "Canada",
+   "Russie"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/tugtupite.jpg",
+    "author": "Géry Parent",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Tugtupite_1.jpeg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le massif d’Ilimaussaq",
+    "period": "1962",
+    "description": "Elle est découverte en 1962 au sud-ouest du Groenland, dans le massif d’Ilimaussaq.",
+    "source": "https://en.wikipedia.org/w/index.php?title=Tugtupite&oldid=1379463487"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tugtupite (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Tugtupite&oldid=241924145",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   },
+   {
+    "title": "Tugtupite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Tugtupite&oldid=1379463487",
+    "fields": [
+     "description",
+     "ethymology",
+     "colors",
+     "hardness",
+     "group",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
+    ]
+   }
+  ]
+ },
+ {
   "id": "turquoise",
   "title": "Turquoise",
   "added": "2026-12-29",
@@ -11395,6 +12861,78 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=variscite&oldid=39439657",
     "fields": [
      "ethymology"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "libyan-desert-glass",
+  "title": "Verre libyque",
+  "added": "2027-01-01",
+  "overview": "Le verre tombé du ciel",
+  "ethymology": "Du désert Libyque, où on le ramasse",
+  "description": "Un verre naturel jaune pâle à miel, parfois laiteux ou gris, presque uniquement fait de silice. Il a environ 29 millions d’années. Un objet venu de l’espace aurait fondu le sable ou le grès du désert, en touchant le sol ou en explosant dans l’air : on en débat encore.",
+  "colors": [
+   "jaune",
+   "vert",
+   "blanc",
+   "gris",
+   "noir"
+  ],
+  "hardness": "6 à 7",
+  "group": "Roches",
+  "cristallineSystem": "Aucun (verre)",
+  "chemicalComposition": "Verre de silice, environ 98 % de SiO2",
+  "countries": [
+   "Égypte",
+   "Libye"
+  ],
+  "pictures": [
+   {
+    "file": "assets/images/stones/libyan-desert-glass.jpg",
+    "author": "H. Raab",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Libyan_Desert_Glass.jpg"
+   }
+  ],
+  "histories": [
+   {
+    "title": "Le scarabée de Toutankhamon",
+    "period": "1922 et 1998",
+    "description": "Howard Carter prend pour de la calcédoine le scarabée jaune d’un pectoral de Toutankhamon. En 1998, Vincenzo de Michele prouve qu’il est taillé dans ce verre du désert.",
+    "source": "https://de.wikipedia.org/w/index.php?title=Libysches_W%C3%BCstenglas&oldid=261473477"
+   }
+  ],
+  "sources": [
+   {
+    "title": "Verre libyque (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Verre_libyque&oldid=242324881",
+    "fields": [
+     "description",
+     "ethymology",
+     "group"
+    ]
+   },
+   {
+    "title": "Libyan desert glass (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Libyan_desert_glass&oldid=1382603111",
+    "fields": [
+     "description",
+     "group",
+     "cristallineSystem",
+     "countries"
+    ]
+   },
+   {
+    "title": "Libysches Wüstenglas (Wikipédia en allemand)",
+    "url": "https://de.wikipedia.org/w/index.php?title=Libysches_W%C3%BCstenglas&oldid=261473477",
+    "fields": [
+     "description",
+     "colors",
+     "hardness",
+     "cristallineSystem",
+     "chemicalComposition",
+     "countries"
     ]
    }
   ]
