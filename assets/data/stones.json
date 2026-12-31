@@ -5183,7 +5183,7 @@
   "title": "Hémimorphite",
   "added": "2026-12-30",
   "overview": "Le cristal aux deux bouts différents",
-  "ethymology": "Du grec hemi, « moitié », et morphê, « forme » : les deux bouts de ses cristaux diffèrent",
+  "ethymology": "Formé sur le grec hemi (« moitié ») et morphê (« forme ») : les deux bouts de ses cristaux diffèrent",
   "description": "Un silicate de zinc, bleu, blanc, incolore ou verdâtre, en croûtes, en masses arrondies ou en fines aiguilles. Ses cristaux, transparents à translucides, sont émoussés à un bout et pointus à l’autre. Certains brillent en vert sous une lumière ultraviolette.",
   "colors": [
    "bleu",
@@ -5289,7 +5289,7 @@
   ],
   "histories": [
    {
-    "title": "La ville qui prit le nom de sa pierre",
+    "title": "La localité qui prit le nom de sa pierre",
     "period": "De 1876 à 1913",
     "description": "Trouvée en 1876 à White Plains, en Caroline du Nord, sans doute par un fermier, la pierre mène William Earl Hidden au filon en 1879. En 1913, la localité prend le nom du minéral : Hiddenite.",
     "source": "https://fr.wiktionary.org/w/index.php?title=hidd%C3%A9nite&oldid=34790932"
@@ -5338,8 +5338,8 @@
   "title": "Howlite",
   "added": "2026-12-29",
   "overview": "La pierre blanche veinée de gris",
-  "ethymology": "En l’honneur de Henry How, chimiste canadien qui a découvert ce minéral",
-  "description": "Un borate de calcium qui forme le plus souvent des nodules blancs, parcourus de fines veines grises ou noires, rappelant parfois des choux-fleurs. Ces nodules sont opaques, avec un éclat presque vitreux. Poreuse, la howlite se teint facilement, ce qui permet d’imiter la turquoise.",
+  "ethymology": "Porte le nom de son découvreur, Henry How, un chimiste canadien",
+  "description": "Un borosilicate de calcium, rangé parmi les borates, qui forme le plus souvent des nodules blancs, parcourus de fines veines grises ou noires, rappelant parfois des choux-fleurs. Ces nodules sont opaques, avec un éclat presque vitreux. Poreuse, la howlite se teint facilement, ce qui permet d’imiter la turquoise.",
   "colors": [
    "blanc",
    "incolore",
@@ -5365,7 +5365,7 @@
    {
     "title": "Une gêne dans la carrière",
     "period": "1868",
-    "description": "Des mineurs d’une carrière de gypse, près de Windsor en Nouvelle-Écosse, signalent à Henry How un minéral inconnu qui les gêne. How le baptise silico-boro-calcite ; le géologue James Dwight Dana le renomme peu après howlite.",
+    "description": "La pierre gênait les mineurs d’une carrière de gypse, près de Windsor, en Nouvelle-Écosse : c’est par eux que Henry How en entend parler. Il propose le nom de silico-boro-calcite, bientôt remplacé par celui de howlite, que l’on doit au géologue James Dwight Dana.",
     "source": "https://en.wikipedia.org/w/index.php?title=Howlite&oldid=1288288268"
    }
   ],
@@ -5401,8 +5401,8 @@
   "title": "Hypersthène",
   "added": "2026-12-30",
   "overview": "Le pyroxène aux reflets de cuivre",
-  "ethymology": "Du grec, « très puissant » : il est plus dur que la hornblende, avec laquelle on le confond",
-  "description": "Un pyroxène gris, brun, vert ou noir, à mi-chemin entre l’enstatite, sans fer, et la ferrosilite, sans magnésium. D’éclat vitreux à nacré, il montre sur certaines faces un reflet métallique rouge cuivre. On le taille et le polit parfois en gemme.",
+  "ethymology": "D’un mot grec voulant dire « très puissant » : sa dureté dépasse celle de la hornblende, un minéral souvent pris pour lui",
+  "description": "Un pyroxène gris, brun, vert ou noir, à mi-chemin entre l’enstatite, sans fer, et la ferrosilite, sans magnésium. Son éclat va du vitreux au nacré, et des reflets d’un rouge cuivré, comme métalliques, jouent sur certaines faces. Il arrive qu’on en tire des gemmes, taillées puis polies.",
   "colors": [
    "gris",
    "brun",
@@ -5428,13 +5428,13 @@
    {
     "title": "La hornblende du Labrador",
     "period": "Autrefois",
-    "description": "Une île de la côte du Labrador, Paul’s Island, a fourni les morceaux les plus typiques. On a donc appelé la pierre « hornblende du Labrador », ou paulite.",
+    "description": "C’est de Paul’s Island, au large du Labrador, que viennent les échantillons tenus pour les plus caractéristiques. De là ses autres noms : paulite et « hornblende du Labrador ».",
     "source": "https://en.wikipedia.org/w/index.php?title=Hypersthene&oldid=1388869528"
    },
    {
     "title": "Un nom sans espèce",
     "period": "De nos jours",
-    "description": "L’Association internationale de minéralogie ne reconnaît plus l’hypersthène comme une espèce : ce qui porte ce nom est en général de l’enstatite riche en fer.",
+    "description": "Pour l’Association internationale de minéralogie, l’hypersthène n’est plus une espèce valable. Une pierre étiquetée ainsi se révèle le plus souvent être une enstatite qui contient du fer.",
     "source": "https://en.wikipedia.org/w/index.php?title=Hypersthene&oldid=1388869528"
    }
   ],
@@ -5470,7 +5470,8 @@
     "fields": [
      "colors",
      "group",
-     "cristallineSystem"
+     "cristallineSystem",
+     "description"
     ]
    }
   ]
@@ -5480,8 +5481,8 @@
   "title": "Iolite",
   "added": "2026-12-29",
   "overview": "La cordiérite bleu-violet",
-  "ethymology": "Du grec ion, « violette », pour sa couleur",
-  "description": "La variété transparente de la cordiérite, employée comme gemme. Son très fort pléochroïsme la fait passer du bleu saphir au bleu-violet, au gris jaunâtre ou au bleu clair selon l’angle de la lumière. Elle est bien plus tendre que le saphir, qu’elle remplace parfois à moindre prix.",
+  "ethymology": "Le grec ion désigne la violette, dont la pierre rappelle la teinte",
+  "description": "La variété transparente de la cordiérite, employée comme gemme. Selon l’angle sous lequel arrive la lumière, son pléochroïsme très marqué la montre bleu saphir, bleu-violet, gris-jaune ou bleu pâle. On la propose parfois à la place du saphir, pour moins cher, alors qu’elle est nettement plus tendre.",
   "colors": [
    "bleu",
    "violet",
@@ -5519,7 +5520,7 @@
    {
     "title": "La double couleur",
     "period": "1809 à 1813",
-    "description": "Le Français Louis Cordier la décrit en 1809 sous le nom de dichroïte, « double couleur ». En 1813, Jean-André-Henri Lucas la décrit sous le nom de cordiérite, en l’honneur de Cordier.",
+    "description": "Le Français Louis Cordier est le premier à la décrire, en 1809, et il parle alors de dichroïte, « double couleur ». En 1813, Jean-André-Henri Lucas la nomme cordiérite, en hommage à ce savant.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Cordi%C3%A9rite&oldid=237104053"
    }
   ],
@@ -5588,13 +5589,13 @@
    {
     "title": "Les grandes haches des Alpes",
     "period": "Néolithique",
-    "description": "La jadéite des Alpes est exploitée dès le VIe millénaire av. J.-C. pour de longues lames de hache, sans doute cérémonielles. On en retrouve dans toute l’Europe de l’Ouest, des Pyrénées à l’Écosse.",
+    "description": "L’extraction de la jadéite alpine commence au VIe millénaire av. J.-C. On en tire des haches polies de grande taille, au rôle probablement cérémoniel, qui ont circulé des Pyrénées jusqu’en Écosse, en Irlande et au Danemark.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Jad%C3%A9ite&oldid=240818625"
    },
    {
     "title": "L’arrivée en Chine",
     "period": "Fin du XVIIIe siècle",
-    "description": "Le jade de jadéite n’est vraiment utilisé en Chine qu’à partir de la fin du XVIIIe siècle, sous le nom de fei tsui.",
+    "description": "Il faut attendre les dernières années du XVIIIe siècle pour que le jade de jadéite prenne une vraie place en Chine, où il porte le nom de fei tsui.",
     "source": "https://en.wikipedia.org/w/index.php?title=Jadeite&oldid=1379279777"
    }
   ],
@@ -5628,7 +5629,7 @@
   "title": "Jais",
   "added": "2026-12-29",
   "overview": "Le bois fossile d’un noir brillant",
-  "ethymology": "Du latin gagates, « pierre de Gages », en Lycie ; en français, on disait autrefois « jayet »",
+  "ethymology": "La pierre tient son nom (gagates en latin) de Gages, en Lycie ; en français, on disait autrefois « jayet »",
   "description": "Une variété de lignite, noire ou brun foncé, issue de bois transformé sous une très forte pression. Compact et d’un éclat cireux à vitreux, le jais se taille à facettes et se polit, et il laisse un trait brun. Il peut contenir des inclusions de pyrite, couleur laiton.",
   "colors": [
    "noir",
@@ -5656,13 +5657,13 @@
    {
     "title": "Le jais de la Bretagne romaine",
     "period": "À partir du IIIe siècle",
-    "description": "Le jais de Whitby devient une matière prisée pour les bijoux de la Bretagne romaine : bagues, épingles à cheveux, perles, bracelets, colliers. Travaillé à Eboracum, l’actuelle York, il était ramassé sur les plages.",
+    "description": "Dès le IIIe siècle, la Bretagne romaine se pare de jais de Whitby : bagues, épingles à cheveux, perles, bracelets ou colliers. Ramassée sur les plages, la matière partait se faire travailler à Eboracum, aujourd’hui York.",
     "source": "https://en.wikipedia.org/w/index.php?title=Jet_%28gemstone%29&oldid=1382049286"
    },
    {
     "title": "La parure de deuil de la reine Victoria",
     "period": "XIXe siècle",
-    "description": "Sous le règne de la reine Victoria, le jais devient à la mode comme bijou de deuil. La reine porte du jais de Whitby après la mort du prince Albert.",
+    "description": "L’époque victorienne met le jais à l’honneur dans les bijoux de deuil. Après la mort du prince Albert, la reine elle-même joint à sa tenue de deuil du jais venu de Whitby.",
     "source": "https://en.wikipedia.org/w/index.php?title=Jet_%28gemstone%29&oldid=1382049286"
    }
   ],
@@ -5704,8 +5705,8 @@
   "title": "Jaspe",
   "added": "2026-12-29",
   "overview": "La silice haute en couleurs",
-  "ethymology": "Du latin iaspis, venu du grec íaspis, lui-même issu de langues sémitiques : le mot désigne une « pierre tachetée ».",
-  "description": "Une pierre opaque, très riche en silice, le plus souvent rouge mais aussi jaune, brune ou verte, rarement bleue. Elle peut être tachetée ou rubanée, et prend un beau poli.",
+  "ethymology": "Un mot venu des langues sémitiques, passé par le grec íaspis puis le latin iaspis ; il désigne une « pierre tachetée ».",
+  "description": "Opaque, faite surtout de silice, cette pierre se montre avant tout en rouge ; le jaune, le brun et le vert existent aussi, le bleu reste rare. Elle peut être tachetée ou rubanée, et prend un beau poli.",
   "colors": [
    "rouge",
    "jaune",
@@ -5738,13 +5739,13 @@
    {
     "title": "Les sceaux de Cnossos",
     "period": "Vers 1800 av. J.-C.",
-    "description": "En Crète minoenne, on gravait le jaspe pour en faire des sceaux, comme ceux retrouvés au palais de Cnossos.",
+    "description": "Les fouilles du palais de Cnossos en témoignent : en Crète, les Minoens savaient graver le jaspe pour en tirer des sceaux.",
     "source": "https://en.wikipedia.org/w/index.php?title=Jasper&oldid=1392121830"
    },
    {
     "title": "La « Tsarine des vases »",
     "period": "1831-1849",
-    "description": "Taillée dans un bloc de jaspe de l’Altaï, cette vasque ovale de 5 mètres de long pèse 19,2 tonnes. Sa fabrication a duré de 1831 à 1843, et elle a été installée au musée de l’Ermitage en 1849.",
+    "description": "Cette immense coupe ovale en jaspe de l’Altaï mesure 5 mètres de long et atteint 19,2 tonnes. Les tailleurs y ont travaillé de 1831 à 1843 ; ce n’est qu’en 1849 qu’elle a pris place à l’Ermitage.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Jaspe&oldid=241072927"
    }
   ],
@@ -5782,7 +5783,7 @@
   "title": "Kunzite",
   "added": "2026-12-29",
   "overview": "Le spodumène rose",
-  "ethymology": "Du nom du gemmologue américain George Frederick Kunz (1856-1932)",
+  "ethymology": "Porte le nom de George Frederick Kunz (1856-1932), spécialiste américain des gemmes",
   "description": "La variété rose à lilas du spodumène, taillée comme gemme quand elle est transparente. Elle doit sa couleur à des traces de manganèse et présente un fort pléochroïsme : sa teinte change selon l’angle de vue. Sa couleur peut pâlir au soleil.",
   "colors": [
    "rose",
@@ -5814,7 +5815,7 @@
    {
     "title": "La découverte de la kunzite",
     "period": "1902",
-    "description": "La kunzite est découverte en 1902. Elle est nommée en l’honneur de George Frederick Kunz, minéralogiste réputé et joaillier en chef de Tiffany & Co.",
+    "description": "La découverte date de 1902. La pierre reçoit le nom de George Frederick Kunz, minéralogiste de renom, alors joaillier en chef chez Tiffany & Co.",
     "source": "https://en.wikipedia.org/w/index.php?title=Spodumene&oldid=1391061068"
    }
   ],
@@ -5857,8 +5858,8 @@
   "title": "Labradorite",
   "added": "2026-12-29",
   "overview": "Le feldspath aux reflets changeants",
-  "ethymology": "Du Labrador, au Canada, région de sa localité type",
-  "description": "Un feldspath transparent à translucide, gris ou incolore, à l’éclat vitreux. Certaines pierres offrent un jeu de couleurs à l’éclat métallique, où dominent le bleu et le vert.",
+  "ethymology": "Tient son nom du Labrador, une région du Canada : c’est là que se trouve sa localité type",
+  "description": "Un feldspath gris ou incolore, transparent à translucide, à l’éclat vitreux. Sur certaines pierres jouent des reflets colorés d’aspect métallique, bleus et verts pour la plupart.",
   "colors": [
    "gris",
    "incolore",
@@ -5891,13 +5892,13 @@
    {
     "title": "Un nom venu du Labrador",
     "period": "1780",
-    "description": "Le collectionneur et minéralogiste Adolarius Forster décrit la pierre et la nomme d’après le Labrador, où se trouve sa localité type.",
-    "source": "https://fr.wikipedia.org/w/index.php?title=Labradorite&oldid=241503777"
+    "description": "C’est le Prussien Adolarius Jacob Forster, à la fois minéralogiste et collectionneur, qui forge ce nom : il le tire du Labrador, la contrée de la localité type.",
+    "source": "https://fr.wiktionary.org/w/index.php?title=labradorite&oldid=39008100"
    },
    {
     "title": "La spectrolite de Finlande",
     "period": "1940",
-    "description": "Le géologue finlandais Aarne Laitakari cherchait depuis des années l’origine de la spectrolite, une labradorite aux couleurs très riches. Son fils Pekka en découvre un gisement à Ylämaa en construisant des fortifications.",
+    "description": "C’est en travaillant à des fortifications à Ylämaa, dans le sud-est de la Finlande, que Pekka Laitakari met au jour un gisement de spectrolite, cette labradorite aux teintes particulièrement variées. Son père Aarne, géologue, en cherchait la provenance depuis des années.",
     "source": "https://en.wikipedia.org/w/index.php?title=Labradorite&oldid=1389153806"
    }
   ],
@@ -5942,7 +5943,7 @@
   "added": "2026-12-29",
   "overview": "La roche bleu outremer",
   "ethymology": "Du latin lapis, « pierre », et lazuli, « d’azur », un mot venu du persan par l’arabe",
-  "description": "Une roche métamorphique opaque, d’un bleu entre l’azur et l’outremer, qui prend un très beau poli. Elle est souvent parsemée d’éclats ou de petites veines de pyrite à l’aspect doré.",
+  "description": "Opaque et métamorphique, cette roche offre un bleu à mi-chemin de l’azur et de l’outremer, et se polit à merveille. La pyrite la constelle souvent de points ou de filets à reflets d’or.",
   "colors": [
    "bleu"
   ],
@@ -6021,8 +6022,8 @@
   "title": "Larimar",
   "added": "2026-12-29",
   "overview": "La pectolite bleue des Caraïbes",
-  "ethymology": "De Larissa, prénom de la fille de Miguel Méndez, et de mar, « mer » en espagnol",
-  "description": "Une variété rare et bleue de pectolite, dont les teintes vont du blanc bleuté au bleu foncé, parfois au vert. Translucide à opaque et d’éclat soyeux, elle est d’autant plus recherchée que son bleu est profond. Sensible à la lumière, elle perd sa couleur bleue au fil des années.",
+  "ethymology": "Un mot-valise : le début de Larissa, la fille de Miguel Méndez, suivi de mar, qui veut dire « mer » en espagnol",
+  "description": "Une variété rare et bleue de pectolite, dont les teintes vont du blanc bleuté au bleu foncé, parfois au vert. Translucide à opaque et d’éclat soyeux, elle est d’autant plus recherchée que son bleu est profond. Photosensible, elle voit ce bleu s’estomper avec les années.",
   "colors": [
    "bleu",
    "blanc",
@@ -6047,13 +6048,13 @@
    {
     "title": "La demande refusée du prêtre",
     "period": "1916",
-    "description": "Le prêtre Miguel Domingo Fuertes Loren aurait demandé à explorer et exploiter une mine de roche bleue qu’il avait découverte. La pectolite n’étant pas encore connue dans le pays, sa demande aurait été rejetée.",
+    "description": "Le père Miguel Domingo Fuertes Loren, de la paroisse de Barahona, sollicite le droit de travailler un filon de roche bleue de sa découverte. Il aurait essuyé un refus, la pectolite étant alors inconnue en République dominicaine.",
     "source": "https://en.wikipedia.org/w/index.php?title=Larimar&oldid=1393063791"
    },
    {
     "title": "La pierre venue de la mer",
     "period": "1974",
-    "description": "Miguel Méndez et Norman Rilling, volontaire du Peace Corps, redécouvrent la pierre sur une plage de la province de Barahona, où les habitants la croyaient venue de la mer. En remontant le fleuve Bahoruco, on trouve les affleurements, et la mine de Los Chupaderos voit bientôt le jour.",
+    "description": "Sur une plage de la province de Barahona, Miguel Méndez retrouve la pierre avec Norman Rilling, un volontaire du Peace Corps ; les habitants pensaient que la mer l’apportait. Le fleuve Bahoruco la charriait en réalité : en le remontant, on atteint la roche en place, bientôt exploitée à la mine de Los Chupaderos.",
     "source": "https://en.wikipedia.org/w/index.php?title=Larimar&oldid=1393063791"
    }
   ],
@@ -6173,8 +6174,8 @@
   "title": "Lazulite",
   "added": "2026-12-30",
   "overview": "Le phosphate bleu azur",
-  "ethymology": "Du latin médiéval lazulum, « azur », comme le lapis-lazuli, et du grec lithos, « pierre »",
-  "description": "Un phosphate bleu azur ou bleu ciel, parfois bleu-vert, plus rarement vert. Transparente à presque opaque, d’éclat vitreux, la lazulite se confond facilement avec la lazurite, le lapis-lazuli ou l’azurite. Elle sert parfois en joaillerie.",
+  "ethymology": "Associe le latin médiéval lazulum (« azur »), qu’on retrouve dans lapis-lazuli, au mot grec lithos, qui veut dire « pierre »",
+  "description": "Un phosphate bleu azur ou bleu ciel, qui tire parfois sur le vert. Transparente à presque opaque, d’éclat vitreux, la lazulite peut facilement passer pour de la lazurite, du lapis-lazuli ou de l’azurite. Il arrive qu’on l’emploie en joaillerie.",
   "colors": [
    "bleu",
    "vert"
@@ -6254,7 +6255,7 @@
   "added": "2026-12-30",
   "overview": "Le mica lilas riche en lithium",
   "ethymology": "Du grec lepis, « écaille », et lithos, « pierre », pour son aspect écailleux",
-  "description": "Un mica lilas ou rose, en cristaux aplatis ou en agrégats d’écailles, d’éclat vitreux à nacré. C’est le plus abondant des minéraux qui contiennent du lithium, mais il doit ses teintes roses et violettes à des traces de manganèse. Transparent à translucide, il est tendre et se clive parfaitement.",
+  "description": "Un mica lilas ou rose, en cristaux aplatis ou en agrégats d’écailles, d’éclat vitreux à nacré. Aucun minéral porteur de lithium n’est plus abondant ; ses roses et ses violets viennent pourtant de traces de manganèse, et non de ce métal. Transparent à translucide, il est tendre et se clive parfaitement.",
   "colors": [
    "violet",
    "rose",
@@ -6288,7 +6289,7 @@
    {
     "title": "Un métal caché dans 150 kilos",
     "period": "1861",
-    "description": "Robert Bunsen et Gustav Kirchhoff traitent 150 kilos de lépidolite pour en tirer quelques grammes de sels. Ils y découvrent un élément nouveau, le rubidium.",
+    "description": "À partir de 150 kilos de lépidolite, Robert Bunsen et Gustav Kirchhoff n’obtiennent que quelques grammes de sels à analyser. C’est assez pour révéler un élément inconnu, le rubidium.",
     "source": "https://en.wikipedia.org/w/index.php?title=Lepidolite&oldid=1391763010"
    }
   ],
@@ -6334,7 +6335,7 @@
   "added": "2026-12-30",
   "overview": "La pierre blanche qui imite la turquoise",
   "ethymology": "Du magnésium qu’elle contient ; le minéralogiste allemand Karsten a fixé ce nom en 1808",
-  "description": "Un carbonate de magnésium, souvent blanc, parfois jaune, brun ou rose. On la taille en perles. Teinte en bleu, elle est parfois vendue pour imiter la turquoise. L’industrie en tire la magnésie des fours.",
+  "description": "La magnésite, un carbonate de magnésium, peut être blanche, jaune, brune ou rose. On la taille en perles. Teinte en bleu, elle est parfois vendue pour imiter la turquoise. L’industrie en tire la magnésie des fours.",
   "colors": [
    "incolore",
    "blanc",
@@ -6412,7 +6413,7 @@
   "added": "2026-12-30",
   "overview": "La pierre noire qui attire le fer",
   "ethymology": "Du latin magnes, « aimant », tiré du nom de la Magnésie, une province de Grèce riche en magnétite",
-  "description": "Un oxyde de fer noir et opaque, d’éclat métallique, le plus souvent en cristaux à huit faces. C’est l’un des principaux minerais de fer et, fer natif mis à part, le minéral le plus magnétique. Certains morceaux, les pierres d’aimant, sont naturellement aimantés et attirent de petits objets en fer.",
+  "description": "Un oxyde de fer noir et opaque, d’éclat métallique, le plus souvent en cristaux à huit faces. Elle compte parmi les grands minerais de fer et, hormis le très rare fer natif, aucun minéral n’est plus magnétique qu’elle. Les pierres d’aimant en sont des morceaux aimantés par la nature, qui attirent à eux les petits bouts de fer.",
   "colors": [
    "noir",
    "gris",
@@ -6442,13 +6443,13 @@
    {
     "title": "L’aimant de Thalès",
     "period": "VIe siècle av. J.-C.",
-    "description": "Le philosophe grec Thalès de Milet est l’un des premiers à parler du magnétisme de la pierre d’aimant. Les Grecs lui attribuaient la découverte que cette pierre attire le fer.",
+    "description": "L’une des plus anciennes mentions connues du magnétisme de la pierre d’aimant remonte à Thalès de Milet, un philosophe grec. Dans la Grèce antique, on voyait en lui le découvreur de son pouvoir sur le fer.",
     "source": "https://en.wikipedia.org/w/index.php?title=Lodestone&oldid=1384270732"
    },
    {
     "title": "La cuillère qui montre le sud",
     "period": "IIe siècle av. J.-C.",
-    "description": "En Chine, des géomanciens essaient la pierre d’aimant pour la divination : une cuillère, posée sur une plaque de bronze lisse, s’aligne sur l’axe nord-sud. L’expérience fonctionne, mais aucune tombe de l’époque n’a encore livré de telle cuillère en magnétite.",
+    "description": "Des géomanciens chinois cherchaient à faire de la pierre d’aimant un instrument de divination, la « cuillère montrant le sud » : sur du bronze bien lisse, elle pivote jusqu’à l’axe nord-sud. Le principe a été vérifié, mais les fouilles des tombes Han n’ont pas encore mis au jour d’exemplaire en magnétite.",
     "source": "https://en.wikipedia.org/w/index.php?title=Lodestone&oldid=1384270732"
    }
   ],
@@ -6523,13 +6524,13 @@
    {
     "title": "Une ancienne source de cuivre",
     "period": "IVe millénaire av. J.-C.",
-    "description": "La malachite était extraite près de l’isthme de Suez et dans le Sinaï dès 4000 av. J.-C. Elle servait aussi à obtenir du cuivre.",
+    "description": "Dès 4000 av. J.-C., les gisements du Sinaï et des abords de l’isthme de Suez fournissaient de la malachite. On l’a aussi fondue pour en obtenir du cuivre.",
     "source": "https://en.wikipedia.org/w/index.php?title=Malachite&oldid=1391150998"
    },
    {
     "title": "Le luxe des tsars",
     "period": "Russie impériale",
-    "description": "Les tsars en ont orné leurs châteaux, en placages et en incrustations. La salle des malachites de l’Ermitage abrite un immense vase taillé dans cette pierre.",
+    "description": "Les tsars de Russie faisaient venir la malachite pour parer leurs palais, sur les murs comme en marqueterie. À l’Ermitage, une salle porte son nom ; on y voit un très grand vase de cette matière.",
     "source": "https://en.wikipedia.org/w/index.php?title=Malachite&oldid=1391150998"
    }
   ],
@@ -6572,7 +6573,7 @@
   "title": "Marcassite",
   "added": "2026-12-30",
   "overview": "La jumelle fragile de la pyrite",
-  "ethymology": "De l’arabe marqachita, devenu marchasita en latin médiéval, qui désignait la pyrite et les minéraux semblables",
+  "ethymology": "Le nom remonte à l’arabe marqachita. Au Moyen Âge, sa forme latine marchasita englobait la pyrite et ses proches",
   "description": "Un sulfure de fer de même composition que la pyrite, mais dont les atomes sont rangés autrement : elle est plus claire et plus cassante. Jaune pâle à presque blanche, d’éclat métallique, elle forme des crêtes de coq ou des fers de lance. L’humidité la décompose peu à peu. Les bijoux dits « en marcassite » sont en réalité en pyrite.",
   "colors": [
    "jaune",
@@ -6609,7 +6610,7 @@
    {
     "title": "La boule de tonnerre",
     "period": "Autrefois",
-    "description": "Dans la craie de Champagne, on trouve des boules de marcassite rayonnée. On les appelait « boules de tonnerre », car on les croyait nées de la foudre frappant le sol.",
+    "description": "La craie de Champagne recèle des boules irrégulières de marcassite, rayonnées à l’intérieur. Sur place, on les nommait « boules de tonnerre » : on se figurait que la foudre les engendrait en tombant à terre.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Marcassite&oldid=228621150"
    }
   ],
@@ -6656,8 +6657,8 @@
   "title": "Moldavite",
   "added": "2026-12-30",
   "overview": "Le verre vert né d’une météorite",
-  "ethymology": "De la Moldau, ou Vltava, la rivière de Bohême près de laquelle on en a découvert un grand nombre",
-  "description": "Un verre naturel vert forêt, vert olive ou bleu verdâtre, né il y a environ 15 millions d’années de la chute d’une météorite en Allemagne. La roche fondue fut projetée dans les airs, où elle se solidifia. Transparente à opaque, elle a une surface très sculptée et contient des bulles et des volutes. Il en circule des imitations.",
+  "ethymology": "Elle doit son nom à la Moldau, ou Vltava, une rivière de Bohême dont les abords en ont livré beaucoup",
+  "description": "Un verre naturel, d’un vert qui peut évoquer la forêt ou l’olive, ou tirer sur le bleu, né il y a environ 15 millions d’années de la chute d’une météorite en Allemagne. Sous le choc, la matière fondue fut éjectée et durcit en plein vol. Transparente à opaque, elle a une surface très sculptée et contient des bulles et des volutes. Il en circule des imitations.",
   "colors": [
    "vert",
    "bleu",
@@ -6685,7 +6686,7 @@
    {
     "title": "Des outils taillés dans le verre",
     "period": "Paléolithique supérieur",
-    "description": "En République tchèque et en Autriche, les hommes de la préhistoire taillent des outils dans la moldavite. Certaines pièces datent de l’Aurignacien, il y a environ 43 000 à 26 000 ans.",
+    "description": "La préhistoire avait déjà repéré la moldavite : sur les territoires tchèque et autrichien actuels, on la taillait par éclats pour en faire des outils. Une partie des pièces travaillées remonte à l’Aurignacien, entre 43 000 et 26 000 ans environ avant nos jours.",
     "source": "https://en.wikipedia.org/w/index.php?title=Moldavite&oldid=1383926772"
    },
    {
@@ -6792,7 +6793,7 @@
   "title": "Morganite",
   "added": "2026-12-29",
   "overview": "Le béryl rose",
-  "ethymology": "Nommée en 1910 par le minéralogiste George Frederick Kunz en l’honneur du banquier et collectionneur américain J. P. Morgan.",
+  "ethymology": "Le minéralogiste George Frederick Kunz lui a donné en 1910 le nom de J. P. Morgan, financier américain et grand collectionneur de gemmes.",
   "description": "Une variété de béryl rose à orangé, parfois rose saumon ou nuancée de violet. Elle a un éclat vitreux et contient rarement des inclusions.",
   "colors": [
    "rose",
@@ -6824,13 +6825,13 @@
    {
     "title": "Une découverte à Madagascar",
     "period": "1910",
-    "description": "Du béryl rose de belle couleur est découvert sur une île au large de Madagascar. En décembre, à l’Académie des sciences de New York, Kunz propose de l’appeler morganite.",
+    "description": "C’est sur une île voisine de Madagascar qu’apparaissent les premiers béryls roses d’une belle teinte et de bonne taille. En décembre, lors d’une réunion de l’Académie des sciences de New York, Kunz suggère le nom de morganite.",
     "source": "https://en.wikipedia.org/w/index.php?title=Morganite_%28gem%29&oldid=1356552390"
    },
    {
     "title": "La « Rose du Maine »",
     "period": "1989",
-    "description": "Dans une carrière de Buckfield, aux États-Unis, on découvre l’un des plus grands spécimens de morganite gemme : un cristal qui, avec sa gangue, pesait un peu plus de 23 kg.",
+    "description": "À Buckfield, dans le Maine, une carrière livre un cristal qui compte parmi les plus gros jamais mis au jour pour de la morganite gemme. Avec la roche qui le portait, la balance dépassait de peu les 23 kg.",
     "source": "https://en.wikipedia.org/w/index.php?title=Morganite_%28gem%29&oldid=1356552390"
    }
   ],
@@ -6874,7 +6875,7 @@
   "added": "2026-12-30",
   "overview": "Le mica qui servait de vitre",
   "ethymology": "Du « verre de Moscovie », nom donné en Angleterre à ce mica utilisé en Russie pour les fenêtres",
-  "description": "Le mica le plus commun, un silicate d’aluminium et de potassium. Il se détache en feuilles très minces, souples et souvent transparentes, qui résistent à la chaleur. On le trouve dans les granites, les pegmatites et les schistes.",
+  "description": "Le mica le plus commun, un silicate d’aluminium et de potassium. Il se détache en feuilles très minces, souples et transparentes ou translucides, qui résistent à la chaleur. On le trouve dans les granites, les pegmatites et les schistes.",
   "colors": [
    "incolore",
    "blanc",
@@ -7051,7 +7052,7 @@
   "title": "Néphrite",
   "added": "2026-12-29",
   "overview": "L’autre pierre appelée jade",
-  "ethymology": "Du latin lapis nephriticus, tiré du grec « pierre du rein » : elle passait pour guérir les reins",
+  "ethymology": "Du latin lapis nephriticus, venu du grec « pierre du rein », à cause de sa forme ou des vertus qu’on lui prêtait contre les maux de cet organe",
   "description": "L’un des deux minéraux appelés jade : une variété de trémolite ou d’actinote, translucide à opaque et souvent marbrée. Surtout verte ou grise, elle peut aussi être jaune, brune, noire ou blanche. On en fait des sculptures, des perles et des cabochons.",
   "colors": [
    "vert",
@@ -7084,7 +7085,7 @@
    {
     "title": "La « gemme impériale »",
     "period": "Chine ancienne",
-    "description": "En Chine, le jade était considéré comme la « gemme impériale ». Le royaume de Khotan envoyait chaque année à la cour le plus précieux jade blanc, que l’on estimait plus que l’or ou l’argent.",
+    "description": "Les Chinois voyaient dans le jade la « gemme impériale » et le plaçaient au-dessus de l’or et de l’argent. À titre de tribut, le royaume de Khotan faisait parvenir chaque année à la cour impériale son jade blanc le plus précieux.",
     "source": "https://en.wikipedia.org/w/index.php?title=Nephrite&oldid=1382193002"
    },
    {
@@ -7124,7 +7125,7 @@
   "added": "2026-12-29",
   "overview": "Le verre des volcans",
   "ethymology": "Du latin : Pline l’Ancien l’attribue à un certain Obsius, les linguistes au mot obsidio, « siège »",
-  "description": "Une roche volcanique vitreuse, opaque à translucide, née d’une lave riche en silice. Le plus souvent grise ou noire, elle peut aussi être vert foncé ou rouge. Sa cassure, dite conchoïdale, donne des arêtes très tranchantes.",
+  "description": "Une roche volcanique vitreuse, opaque à translucide, née d’une lave riche en silice. Grise ou noire dans la plupart des cas, elle existe aussi en vert foncé et en rouge. Sa cassure, dite conchoïdale, donne des arêtes très tranchantes.",
   "colors": [
    "noir",
    "gris",
@@ -7157,13 +7158,13 @@
    {
     "title": "Des outils qui voyagent",
     "period": "Néolithique",
-    "description": "L’obsidienne des volcans de l’actuelle Italie était transportée et échangée dans le sud de l’Europe : on en a retrouvé des outils jusque dans le sud de la France.",
+    "description": "Au départ des volcans italiens, la pierre voyageait et se négociait à travers l’Europe méridionale. Des fouilles ont mis au jour des outils faits de cette roche, par exemple dans le Midi de la France.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Obsidienne&oldid=242112880"
    },
    {
     "title": "La richesse de Teotihuacan",
     "period": "Ier millénaire",
-    "description": "En Mésoamérique, les gisements d’obsidienne ont fait la richesse de la cité de Teotihuacan.",
+    "description": "En Mésoamérique, la cité de Teotihuacan devait sa fortune à l’exploitation de l’obsidienne.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Obsidienne&oldid=242112880"
    }
   ],
@@ -7196,7 +7197,7 @@
   "title": "Œil-de-faucon",
   "added": "2026-12-30",
   "overview": "Le quartz aux reflets bleus",
-  "ethymology": "Le trait de lumière qui glisse sur la pierre rappelle l’œil d’un rapace, surtout celui du faucon",
+  "ethymology": "Une raie de lumière qui se déplace quand on bouge la pierre évoque le regard des oiseaux de proie, du faucon avant tout",
   "description": "Une variété de quartz opaque, bleu foncé, gris-bleu ou bleu-vert. Des fibres de crocidolite prises dans le quartz lui donnent sa couleur et un reflet soyeux qui bouge avec la pierre, la chatoyance. On la taille surtout en cabochon.",
   "colors": [
    "bleu",
@@ -7306,7 +7307,7 @@
    {
     "title": "Au combat",
     "period": "Antiquité",
-    "description": "Des soldats romains portaient des œils-de-tigre gravés, censés les protéger au combat.",
+    "description": "Pour se garder du danger à la bataille, des soldats de Rome portaient sur eux un œil-de-tigre orné d’une gravure.",
     "source": "https://en.wikipedia.org/w/index.php?title=Tiger%27s_eye&oldid=1384408111"
    }
   ],
@@ -7341,8 +7342,8 @@
   "title": "Onyx",
   "added": "2026-12-29",
   "overview": "L’agate à bandes noires et blanches",
-  "ethymology": "Du grec ancien onyx, « griffe » ou « ongle » : des bandes roses et blanches peuvent évoquer un ongle",
-  "description": "Une variété d’agate, translucide, généralement rayée de noir et de blanc, ou de bandes claires et sombres d’une même couleur. La variante à bandes rouges ou brunes est appelée sardonyx. La plupart des « onyx noirs » vendus sont colorés artificiellement.",
+  "ethymology": "Le mot grec onyx désignait la griffe ou l’ongle ; certains onyx rayés de rose et de blanc en ont d’ailleurs un peu l’apparence",
+  "description": "Une variété d’agate translucide, dont les bandes sont le plus souvent noires et blanches, parfois claires et foncées dans une même teinte. Celle où du rouge au brun alterne avec le noir ou le blanc se nomme sardonyx. Dans le commerce, l’« onyx noir » doit le plus souvent sa couleur à un traitement.",
   "colors": [
    "noir",
    "blanc",
@@ -7375,13 +7376,13 @@
    {
     "title": "Des bols d’Égypte",
     "period": "Antiquité",
-    "description": "En Égypte, dès la IIe dynastie, on taillait l’onyx pour en faire des bols et d’autres objets.",
+    "description": "Dès la IIe dynastie, les Égyptiens façonnaient des bols et diverses pièces dans l’onyx.",
     "source": "https://en.wikipedia.org/w/index.php?title=Onyx&oldid=1382859079"
    },
    {
     "title": "Des amulettes pour le combat",
     "period": "Antiquité",
-    "description": "Des Romains partaient au combat avec des amulettes de sardonyx gravées à l’image de Mars, dieu de la guerre, censées donner du courage.",
+    "description": "Dans la Rome antique, on allait se battre muni d’une amulette de sardonyx où était gravé Mars, le dieu des combats : de quoi, pensait-on, se donner de la bravoure.",
     "source": "https://en.wikipedia.org/w/index.php?title=Onyx&oldid=1382859079"
    }
   ],
@@ -7407,8 +7408,8 @@
   "title": "Opale",
   "added": "2026-12-29",
   "overview": "La gemme aux jeux de couleurs",
-  "ethymology": "Sans doute du sanskrit upala, « pierre précieuse », qui a donné le grec opallios et le latin opalus",
-  "description": "De la silice contenant de l’eau, sans structure cristalline. L’opale précieuse lance des éclats colorés quand on la fait tourner dans la lumière, ce que ne fait pas l’opale commune. Transparente à opaque, elle peut avoir un fond blanc, noir ou de presque n’importe quelle couleur.",
+  "ethymology": "Le mot aurait pour ancêtre le sanskrit upala, « pierre précieuse », passé en grec (opallios) puis en latin (opalus)",
+  "description": "Une silice hydratée, sans réseau cristallin. Dans sa variété précieuse, des feux colorés s’allument quand on l’oriente sous la lumière ; l’opale commune en est privée. Elle est transparente, translucide ou opaque, et son fond peut prendre à peu près toutes les teintes, du blanc au noir.",
   "colors": [
    "blanc",
    "noir",
@@ -7448,13 +7449,13 @@
    {
     "title": "Une rareté antique",
     "period": "Antiquité",
-    "description": "L’opale était rare et très précieuse dans l’Antiquité. Jusqu’à l’ouverture des vastes gisements d’Australie au XIXe siècle, la seule source connue se trouvait à Červenica, en Slovaquie.",
+    "description": "Les Anciens voyaient peu d’opales et les payaient cher. Avant que l’Australie ne livre ses immenses gisements, au XIXe siècle, on ne lui connaissait qu’une provenance : Červenica, dans l’actuelle Slovaquie.",
     "source": "https://en.wikipedia.org/w/index.php?title=Opal&oldid=1385572474"
    },
    {
     "title": "La réputation de porte-malheur",
     "period": "1829",
-    "description": "Dans un roman de Walter Scott, une baronne porteuse d’un talisman d’opale meurt peu après que la pierre a perdu ses couleurs. Le public associe alors l’opale au malheur, et ses ventes en Europe chutent de moitié en un an.",
+    "description": "Dans un roman à succès de Walter Scott, le talisman d’opale d’une baronne se décolore, et celle-ci ne tarde pas à mourir. La pierre y gagne une réputation funeste : en Europe, il s’en vend deux fois moins au bout d’un an.",
     "source": "https://en.wikipedia.org/w/index.php?title=Opal&oldid=1385572474"
    }
   ],
@@ -7498,7 +7499,7 @@
   "added": "2026-12-30",
   "overview": "Le métal qui ne rouille pas",
   "ethymology": "Du latin aurum",
-  "description": "Un métal précieux qu’on trouve à l’état pur, en paillettes, en grains ou en pépites, souvent dans le quartz ou dans les sables des rivières. Dense, tendre et très malléable, il résiste à la plupart des acides et ne ternit pas. Il est souvent allié à un peu d’argent.",
+  "description": "Un métal précieux qu’on trouve à l’état natif, en paillettes, en grains ou en pépites, souvent dans le quartz ou dans les sables des rivières. Dense, tendre et très malléable, il résiste à la plupart des acides et ne ternit pas. Il est souvent allié à un peu d’argent.",
   "colors": [
    "jaune",
    "orange",
@@ -7524,9 +7525,9 @@
   ],
   "histories": [
    {
-    "title": "Les plus vieux bijoux d’or connus",
+    "title": "Les plus vieux objets d’or connus",
     "period": "Ve millénaire av. J.-C.",
-    "description": "Les plus anciens objets en or connus viennent de Bulgarie, comme ceux de la nécropole de Varna, près de la mer Noire.",
+    "description": "C’est en Bulgarie qu’ont été découverts les ouvrages d’or les plus anciens que l’on connaisse, par exemple dans la nécropole de Varna, non loin de la mer Noire.",
     "source": "https://en.wikipedia.org/w/index.php?title=Gold&oldid=1393763971"
    }
   ],
@@ -7670,13 +7671,13 @@
    {
     "title": "L’île de Zabargad",
     "period": "Ier millénaire av. J.-C.",
-    "description": "On a probablement exploité dès cette époque le péridot de la petite île de Zabargad, en mer Rouge. Ce gisement, le plus célèbre et le plus important historiquement, est aujourd’hui abandonné.",
+    "description": "Près des côtes égyptiennes, en mer Rouge, l’île de Zabargad a vraisemblablement livré des péridots dès ces temps reculés. Aucun autre gisement de cette pierre n’a eu plus de renom ni de poids dans l’histoire ; il est désormais délaissé.",
     "source": "https://fr.wikipedia.org/w/index.php?title=P%C3%A9ridot&oldid=238580745"
    },
    {
     "title": "Le legs d’un évêque",
     "period": "1245",
-    "description": "À sa mort, l’évêque Jean lègue à l’abbaye de St Albans, en Angleterre, divers biens parmi lesquels des péridots.",
+    "description": "À l’abbaye de St Albans, l’évêque Jean, mort en 1245, laissa par testament plusieurs objets, parmi lesquels des péridots.",
     "source": "https://en.wikipedia.org/w/index.php?title=Peridot&oldid=1391144400"
    }
   ],
@@ -7717,7 +7718,7 @@
   "added": "2026-12-30",
   "overview": "La gemme née dans un coquillage",
   "ethymology": "Du latin perna, « cuisse », nom d’un coquillage dont la forme rappelle un jambon",
-  "description": "Une concrétion fabriquée par un mollusque, surtout l’huître perlière, qui entoure un corps étranger de couches de nacre. La lumière joue entre ces couches fines, d’où le lustre et les reflets irisés. Les perles naturelles sont très rares : la plupart de celles qu’on vend sont de culture. Même le vinaigre peut les dissoudre.",
+  "description": "Une concrétion fabriquée par un mollusque, surtout l’huître perlière, qui entoure un corps étranger de couches de nacre. La lumière joue entre ces couches fines, d’où le lustre et les reflets irisés. Les perles naturelles sont rarissimes, et le commerce propose surtout des perles de culture. Même le vinaigre peut les dissoudre.",
   "colors": [
    "blanc",
    "rose",
@@ -7754,7 +7755,7 @@
    {
     "title": "Une perle pour les morts",
     "period": "Vers 5500 av. J.-C.",
-    "description": "À Oumm al Qaïwaïn, aux Émirats arabes unis, des archéologues français trouvent une perle collée au crâne d’un défunt, dans une tombe collective. À cette époque, on posait généralement les perles sur la lèvre supérieure des morts.",
+    "description": "Une mission archéologique française, à Oumm al Qaïwaïn, aux Émirats arabes unis, a exhumé une perle d’une sépulture partagée : elle adhérait au crâne de l’un des morts. L’usage d’alors était le plus souvent d’en déposer une sur la lèvre du haut des défunts.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Perle&oldid=240644251"
    },
    {
@@ -7847,7 +7848,7 @@
    {
     "title": "Un métal dans la pierre",
     "period": "1817",
-    "description": "En Suède, on identifie dans la pétalite un élément inconnu. On le nomme lithium, du grec « pierre », puisqu’il vient d’elle.",
+    "description": "La pétalite livre en Suède un élément encore inconnu. Le nom choisi, lithium, vient du mot grec pour « pierre » et rappelle cette origine minérale.",
     "source": "https://en.wikipedia.org/w/index.php?title=Petalite&oldid=1391320181"
    }
   ],
@@ -7964,7 +7965,7 @@
   "title": "Pierre de lune",
   "added": "2026-12-29",
   "overview": "Le feldspath aux reflets de lune",
-  "ethymology": "Son éclat pâle rappelle la clarté de la lune",
+  "ethymology": "Sa lueur pâle, proche de celle de la lune, lui vaut son nom",
   "description": "Une variété d’orthose, incolore à laiteuse, aux reflets argentés ou bleuâtres. Cette lueur, appelée adularescence, naît de la lumière dispersée entre de fines couches alternées d’orthose et d’albite. Son éclat est vitreux.",
   "colors": [
    "incolore",
@@ -7996,7 +7997,7 @@
    {
     "title": "La gemme de la Floride",
     "period": "1970",
-    "description": "La Floride en fait sa pierre gemme pour commémorer les atterrissages sur la Lune, dont les fusées étaient parties du centre spatial Kennedy. La pierre ne se trouve pourtant pas naturellement dans cet État.",
+    "description": "Pour saluer les missions vers la Lune, lancées depuis le centre spatial Kennedy, la Floride l’adopte comme gemme d’État, alors que la nature n’en fournit pas sur son territoire.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Pierre_de_lune&oldid=235550169"
    }
   ],
@@ -8064,7 +8065,7 @@
    {
     "title": "La pierre de l’Oregon",
     "period": "1987",
-    "description": "Le 4 août 1987, le parlement de l’Oregon fait de la pierre de soleil locale, qui contient du cuivre, la gemme officielle de l’État.",
+    "description": "La variété de l’Oregon, qui renferme du cuivre, a rang de gemme officielle de l’État depuis une résolution votée par son parlement le 4 août 1987.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sunstone&oldid=1381045806"
    }
   ],
@@ -8095,9 +8096,9 @@
   "id": "pietersite",
   "title": "Pietersite",
   "added": "2026-12-30",
-  "overview": "La pierre aux reflets en tourbillons",
+  "overview": "La pierre aux reflets désordonnés",
   "ethymology": "Du nom de Sid Pieters, qui l’a découverte en 1962 dans l’actuelle Namibie",
-  "description": "Un nom de commerce pour une calcédoine à l’aspect brisé, traversée de fibres qui accrochent la lumière en reflets désordonnés. Elle va du rouge brun au bleu gris, avec des zones jaunes. On la confond souvent avec l’œil-de-tigre ou l’œil-de-faucon, qui lui sont proches.",
+  "description": "Un nom de commerce pour une calcédoine à l’aspect brisé, traversée de fibres qui accrochent la lumière en reflets désordonnés. Elle va du rouge brun au bleu gris, avec des zones jaunes. On la présente souvent, à tort, comme une version brisée de l’œil-de-tigre ou de l’œil-de-faucon, dont elle est proche.",
   "colors": [
    "brun",
    "rouge",
@@ -8125,7 +8126,7 @@
    {
     "title": "Deux gisements",
     "period": "1962",
-    "description": "Sid Pieters trouve la pierre en Namibie, à une quarantaine de kilomètres d’Outjo. Le seul autre gisement connu en 2017 se trouve en Chine, dans la province du Henan.",
+    "description": "Sid Pieters trouve la pierre en Namibie, à une quarantaine de kilomètres d’Outjo. En 2017, on ne lui connaissait qu’un second gisement : Nanyang, dans la province chinoise du Henan.",
     "source": "https://de.wikipedia.org/w/index.php?title=Pietersit&oldid=270658266"
    }
   ],
@@ -8202,13 +8203,13 @@
    {
     "title": "Un découvreur de trop",
     "period": "1813",
-    "description": "Abraham Gottlob Werner dédie le minéral à Hendrik von Prehn, qu’il croit son découvreur. En réalité, Alexis-Marie de Rochon l’avait rapporté du Cap avant lui.",
+    "description": "La description qui fait référence est celle d’Abraham Gottlob Werner. Le nom du minéral honore Hendrik von Prehn, que Werner croyait être son découvreur ; en réalité, Alexis-Marie de Rochon l’avait rapporté du Cap avant lui.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Prehnite&oldid=240462025"
    },
    {
     "title": "La prehnite orange",
     "period": "2000",
-    "description": "Une prehnite orange, une couleur rare, est découverte en avril dans les gisements de manganèse du Kalahari, en Afrique du Sud.",
+    "description": "Le champ de manganèse du Kalahari, en Afrique du Sud, livre en avril une teinte peu commune de ce minéral : l’orange.",
     "source": "https://en.wikipedia.org/w/index.php?title=Prehnite&oldid=1375604209"
    }
   ],
@@ -8247,7 +8248,7 @@
   "title": "Pyrite",
   "added": "2026-12-29",
   "overview": "L’or des fous",
-  "ethymology": "Du grec pyritês lithos, « pierre à feu » : elle produit des étincelles sous les chocs",
+  "ethymology": "Du grec pyritês lithos, « pierre à feu » : quand on la frappe, il en jaillit des étincelles",
   "description": "Un sulfure de fer jaune laiton pâle, à l’éclat métallique, surnommé « l’or des fous » parce qu’il ressemble à l’or. La pyrite est opaque, forme souvent des cubes aux faces parfois striées et ternit en prenant des teintes plus sombres et irisées.",
   "colors": [
    "jaune"
@@ -8277,13 +8278,13 @@
    {
     "title": "Le briquet d’Ötzi",
     "period": "Entre 3350 et 3105 av. J.-C.",
-    "description": "Ötzi, l’homme momifié retrouvé dans les Alpes, transportait de quoi faire du feu : un champignon servant d’amadou, du silex et de la pyrite pour les étincelles.",
+    "description": "Ötzi, qui vivait dans les Alpes et dont le corps s’est momifié naturellement, avait sur lui de quoi allumer un feu : un champignon pour amadou, ainsi que du silex et de la pyrite, dont le choc donne l’étincelle.",
     "source": "https://en.wikipedia.org/w/index.php?title=Pyrite&oldid=1388554832"
    },
    {
     "title": "L’étincelle des armes à feu",
     "period": "XVIe et XVIIe siècles",
-    "description": "La pyrite connaît une brève vogue dans les premières armes à feu à rouet : placée contre une lime circulaire, elle produisait l’étincelle nécessaire au tir.",
+    "description": "Les premières armes à feu, en particulier celles à rouet, ont un temps compté sur la pyrite : frottée contre une lime ronde, elle lâchait l’étincelle qui faisait partir le coup.",
     "source": "https://en.wikipedia.org/w/index.php?title=Pyrite&oldid=1388554832"
    }
   ],
@@ -8427,13 +8428,13 @@
    {
     "title": "De la glace surrefroidie ?",
     "period": "Antiquité",
-    "description": "Les Grecs anciens l’appelaient krustallos, « cristal », un mot venu de kruos, « froid glacial » : certains philosophes, dont Théophraste, y voyaient une glace surrefroidie.",
+    "description": "Pour certains philosophes grecs, comme Théophraste, il s’agissait d’une glace surrefroidie. Son nom ancien, krustallos, « cristal », garde cette idée : il vient de kruos, le froid glacial.",
     "source": "https://en.wikipedia.org/w/index.php?title=Quartz&oldid=1393615549"
    },
    {
     "title": "Un nom qui se précise",
     "period": "Moyen Âge",
-    "description": "Au Moyen Âge, « quartz » désignait tous les cristaux. C’est Georgius Agricola qui a ensuite réservé le mot au cristal de roche.",
+    "description": "Le mot « quartz » a d’abord eu un sens très large, couvrant n’importe quel cristal au Moyen Âge, avant que Georgius Agricola n’en limite l’usage au cristal de roche.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Quartz_%28min%C3%A9ral%29&oldid=242109860"
    }
   ],
@@ -8501,7 +8502,7 @@
    {
     "title": "Des lunettes de soleil",
     "period": "XIIe siècle",
-    "description": "En Chine, on utilisait des lunettes de soleil faites de plaques plates de quartz fumé.",
+    "description": "La Chine connaissait déjà les lunettes de soleil : leurs verres étaient des lames plates de quartz fumé.",
     "source": "https://en.wikipedia.org/w/index.php?title=Smoky_quartz&oldid=1391483666"
    },
    {
@@ -8548,7 +8549,7 @@
   "added": "2026-12-29",
   "overview": "Un quartz rose et laiteux",
   "ethymology": "De « quartz » et « rose », d’après sa couleur",
-  "description": "Une variété de quartz rose pâle, translucide, à l’éclat vitreux, qui se présente en masses et rarement en cristaux bien formés. Sa teinte vient d’inclusions microscopiques d’un minéral fibreux proche de la dumortiérite. Taillée en sphère ou en cabochon, elle peut montrer une étoile lumineuse.",
+  "description": "Une variété de quartz rose pâle, translucide, à l’éclat vitreux, qui se présente en masses et rarement en cristaux bien formés. Elle doit sa couleur à de minuscules fibres, prises dans la pierre, d’un minéral apparenté à la dumortiérite. Taillée en sphère ou en cabochon, elle peut montrer une étoile lumineuse.",
   "colors": [
    "rose"
   ],
@@ -8648,9 +8649,9 @@
   ],
   "histories": [
    {
-    "title": "Décrite en Roumanie",
+    "title": "L’échantillon de Cavnic",
     "period": "1813",
-    "description": "La rhodochrosite est décrite en 1813 d’après un échantillon de Cavnic, dans l’actuelle Roumanie. Johann Friedrich Ludwig Hausmann signe la description qui fait référence.",
+    "description": "C’est à partir d’un spécimen venu de Cavnic, localité de l’actuelle Roumanie, que le minéral est décrit cette année-là.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rhodochrosite&oldid=1379539124"
    },
    {
@@ -8702,7 +8703,7 @@
   "added": "2026-12-29",
   "overview": "Le silicate rose de manganèse",
   "ethymology": "Du grec rhódon, « rose »",
-  "description": "Un silicate de manganèse d’un rose tirant souvent sur le brun à cause de l’oxydation en surface. Transparent à translucide, d’éclat vitreux à nacré, il forme surtout des masses compactes : ses cristaux sont rares.",
+  "description": "Un silicate de manganèse qui forme surtout des masses compactes, les cristaux étant rares. Son rose vire souvent au brun là où la surface s’est oxydée. Il est transparent à translucide, avec un éclat vitreux à nacré.",
   "colors": [
    "rose",
    "rouge",
@@ -8734,15 +8735,15 @@
   ],
   "histories": [
    {
-    "title": "Les arts décoratifs russes",
+    "title": "Les gisements de l’Oural",
     "period": "XIXe siècle",
-    "description": "La rhodonite extraite près d’Iekaterinbourg, dans l’Oural, sert de pierre ornementale. Les lapidaires impériaux l’emploient en placage, et le musée de l’Ermitage conserve des vases et des coupes de cette pierre.",
+    "description": "Pour tailler la rhodonite en ornement, on la tirait alors surtout des environs d’Iekaterinbourg, dans l’Oural.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rhodonite&oldid=1354141286"
    },
    {
     "title": "Le tombeau d’une tsarine",
     "period": "1906",
-    "description": "Un bloc de rhodonite de l’Oural a servi au tombeau de la tsarine Maria Alexandrovna, achevé en 1906 dans la cathédrale Pierre-et-Paul de Saint-Pétersbourg.",
+    "description": "Achevé cette année-là dans la cathédrale Pierre-et-Paul de Saint-Pétersbourg, le tombeau de la tsarine Maria Alexandrovna a été réalisé avec un bloc de rhodonite venu de l’Oural.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rhodonite&oldid=1354141286"
    }
   ],
@@ -8789,7 +8790,7 @@
   "added": "2026-12-29",
   "overview": "Le corindon rouge",
   "ethymology": "Du latin ruber, « rouge »",
-  "description": "La variété rouge du corindon, colorée par des traces de chrome ; les corindons sans chrome sont les saphirs. Transparent à translucide, il est très dur : parmi les gemmes naturelles, seuls le diamant et la moissanite le dépassent.",
+  "description": "Quand des traces de chrome le teintent en rouge, le corindon prend le nom de rubis ; sous ses autres couleurs, c’est le saphir. Transparent à translucide, il est très dur : chez les gemmes naturelles, il ne le cède qu’au diamant et à la moissanite.",
   "colors": [
    "rouge"
   ],
@@ -8888,13 +8889,13 @@
    {
     "title": "Le rouge de Werner",
     "period": "1803",
-    "description": "Abraham Gottlob Werner décrit le rutile d’après des échantillons d’Horcajuelo de la Sierra, dans la région de Madrid, et le nomme pour sa couleur.",
+    "description": "La première description, due à Abraham Gottlob Werner, s’appuie sur des spécimens espagnols, provenant d’Horcajuelo de la Sierra, dans la région de Madrid. Le nom du minéral évoque sa couleur.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rutile&oldid=1392652819"
    },
    {
     "title": "Un substitut du diamant",
     "period": "1948",
-    "description": "On produit pour la première fois du rutile de synthèse. Presque incolore, à l’éclat de diamant, il se vend sous le nom de « Titania », mais il se raye trop facilement pour s’imposer en bijouterie.",
+    "description": "Le rutile de synthèse naît cette année-là. Presque incolore, avec un éclat qui rappelle le diamant, il est proposé comme substitut sous le nom de « Titania ». Peu dur, donc vite rayé, il reste rare en bijouterie.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rutile&oldid=1392652819"
    }
   ],
@@ -8979,13 +8980,13 @@
    {
     "title": "Le Grand Saphir de Louis XIV",
     "period": "XVIIe siècle",
-    "description": "Louis XIV acquiert en 1669 ce saphir de 135,8 carats, qui rejoint les Joyaux de la Couronne. Confié au Muséum d’histoire naturelle de Paris en 1796, il y est toujours conservé.",
+    "description": "Acquise par Louis XIV en 1669, cette pierre de 135,8 carats a fait partie des Joyaux de la Couronne ; depuis 1796, c’est le Muséum national d’histoire naturelle, à Paris, qui la conserve.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Saphir&oldid=241498154"
    },
    {
     "title": "Le saphir de laboratoire",
     "period": "1902",
-    "description": "En 1902, le chimiste français Auguste Verneuil découvre une méthode de synthèse du saphir. Les pierres de laboratoire ont la même composition et les mêmes propriétés physiques que les naturelles.",
+    "description": "On sait fabriquer des saphirs depuis le début du XXe siècle, dans la foulée de la méthode de synthèse découverte en 1902 par Auguste Verneuil, chimiste français. Du point de vue de la chimie comme de la physique, la matière est la même que dans la nature.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Saphir&oldid=241498154"
    }
   ],
@@ -9020,7 +9021,7 @@
   "title": "Scapolite",
   "added": "2026-12-30",
   "overview": "La pierre en baguettes",
-  "ethymology": "Du grec skapos, « tige », et lithos, « pierre », pour ses longs cristaux",
+  "ethymology": "« Tige » et « pierre » en grec (skapos, lithos) : elle forme parfois de longs cristaux",
   "description": "Un groupe de silicates plutôt qu’une seule espèce : de la marialite, riche en sodium, à la méionite, riche en calcium. Ses cristaux, souvent blancs ou grisâtres, forment des colonnes carrées. Certains brillent en orange, en rose ou en jaune sous une lumière ultraviolette. La scapolite se taille parfois, en général en cabochon.",
   "colors": [
    "blanc",
@@ -9057,7 +9058,7 @@
    {
     "title": "Le savant et la tige",
     "period": "1800",
-    "description": "Le minéralogiste brésilien José Bonifácio de Andrada e Silva décrit la scapolite. Il lui donne aussi un second nom, wernérite, en l’honneur du minéralogiste allemand Abraham Gottlob Werner.",
+    "description": "C’est le Brésilien José Bonifácio de Andrada e Silva, minéralogiste, qui la décrit. Il lui trouve aussi un autre nom, wernérite, pour honorer Abraham Gottlob Werner, un confrère allemand.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Scapolite&oldid=220830193"
    }
   ],
@@ -9244,7 +9245,7 @@
   "title": "Sélénite",
   "added": "2026-12-30",
   "overview": "Le gypse dont on fit des vitres",
-  "ethymology": "Du grec selênitês, « pierre de lune » : on disait y voir l’éclat de la Lune",
+  "ethymology": "« Pierre de lune » en grec (selênitês), pour l’éclat lunaire qu’on croyait lui voir",
   "description": "Une variété de gypse en cristaux nets, le plus souvent transparents et incolores, parfois teintés par des impuretés. Vitreuse à nacrée, elle est si tendre qu’un ongle la raye. Malgré son nom, elle ne contient pas de sélénium. On appelle souvent sélénite d’autres gypses, comme le spath satiné ou la rose des sables.",
   "colors": [
    "incolore",
@@ -9279,7 +9280,7 @@
    {
     "title": "Des vitres de pierre",
     "period": "Antiquité",
-    "description": "Faute de verre à vitre, on fabrique des fenêtres avec de la sélénite particulièrement pure, sous le nom de lapis specularis. Pline l’Ancien en témoigne.",
+    "description": "Pline l’Ancien le rapporte : à défaut de vitres en verre, les fenêtres se garnissent de lapis specularis, une sélénite très pure.",
     "source": "https://fr.wikipedia.org/w/index.php?title=S%C3%A9l%C3%A9nite_%28min%C3%A9ral%29&oldid=236277747"
    },
    {
@@ -9336,7 +9337,7 @@
   "added": "2026-12-30",
   "overview": "La pierre aux plumes d’argent",
   "ethymology": "Des séraphins, les anges de la Bible : ses reflets rappellent des plumes",
-  "description": "Le nom commercial d’une forme de clinochlore, un minéral du groupe des chlorites. Vert foncé à gris, elle est chatoyante : ses reflets dessinent un duvet court, puis de longues plumes. Tendre, elle se sculpte en objets décoratifs.",
+  "description": "Sous ce nom de commerce se cache un clinochlore, qui compte parmi les chlorites. En général vert foncé à gris, elle est chatoyante : sur certains spécimens, on croit voir un duvet court qui s’allonge en grandes plumes. Tendre, elle se sculpte en objets décoratifs.",
   "colors": [
    "vert",
    "gris"
@@ -9358,15 +9359,15 @@
   ],
   "histories": [
    {
-    "title": "Un seul coin de Sibérie",
+    "title": "Un coin de Sibérie",
     "period": "XIXe siècle",
-    "description": "On attribue souvent sa découverte au minéralogiste russe Nikolaï Kokcharov, né en 1818. Elle vient d’une zone limitée de Sibérie orientale : le gisement de fer de Korchounovskoïe, dans la région d’Irkoutsk.",
+    "description": "La découverte est souvent portée au crédit de Nikolaï Kokcharov, un minéralogiste russe né en 1818. La pierre s’extrait d’un secteur restreint de l’est sibérien, au gisement de fer de Korchounovskoïe, dans la région d’Irkoutsk.",
     "source": "https://en.wikipedia.org/w/index.php?title=Seraphinite&oldid=1381450214"
    },
    {
     "title": "Le minéral vert et penché",
     "period": "1851",
-    "description": "Le clinochlore, dont elle est une forme, est décrit d’après un gisement de West Chester, en Pennsylvanie. Son nom vient du grec : « incliné », pour la forme de ses cristaux, et « vert ».",
+    "description": "La description du clinochlore, dont elle est une forme, s’appuie sur un gisement de Pennsylvanie, à West Chester. Deux mots grecs composent son nom : « incliné », à cause de ses cristaux monocliniques, et « vert », pour sa couleur.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Clinochlore&oldid=230784304"
    }
   ],
@@ -9410,8 +9411,8 @@
   "title": "Serpentine",
   "added": "2026-12-29",
   "overview": "La pierre qui évoque le serpent",
-  "ethymology": "Du latin serpentinus, « qui ressemble à un serpent », pour sa teinte verdâtre et son aspect lisse ou écailleux",
-  "description": "Un groupe de minéraux souvent verdâtres ou brunâtres, tachetés ou veinés, opaques à translucides, à l’éclat vitreux, soyeux ou gras. Leurs couleurs vont du blanc au gris, du jaune au vert et du brun au noir. Les variétés les plus belles et les plus durables, dites « nobles », servent de gemmes et de pierres à sculpter.",
+  "ethymology": "Ses tons verdâtres et sa surface lisse ou écailleuse font songer à un serpent, d’où le latin serpentinus",
+  "description": "Une famille de minéraux volontiers verdâtres ou brunâtres, d’éclat vitreux, soyeux ou gras, opaques à translucides. Du blanc au noir, en passant par le gris, le jaune, le vert et le brun, ils sont souvent tachés ou veinés. Les plus beaux et les plus résistants, qualifiés de « nobles », se taillent en gemmes ou se sculptent.",
   "colors": [
    "vert",
    "jaune",
@@ -9446,13 +9447,13 @@
    {
     "title": "Le vert antique des Romains",
     "period": "Antiquité",
-    "description": "Le lapis atracius des Romains, aujourd’hui appelé vert antique, est une brèche de serpentinite appréciée en parement décoratif. On l’extrayait en Thessalie, en Grèce.",
+    "description": "Les Romains l’appelaient lapis atracius ; c’est notre « vert antique », une brèche de serpentinite tirée à l’époque classique du sol de Thessalie, en Grèce, et recherchée pour les revêtements décoratifs.",
     "source": "https://en.wikipedia.org/w/index.php?title=Serpentine_subgroup&oldid=1376334501"
    },
    {
     "title": "Les « larmes » des Maoris",
     "period": "Autrefois",
-    "description": "Les Maoris de Nouvelle-Zélande sculptaient de beaux objets dans la serpentine locale, qu’ils appelaient tangiwai, « larmes ».",
+    "description": "En Nouvelle-Zélande, la serpentine du pays portait chez les Maoris le nom de tangiwai, c’est-à-dire « larmes » : ils en tiraient de belles pièces sculptées.",
     "source": "https://en.wikipedia.org/w/index.php?title=Serpentine_subgroup&oldid=1376334501"
    }
   ],
@@ -9508,13 +9509,13 @@
    {
     "title": "La pierre d’un village",
     "period": "1877",
-    "description": "Le minéralogiste russe Alexandre Inostrantsev définit ce carbone particulier et lui donne le nom du village de Shunga, où il avait été trouvé et où une galerie était exploitée.",
+    "description": "Docteur en minéralogie et en géologie, Alexandre Inostrantsev reconnaît là une sorte nouvelle de carbone non cristallin. Il la baptise d’après Shunga, le village de la première trouvaille, doté à l’époque d’une galerie d’exploitation.",
     "source": "https://ru.wikipedia.org/w/index.php?title=%D0%A8%D1%83%D0%BD%D0%B3%D0%B8%D1%82&oldid=156325650"
    },
    {
     "title": "Un pigment noir",
     "period": "Depuis le XVIIIe siècle",
-    "description": "La shungite sert de pigment pour la peinture depuis le milieu du XVIIIe siècle. Elle est encore vendue sous le nom de noir de shungite.",
+    "description": "Les peintres disposent de ce noir depuis le milieu du XVIIIe siècle. Le pigment se trouve toujours dans le commerce, par exemple sous l’appellation « noir de shungite ».",
     "source": "https://en.wikipedia.org/w/index.php?title=Shungite&oldid=1382118553"
    }
   ],
@@ -9534,7 +9535,8 @@
      "description",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "chemicalComposition"
     ]
    },
    {
@@ -9705,8 +9707,8 @@
   "title": "Smithsonite",
   "added": "2026-12-30",
   "overview": "Le carbonate de zinc aux mille teintes",
-  "ethymology": "De James Smithson, minéralogiste britannique qui l’avait analysée, et fondateur de la Smithsonian Institution",
-  "description": "Un carbonate de zinc, blanc ou incolore quand il est pur ; des impuretés le teintent de vert, de bleu, de rose, de jaune ou de brun. Rarement en cristaux bien formés, il se présente en masses arrondies, d’éclat vitreux à perlé. Peu dur, il se taille parfois en cabochon.",
+  "ethymology": "En hommage à James Smithson : ce minéralogiste britannique, à l’origine de la Smithsonian Institution, en avait fait l’analyse",
+  "description": "À l’état pur, ce carbonate de zinc est blanc, voire incolore ; les impuretés lui donnent du vert, du bleu, du rose, du jaune ou du brun. Rarement en cristaux bien formés, il se présente en masses arrondies, d’éclat vitreux à perlé. Peu dur, il se taille parfois en cabochon.",
   "colors": [
    "blanc",
    "incolore",
@@ -9748,7 +9750,7 @@
    {
     "title": "La pierre des « bons amis »",
     "period": "1908",
-    "description": "Une smithsonite bleue à verte du Nouveau-Mexique est décrite sous le nom de bonamite : la traduction en français du nom des marchands qui la vendent, les frères Goodfriend.",
+    "description": "Baptisée bonamite, une variété massive entre bleu et vert vient de Kelly, dans le Nouveau-Mexique. Ce nom francise littéralement celui des marchands qui la diffusent, les frères Goodfriend.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Smithsonite&oldid=236028765"
    }
   ],
@@ -9794,8 +9796,8 @@
   "title": "Sodalite",
   "added": "2026-12-29",
   "overview": "La pierre bleue riche en sodium",
-  "ethymology": "De « soda » (le sodium) et du grec lithos, « pierre », en référence à sa composition chimique",
-  "description": "Une pierre souvent veinée de blanc, dont les variétés bleu indigo ou bleu gris sont largement employées en ornement. Massive, elle est opaque, tandis que ses cristaux sont le plus souvent transparents à translucides, avec un éclat vitreux à gras. C’est l’un des constituants du lapis-lazuli.",
+  "ethymology": "Sa chimie a dicté son nom : « soda » pour le sodium, puis lithos, « pierre » en grec",
+  "description": "Très employée en ornement quand elle est bleu indigo ou bleu-gris, elle porte souvent des veines blanches. En blocs massifs, elle ne laisse pas passer la lumière ; ses cristaux, eux, sont généralement translucides, voire transparents, avec un éclat vitreux à gras. Elle entre aussi dans la composition du lapis-lazuli.",
   "colors": [
    "bleu",
    "gris",
@@ -9830,13 +9832,13 @@
    {
     "title": "Le commerce de la culture de Caral",
     "period": "Civilisation de Caral",
-    "description": "Le peuple de la culture de Caral se procurait par le commerce de la sodalite venue de l’altiplano du Collao, dans les Andes.",
+    "description": "Sur les hauts plateaux andins, l’altiplano du Collao fournissait la sodalite que les gens de Caral obtenaient par des échanges.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sodalite&oldid=1385780459"
    },
    {
     "title": "La découverte au Groenland",
     "period": "XIXe siècle",
-    "description": "Les Européens la découvrent en 1811 au Groenland. Elle ne devient une pierre ornementale importante qu’à partir de 1891, avec la découverte de vastes gisements de belle qualité en Ontario, au Canada.",
+    "description": "Connue des Européens depuis 1811 grâce au Groenland, elle reste longtemps au second plan comme pierre d’ornement. Tout change en 1891, quand l’Ontario, au Canada, révèle d’immenses gisements d’excellente qualité.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sodalite&oldid=1385780459"
    }
   ],
@@ -9879,7 +9881,7 @@
   "added": "2026-12-30",
   "overview": "Le jaune des volcans",
   "ethymology": "Du latin sulfur",
-  "description": "Un élément qu’on trouve à l’état pur, en cristaux jaunes ou en dépôts, surtout près des volcans et des sources chaudes. Tendre, il brûle avec une flamme bleue et une odeur suffocante. Il sert surtout à fabriquer l’acide sulfurique.",
+  "description": "Cet élément existe à l’état pur, en cristaux jaunes ou en dépôts, surtout près des volcans et des sources chaudes. Tendre, il s’enflamme en bleu et dégage alors une odeur qui suffoque. Son principal débouché est la fabrication d’acide sulfurique.",
   "colors": [
    "jaune"
   ],
@@ -9908,9 +9910,9 @@
   ],
   "histories": [
    {
-    "title": "Connu depuis la haute Antiquité",
+    "title": "Chez les anciens Égyptiens",
     "period": "Antiquité",
-    "description": "En Égypte, le papyrus Ebers décrit un onguent au soufre pour soigner les paupières. Des colliers égyptiens, entre l’époque ptolémaïque et le début de l’époque romaine, portent des perles de soufre en forme de fleurs et de têtes de vaches.",
+    "description": "D’après le papyrus Ebers, on traitait en Égypte les paupières granuleuses avec une pommade soufrée. On connaît aussi des colliers égyptiens où des perles de soufre figurent des fleurs et des têtes de vache ; ils datent d’une période allant des Ptolémées au début de l’époque romaine.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sulfur&oldid=1392911387"
    }
   ],
@@ -9998,13 +10000,13 @@
    {
     "title": "Du laiton grâce à la sphalérite",
     "period": "Du VIIe au XVIe siècle",
-    "description": "La composition d’objets en laiton du monde islamique montre qu’on se servait déjà de sphalérite pour fabriquer cet alliage de cuivre et de zinc.",
+    "description": "Dans le monde islamique, la sphalérite fournissait déjà le zinc allié au cuivre pour obtenir du laiton : l’analyse d’objets anciens en témoigne.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sphalerite&oldid=1388376028"
    },
    {
     "title": "Blende, l’aveugle",
     "period": "1847",
-    "description": "Le géologue Ernst Friedrich Glocker lui donne son nom. Les mineurs l’appelaient « blende », d’un mot allemand pour « aveugle » ou « trompeur » : elle ressemble à la galène, mais ne donne pas de plomb.",
+    "description": "Le géologue Ernst Friedrich Glocker lui donne son nom. Les mineurs, eux, disaient d’abord « blende », un mot allemand évoquant l’aveugle ou le trompeur : on croirait de la galène, pourtant on n’en tire aucun plomb.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sphalerite&oldid=1388376028"
    }
   ],
@@ -10044,7 +10046,7 @@
   "added": "2026-12-30",
   "overview": "Plus de feux que le diamant",
   "ethymology": "Du grec sphên, « coin à fendre », pour la forme de ses cristaux",
-  "description": "Un silicate de calcium et de titane, aussi appelé titanite. Jaune, vert, brun, rouge ou noir, translucide à transparent, il forme des cristaux aplatis en coin. Il décompose la lumière en couleurs mieux que le diamant, mais il est assez tendre, et rare en qualité de gemme.",
+  "description": "Un silicate de calcium et de titane, aussi appelé titanite. Jaune, vert, brun, rouge ou noir, translucide à transparent, il se présente en cristaux plats au profil de coin. Il décompose la lumière en couleurs mieux que le diamant, mais il est assez tendre, et rare en qualité de gemme.",
   "colors": [
    "jaune",
    "vert",
@@ -10137,7 +10139,7 @@
   "title": "Spinelle",
   "added": "2026-12-29",
   "overview": "Longtemps pris pour le rubis",
-  "ethymology": "Du latin spina, « épine », pour ses cristaux pointus aux arêtes très nettes ; le nom remonte à Georgius Agricola, en 1546.",
+  "ethymology": "Du latin spina, « épine » : ses cristaux ont des pointes et des arêtes bien marquées. Georgius Agricola forge le nom en 1546.",
   "description": "Une pierre fine à l’éclat vitreux, transparente à opaque, aux couleurs très variées : rouge, rose, bleu, violet, vert ou noir. Ses cristaux sont souvent des octaèdres.",
   "colors": [
    "rouge",
@@ -10177,13 +10179,13 @@
    {
     "title": "La Côte-de-Bretagne",
     "period": "Du XVe au XVIIIe siècle",
-    "description": "Ce spinelle, passé de Marguerite de Foix à Anne de Bretagne puis au trésor royal, fut retaillé en forme de dragon pour Louis XV. Il est conservé au Louvre.",
+    "description": "Anne de Bretagne le tient de sa mère, Marguerite de Foix ; ce spinelle rejoint ensuite le trésor royal. Pour Louis XV, on lui donne la silhouette d’un dragon destiné à un insigne de la Toison d’or. Le Louvre le garde aujourd’hui.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Spinelle&oldid=232804285"
    },
    {
     "title": "Les faux rubis d’Angleterre",
     "period": "Longtemps",
-    "description": "Le « Rubis du Prince Noir » et le « Rubis de Tamerlan », deux pierres célèbres des joyaux britanniques, se sont révélés être des spinelles rouges.",
+    "description": "Parmi les joyaux de la couronne britannique, deux gemmes fameuses usurpent leur nom : le « Rubis de Tamerlan », mais aussi celui dit « du Prince Noir », sont en réalité des spinelles rouges.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Spinelle&oldid=232804285"
    }
   ],
@@ -10230,7 +10232,7 @@
   "added": "2026-12-30",
   "overview": "La pierre en forme de croix",
   "ethymology": "Du grec stauros, « croix », pour ses cristaux souvent croisés",
-  "description": "Un silicate brun-rouge à noir, le plus souvent opaque, appelé aussi staurotide ou pierre de croix. Deux cristaux s’y croisent souvent, l’un à travers l’autre, à angle droit ou en croix de Saint-André. On le trouve dans des roches métamorphiques, avec des grenats et des micas. Les pierres gemmes peuvent être taillées.",
+  "description": "Un silicate brun-rouge à noir, le plus souvent opaque, appelé aussi staurotide ou pierre de croix. Deux cristaux s’y croisent souvent, l’un à travers l’autre, à angle droit ou en croix de Saint-André. On le trouve dans des roches métamorphiques, avec des grenats et des micas. Les exemplaires de qualité gemme se prêtent à la taille.",
   "colors": [
    "brun",
    "noir",
@@ -10261,13 +10263,13 @@
    {
     "title": "Le nom disputé",
     "period": "1792",
-    "description": "Jean-Claude Delamétherie décrit la pierre et l’appelle staurolite. René Just Haüy tente ensuite de la rebaptiser staurotide, mais l’antériorité de Delamétherie est reconnue.",
+    "description": "Jean-Claude Delamétherie décrit la pierre et l’appelle staurolite. René Just Haüy propose ensuite « staurotide », sans parvenir à détrôner le premier nom, qui garde la priorité de l’ancienneté.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Staurolite&oldid=241056321"
    },
    {
     "title": "Le parc des pierres de fées",
     "period": "1936",
-    "description": "En Virginie, le Fairy Stone State Park ouvre au public. Il doit son nom aux « pierres de fées », les staurolites en croix qu’on trouve couramment dans les environs.",
+    "description": "En Virginie, le Fairy Stone State Park ouvre au public. Les croix de staurolite abondantes aux alentours, surnommées « pierres de fées », lui ont valu son nom.",
     "source": "https://en.wikipedia.org/w/index.php?title=Fairy_Stone_State_Park&oldid=1391624158"
    }
   ],
@@ -10398,7 +10400,7 @@
   "added": "2026-12-30",
   "overview": "La lilas de Tasmanie",
   "ethymology": "En l’honneur de Robert Sticht, directeur d’une compagnie minière de Tasmanie",
-  "description": "Un carbonate de magnésium et de chrome, rose à lilas ou violet. Très tendre, d’éclat cireux ou nacré, la stichtite est onctueuse au toucher et naît dans la serpentine verte, avec laquelle on la trouve souvent mêlée. Elle sert parfois de gemme.",
+  "description": "Un carbonate de magnésium et de chrome, rose à lilas ou violet. Très tendre, d’éclat cireux ou nacré, la stichtite est onctueuse au toucher. Elle naît de l’altération d’une serpentine à chromite et se rencontre mêlée à la serpentine verte. Il arrive qu’on l’emploie comme gemme.",
   "colors": [
    "violet",
    "rose"
@@ -10432,7 +10434,7 @@
    {
     "title": "La colline de la stichtite",
     "period": "1910",
-    "description": "Un ancien chimiste de la compagnie minière de Mount Lyell remarque la pierre sur la côte ouest de la Tasmanie. Une colline proche de Dundas porte aujourd’hui son nom, Stichtite Hill.",
+    "description": "Un ancien chimiste de la compagnie minière de Mount Lyell remarque la pierre sur la côte ouest de la Tasmanie. Une colline proche de Dundas, Stichtite Hill, porte aujourd’hui le nom du minéral.",
     "source": "https://en.wikipedia.org/w/index.php?title=Stichtite&oldid=1382603529"
    }
   ],
@@ -10472,7 +10474,7 @@
   "title": "Stilbite",
   "added": "2026-12-30",
   "overview": "Les gerbes nacrées des basaltes",
-  "ethymology": "Du grec stilbein, « briller », pour son éclat vif",
+  "ethymology": "Du verbe grec stilbein, « briller » : son éclat est vif",
   "description": "Un silicate de la famille des zéolites, incolore, blanc, rose, orange ou brun. Transparente à translucide, d’éclat vitreux à nacré, la stilbite forme de fines lames groupées en gerbes ou en nœuds papillon, dans les cavités des roches volcaniques.",
   "colors": [
    "incolore",
@@ -10509,7 +10511,7 @@
    {
     "title": "La pierre qui bout",
     "period": "1756",
-    "description": "Axel Fredrik Cronstedt chauffe des cristaux de stilbite au chalumeau et obtient un verre plein d’écume. Il en tire le mot « zéolite », d’un verbe qui signifie « bouillir ».",
+    "description": "Sous la flamme du chalumeau, la stilbite donne à Axel Fredrik Cronstedt un verre mousseux. On doit à ce savant le mot « zéolite », formé sur un verbe qui veut dire « bouillir ».",
     "source": "https://fr.wikipedia.org/w/index.php?title=Stilbite&oldid=227739850"
    },
    {
@@ -10586,7 +10588,7 @@
    {
     "title": "Une violette née sans couleur",
     "period": "1944",
-    "description": "Ken-ichi Sugi décrit la pierre d’après l’îlot d’Iwagi, au Japon. Celle du pays est blanc jaunâtre ou incolore, et ne convient guère aux bijoux. En Afrique du Sud, on l’extrait d’un gisement de manganèse, la mine de Wessels.",
+    "description": "Ken-ichi Sugi décrit la pierre, trouvée sur l’îlot japonais d’Iwagi. Au Japon, elle reste pâle, du blanc jaunâtre à l’incolore, sans grand intérêt pour la joaillerie. En Afrique du Sud, la mine de Wessels l’exploite dans un gisement de manganèse.",
     "source": "https://en.wikipedia.org/w/index.php?title=Sugilite&oldid=1283789626"
    }
   ],
@@ -10613,7 +10615,7 @@
   "added": "2026-12-29",
   "overview": "La zoïsite bleu-violet",
   "ethymology": "Du nom de la Tanzanie, le pays où elle a été découverte ; il lui a été donné par le joaillier Tiffany & Co.",
-  "description": "Une variété de zoïsite bleue à violette, souvent transparente, colorée par de petites quantités de vanadium. Son fort trichroïsme la fait paraître bleue, violette ou bordeaux selon l’orientation du cristal. La plupart des tanzanites du marché ont été chauffées.",
+  "description": "Une variété de zoïsite bleue à violette, souvent transparente, qui doit sa couleur à un peu de vanadium. Très trichroïque, elle montre du bleu, du violet ou du bordeaux selon la façon dont on oriente le cristal. Sur le marché, la plupart des pierres sont passées par le four.",
   "colors": [
    "bleu",
    "violet"
@@ -10685,8 +10687,8 @@
   "title": "Tectite",
   "added": "2026-12-30",
   "overview": "Le verre des impacts",
-  "ethymology": "Du grec tektos, « fondu » ; le mot a été forgé en 1900 par le géologue autrichien Franz Eduard Suess",
-  "description": "Un verre naturel noir, vert, brun ou gris, né de roches fondues par la chute d’une météorite, projetées en l’air puis retombées parfois très loin. Souvent de la taille d’un gravier, les tectites sont rondes, en goutte ou en haltère. La moldavite en est une.",
+  "ethymology": "Du grec tektos, « fondu » : le géologue Franz Eduard Suess, un Autrichien, a créé ce mot en 1900",
+  "description": "Une météorite frappe la Terre : des roches fondent, sont projetées en l’air et retombent, parfois très loin, en un verre naturel de teinte noire, verte, brune ou grise. Ce sont les tectites. Beaucoup sont rondes, certaines en goutte ou en haltère, et leur grosseur est souvent celle d’un gravier. La moldavite en est une.",
   "colors": [
    "noir",
    "vert",
@@ -10715,7 +10717,7 @@
    {
     "title": "Des objets très anciens",
     "period": "Il y a plusieurs millénaires",
-    "description": "Comme l’obsidienne, les tectites ont servi il y a des millénaires à faire des objets du quotidien, des bijoux et des objets de culte.",
+    "description": "Il y a déjà plusieurs milliers d’années, on les employait comme l’obsidienne : pour des ustensiles, pour se parer ou pour le culte.",
     "source": "https://de.wikipedia.org/w/index.php?title=Tektit&oldid=273015793"
    }
   ],
@@ -10744,7 +10746,8 @@
     "fields": [
      "description",
      "ethymology",
-     "colors"
+     "colors",
+     "countries"
     ]
    },
    {
@@ -10764,7 +10767,7 @@
   "added": "2026-12-30",
   "overview": "La zoïsite rose de Norvège",
   "ethymology": "De Thulé, l’île mythique du Nord, que l’on situait en Scandinavie",
-  "description": "La variété rose de la zoïsite, colorée par un peu de manganèse. Translucide, d’éclat vitreux, elle est souvent en masse et mouchetée de calcite blanche. On en fait des bijoux et des objets sculptés.",
+  "description": "La variété rose de la zoïsite, qui contient un peu de manganèse. Translucide, d’éclat vitreux, elle est souvent en masse et mouchetée de calcite blanche. On en fait des bijoux et des objets sculptés.",
   "colors": [
    "rose"
   ],
@@ -10792,7 +10795,7 @@
    {
     "title": "Deux noms pour une pierre rose",
     "period": "1820",
-    "description": "Ekeberg découvre la thulite à Sauland, dans le Telemark, en Norvège. Heuland la décrit d’abord sous le nom de strömite, avant de reprendre celui qu’Ekeberg avait choisi.",
+    "description": "Ekeberg la trouve à Sauland, en Norvège, dans le Telemark. Heuland, qui la décrit, l’appelle strömite dans un premier temps, puis se range au nom qu’Ekeberg avait retenu.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Zo%C3%AFsite&oldid=220856263"
    },
    {
@@ -10843,8 +10846,8 @@
   "title": "Topaze",
   "added": "2026-12-29",
   "overview": "La pierre aux multiples teintes",
-  "ethymology": "Généralement rattaché au grec Topázios, ancien nom d’une île de la mer Rouge où l’on extrayait une pierre jaune, qui n’était probablement pas notre topaze.",
-  "description": "Pure, elle est incolore ; des impuretés la teintent de bleu pâle ou de brun doré à jaune orangé. Transparente, à l’éclat vitreux, elle est souvent chauffée ou irradiée pour obtenir d’autres couleurs.",
+  "ethymology": "On le fait le plus souvent remonter au grec Topázios : ainsi s’appelait autrefois une île en mer Rouge, d’où l’on tirait une pierre jaune qui n’était sans doute pas notre topaze.",
+  "description": "Les teintes bleu pâle, brun doré ou jaune orangé de la topaze viennent d’impuretés sans lesquelles la pierre serait incolore. Transparente et d’éclat vitreux, elle passe souvent par la chaleur ou les rayonnements, qui lui donnent d’autres couleurs.",
   "colors": [
    "incolore",
    "blanc",
@@ -10883,13 +10886,13 @@
    {
     "title": "Un nom qui change de pierre",
     "period": "Du Moyen Âge à 1737",
-    "description": "Au Moyen Âge, on appelait « topaze » n’importe quelle pierre jaune. Le nom n’a été appliqué au minéral actuel qu’en 1737.",
+    "description": "Pour le Moyen Âge, toute pierre fine jaune était une « topaze ». Il faut attendre 1737 pour voir le nom attaché au minéral que nous connaissons.",
     "source": "https://en.wikipedia.org/w/index.php?title=Topaz&oldid=1393365880"
    },
    {
     "title": "Une protection en voyage",
     "period": "Antiquité",
-    "description": "Les anciens Romains croyaient que la topaze protégeait des dangers sur la route.",
+    "description": "Chez les Romains, elle passait pour mettre le voyageur à l’abri des périls.",
     "source": "https://en.wikipedia.org/w/index.php?title=Topaz&oldid=1393365880"
    }
   ],
@@ -10962,13 +10965,13 @@
    {
     "title": "Les aimants de Ceylan",
     "period": "Fin du XVIIe siècle",
-    "description": "Les Hollandais rapportent en Europe des cristaux de tourmaline, qu’on appelle d’abord « aimants de Ceylan ». En 1717, Lemery en présente un à l’Académie des sciences.",
+    "description": "Grâce aux Hollandais, l’Europe découvre des cristaux de tourmaline, d’abord surnommés « aimants de Ceylan ». En 1717, Lemery en montre un devant l’Académie des sciences.",
     "source": "https://fr.wiktionary.org/w/index.php?title=tourmaline&oldid=40070099"
    },
    {
     "title": "La passion d’une impératrice",
     "period": "Début du XXe siècle",
-    "description": "L’impératrice douairière de Chine Cixi aimait la tourmaline rose : elle en achetait de grandes quantités à la mine Himalaya, en Californie, pour des bijoux et des objets sculptés.",
+    "description": "Cixi, impératrice douairière de Chine, raffolait de la tourmaline rose. Elle en faisait venir en quantité de la mine Himalaya, alors toute récente, en Californie, pour la faire tailler en gemmes ou sculpter.",
     "source": "https://en.wikipedia.org/w/index.php?title=Tourmaline&oldid=1391712688"
    }
   ],
@@ -11007,7 +11010,7 @@
   "title": "Turquoise",
   "added": "2026-12-29",
   "overview": "La pierre bleu-vert",
-  "ethymology": "De l’ancien français turquois, « turc » : venue de Perse, elle fut d’abord apportée en Europe à travers l’Empire ottoman",
+  "ethymology": "De turquois, « turc » en ancien français : tirée des mines de Perse, la pierre gagna d’abord l’Europe par l’Empire ottoman",
   "description": "Une pierre opaque, du bleu au vert, à l’éclat cireux à presque vitreux. Elle forme des masses, des nodules ou des veines, et laisse parfois voir un réseau de veinules brunes ou noires, la roche qui l’entoure.",
   "colors": [
    "bleu",
@@ -11039,13 +11042,13 @@
    {
     "title": "Les mines du Sinaï",
     "period": "Égypte antique",
-    "description": "Depuis la Ire dynastie au moins, les Égyptiens extraient et emploient la turquoise du Sinaï. Ils l’associaient à la déesse Hathor.",
+    "description": "Dès la Ire dynastie au moins, les mines du Sinaï fournissent aux Égyptiens la turquoise dont ils se servent. Ils l’associaient à la déesse Hathor.",
     "source": "https://en.wikipedia.org/w/index.php?title=Turquoise&oldid=1387534930"
    },
    {
     "title": "Les mosaïques aztèques",
     "period": "Époque aztèque",
-    "description": "Les Aztèques voyaient dans la turquoise une incarnation du feu. Ils l’assemblaient avec de l’or, du jade ou du corail en mosaïques sur des masques, des couteaux et des boucliers.",
+    "description": "Pour les Aztèques, le feu s’incarnait dans la turquoise. Masques, couteaux et boucliers recevaient des mosaïques où elle voisinait avec l’or, le jade ou le corail.",
     "source": "https://en.wikipedia.org/w/index.php?title=Turquoise&oldid=1387534930"
    }
   ],
@@ -11112,13 +11115,13 @@
    {
     "title": "Du désert du Chili",
     "period": "1850",
-    "description": "James Dwight Dana donne à l’ulexite le nom de Georg Ludwig Ulex, qui l’avait analysée. Les principaux échantillons analysés venaient des déserts de la région de Tarapacá, au Chili.",
+    "description": "James Dwight Dana nomme l’ulexite d’après Georg Ludwig Ulex, qui l’avait analysée. Ce qu’on avait étudié provenait surtout du Chili, des étendues désertiques de Tarapacá.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Ulexite&oldid=220525769"
    },
    {
     "title": "Une image à travers la pierre",
     "period": "1956",
-    "description": "John Marmon remarque que l’ulexite fibreuse projette l’image d’un objet sur sa face opposée, un effet courant dans les fibres synthétiques, mais rare chez les minéraux. Elle y gagne son surnom de « TV rock ».",
+    "description": "En observant de l’ulexite en fibres, John Marmon voit l’image d’un objet reparaître de l’autre côté de la pierre. Banal pour des fibres synthétiques, le phénomène ne l’est pas pour un minéral et lui vaut le sobriquet de « TV rock ».",
     "source": "https://en.wikipedia.org/w/index.php?title=Ulexite&oldid=1391221242"
    }
   ],
@@ -11159,7 +11162,7 @@
   "added": "2026-12-30",
   "overview": "La roche verte et rose",
   "ethymology": "Des monts Unaka, à la limite de la Caroline du Nord et du Tennessee, où elle a été décrite",
-  "description": "Un granite transformé, fait de feldspath rose, d’épidote vert et de quartz. Ses taches se mêlent sans ordre, plus ou moins vertes ou roses selon les minéraux. Elle prend un beau poli : on en fait des perles, des cabochons, des œufs ou de petits animaux.",
+  "description": "Un granite transformé, composé de quartz, d’épidote verte et de feldspath rose. Ses taches se mêlent sans ordre, plus ou moins vertes ou roses selon les minéraux. Elle prend un beau poli : on en fait des perles, des cabochons, des œufs ou de petits animaux.",
   "colors": [
    "vert",
    "rose"
@@ -11185,9 +11188,9 @@
   ],
   "histories": [
    {
-    "title": "Une roche des Appalaches",
+    "title": "Un nom venu des Unaka",
     "period": "1874",
-    "description": "Bradley la définit le premier et la nomme d’après les monts Unaka. Il avait récolté ses échantillons surtout dans le comté de Cocke, au Tennessee.",
+    "description": "On doit à Bradley la première définition de l’unakite et son nom, tiré des monts Unaka. C’est surtout au Tennessee, dans le comté de Cocke, qu’il avait ramassé ses échantillons.",
     "source": "https://en.wikipedia.org/w/index.php?title=Unakite&oldid=1309970840"
    }
   ],
@@ -11232,7 +11235,8 @@
     "title": "Unakite (Wikipédia en russe)",
     "url": "https://ru.wikipedia.org/w/index.php?title=%D0%A3%D0%BD%D0%B0%D0%BA%D0%B8%D1%82&oldid=149883760",
     "fields": [
-     "hardness"
+     "hardness",
+     "description"
     ]
    }
   ]
@@ -11242,7 +11246,7 @@
   "title": "Vanadinite",
   "added": "2026-12-30",
   "overview": "Les petits hexagones rouges",
-  "ethymology": "Du vanadium, le métal qui domine sa composition",
+  "ethymology": "Du vanadium, un métal dont elle est riche",
   "description": "Un minéral de plomb et de vanadium, lourd et fragile, souvent en cristaux rouges à six côtés. Il se forme par l’oxydation des gisements de plomb, surtout sous les climats arides. C’est un des principaux minerais de vanadium. Il contient du plomb : à manipuler avec précaution.",
   "colors": [
    "rouge",
@@ -11302,7 +11306,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "ethymology"
     ]
    }
   ]
@@ -11312,8 +11317,8 @@
   "title": "Variscite",
   "added": "2026-12-30",
   "overview": "La cousine verte de la turquoise",
-  "ethymology": "De Variscia, nom historique du Vogtland, la région d’Allemagne où se trouve son gisement de référence",
-  "description": "Un phosphate d’aluminium hydraté, assez rare, dont le vert vient d’un peu de chrome. Il forme des croûtes, des nodules et des remplissages de cavités, d’éclat vitreux à cireux. On le confond facilement avec la turquoise, en général moins verte ; celui du Nevada porte souvent un réseau noir en toile d’araignée.",
+  "ethymology": "Du Vogtland, la région d’Allemagne de son gisement de référence, qu’on nommait jadis Variscia",
+  "description": "Un phosphate d’aluminium hydraté, assez rare, dont le vert vient d’un peu de chrome. Il forme des croûtes, des nodules et des remplissages de cavités, d’éclat vitreux à cireux. Sa ressemblance avec la turquoise, d’ordinaire moins verte, entraîne des méprises ; au Nevada, un réseau noir en toile d’araignée le parcourt souvent.",
   "colors": [
    "vert",
    "jaune",
@@ -11347,13 +11352,13 @@
    {
     "title": "Le collier venu d’Andalousie",
     "period": "Il y a plus de 6 000 ans",
-    "description": "Un haut personnage de Carnac porte un collier de variscite, retrouvé en 1862 dans le tumulus Saint-Michel. En 2015, des analyses situent l’origine des pierres à Encinasola, en Andalousie, à plus de 1 500 kilomètres.",
+    "description": "Au Néolithique, à Carnac, un personnage de haut rang portait un collier de variscite, sorti du tumulus Saint-Michel en 1862. Analysées en 2015, les pierres se sont révélées venir d’Encinasola, en Andalousie, soit au-delà de 1 500 kilomètres.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Variscite&oldid=241792260"
    },
    {
     "title": "La fausse émeraude des Romains",
     "period": "Époque romaine",
-    "description": "On taille la variscite en prismes percés dans leur longueur, pour imiter les cristaux d’émeraude portés en pendentif. Un détail les trahit : ils ont huit faces, au lieu des six habituelles de l’émeraude.",
+    "description": "Pour copier les pendentifs en cristal d’émeraude, les Romains façonnent la variscite en prismes qu’un trou traverse de bout en bout. La copie compte toutefois huit faces, quand le cristal d’émeraude en a d’ordinaire six.",
     "source": "https://en.wikipedia.org/w/index.php?title=Variscite&oldid=1393064993"
    }
   ],
@@ -11437,7 +11442,7 @@
    {
     "title": "Les blocs du Vésuve",
     "period": "1795",
-    "description": "Abraham Gottlob Werner nomme la vésuvianite d’après le Vésuve, où l’on trouve de beaux cristaux bruns dans des blocs de calcaire projetés par le volcan.",
+    "description": "Abraham Gottlob Werner lui choisit le nom du Vésuve : au mont Somma, des blocs de calcaire crachés par le volcan renferment de beaux cristaux bruns.",
     "source": "https://en.wikipedia.org/w/index.php?title=Vesuvianite&oldid=1393066902"
    },
    {
@@ -11490,7 +11495,7 @@
   "title": "Vivianite",
   "added": "2026-12-30",
   "overview": "La pierre qui bleuit à la lumière",
-  "ethymology": "Sans doute en l’honneur de John Henry Vivian, propriétaire de mines en Cornouailles",
+  "ethymology": "Sans doute en l’honneur de John Henry Vivian, qui possédait des mines en Cornouailles",
   "description": "Un phosphate de fer très tendre, en cristaux allongés ou aplatis, transparents à translucides. Incolore ou vert pâle à l’origine, la vivianite fonce dès qu’elle voit la lumière : bleu, vert sombre, puis presque noir. On la trouve parfois dans des coquillages ou des os fossiles.",
   "colors": [
    "bleu",
@@ -11662,7 +11667,7 @@
   "added": "2026-12-29",
   "overview": "Le silicate de zirconium",
   "ethymology": "De l’allemand Zirkon, apparenté à l’arabe zarqūn, « cinabre » ; on le rattache aussi au persan zargun, « doré ».",
-  "description": "Le zircon pur est incolore, mais sa couleur naturelle va du doré au rouge et au brun, et il peut aussi être vert, bleu ou noir. Ses pierres transparentes, à l’éclat adamantin, sont souvent confondues avec le diamant.",
+  "description": "Incolore à l’état pur, le zircon prend dans la nature des teintes allant de l’or au brun en passant par le rouge ; il en existe aussi de verts, de bleus et de noirs. Ses pierres transparentes, à l’éclat adamantin, sont souvent prises pour des diamants.",
   "colors": [
    "incolore",
    "jaune",
@@ -11695,13 +11700,13 @@
    {
     "title": "Le baptême du zircon",
     "period": "1783",
-    "description": "Le minéralogiste allemand A. G. Werner crée le nom Zirkon, que M. H. Klaproth reprend en 1789.",
+    "description": "A. G. Werner, minéralogiste allemand, forge le mot Zirkon ; M. H. Klaproth l’adopte à son tour en 1789.",
     "source": "https://fr.wiktionary.org/w/index.php?title=zircon&oldid=39831920"
    },
    {
     "title": "Les plus vieux minéraux connus",
     "period": "Il y a 4,4 milliards d’années",
-    "description": "Des zircons trouvés en Australie occidentale ont un âge estimé à 4,4 milliards d’années : ce sont les plus anciens minéraux terrestres connus.",
+    "description": "En Australie occidentale, on a mis au jour des zircons vieux d’environ 4,4 milliards d’années : aucun minéral terrestre connu n’est plus ancien.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Zircon&oldid=240206235"
    }
   ],
@@ -11744,7 +11749,7 @@
   "added": "2026-12-30",
   "overview": "La famille de la tanzanite",
   "ethymology": "En hommage à Sigmund Zois, naturaliste de Ljubljana, qui en avait envoyé des échantillons",
-  "description": "Un silicate de calcium et d’aluminium, en cristaux striés ou en masses, aux couleurs variées. Ses variétés sont célèbres : la tanzanite, bleu violet, et la thulite, rose. Les pièces transparentes sont taillées, les autres plutôt sculptées.",
+  "description": "Un silicate de calcium et d’aluminium, en cristaux striés ou en masses, aux couleurs variées. Ses principales variétés sont la tanzanite, bleu violet, et la thulite, rose. La matière limpide est taillée en gemmes ; plus trouble, elle finit surtout en objets sculptés.",
   "colors": [
    "incolore",
    "blanc",
@@ -11782,7 +11787,7 @@
    {
     "title": "La pierre des Alpes de Carinthie",
     "period": "1805",
-    "description": "Abraham Gottlob Werner la décrit et la nomme d’après Sigmund Zois, qui lui en avait envoyé de la Saualpe, en Autriche. Zois avait compris en 1797 qu’un marchand lui apportait un minéral inconnu.",
+    "description": "En 1797, quand un marchand lui en apporte, Sigmund Zois devine qu’il a affaire à un minéral encore inconnu. Il en adresse des spécimens de la Saualpe, en Autriche, à Abraham Gottlob Werner, qui le décrit et lui donne le nom de son correspondant.",
     "source": "https://en.wikipedia.org/w/index.php?title=Zoisite&oldid=1371469190"
    }
   ],
