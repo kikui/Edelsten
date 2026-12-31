@@ -1,24 +1,32 @@
+import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
+import 'package:edelsten/core/repositories/sample_request_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/locator.dart';
 import 'package:edelsten/main.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/note/note.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_data.dart';
 import '../support/readability.dart';
 import '../support/sample_catalog.dart';
+import '../support/sample_corrections.dart';
 import '../support/sample_feelings.dart';
+import '../support/sample_requests.dart';
 
-/// Un ressenti et une note sur un téléphone couché, clavier ouvert : une
-/// centaine de pixels de haut pour le champ et son bouton.
+/// Les formulaires et les recherches sur un téléphone couché, clavier ouvert :
+/// une centaine de pixels de haut pour le champ et son bouton.
 void main() {
   late FlakyFeelings feelings;
   late FlakyNotes notes;
+  late FlakyCorrections corrections;
+  late FlakyRequests requests;
 
   setUpAll(loadRoboto);
 
@@ -28,10 +36,20 @@ void main() {
       SampleFeelingRepository(bundle: FakeBundle(sampleFeelings)),
     );
     notes = FlakyNotes();
+    corrections = FlakyCorrections(
+      SampleCorrectionRepository(bundle: FakeBundle(sampleCorrections)),
+    );
+    requests = FlakyRequests(
+      SampleRequestRepository(bundle: FakeBundle(sampleRequests)),
+    );
     setupLocator(
       stoneRepository: StoneRepository(bundle: FakeBundle(sampleCatalog)),
       feelingRepository: feelings,
       noteRepository: notes,
+      correctionRepository: corrections,
+      requestRepository: requests,
+      commonsLookup: (file) async =>
+          (file: file, author: 'Une photographe', license: 'CC BY-SA 4.0'),
     );
   });
   tearDown(() => locator.reset());
@@ -60,6 +78,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Défile jusqu'à [finder], pas toujours construit, puis le touche.
+  Future<void> reach(WidgetTester tester, Finder finder) async {
+    // La plus large : les autres sont la photo ou le bouton, sur le côté.
+    final lists = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        )
+        .hitTestable();
+    var scrollable = lists.first;
+    for (var i = 1; i < lists.evaluate().length; i++) {
+      if (tester.getSize(lists.at(i)).width >
+          tester.getSize(scrollable).width) {
+        scrollable = lists.at(i);
+      }
+    }
+    await tester.scrollUntilVisible(finder, 60, scrollable: scrollable);
+    await tap(tester, finder);
+  }
+
   Future<void> openFeelingForm(WidgetTester tester, Size size) async {
     await open(tester, size, RoutesNames.stone('ruby'));
     final write = find.text('Dire mon ressenti');
@@ -77,6 +116,17 @@ void main() {
   Finder button(String text) => find.widgetWithText(FilledButton, text);
   Finder field(String label) => find.widgetWithText(TextField, label);
   const words = 'Avec tes mots (facultatif)';
+  const value = 'Ce qu’il faudrait lire';
+  const source = 'Source : l’adresse de la page';
+  const link = 'Le lien de la photo';
+  const name = 'Nom de la pierre';
+  final suggestions = find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) =>
+          widget is ListView && widget.scrollDirection == Axis.horizontal,
+    ),
+    matching: find.byType(InkWell),
+  );
 
   /// Ce qui se voit de [finder] au-dessus du clavier.
   double seen(WidgetTester tester, Finder finder) {
@@ -96,15 +146,37 @@ void main() {
     return area.height;
   }
 
-  /// Le curseur, à l'écran.
-  Rect caret(WidgetTester tester) {
+  /// Le curseur, à l'écran, dans [of] ou le premier champ.
+  Rect caret(WidgetTester tester, [Finder? of]) {
     final text = tester
-        .state<EditableTextState>(find.byType(EditableText).first)
+        .state<EditableTextState>(
+          of == null
+              ? find.byType(EditableText).first
+              : find.descendant(of: of, matching: find.byType(EditableText)),
+        )
         .renderEditable;
     return MatrixUtils.transformRect(
       text.getTransformTo(null),
       text.getLocalRectForCaret(text.selection!.extent),
     );
+  }
+
+  void expectCaret(WidgetTester tester, Finder of, double left) {
+    final place = caret(tester, of);
+    expect(place.top, greaterThanOrEqualTo(0));
+    expect(place.bottom, lessThanOrEqualTo(left));
+  }
+
+  /// Un formulaire ouvert par [action], dans l'onglet [tab] du rubis.
+  Future<void> openTab(
+    WidgetTester tester,
+    Size size,
+    String tab,
+    String action,
+  ) async {
+    await open(tester, size, RoutesNames.stone('ruby'));
+    await tap(tester, find.widgetWithText(Tab, tab));
+    await reach(tester, find.text(action));
   }
 
   Future<void> dragTo(WidgetTester tester, Finder finder, double bottom) async {
@@ -176,6 +248,140 @@ void main() {
       await tester.pumpAndSettle();
       expect((await notes.getNotes()).single.text, endsWith('Ligne 12'));
     });
+
+    testWidgets('correction ($screen) : les champs et « Publier »', (
+      tester,
+    ) async {
+      await openTab(tester, size, 'Résumé', 'Proposer une correction');
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Étymologie'));
+      await reach(tester, field(value));
+      await turn(tester, size, keyboard);
+      await tester.enterText(field(value), 'Un long texte. ' * 20);
+      await tester.pumpAndSettle();
+      expect(seen(tester, field(value)), greaterThan(left * 0.7));
+      expectCaret(tester, field(value), left);
+
+      // Le doigt, posé sur le texte, mène aux champs suivants.
+      await dragTo(tester, field(source), left);
+      await tester.enterText(
+        field(source),
+        'https://fr.wikipedia.org/wiki/Rubis',
+      );
+      await tester.pumpAndSettle();
+      expectCaret(tester, field(source), left);
+      await dragTo(tester, field('Pseudo'), left);
+      await tester.enterText(field('Pseudo'), 'Essai');
+      await tester.pumpAndSettle();
+      // Sans défiler.
+      await tester.tap(button('Publier'));
+      await tester.pumpAndSettle();
+      final mine = (await corrections.getCorrections('ruby'))
+          .where((c) => c.mine);
+      expect(mine.single.value, startsWith('Un long texte.'));
+    });
+
+    testWidgets('photo ($screen) : le lien, puis « Publier »', (tester) async {
+      await openTab(tester, size, 'Photos', 'Proposer une photo');
+      await reach(tester, field(link));
+      await turn(tester, size, keyboard);
+      expect(
+        tester.getRect(button('Chercher la photo')).bottom,
+        lessThan(left),
+      );
+      await tester.enterText(
+        field(link),
+        'https://commons.wikimedia.org/wiki/File:Essai.jpg',
+      );
+      await tester.pumpAndSettle();
+      expectCaret(tester, field(link), left);
+      await tester.tap(button('Chercher la photo'));
+      await tester.pumpAndSettle();
+      // Le clavier se ferme sur la photo trouvée, puis revient avec le pseudo.
+      await turn(tester, size, 0);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(button('Chercher la photo'), findsNothing);
+      expect(seen(tester, find.byType(CreditedPicture)), greaterThan(40));
+      await reach(tester, field('Pseudo'));
+      await turn(tester, size, keyboard);
+      await tester.enterText(field('Pseudo'), 'Essai');
+      await tester.pumpAndSettle();
+      expectCaret(tester, field('Pseudo'), left);
+      await tester.tap(button('Publier'));
+      await tester.pumpAndSettle();
+      final mine = (await corrections.getCorrections('ruby'))
+          .where((c) => c.mine);
+      expect(mine.single.field, StoneField.picture);
+    });
+
+    testWidgets('pierre demandée ($screen) : le champ et son bouton', (
+      tester,
+    ) async {
+      await open(tester, size, RoutesNames.requests);
+      // Clavier fermé, les demandes des autres se lisent aussi.
+      expect(find.byTooltip('Retour').hitTestable(), findsOneWidget);
+      await reach(tester, field(name));
+      await turn(tester, size, keyboard);
+      await tester.enterText(field(name), 'Séraphinite');
+      await tester.pumpAndSettle();
+      expectCaret(tester, field(name), left);
+      final ask = button('Demander cette pierre');
+      expect(tester.getRect(ask).bottom, lessThan(left));
+      await tester.tap(ask);
+      await tester.pumpAndSettle();
+      final sent = find.text('« Séraphinite » est demandée, merci.');
+      await turn(tester, size, 0);
+      expect(sent.hitTestable(), findsOneWidget);
+      expect(
+        (await requests.getRequests()).map((r) => r.name),
+        contains('Séraphinite'),
+      );
+    });
+
+    testWidgets('choisir une pierre ($screen) : le champ et les pierres', (
+      tester,
+    ) async {
+      await open(tester, size, RoutesNames.notes);
+      await tap(tester, find.text('Nouvelle note'));
+      await tap(tester, find.text('Lier à une pierre'));
+      await reach(tester, field(name));
+      await turn(tester, size, keyboard);
+      await tester.enterText(field(name), 'qua');
+      await tester.pumpAndSettle();
+      expectCaret(tester, field(name), left);
+      final stone = find.widgetWithText(ListTile, 'Quartz');
+      expect(tester.getRect(stone).bottom, lessThanOrEqualTo(left));
+      await tester.tap(stone);
+      await tester.pumpAndSettle();
+      await turn(tester, size, 0);
+      expect(find.widgetWithText(InputChip, 'Quartz'), findsOneWidget);
+    });
+
+    testWidgets('chercher dans la liste ($screen) : le champ et les '
+        'propositions', (tester) async {
+      await open(tester, size, RoutesNames.stones);
+      await tap(tester, find.byTooltip('Rechercher'));
+      await turn(tester, size, keyboard);
+      await tester.enterText(find.byType(TextField), 'r');
+      await tester.pumpAndSettle();
+      expectCaret(tester, find.byType(TextField), left);
+      final stones = suggestions.evaluate().length;
+      expect(stones, greaterThan(1));
+      for (var i = 0; i < stones; i++) {
+        expect(
+          tester.getRect(suggestions.at(i)).bottom,
+          lessThanOrEqualTo(left),
+        );
+      }
+      final ruby = find.descendant(
+        of: suggestions,
+        matching: find.text('Rubis'),
+      );
+      await tester.tap(ruby);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      await turn(tester, size, 0);
+      expect(find.byType(StoneListItem), findsOneWidget);
+    });
   }
 
   testWidgets('tourner le téléphone garde le texte, le curseur et le clavier', (
@@ -206,6 +412,63 @@ void main() {
     await turn(tester, lying, 0);
     await tap(tester, find.text('Quitter'));
     expect(find.byType(NoteFormView), findsNothing);
+  });
+
+  for (final (screen, route, opened) in [
+    ('la demande', RoutesNames.requests, <String>[]),
+    (
+      'le choix d\'une pierre',
+      RoutesNames.notes,
+      ['Nouvelle note', 'Lier à une pierre'],
+    ),
+  ]) {
+    testWidgets('tourner le téléphone garde $screen et le clavier', (
+      tester,
+    ) async {
+      const lying = Size(740, 300);
+      const upright = Size(360, 640);
+      await open(tester, upright, route);
+      for (final text in opened) {
+        await tap(tester, find.text(text));
+      }
+      await tap(tester, field(name));
+      await turn(tester, upright, 280);
+      await tester.enterText(field(name), 'Rub');
+      final editable = find.descendant(
+        of: field(name),
+        matching: find.byType(EditableText),
+      );
+      final state = tester.state(editable);
+      for (final (size, keyboard) in const [(lying, 190.0), (upright, 280.0)]) {
+        await turn(tester, size, keyboard);
+        expect(tester.state(editable), same(state));
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(find.text('Rub'), findsOneWidget);
+        expectCaret(tester, field(name), size.height - keyboard);
+      }
+    });
+  }
+
+  testWidgets('couché, les flèches choisissent une proposition', (
+    tester,
+  ) async {
+    await open(tester, const Size(568, 270), RoutesNames.stones);
+    await tap(tester, find.byTooltip('Rechercher'));
+    await tester.enterText(find.byType(TextField), 'r');
+    await tester.pumpAndSettle();
+    final second = tester
+        .widget<Text>(
+          find.descendant(of: suggestions.at(1), matching: find.byType(Text)),
+        )
+        .data!;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      second,
+    );
   });
 
   testWidgets('couché, un échec se lit à côté du bouton', (tester) async {

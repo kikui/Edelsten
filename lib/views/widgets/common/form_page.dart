@@ -49,88 +49,58 @@ class FormPage extends StatelessWidget {
     return Scaffold(
       appBar: low ? null : AppBar(leading: _close(context), title: Text(title)),
       body: SafeArea(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (low)
-              ReadingOrder(
-                0,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: _close(context),
+        child: FormColumns(
+          leading: low ? _close(context) : null,
+          fields: ListView(
+            padding: low
+                ? const EdgeInsets.all(8)
+                : readablePadding(context, const EdgeInsets.all(20)),
+            children: [
+              if (low)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Heading(title, style: Heading.light),
+                )
+              else
+                const SizedBox.shrink(),
+              ...fields,
+              if (!low) ...[
+                const SizedBox(height: 12),
+                if (_message(context) case final message?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: message,
+                  ),
+                button,
+              ],
+              if (footnote case final footnote?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    footnote,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
-              ),
-            Expanded(
-              key: const ValueKey('fields'),
-              child: ReadingOrder(
-                1,
-                child: ListView(
-                  padding: low
-                      ? const EdgeInsets.all(8)
-                      : readablePadding(context, const EdgeInsets.all(20)),
+            ],
+          ),
+          side: low
+              ? ListView(
+                  padding: const EdgeInsets.all(8),
                   children: [
-                    if (low)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Heading(title, style: Heading.light),
-                      )
-                    else
-                      const SizedBox.shrink(),
-                    ...fields,
-                    if (!low) ...[
-                      const SizedBox(height: 12),
-                      if (_message(context) case final message?)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: message,
-                        ),
-                      button,
-                    ],
-                    if (footnote case final footnote?)
+                    button,
+                    if (_message(context) case final message?)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          footnote,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 12),
-                        ),
+                        child: message,
                       ),
                   ],
-                ),
-              ),
-            ),
-            if (low)
-              ReadingOrder(
-                2,
-                child: SizedBox(
-                  width: _sideWidth(context),
-                  child: ListView(
-                    padding: const EdgeInsets.all(8),
-                    children: [
-                      button,
-                      if (_message(context) case final message?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: message,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+                )
+              : null,
         ),
       ),
     );
   }
-
-  /// De quoi écrire le bouton, même en grand texte, sans trop prendre aux champs.
-  double _sideWidth(BuildContext context) => min(
-    max(160, MediaQuery.textScalerOf(context).scale(160)),
-    MediaQuery.sizeOf(context).width * 0.36,
-  );
 
   Widget _close(BuildContext context) => IconButton(
     tooltip: 'Fermer',
@@ -151,4 +121,57 @@ class FormPage extends StatelessWidget {
                 : null,
           ),
         );
+}
+
+/// Un formulaire sur un téléphone couché : [leading] à gauche (la croix, ou la
+/// flèche de retour), [fields] sur toute la hauteur, [side] à droite, toujours
+/// visible. Debout, seulement [fields], à la même place dans l'arbre.
+class FormColumns extends StatelessWidget {
+  const FormColumns({
+    super.key,
+    this.leading,
+    required this.fields,
+    this.side,
+    this.sideWidth,
+  });
+
+  final Widget? leading;
+  final Widget fields;
+  final Widget? side;
+
+  /// Null : de quoi écrire un bouton.
+  final double? sideWidth;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (leading case final leading?)
+        ReadingOrder(
+          0,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(padding: const EdgeInsets.all(4), child: leading),
+          ),
+        ),
+      Expanded(
+        key: const ValueKey('fields'),
+        child: ReadingOrder(1, child: fields),
+      ),
+      if (side case final side?)
+        ReadingOrder(
+          2,
+          child: SizedBox(
+            width: sideWidth ?? _buttonWidth(context),
+            child: side,
+          ),
+        ),
+    ],
+  );
+
+  /// Même en grand texte, sans trop prendre aux champs.
+  double _buttonWidth(BuildContext context) => min(
+    max(160, MediaQuery.textScalerOf(context).scale(160)),
+    MediaQuery.sizeOf(context).width * 0.36,
+  );
 }

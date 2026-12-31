@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/viewmodels/stone_list_model.dart';
+import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:edelsten/views/widgets/stones/stone_filters_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +28,10 @@ class StoneSearchBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          // Téléphone couché, clavier ouvert : de quoi voir les propositions.
+          padding: model.searching && isLowScreen(context)
+              ? const EdgeInsets.symmetric(horizontal: 20, vertical: 4)
+              : const EdgeInsets.all(20),
           child: Material(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
@@ -81,16 +87,20 @@ class StoneSearchBar extends StatelessWidget {
   Widget _field(BuildContext context) => Theme(
     // La proposition choisie avec les flèches : 3 pour 1 sur les autres.
     data: Theme.of(context).copyWith(focusColor: const Color(0xFF7F95BA)),
-    child: _autocomplete(),
+    child: _autocomplete(low: isLowScreen(context)),
   );
 
-  Widget _autocomplete() {
+  Widget _autocomplete({required bool low}) {
     return Autocomplete<Stone>(
       textEditingController: model.filter,
       focusNode: model.searchFocus,
       displayStringForOption: (stone) => stone.title,
       optionsBuilder: (value) => model.suggestions(value.text),
       onSelected: (_) => _leaveField(),
+      optionsViewBuilder: low
+          ? (context, choose, stones) =>
+                _SuggestionsRow(stones: stones.toList(), onChoose: choose)
+          : null,
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
           TextField(
             controller: controller,
@@ -114,6 +124,69 @@ class StoneSearchBar extends StatelessWidget {
             },
             onTapOutside: (_) => focusNode.unfocus(),
           ),
+    );
+  }
+}
+
+/// Les propositions côte à côte, sur un téléphone couché : l'une sous l'autre,
+/// le clavier n'en laisserait voir qu'une.
+class _SuggestionsRow extends StatelessWidget {
+  const _SuggestionsRow({required this.stones, required this.onChoose});
+
+  final List<Stone> stones;
+  final ValueChanged<Stone> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = AutocompleteHighlightedOption.of(context);
+    return Material(
+      elevation: 4,
+      child: SizedBox(
+        height: max(48, MediaQuery.textScalerOf(context).scale(32)),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: stones.length,
+          itemBuilder: (context, index) => _Suggestion(
+            title: stones[index].title,
+            highlighted: index == highlighted,
+            onTap: () => onChoose(stones[index]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Suggestion extends StatelessWidget {
+  const _Suggestion({
+    required this.title,
+    required this.highlighted,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool highlighted;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (highlighted) {
+      // Choisie avec les flèches : la garder à l'écran.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Scrollable.ensureVisible(context, alignment: 0.5);
+      });
+    }
+    return Semantics(
+      button: true,
+      selected: highlighted,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          color: highlighted ? Theme.of(context).focusColor : null,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(child: Text(title)),
+        ),
+      ),
     );
   }
 }

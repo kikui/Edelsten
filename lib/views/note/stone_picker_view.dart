@@ -1,6 +1,8 @@
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
+import 'package:edelsten/views/widgets/common/form_page.dart';
+import 'package:edelsten/views/widgets/common/heading.dart';
 import 'package:edelsten/views/widgets/common/wide_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,20 +22,51 @@ class StonePickerView extends StatefulWidget {
 }
 
 class _StonePickerViewState extends State<StonePickerView> {
+  /// Garde le champ, son texte et le clavier quand on tourne le téléphone.
+  final GlobalKey _field = GlobalKey();
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final found = searchByName(widget.stones, _query);
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Fermer',
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(widget.title),
+    final close = IconButton(
+      tooltip: 'Fermer',
+      icon: const Icon(Icons.close),
+      onPressed: () => Navigator.pop(context),
+    );
+    final field = TextField(
+      key: _field,
+      onChanged: (query) => setState(() => _query = query),
+      decoration: const InputDecoration(
+        label: FittingLabel('Nom de la pierre'),
+        prefixIcon: Icon(Icons.search),
+        border: OutlineInputBorder(),
       ),
+    );
+    // Téléphone couché, le clavier ne laisse pas la place de mettre les pierres
+    // sous le champ : elles passent à côté.
+    if (isLowScreen(context)) {
+      return Scaffold(
+        body: SafeArea(
+          child: FormColumns(
+            leading: close,
+            fields: ListView(
+              padding: const EdgeInsets.all(8),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Heading(widget.title, style: Heading.light),
+                ),
+                field,
+              ],
+            ),
+            side: _results(context),
+            sideWidth: MediaQuery.sizeOf(context).width * 0.45,
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(leading: close, title: Text(widget.title)),
       body: SafeArea(
         child: Column(
           children: [
@@ -42,41 +75,35 @@ class _StonePickerViewState extends State<StonePickerView> {
                 context,
                 const EdgeInsets.fromLTRB(20, 12, 20, 8),
               ),
-              child: TextField(
-                onChanged: (query) => setState(() => _query = query),
-                decoration: const InputDecoration(
-                  label: FittingLabel('Nom de la pierre'),
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
-              ),
+              child: field,
             ),
-            Expanded(
-              child: found.isEmpty
-                  ? Padding(
-                      padding: readablePadding(
-                        context,
-                        const EdgeInsets.all(20),
-                      ),
-                      child: const Text('Aucune pierre à ce nom.'),
-                    )
-                  : ListView(
-                      // Null : les marges de l'appareil, comme sans marge donnée.
-                      padding: isWideScreen(context)
-                          ? readablePadding(context, EdgeInsets.zero)
-                          : null,
-                      children: [
-                        for (final stone in found)
-                          ListTile(
-                            title: Text(stone.title),
-                            onTap: () => Navigator.pop(context, stone),
-                          ),
-                      ],
-                    ),
-            ),
+            Expanded(child: _results(context)),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _results(BuildContext context) {
+    final found = searchByName(widget.stones, _query);
+    if (found.isEmpty) {
+      return Padding(
+        padding: readablePadding(context, const EdgeInsets.all(20)),
+        child: const Text('Aucune pierre à ce nom.'),
+      );
+    }
+    return ListView(
+      // Null : les marges de l'appareil, comme sans marge donnée.
+      padding: isWideScreen(context)
+          ? readablePadding(context, EdgeInsets.zero)
+          : null,
+      children: [
+        for (final stone in found)
+          ListTile(
+            title: Text(stone.title),
+            onTap: () => Navigator.pop(context, stone),
+          ),
+      ],
     );
   }
 }
