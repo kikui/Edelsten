@@ -229,7 +229,7 @@
   "added": "2027-01-01",
   "overview": "Un sous-bois dans la pierre",
   "ethymology": "De ses filaments verts, qui font penser à de la mousse",
-  "description": "Une calcédoine claire ou laiteuse, parcourue de filaments verts, parfois rouges ou noirs. Rien de végétal là-dedans : ce sont surtout des oxydes de fer ou de manganèse. Sans bandes concentriques, elle n’est pas une agate au sens strict.",
+  "description": "Une calcédoine transparente ou laiteuse, parcourue de filaments verts, parfois rouges ou noirs. Rien de végétal là-dedans : ce sont surtout des oxydes de fer ou de manganèse. Sans bandes concentriques, elle n’est pas une agate au sens strict.",
   "colors": [
    "vert",
    "blanc",
@@ -1687,8 +1687,8 @@
   "title": "Basalte",
   "added": "2027-01-01",
   "overview": "La lave refroidie",
-  "ethymology": "Du latin basaltes, sans doute une déformation d’un mot venu du grec, « pierre de touche »",
-  "description": "Une roche volcanique gris foncé à noire, au grain très fin, née d’une lave fluide qui a vite refroidi. Elle forme l’essentiel du fond des océans. En se contractant, une coulée peut se fendre en colonnes à six côtés : les orgues basaltiques.",
+  "ethymology": "Du latin basaltes, sans doute une déformation de basanites, « pierre très dure », tiré du grec basanos, « pierre de touche »",
+  "description": "Une roche volcanique gris foncé à noire, au grain très fin, née d’une lave fluide qui a vite refroidi. Elle forme l’essentiel du fond des océans. En se contractant, une coulée peut se fendre en colonnes, le plus souvent à six côtés : les orgues basaltiques.",
   "colors": [
    "noir",
    "gris"
@@ -4589,7 +4589,7 @@
   "added": "2027-01-01",
   "overview": "La bleue qui se fend d’un rien",
   "ethymology": "Du grec eu, « facilement », et klasis, « cassure »",
-  "description": "Un minéral de béryllium proche du béryl, en prismes fins, limpides, du bleu très pâle au bleu profond, parfois sans couleur ou verts. Assez dure, mais fragile : elle se clive si facilement qu’on la monte peu en bijou. Taillée, elle peut passer pour un béryl ou une topaze.",
+  "description": "Un minéral de béryllium proche du béryl, en prismes fins, limpides, d’un bleu à peine teinté à un bleu profond, parfois sans couleur ou verts. Assez dure, mais fragile : elle se clive si facilement qu’on la monte peu en bijou. Taillée, elle peut passer pour un béryl ou une topaze.",
   "colors": [
    "bleu",
    "incolore",
@@ -5630,7 +5630,7 @@
   "added": "2027-01-01",
   "overview": "La zéolite aux reflets de nacre",
   "ethymology": "Du nom de John Henry Heuland, collectionneur de minéraux",
-  "description": "Une zéolite des cavités du basalte, voisine de la stilbite. Ses cristaux aplatis, dont la forme rappelle un cercueil, ont une face nacrée et les autres vitreuses. Souvent blanche ou sans couleur, elle peut être rose, orangée, rouge brique ou verte. Le nom couvre en fait cinq espèces, impossibles à distinguer à l’œil.",
+  "description": "Une zéolite des cavités du basalte, voisine de la stilbite. Ses cristaux aplatis, dont la forme peut rappeler un cercueil, ont une face nacrée et les autres vitreuses. Souvent blanche ou sans couleur, elle peut être rose, orangée, rouge brique ou verte. Le nom couvre en fait cinq espèces, impossibles à distinguer à l’œil.",
   "colors": [
    "incolore",
    "blanc",
@@ -5668,7 +5668,7 @@
    {
     "title": "Nommée deux fois",
     "period": "1818 et 1822",
-    "description": "August Breithaupt la sépare de la stilbite en 1818 et l’appelle « euzéolite », la belle zéolite. Quatre ans plus tard, H. J. Brooke arrive seul au même résultat ; c’est son nom qui reste.",
+    "description": "August Breithaupt la sépare de la stilbite en 1818 et l’appelle « euzéolite », la belle zéolite. Quatre ans plus tard, H. J. Brooke arrive seul au même résultat ; c’est le nom choisi par Brooke, heulandite, qui reste.",
     "source": "https://en.wikipedia.org/w/index.php?title=Heulandite&oldid=1335906015"
    }
   ],
@@ -7053,7 +7053,7 @@
    {
     "title": "Une pierre que l’on croyait vivante",
     "period": "De l’Antiquité au XVIIIe siècle",
-    "description": "On a longtemps pensé que le marbre poussait, au point de reboucher tout seul les trous laissés dans les carrières. Pline l’Ancien le rapportait déjà.",
+    "description": "On a longtemps pris le marbre pour une matière vivante, capable de reboucher seule les trous laissés dans les carrières. Pline l’Ancien le rapportait déjà.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Marbre&oldid=239760455"
    }
   ],
@@ -7183,7 +7183,7 @@
   "added": "2027-01-01",
   "overview": "L’imitatrice de la pyromorphite",
   "ethymology": "Du grec mimetes, « imitateur » : on la confond avec la pyromorphite",
-  "description": "Un arséniate de plomb, lourd et cassant, à l’éclat de résine. Elle vient en petits prismes à six côtés ou en boules serrées, jaunes, orangées ou brunes. Elle naît là où la galène s’altère. Trop tendre pour la bijouterie, elle se garde en vitrine.",
+  "description": "Un arséniate de plomb, lourd et cassant, à l’éclat de résine. Elle vient en prismes courts à six côtés ou en boules serrées, jaunes, orangées ou brunes. Elle naît là où la galène s’altère. Trop tendre pour la bijouterie, elle se garde en vitrine.",
   "colors": [
    "jaune",
    "orange",
@@ -8022,7 +8022,7 @@
   "added": "2027-01-01",
   "overview": "La boule de coton",
   "ethymology": "Du nom de Lorenz Oken, naturaliste allemand",
-  "description": "Des fibres blanches si fines qu’elles forment de petites boules, comme du coton, au creux des géodes de basalte. Elles plient mais restent fragiles. Des exemplaires vert, bleu ou mauve vif sont vendus : ils ont été teints.",
+  "description": "Des fibres blanches qui rayonnent en petites boules, comme du coton, au creux des géodes de basalte. Ces fibres plient, mais restent fragiles. Des exemplaires vert, bleu ou mauve vif sont vendus : ils ont été teints.",
   "colors": [
    "blanc",
    "jaune",
@@ -8714,8 +8714,8 @@
   "title": "Phlogopite",
   "added": "2027-01-01",
   "overview": "Le mica couleur de flamme",
-  "ethymology": "Du grec phlogopos, « semblable à la flamme », pour sa teinte parfois rousse",
-  "description": "Un mica riche en magnésium, brun, roux, jaune ou vert, aux reflets de nacre ou de métal. Comme tous les micas, il se sépare en feuilles minces et souples. Sa teinte plus claire le distingue de la biotite, sa proche parente.",
+  "ethymology": "Du grec phlogopos, « semblable à la flamme », pour la couleur de certains cristaux",
+  "description": "Un mica riche en magnésium, brun, roux, jaune ou vert, aux reflets de nacre ou de métal. Il se sépare en feuilles minces et souples. Sa teinte plus claire le distingue de la biotite, sa proche parente.",
   "colors": [
    "brun",
    "rouge",
@@ -9685,7 +9685,7 @@
   "title": "Rose des sables",
   "added": "2027-01-01",
   "overview": "La fleur du désert",
-  "ethymology": "De sa forme, qui rappelle les pétales d’une rose",
+  "ethymology": "De ses lames de cristal, ouvertes comme une rose",
   "description": "Un bouquet de cristaux de gypse, parfois de barytine, qui ont emprisonné des grains de sable. Elle pousse dans le sol des déserts, quand l’eau chargée de sels s’évapore. Beige, blanche ou rosée, elle est rousse si le sable contient du fer. Très tendre, elle se raye à l’ongle.",
   "colors": [
    "brun",
@@ -9717,7 +9717,7 @@
    {
     "title": "L’emblème de l’Oklahoma",
     "period": "1968",
-    "description": "L’Oklahoma en fait sa roche officielle en 1968. Les siennes sont en barytine, rougies par le grès, et datent d’environ 250 millions d’années.",
+    "description": "L’Oklahoma en fait sa roche officielle en 1968. Les siennes sont en barytine, prises dans un grès rougeâtre, et datent d’environ 250 millions d’années.",
     "source": "https://en.wikipedia.org/w/index.php?title=Desert_rose_%28crystal%29&oldid=1379256100"
    },
    {
@@ -9776,7 +9776,7 @@
   "added": "2027-01-01",
   "overview": "La tourmaline rouge",
   "ethymology": "Du latin rubellus, « rougeâtre »",
-  "description": "La variété rose à rouge de l’elbaïte, une tourmaline. Elle vient en longs prismes striés, et montre souvent des inclusions visibles à l’œil nu. Les plus recherchées sont d’un rouge franc, sans brun. Sa couleur est attribuée surtout au manganèse.",
+  "description": "La variété rose à rouge de l’elbaïte, une tourmaline. Elle vient en prismes striés dans la longueur, et contient souvent des inclusions, parfois visibles à l’œil nu. Les plus recherchées sont d’un rouge franc, sans brun. Sa couleur est attribuée surtout au manganèse.",
   "colors": [
    "rouge",
    "rose",
@@ -10087,7 +10087,7 @@
   "added": "2027-01-01",
   "overview": "L’onyx aux bandes rousses",
   "ethymology": "Du grec sardonyx, peut-être « onyx de Sardaigne » ; une autre piste mène à la ville de Sardes",
-  "description": "Une calcédoine rayée, où des bandes brunes, rousses ou rouges alternent avec du blanc ou du noir. Les graveurs de camées en profitent : l’image et le fond n’ont pas la même couleur. Depuis très longtemps, on renforce artificiellement ses rouges et ses jaunes.",
+  "description": "Une variété d’onyx, donc une calcédoine rayée, où des bandes brunes, rousses ou rouges alternent avec du blanc ou du noir. Les graveurs de camées en profitent : l’image et le fond n’ont pas la même couleur. Depuis l’Antiquité, on sait aussi produire artificiellement ses rouges et ses jaunes.",
   "colors": [
    "brun",
    "rouge",
@@ -10486,7 +10486,7 @@
   "added": "2027-01-01",
   "overview": "La boule au cœur fendu",
   "ethymology": "Du latin septum, « cloison », pour les fentes qui la partagent",
-  "description": "Une boule de calcaire argileux, fendue de l’intérieur puis ressoudée par des minéraux, de la calcite surtout. Sciée et polie, elle montre une étoile ou un réseau de veines claires. La façon dont elle se fissure est encore discutée. La dureté donnée ici est celle de la calcite.",
+  "description": "Une boule de calcaire argileux, fendue de l’intérieur puis ressoudée par des minéraux, de la calcite surtout. Sciée et polie, elle montre une étoile ou un réseau de veines jaunes ou brunes. La façon dont elle se fissure est encore discutée. La dureté donnée ici est celle de la calcite.",
   "colors": [
    "gris",
    "brun",
@@ -10516,7 +10516,7 @@
    {
     "title": "Les paniers du canoë échoué",
     "period": "Tradition maorie",
-    "description": "Sur la plage de Moeraki, en Nouvelle-Zélande, reposent de gros septarias ronds. Un récit maori y voit les paniers à anguilles, les calebasses et les patates douces d’un grand canoë naufragé, l’Araiteuru.",
+    "description": "Sur la plage de Moeraki, en Nouvelle-Zélande, reposent de grosses septarias rondes. Un récit maori y voit les paniers à anguilles, les calebasses et les patates douces d’un grand canoë naufragé, l’Araiteuru.",
     "source": "https://en.wikipedia.org/w/index.php?title=Moeraki_Boulders&oldid=1354769667"
    }
   ],
@@ -10564,6 +10564,7 @@
     "url": "https://en.wikipedia.org/w/index.php?title=Moeraki_Boulders&oldid=1354769667",
     "fields": [
      "description",
+     "colors",
      "countries"
     ]
    },
@@ -10921,7 +10922,7 @@
    {
     "title": "La pierre à fusil",
     "period": "À partir du XVIIe siècle",
-    "description": "On recherche alors les silex blonds et translucides pour les platines des fusils : assez durs pour faire des étincelles, pas trop pour ne pas les user.",
+    "description": "On choisit alors des silex translucides, de teinte blonde, pour les platines des fusils : assez durs pour faire des étincelles, pas trop pour ne pas les user.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Silex&oldid=239757665"
    }
   ],
@@ -12339,9 +12340,9 @@
   "id": "tsavorite",
   "title": "Tsavorite",
   "added": "2027-01-01",
-  "overview": "Le grenat vert du Kenya",
+  "overview": "Le grenat vert de Tsavo",
   "ethymology": "Du parc national de Tsavo Est, au Kenya",
-  "description": "Un grenat vert, du clair au profond, coloré par un peu de vanadium ou de chrome. Bien moins chargée d’inclusions que l’émeraude, elle se passe de traitement. Au-delà de quelques carats, elle devient rare.",
+  "description": "Un grenat vert, du clair au profond, coloré par un peu de vanadium ou de chrome. Moins chargée d’inclusions que l’émeraude, elle se passe de traitement. Au-delà de quelques carats, elle devient rare.",
   "colors": [
    "vert"
   ],
@@ -12407,7 +12408,7 @@
   "added": "2027-01-01",
   "overview": "Le « sang de renne » du Groenland",
   "ethymology": "Du mot groenlandais tuttu, « renne » ; le nom veut dire « sang de renne »",
-  "description": "Un minéral rare, cousin de la sodalite, blanc, rose ou rouge vif, plus rarement bleu ou vert. Sa couleur change avec la lumière, comme celle de la hackmanite, et elle luit en rouge sous les ultraviolets. Seul le Groenland a donné jusqu’ici des morceaux dignes d’être taillés.",
+  "description": "Un minéral cousin de la sodalite, blanc, rose ou rouge vif, plus rarement bleu ou vert. Sa couleur change avec la lumière, comme celle de la hackmanite, et elle luit en rouge sous les ultraviolets. Seul le Groenland a donné jusqu’ici des morceaux dignes d’être taillés.",
   "colors": [
    "rose",
    "rouge",
@@ -12467,6 +12468,13 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   },
+   {
+    "title": "Sodalite (Wikipédia en anglais)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Sodalite&oldid=1385780459",
+    "fields": [
+     "description"
     ]
    }
   ]
@@ -12871,7 +12879,7 @@
   "added": "2027-01-01",
   "overview": "Le verre tombé du ciel",
   "ethymology": "Du désert Libyque, où on le ramasse",
-  "description": "Un verre naturel jaune pâle à miel, parfois laiteux ou gris, presque uniquement fait de silice. Il a environ 29 millions d’années. Un objet venu de l’espace aurait fondu le sable ou le grès du désert, en touchant le sol ou en explosant dans l’air : on en débat encore.",
+  "description": "Un verre naturel jaune pâle à miel, parfois laiteux ou gris, presque uniquement fait de silice. Il a environ 29 millions d’années. Un objet venu de l’espace aurait fait fondre le sable ou le grès du désert, en touchant le sol ou en explosant dans l’air : on en débat encore.",
   "colors": [
    "jaune",
    "vert",
@@ -12899,7 +12907,7 @@
    {
     "title": "Le scarabée de Toutankhamon",
     "period": "1922 et 1998",
-    "description": "Howard Carter prend pour de la calcédoine le scarabée jaune d’un pectoral de Toutankhamon. En 1998, Vincenzo de Michele prouve qu’il est taillé dans ce verre du désert.",
+    "description": "Howard Carter prend pour de la calcédoine le scarabée d’un pectoral de Toutankhamon. En 1998, Vincenzo de Michele prouve qu’il est taillé dans ce verre du désert.",
     "source": "https://de.wikipedia.org/w/index.php?title=Libysches_W%C3%BCstenglas&oldid=261473477"
    }
   ],
