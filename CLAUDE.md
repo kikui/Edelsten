@@ -28,10 +28,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
-  hors du quota de l'hébergeur. Première ouverture mesurée dans Chromium, fichiers compressés en brotli :
-  1,05 Mo chez l'hébergeur (3,3 Mo avant les vignettes et avec l'option), dont 0,8 de code (0,86 le 30/12/2026) ; puis 0,13 Mo pour ouvrir la
-  liste, et environ 30 ko par pierre défilée. Dès la deuxième visite, le reste des vignettes (4,0 Mo, une seule fois). L'offre gratuite de Firebase, 10 Go par mois, fait donc environ
-  8 000 premières visites par mois ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
+  bout, compressé en brotli) le 31/12/2026, 150 pierres : 1,27 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,24 de photos,
+  0,12 de textes ; 3,3 Mo avant les vignettes et avec l'option), puis 0,13 Mo pour ouvrir la liste sur un téléphone, 0,42 sur un ordinateur, et
+  environ 30 ko par pierre défilée. À la deuxième visite, le reste des vignettes (4,4 Mo, une seule fois), puis plus rien. L'offre gratuite de
+  Firebase, 10 Go par mois, fait donc environ 7 000 premières visites par mois, ou 1 700 personnes qui reviennent toutes ; au-delà, Firebase
+  coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  - L'essai échoue au-delà de 1,4 Mo, si un fichier part deux fois, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
@@ -48,9 +51,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
 - Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 25 min, même site compilé que
-  l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
+  l'essai de bout en bout ; `essai-firefox` et `essai-webkit` : l'un ou l'autre, à lancer ensemble dans deux conteneurs pour attendre moins) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
   ressentis, une pierre demandée, deux pierres comparées, une tendance touchée, les pierres du même pays, le tri, les nouvelles pierres et « Tout effacer »),
-  `essai.chakras.js`, `essai.telephone.js`, puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
+  `essai.chakras.js`, `essai.telephone.js`, `essai.couche.js`, puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
   droits d'administrateur, comme dans l'atelier, `sh installer-navigateurs.sh` (2 min, gardés dans `$HOME`). `tool/publier.sh` ne le lance pas :
   à faire après une montée de version de Flutter ou de Firebase, ou un changement de `web/`.
   - N'importe quel autre essai : `NAVIGATEUR=firefox` ou `webkit` devant. `CAPTURES=/tmp/captures` : les images du parcours, hors du dépôt.
@@ -59,6 +62,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un écran tactile, ou une personne de plus : `visit(…, { hasTouch: true })`, puis `tap`. Une puce (tri, filtre, chakra) : `choice`.
   - Les nouvelles pierres : l'essai se date du lendemain de la dernière entrée au catalogue, sinon il échouerait 60 jours après.
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
+  - `typeSurely` relit ce qu'il a tapé et recommence : une fois sur une centaine de saisies, WebKit, machine chargée, a perdu des lettres (« b » pour « bob »). Jamais
+    reproduit, ni à vitesse humaine ; il écrit « ⚠ lettres perdues » dans la sortie de l'essai : si cela revient, chercher dans l'appli.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
 - Un petit téléphone, au doigt, clavier ouvert, debout et couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (4 à 6 min, 10 dans Firefox ; Chromium, même site
