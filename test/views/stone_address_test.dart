@@ -115,7 +115,8 @@ void main() {
     tester,
   ) async {
     await openAt(tester, '/');
-    await tester.tap(find.text('Rubis'));
+    // Selon la longueur de la phrase du jour, d'autres cartes plus bas la nomment.
+    await tester.tap(find.text('Rubis').first);
     await tester.pumpAndSettle();
     final route = ModalRoute.of(tester.element(find.byType(StoneView)));
     expect(route?.settings.name, '/stones/ruby');
