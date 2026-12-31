@@ -361,6 +361,61 @@ void main() {
       expect(find.widgetWithText(InputChip, 'Quartz'), findsOneWidget);
     });
 
+    testWidgets('chercher dans ses notes ($screen) : le champ et les notes', (
+      tester,
+    ) async {
+      await notes.save(text: 'Posée au réveil', stoneId: 'emerald');
+      await notes.save(text: '${'Loin. ' * 60}Un rêve bleu', stoneId: 'ruby');
+      await open(tester, size, RoutesNames.notes);
+      // Clavier fermé, tout s'atteint sans défiler.
+      expect(find.byTooltip('Retour').hitTestable(), findsOneWidget);
+      expect(find.text('Nouvelle note').hitTestable(), findsOneWidget);
+      final search = find.byType(TextField);
+      await tap(tester, search);
+      await turn(tester, size, keyboard);
+      await tester.enterText(search, 'reve bleu');
+      await tester.pumpAndSettle();
+      expectCaret(tester, search, left);
+      expect(seen(tester, find.text('1 note trouvée')), greaterThan(10));
+      expect(seen(tester, find.byType(NoteCard)), greaterThan(left * 0.5));
+      expect(
+        tester.getRect(find.byType(NoteCard)).left,
+        greaterThan(tester.getRect(search).right),
+      );
+      await tester.enterText(search, 'introuvable');
+      await tester.pumpAndSettle();
+      expect(seen(tester, find.text('Aucune note trouvée.')), greaterThan(10));
+
+      // Le doigt fait défiler les notes sans perdre la recherche.
+      await tester.enterText(search, 'e');
+      await tester.pumpAndSettle();
+      final first = tester.getTopLeft(find.byType(NoteCard).first).dy;
+      await tester.dragFrom(
+        Offset(size.width * 0.75, left - 15),
+        const Offset(0, -50),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(NoteCard).first).dy,
+        lessThan(first),
+      );
+      expect(find.text('2 notes trouvées'), findsOneWidget);
+
+      // La note touchée s'ouvre, et la recherche reste au retour.
+      await tester.enterText(search, 'reve bleu');
+      await tester.pumpAndSettle();
+      // Reprises du début, même après avoir défilé.
+      expect(seen(tester, find.text('1 note trouvée')), greaterThan(10));
+      final card = tester.getRect(find.byType(NoteCard));
+      await tester.tapAt(Offset(card.center.dx, left - 15));
+      await tester.pumpAndSettle();
+      await turn(tester, size, 0);
+      expect(find.byType(NoteFormView), findsOneWidget);
+      await tap(tester, find.byTooltip('Fermer'));
+      expect(find.text('1 note trouvée'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('chercher dans la liste ($screen) : le champ et les '
         'propositions', (tester) async {
       await open(tester, size, RoutesNames.stones);
@@ -453,6 +508,61 @@ void main() {
       }
     });
   }
+
+  testWidgets('tourner le téléphone garde la recherche dans ses notes', (
+    tester,
+  ) async {
+    const lying = Size(740, 300);
+    const upright = Size(360, 640);
+    await notes.save(text: 'Posée au réveil');
+    await notes.save(text: 'Un rêve bleu');
+    await open(tester, upright, RoutesNames.notes);
+    final search = find.byType(TextField);
+    await tap(tester, search);
+    await turn(tester, upright, 280);
+    await tester.enterText(search, 'bleu');
+    final state = tester.state(find.byType(EditableText));
+    for (final (size, keyboard) in const [(lying, 190.0), (upright, 280.0)]) {
+      await turn(tester, size, keyboard);
+      expect(tester.state(find.byType(EditableText)), same(state));
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(find.text('1 note trouvée'), findsOneWidget);
+      expectCaret(tester, search, size.height - keyboard);
+      expect(
+        find.byType(FloatingActionButton),
+        size == upright ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
+  testWidgets('couché : sans note, illisibles, puis dans le grimoire', (
+    tester,
+  ) async {
+    const size = Size(568, 270);
+    await open(tester, size, RoutesNames.notes);
+    expect(find.text('Aucune note pour l’instant.').hitTestable(), findsOne);
+    expect(find.byType(TextField), findsNothing);
+    notes.working = false;
+    await open(tester, size, RoutesNames.notes);
+    expect(find.text('Notes illisibles.').hitTestable(), findsOne);
+    expect(find.text('Nouvelle note'), findsNothing);
+    notes.working = true;
+    await tap(tester, find.text('Réessayer'));
+    expect(find.text('Nouvelle note'), findsOneWidget);
+
+    // Un onglet : pas de flèche, et la barre d'onglets sous les notes.
+    await notes.save(text: 'Posée au réveil');
+    await notes.save(text: 'Un rêve bleu');
+    await open(tester, size, RoutesNames.stones);
+    await tap(tester, find.text('Notes'));
+    expect(find.byTooltip('Retour'), findsNothing);
+    await tap(tester, find.byType(TextField));
+    await turn(tester, size, 170);
+    await tester.enterText(find.byType(TextField), 'bleu');
+    await tester.pumpAndSettle();
+    expectCaret(tester, find.byType(TextField), 100);
+    expect(seen(tester, find.byType(NoteCard)), greaterThan(50));
+  });
 
   testWidgets('couché, les flèches choisissent une proposition', (
     tester,

@@ -33,13 +33,15 @@ class NotesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stone = this.stone;
+    final low = isLowScreen(context);
     return BaseView<NotesModel>(
       onModelReady: (model) => model.load(stone?.id),
       onReturn: (model) => model.refresh(),
       builder: (context, model, child) => Scaffold(
         // Notes illisibles : en écrire une échouerait aussi.
-        floatingActionButton: model.state == ViewState.busy || model.failed
+        // Couché, le bouton flottant cacherait les notes : voir [_columns].
+        floatingActionButton:
+            low || model.state == ViewState.busy || model.failed
             ? null
             : FloatingActionButton.extended(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -49,25 +51,74 @@ class NotesView extends StatelessWidget {
                 onPressed: () => _write(context, model),
               ),
         body: GradientBackground(
-          child: Column(
-            children: [
-              if (canGoBack)
-                const PageHeader()
-              else
-                const SafeArea(bottom: false, child: SizedBox(height: 16)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Heading(
-                  stone == null ? 'Mes notes' : 'Mes notes : ${stone.title}',
-                  textAlign: TextAlign.center,
-                  style: Heading.page,
+          child: low
+              ? SafeArea(child: _columns(context, model))
+              : Column(
+                  children: [
+                    if (canGoBack)
+                      const PageHeader()
+                    else
+                      const SafeArea(
+                        bottom: false,
+                        child: SizedBox(height: 16),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _title,
+                    ),
+                    Expanded(child: _content(context, model)),
+                  ],
                 ),
-              ),
-              Expanded(child: _content(context, model)),
-            ],
-          ),
         ),
       ),
+    );
+  }
+
+  Widget get _title => Heading(
+    stone == null ? 'Mes notes' : 'Mes notes : ${stone!.title}',
+    textAlign: TextAlign.center,
+    style: Heading.page,
+  );
+
+  /// Téléphone couché, le clavier ne laisse qu'une centaine de pixels de haut :
+  /// les notes trouvées passent à côté du champ, au lieu d'être dessous.
+  Widget _columns(BuildContext context, NotesModel model) {
+    final busy = model.state == ViewState.busy;
+    final ready = !busy && !model.failed;
+    return FormColumns(
+      leading: canGoBack ? const BackArrow() : null,
+      fields: ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: _title),
+          if (busy) const Loading(),
+          if (model.failed) _retry(model),
+          if (ready) ...[
+            if (model.canSearch) _searchField(model),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.secondary,
+                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.edit),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Nouvelle note'),
+                ),
+                onPressed: () => _write(context, model),
+              ),
+            ),
+            ..._footer(context),
+          ],
+        ],
+      ),
+      side: ready
+          ? _Results(query: model.search.text, children: _notes(context, model))
+          : null,
+      sideWidth: MediaQuery.sizeOf(context).width * 0.55,
     );
   }
 
@@ -75,7 +126,6 @@ class NotesView extends StatelessWidget {
     if (model.state == ViewState.busy) {
       return const Loading();
     }
-    final shown = model.failed ? const <Note>[] : model.visibleNotes;
     return ListView(
       // En bas, la place du bouton « Nouvelle note ».
       padding: readablePadding(
@@ -84,42 +134,56 @@ class NotesView extends StatelessWidget {
       ),
       children: [
         if (model.failed)
-          RetryMessage(
-            'Notes illisibles.',
-            onRetry: () => model.load(stone?.id),
-          )
+          _retry(model)
         else ...[
           if (model.canSearch) _searchField(model),
-          if (model.searching) _count(shown.length),
-          if (model.notes.isEmpty && !model.searching)
-            MessageText(
-              stone == null
-                  ? 'Aucune note pour l’instant.'
-                  : 'Aucune note sur cette pierre.',
-            ),
-          for (final note in shown) _card(context, model, note),
-          const Text(
-            'Tes notes restent sur cet appareil : personne d’autre ne les voit, '
-            'sauf celles que tu partages. Effacer les données de l’appli les '
-            'efface aussi.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Palette.soft, fontSize: 12),
-          ),
-          if (stone == null)
-            TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
-              icon: const Icon(Icons.save_alt),
-              label: const Text('Les sauver ou les reprendre'),
-              onPressed: () => Navigator.pushNamed(context, RoutesNames.backup),
-            ),
+          ..._notes(context, model),
+          ..._footer(context),
         ],
       ],
     );
   }
 
+  Widget _retry(NotesModel model) =>
+      RetryMessage('Notes illisibles.', onRetry: () => model.load(stone?.id));
+
+  /// Les notes à montrer, et combien une recherche en trouve.
+  List<Widget> _notes(BuildContext context, NotesModel model) {
+    final shown = model.visibleNotes;
+    return [
+      if (model.searching) _count(shown.length),
+      if (model.notes.isEmpty && !model.searching)
+        MessageText(
+          stone == null
+              ? 'Aucune note pour l’instant.'
+              : 'Aucune note sur cette pierre.',
+        ),
+      for (final note in shown) _card(context, model, note),
+    ];
+  }
+
+  List<Widget> _footer(BuildContext context) => [
+    const Text(
+      'Tes notes restent sur cet appareil : personne d’autre ne les voit, '
+      'sauf celles que tu partages. Effacer les données de l’appli les '
+      'efface aussi.',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Palette.soft, fontSize: 12),
+    ),
+    if (stone == null)
+      TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: Colors.white),
+        icon: const Icon(Icons.save_alt),
+        label: const Text('Les sauver ou les reprendre'),
+        onPressed: () => Navigator.pushNamed(context, RoutesNames.backup),
+      ),
+  ];
+
   Widget _searchField(NotesModel model) {
     final typed = model.search.text.isNotEmpty;
     return Padding(
+      // Garde le champ, son texte et le clavier quand on tourne le téléphone.
+      key: GlobalObjectKey(model.search),
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: Colors.white,
@@ -199,4 +263,39 @@ class NotesView extends StatelessWidget {
       onDelete: () => model.delete(note),
     );
   }
+}
+
+/// Les notes à côté du champ. Une autre recherche les reprend du début : elles
+/// ont leur propre défilement, que taper dans le champ ne touche pas.
+class _Results extends StatefulWidget {
+  const _Results({required this.query, required this.children});
+
+  final String query;
+  final List<Widget> children;
+
+  @override
+  State<_Results> createState() => _ResultsState();
+}
+
+class _ResultsState extends State<_Results> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(_Results old) {
+    super.didUpdateWidget(old);
+    if (old.query != widget.query && _scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    controller: _scroll,
+    padding: const EdgeInsets.all(8),
+    children: widget.children,
+  );
 }
