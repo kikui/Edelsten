@@ -552,5 +552,73 @@
   ],
   "astrophyllite": [
     {"author": "Luciole", "words": ["intuition", "courage"], "text": "Ses étoiles dorées me donnent envie d’oser.", "date": "2026-10-25", "votes": 6}
+  ],
+  "anatase": [
+    {"author": "Nuage_lent", "words": ["clarte", "concentration"], "text": "Ses petites pointes m’aident à rester sur une seule idée à la fois.", "date": "2026-10-12", "votes": 5}
+  ],
+  "bismuth": [
+    {"author": "PetitCaillou", "words": ["creativite", "joie"], "text": "Ses marches colorées me donnent envie de dessiner.", "date": "2026-09-03", "votes": 8},
+    {"author": "Sentier42", "words": ["creativite"], "date": "2026-11-21", "votes": 2}
+  ],
+  "petrified-wood": [
+    {"author": "Racine", "words": ["ancrage", "calme"], "chakras": ["racine"], "text": "Penser à l’arbre qu’il a été me remet à ma place, tranquillement.", "date": "2026-06-14", "votes": 7},
+    {"author": "Mousse_et_lichen", "words": ["ancrage"], "date": "2026-08-30", "votes": 3}
+  ],
+  "cassiterite": [
+    {"author": "Le_ramasseur", "words": ["ancrage", "confiance"], "text": "Petite et très lourde : sa densité me rassure.", "date": "2026-07-02", "votes": 3}
+  ],
+  "chiastolite": [
+    {"author": "Lune_rousse", "words": ["protection"], "chakras": ["racine"], "text": "La croix sombre au milieu : je la garde près de la porte.", "date": "2026-05-19", "votes": 7},
+    {"author": "Grain_de_sable", "words": ["protection", "ancrage"], "date": "2026-10-07", "votes": 3}
+  ],
+  "copal": [
+    {"author": "Fougere", "words": ["joie", "douceur"], "chakras": ["plexus"], "text": "Tiède et légère dans la main, elle me met de bonne humeur.", "date": "2026-04-22", "votes": 4}
+  ],
+  "dolomite": [
+    {"author": "Tisane_du_soir", "words": ["calme", "reconfort"], "text": "Je la pose sur ma table de nuit, son blanc rosé m’apaise.", "date": "2026-06-27", "votes": 6},
+    {"author": "Ecume", "words": ["calme"], "date": "2026-09-16", "votes": 2}
+  ],
+  "fuchsite": [
+    {"author": "Galet_bleu", "words": ["douceur", "calme"], "chakras": ["coeur"], "text": "Ses paillettes vertes me font penser à un sous-bois.", "date": "2026-08-11", "votes": 5}
+  ],
+  "goethite": [
+    {"author": "Marmotte_7", "words": ["ancrage"], "chakras": ["racine"], "text": "Sa couleur de terre me ramène les pieds au sol.", "date": "2026-03-29", "votes": 3}
+  ],
+  "heliodor": [
+    {"author": "Brume_du_matin", "words": ["joie", "confiance"], "chakras": ["plexus"], "text": "Un jaune de matin d’été : je la regarde avant un rendez-vous.", "date": "2026-07-08", "votes": 6},
+    {"author": "Encre_violette", "words": ["joie"], "date": "2026-10-30", "votes": 2}
+  ],
+  "larvikite": [
+    {"author": "Cabane", "words": ["protection", "calme"], "chakras": ["oeil"], "text": "Ses reflets bleus apparaissent quand on la tourne, et je ralentis.", "date": "2026-05-06", "votes": 8},
+    {"author": "Orage_doux", "words": ["protection"], "date": "2026-09-25", "votes": 3}
+  ],
+  "mookaite": [
+    {"author": "Pomme_de_pin", "words": ["energie", "courage"], "chakras": ["sacre"], "text": "Avec ses rouges et ses ocres, elle me donne envie de sortir marcher.", "date": "2026-04-18", "votes": 6},
+    {"author": "Vent_d_ouest", "words": ["energie"], "date": "2026-11-09", "votes": 2}
+  ],
+  "mother-of-pearl": [
+    {"author": "Ecume", "words": ["douceur", "reconfort"], "chakras": ["coeur"], "text": "Elle me rappelle les coquillages ramassés quand j’étais enfant.", "date": "2026-06-05", "votes": 7}
+  ],
+  "orpiment": [
+    {"author": "Encre_violette", "words": ["creativite"], "text": "Je l’admire sous sa cloche de verre, sans la toucher : elle est toxique.", "date": "2026-02-24", "votes": 2}
+  ],
+  "pyromorphite": [
+    {"author": "Le_ramasseur", "words": ["energie"], "text": "Un vert vif qui réveille la vitrine. On regarde sans manipuler.", "date": "2026-08-23", "votes": 2}
+  ],
+  "scheelite": [
+    {"author": "Sentier42", "words": ["clarte"], "text": "Sous une lampe à ultraviolets, elle s’allume d’un coup.", "date": "2026-09-11", "votes": 3}
+  ],
+  "scolecite": [
+    {"author": "Nuage_lent", "words": ["sommeil", "calme"], "chakras": ["couronne"], "text": "Ses aiguilles blanches en éventail m’aident à décrocher le soir.", "date": "2026-07-21", "votes": 7},
+    {"author": "Luciole", "words": ["sommeil"], "date": "2026-12-02", "votes": 2}
+  ],
+  "siderite": [
+    {"author": "Grain_de_sable", "words": ["ancrage"], "date": "2026-05-12", "votes": 2}
+  ],
+  "sillimanite": [
+    {"author": "Luciole", "words": ["concentration", "clarte"], "text": "Ses fibres bien droites me donnent envie de ranger mes idées.", "date": "2026-10-19", "votes": 3}
+  ],
+  "stibnite": [
+    {"author": "Marmotte_7", "words": ["concentration", "courage"], "text": "Ses longues lames grises filent droit, elles me donnent de l’élan.", "date": "2026-06-09", "votes": 3}
   ]
 }
