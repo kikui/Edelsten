@@ -380,15 +380,15 @@ step('téléphone couché, écrire une note, et le redresser sans fermer le clav
   context.diagnostic(`champ : ${Math.round(height)} px visibles sur ${screen.height - keyboard()}`);
   assert.ok(height > 80, `${height} px du champ`);
   await place(ana.button('Enregistrer'));
+  // Firefox, lent ici, pose parfois ce doigt hors du champ, ce qui ferme le clavier : il le fait plus loin, en choisissant une pierre
+  if (engine !== 'firefox') await swipeTo(ana.button('Lier à une pierre'));
+  await look();
   await turn(upright);
   await ready('Ta note');
   await page.keyboard.type(', puis debout');
   await look();
   await turn({ width: 568, height: 290 });
   await ready('Ta note');
-  // Seulement ici : dans Firefox, lent, ce doigt-là se pose parfois hors du champ, ce qui ferme le clavier
-  await swipeTo(ana.button('Lier à une pierre'));
-  await look();
   await touch(ana.button('Enregistrer'));
   await ana.text(/Couché 1/).waitFor();
   await page.waitForTimeout(1000);
