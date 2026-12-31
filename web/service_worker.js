@@ -3,7 +3,7 @@
 // Le moteur de dessin n'est gardé que s'il vient de Google, comme en ligne (donc pas avec `--no-web-resources-cdn`).
 //
 // Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : les autres vignettes, quelques-unes par
-// jour de visite, sauf en économie de données. Toutes d'un coup (4,4 Mo) coûteraient à l'hébergeur trois premières visites.
+// jour de visite, sauf en économie de données. Toutes d'un coup (5,3 Mo) coûteraient à l'hébergeur quatre premières visites.
 'use strict';
 
 const PAGES = 'edelsten-pages';
