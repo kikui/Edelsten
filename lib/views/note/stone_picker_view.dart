@@ -22,63 +22,64 @@ class StonePickerView extends StatefulWidget {
 }
 
 class _StonePickerViewState extends State<StonePickerView> {
-  /// Garde le champ, son texte et le clavier quand on tourne le téléphone.
-  final GlobalKey _field = GlobalKey();
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final low = isLowScreen(context);
     final close = IconButton(
       tooltip: 'Fermer',
       icon: const Icon(Icons.close),
       onPressed: () => Navigator.pop(context),
     );
-    final field = TextField(
-      key: _field,
-      onChanged: (query) => setState(() => _query = query),
-      decoration: const InputDecoration(
-        label: FittingLabel('Nom de la pierre'),
-        prefixIcon: Icon(Icons.search),
-        border: OutlineInputBorder(),
-      ),
-    );
     // Téléphone couché, le clavier ne laisse pas la place de mettre les pierres
     // sous le champ : elles passent à côté.
-    if (isLowScreen(context)) {
-      return Scaffold(
-        body: SafeArea(
-          child: FormColumns(
-            leading: close,
-            fields: ListView(
-              padding: const EdgeInsets.all(8),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Heading(widget.title, style: Heading.light),
-                ),
-                field,
-              ],
-            ),
-            side: _results(context),
-            sideWidth: MediaQuery.sizeOf(context).width * 0.45,
-          ),
-        ),
-      );
-    }
+    //
+    // Le champ garde sa place dans cet arbre, comme dans `FormPage` : déplacé,
+    // même avec une `GlobalKey`, Safari le vide quand on tourne le téléphone.
     return Scaffold(
-      appBar: AppBar(leading: close, title: Text(widget.title)),
+      appBar: low ? null : AppBar(leading: close, title: Text(widget.title)),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: readablePadding(
-                context,
-                const EdgeInsets.fromLTRB(20, 12, 20, 8),
+        child: FormColumns(
+          leading: low ? close : null,
+          fields: Column(
+            children: [
+              Flexible(
+                // Debout, juste la hauteur du champ ; couché, toute la hauteur.
+                flex: low ? 1 : 0,
+                child: ListView(
+                  shrinkWrap: true,
+                  primary: false,
+                  padding: low
+                      ? const EdgeInsets.all(8)
+                      : readablePadding(
+                          context,
+                          const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                        ),
+                  children: [
+                    if (low)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Heading(widget.title, style: Heading.light),
+                      )
+                    else
+                      const SizedBox.shrink(),
+                    TextField(
+                      onChanged: (query) => setState(() => _query = query),
+                      decoration: const InputDecoration(
+                        label: FittingLabel('Nom de la pierre'),
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: field,
-            ),
-            Expanded(child: _results(context)),
-          ],
+              if (!low) Expanded(child: _results(context)),
+            ],
+          ),
+          side: low ? _results(context) : null,
+          sideWidth: MediaQuery.sizeOf(context).width * 0.45,
         ),
       ),
     );

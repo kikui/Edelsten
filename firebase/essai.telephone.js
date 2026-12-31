@@ -153,6 +153,17 @@ async function turn(size) {
 
 const field = (name) => page.getByRole('textbox', { name });
 
+/** Redresse le téléphone puis le recouche, clavier ouvert : le champ [label] garde [text], que WebKit vidait s'il changeait de place. */
+async function turnTyping(label, text) {
+  const lying = screen;
+  for (const size of [{ width: 360, height: 640 }, lying]) {
+    await turn(size);
+    await ready(label);
+    await ana.holds(label, text);
+    await look();
+  }
+}
+
 step('ouvrir l’appli sur un réseau lent, et descendre au doigt', async (context, bob) => {
   await bob.open('/stones/ruby', /Personne n’a encore/);
   await write(bob, ['Calme', 'Courage'], 'Avant un entretien', ['Racine']);
@@ -496,8 +507,10 @@ step('téléphone couché, demander une pierre, le clavier ouvert', async () => 
   await swipeTo(field(name));
   await touch(field(name));
   await clear(name);
-  await page.keyboard.type('Pierre de lune noire');
+  await page.keyboard.type('Pierre de lune');
   await look();
+  await turnTyping(name, 'Pierre de lune');
+  await page.keyboard.type(' noire');
   await touch(ana.button('Demander cette pierre'));
   await ana.text(/« Pierre de lune noire » est demandée, merci/).waitFor();
   await page.waitForTimeout(1000);
@@ -517,9 +530,12 @@ step('téléphone couché, chercher une pierre par son nom, le clavier ouvert', 
   await swipeTo(field(name));
   await touch(field(name));
   await clear(name);
-  await page.keyboard.type('rubis');
-  await page.waitForTimeout(500);
+  await page.keyboard.type('rub');
+  await place(ana.button('Rubis'));
   await look();
+  await turnTyping(name, 'rub');
+  await page.keyboard.type('is');
+  await page.waitForTimeout(500);
   await touch(ana.button('Rubis'));
   await ana.button('Enregistrer').waitFor();
   await ana.text('Rubis').waitFor();

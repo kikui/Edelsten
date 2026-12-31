@@ -126,7 +126,10 @@ class FormPage extends StatelessWidget {
 /// Un formulaire sur un téléphone couché : [leading] à gauche (la croix, ou la
 /// flèche de retour), [fields] sur toute la hauteur, [side] à droite, toujours
 /// visible. Debout, seulement [fields], à la même place dans l'arbre.
-class FormColumns extends StatelessWidget {
+///
+/// Tourner le téléphone ramène à l'écran le curseur du champ choisi : Flutter ne
+/// le fait que si le clavier grandit, et celui d'un téléphone couché est plus bas.
+class FormColumns extends StatefulWidget {
   const FormColumns({
     super.key,
     this.leading,
@@ -143,10 +146,40 @@ class FormColumns extends StatelessWidget {
   final double? sideWidth;
 
   @override
+  State<FormColumns> createState() => _FormColumnsState();
+}
+
+class _FormColumnsState extends State<FormColumns> {
+  bool? _low;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final low = isLowScreen(context);
+    if (_low != null && _low != low) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showCaret());
+    }
+    _low = low;
+  }
+
+  void _showCaret() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    final field = focused?.findAncestorStateOfType<EditableTextState>();
+    // Un champ d'un autre écran, ouvert par-dessus, n'est pas le nôtre.
+    if (!mounted ||
+        field == null ||
+        field.context.findAncestorStateOfType<_FormColumnsState>() != this) {
+      return;
+    }
+    final selection = field.textEditingValue.selection;
+    if (selection.isValid) field.bringIntoView(selection.extent);
+  }
+
+  @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (leading case final leading?)
+      if (widget.leading case final leading?)
         ReadingOrder(
           0,
           child: Align(
@@ -156,13 +189,13 @@ class FormColumns extends StatelessWidget {
         ),
       Expanded(
         key: const ValueKey('fields'),
-        child: ReadingOrder(1, child: fields),
+        child: ReadingOrder(1, child: widget.fields),
       ),
-      if (side case final side?)
+      if (widget.side case final side?)
         ReadingOrder(
           2,
           child: SizedBox(
-            width: sideWidth ?? _buttonWidth(context),
+            width: widget.sideWidth ?? _buttonWidth(context),
             child: side,
           ),
         ),

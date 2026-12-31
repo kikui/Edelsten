@@ -499,13 +499,20 @@ void main() {
         matching: find.byType(EditableText),
       );
       final state = tester.state(editable);
+      // Un autre nœud serait un autre champ pour le navigateur : celui de
+      // Safari le rend vide.
+      final semantics = tester.ensureSemantics();
+      await tester.pumpAndSettle();
+      final node = tester.getSemantics(editable).id;
       for (final (size, keyboard) in const [(lying, 190.0), (upright, 280.0)]) {
         await turn(tester, size, keyboard);
+        expect(tester.getSemantics(editable).id, node);
         expect(tester.state(editable), same(state));
         expect(tester.testTextInput.isVisible, isTrue);
         expect(find.text('Rub'), findsOneWidget);
         expectCaret(tester, field(name), size.height - keyboard);
       }
+      semantics.dispose();
     });
   }
 
