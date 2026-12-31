@@ -380,14 +380,15 @@ step('téléphone couché, écrire une note, et le redresser sans fermer le clav
   context.diagnostic(`champ : ${Math.round(height)} px visibles sur ${screen.height - keyboard()}`);
   assert.ok(height > 80, `${height} px du champ`);
   await place(ana.button('Enregistrer'));
-  await swipeTo(ana.button('Lier à une pierre'));
-  await look();
   await turn(upright);
   await ready('Ta note');
   await page.keyboard.type(', puis debout');
   await look();
   await turn({ width: 568, height: 290 });
   await ready('Ta note');
+  // Seulement ici : dans Firefox, lent, ce doigt-là se pose parfois hors du champ, ce qui ferme le clavier
+  await swipeTo(ana.button('Lier à une pierre'));
+  await look();
   await touch(ana.button('Enregistrer'));
   await ana.text(/Couché 1/).waitFor();
   await page.waitForTimeout(1000);
@@ -469,10 +470,12 @@ step('téléphone couché, proposer une photo, le clavier ouvert', async () => {
   await page.keyboard.type('https://commons.wikimedia.org/wiki/File:Essai.jpg');
   await look();
   await touch(ana.button('Chercher la photo'));
-  await ana.text(/Une photographe, CC BY-SA 4\.0/).waitFor({ state: 'attached' });
-  await page.waitForTimeout(600);
+  // Le bouton devient celui de la photo trouvée
+  await ana.button('Publier').waitFor();
+  await page.waitForTimeout(1000);
   assert.equal(await typing(), 0);
   await look();
+  await swipeTo(ana.text(/Une photographe, CC BY-SA 4\.0/));
   await swipeTo(field('Pseudo'));
   await touch(field('Pseudo'));
   await clear('Pseudo');
