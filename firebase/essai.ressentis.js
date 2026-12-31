@@ -2,7 +2,7 @@
 // émulateurs, souvent en même temps. Les lectures comptées sont celles de l'offre gratuite : 50 000 par jour pour tous.
 // Lancer : npm run essai (voir CLAUDE.md).
 import assert from 'node:assert/strict';
-import { database, eraseAll, list, scenario, together, trends, write } from './navigateur.js';
+import { eraseAll, list, manyFeelings, scenario, together, trends, write } from './navigateur.js';
 
 const quartz = '/stones/quartz';
 const step = scenario('ana', 'bob', 'cleo', 'dan');
@@ -85,37 +85,7 @@ step('tout effacer en même temps', async (context, ...everyone) => {
 });
 
 step('plus de 30 ressentis : la suite à la demande, 10 lectures par appui', async (context, ana) => {
-  // 45 ressentis, du moins voté et dernier écrit (0) au plus voté : la fiche montre d'abord 30, de 25 à 44 et de 0 à 9
-  await together([...Array(45).keys()], (i) => {
-    const words = i === 12 || i === 20 ? 'sommeil' : 'calme';
-    return database(`${quartz}/feelings/essai${String(i).padStart(15, '0')}`, {
-      method: 'PATCH',
-      body: {
-        fields: {
-          author: { stringValue: 'Essai' },
-          words: { arrayValue: { values: [{ stringValue: words }] } },
-          ...(i === 15 && { chakras: { arrayValue: { values: [{ stringValue: 'coeur' }] } } }),
-          text: { stringValue: `Texte ${i}.` },
-          date: { timestampValue: new Date(Date.UTC(2026, 5, 60 - i)).toISOString() },
-          votes: { integerValue: String(i) },
-          reports: { integerValue: '0' },
-          hidden: { booleanValue: false },
-        },
-      },
-    });
-  });
-  const count = (value) => ({ integerValue: String(value) });
-  await database('/trends/all', {
-    method: 'PATCH',
-    body: {
-      fields: {
-        stone: { stringValue: 'quartz' },
-        stones: { mapValue: { fields: { quartz: { mapValue: { fields: {
-          people: count(60), words: { mapValue: { fields: { calme: count(50), sommeil: count(10), coeur: count(5) } } },
-        } } } } } },
-      },
-    },
-  });
+  await manyFeelings(quartz);
   await ana.open(quartz, 'Touche une tendance pour lire ceux qui en parlent.');
   const more = ana.button('En voir d’autres');
   const trend = (name) => ana.page.getByRole('switch', { name });

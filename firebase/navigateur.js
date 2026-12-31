@@ -359,6 +359,44 @@ export const trends = async () => {
   };
 };
 
+/**
+ * Remplit la fiche [path] (/stones/…) de 45 ressentis, du moins voté et dernier écrit (0) au plus voté : elle montre d'abord 30
+ * d'entre eux, de 25 à 44 et de 0 à 9. Les tendances de toutes les pierres sont remplacées.
+ */
+export async function manyFeelings(path) {
+  await together([...Array(45).keys()], (i) => {
+    const words = i === 12 || i === 20 ? 'sommeil' : 'calme';
+    return database(`${path}/feelings/essai${String(i).padStart(15, '0')}`, {
+      method: 'PATCH',
+      body: {
+        fields: {
+          author: { stringValue: 'Essai' },
+          words: { arrayValue: { values: [{ stringValue: words }] } },
+          ...(i === 15 && { chakras: { arrayValue: { values: [{ stringValue: 'coeur' }] } } }),
+          text: { stringValue: `Texte ${i}.` },
+          date: { timestampValue: new Date(Date.UTC(2026, 5, 60 - i)).toISOString() },
+          votes: { integerValue: String(i) },
+          reports: { integerValue: '0' },
+          hidden: { booleanValue: false },
+        },
+      },
+    });
+  });
+  const stone = path.split('/').at(-1);
+  const count = (value) => ({ integerValue: String(value) });
+  await database('/trends/all', {
+    method: 'PATCH',
+    body: {
+      fields: {
+        stone: { stringValue: stone },
+        stones: { mapValue: { fields: { [stone]: { mapValue: { fields: {
+          people: count(60), words: { mapValue: { fields: { calme: count(50), sommeil: count(10), coeur: count(5) } } },
+        } } } } } },
+      },
+    },
+  });
+}
+
 /** Dire son ressenti, depuis la fiche. */
 export async function write(person, words, text, chakras = []) {
   await person.button('Dire mon ressenti').click();

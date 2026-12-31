@@ -43,10 +43,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
-- Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 18 min, même site compilé que
+- Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 25 min, même site compilé que
   l'essai de bout en bout) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
   ressentis, une pierre demandée, deux pierres comparées, une tendance touchée, les pierres du même pays, le tri, les nouvelles pierres et « Tout effacer »),
-  `essai.chakras.js`, puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
+  `essai.chakras.js`, `essai.telephone.js`, puis `essai.hors-ligne.js`, dans l'un puis l'autre. Les installer : `npx playwright install --with-deps firefox webkit`, ou sans
   droits d'administrateur, comme dans l'atelier, `sh installer-navigateurs.sh` (2 min, gardés dans `$HOME`). `tool/publier.sh` ne le lance pas :
   à faire après une montée de version de Flutter ou de Firebase, ou un changement de `web/`.
   - N'importe quel autre essai : `NAVIGATEUR=firefox` ou `webkit` devant. `CAPTURES=/tmp/captures` : les images du parcours, hors du dépôt.
@@ -58,7 +58,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
 - Un petit téléphone, au doigt, clavier ouvert, puis couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
-  compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone, sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
+  compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone ; `firefox` : un Android ; les deux sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
   rouge. À relancer après un changement d'un formulaire, de `SlidingPanel`, de `SideBySide` ou de l'onglet Ressentis.
   - Aucun navigateur d'ici n'a de clavier à l'écran : l'essai réduit `visualViewport.height`, la seule chose que Flutter regarde.
   - `touch` appuie là où l'élément se voit et refuse ce que le clavier cache ; le `tap` de Playwright, lui, ferait défiler sans le dire.
@@ -183,6 +183,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   peut n'en avoir aucun à montrer, et l'écran renvoie à « En voir d'autres ». Écrire son ressenti enlève le choix, sinon il pourrait ne pas se voir.
 - « En voir d'autres », en bas des ressentis d'une fiche (`FeelingsModel.readMore`, `FeelingRepository.getMore`) : 10 de plus par appui, à la
   suite, sans rien déplacer. Si une tendance est choisie, seulement ceux qui en parlent : un appui suffit donc à en trouver.
+  - Aucun ressenti montré ne parle de la tendance touchée : le bouton est dans la réponse (`_answer`), et vient à l'écran avec elle,
+    même sur un téléphone couché. Sinon, en bas de la liste.
   - Par votes, à la suite des 20 plus votés. Le dépôt retient où il en est par pierre ouverte (`_Reading`) ; rouvrir la fiche repart du début.
   - En ligne, 10 lectures, ou une page de plus quand la première n'a que du déjà lu (les 10 derniers écrits surtout). Pas de bouton
     sous 20 ressentis ; de 20 à 30, il peut ne rien trouver de plus, et l'écran dit alors « Il n'y en a pas d'autres ».

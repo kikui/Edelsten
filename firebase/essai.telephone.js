@@ -1,8 +1,9 @@
 // La visite d'un petit téléphone : au doigt, clavier ouvert, réseau lent. Lancer : npm run essai-telephone (voir CLAUDE.md).
-// Dans Chromium, un Android. NAVIGATEUR=webkit : un iPhone, sans le réseau lent, que Playwright n'y imite pas.
+// Dans Chromium, un Android. NAVIGATEUR=firefox : un Android aussi, webkit : un iPhone ; les deux sans le réseau lent, que Playwright
+// n'y imite pas.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { engine, list, scenario, site, visit, write } from './navigateur.js';
+import { engine, list, manyFeelings, scenario, site, visit, write } from './navigateur.js';
 
 const scene = scenario('bob');
 /** Une étape ; ratée, elle montre aussi ce qu'Ana a sous les yeux, elle qui arrive après les autres. */
@@ -15,7 +16,7 @@ const step = (name, run) => scene(name, async (context, bob) => {
     throw error;
   }
 });
-const android = engine === 'chromium';
+const chromium = engine === 'chromium';
 let screen = { width: 360, height: 640 };
 const keyboard = 280;
 
@@ -88,7 +89,7 @@ async function place(target) {
 async function touch(target) {
   const box = await place(target);
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  if (!android) return page.touchscreen.tap(x, y);
+  if (!chromium) return page.touchscreen.tap(x, y);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   await page.waitForTimeout(90);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -98,7 +99,7 @@ async function touch(target) {
 async function swipe(distance, from = 330) {
   // Couché, le texte est à droite
   const across = screen.width > screen.height ? screen.width * 0.7 : 180;
-  if (android) {
+  if (chromium) {
     await cdp.send('Input.synthesizeScrollGesture', { x: across, y: from, yDistance: distance, gestureSourceType: 'touch', speed: 900 });
   } else {
     await page.evaluate(async ([distance, from, across]) => {
@@ -136,20 +137,31 @@ async function ready(label) {
   await page.waitForTimeout(100);
 }
 
+/** Tourne le téléphone, et attend que l'appli se soit rangée. */
+async function turn(size) {
+  screen = size;
+  await page.setViewportSize(size);
+  await page.waitForTimeout(800);
+}
+
 const field = (name) => page.getByRole('textbox', { name });
 
 step('ouvrir l’appli sur un réseau lent, et descendre au doigt', async (context, bob) => {
   await bob.open('/stones/ruby', /Personne n’a encore/);
   await write(bob, ['Calme', 'Courage'], 'Avant un entretien', ['Racine']);
   ana = await visit(bob.page.context().browser(), 'ana', {
-    viewport: screen, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
-    userAgent: android
-      ? 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36'
-      : 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1',
+    viewport: screen, hasTouch: true, deviceScaleFactor: 2,
+    // Playwright refuse cette option à Firefox
+    ...(engine !== 'firefox' && { isMobile: true }),
+    userAgent: {
+      chromium: 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36',
+      firefox: 'Mozilla/5.0 (Android 16; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0',
+      webkit: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1',
+    }[engine],
   });
   page = ana.page;
   await page.addInitScript(phone, keyboard);
-  if (android) {
+  if (chromium) {
     cdp = await page.context().newCDPSession(page);
     // Une 3G ordinaire : 0,4 s avant chaque réponse, 1,6 Mbit/s
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 200_000, uploadThroughput: 60_000 });
@@ -193,7 +205,8 @@ step('lire plus bas agrandit la fiche, et la carte votée reste à l’écran', 
   await page.getByRole('switch', { name: /Avant un entretien/, checked: true }).waitFor();
   const shown = Date.now() - start;
   context.diagnostic(`vote visible : ${shown} ms`);
-  assert.ok(shown < 2000, 'le vote se voit sans attendre le réseau');
+  // Sans carte graphique, Firefox met parfois plus longtemps à dessiner, et n'a pas de réseau lent à attendre
+  if (engine !== 'firefox') assert.ok(shown < 2000, 'le vote se voit sans attendre le réseau');
   await look();
   // Les tendances, relues après le vote, prennent leur place au-dessus
   await page.getByRole('switch', { name: /^Courage/ }).waitFor({ state: 'attached' });
@@ -207,11 +220,6 @@ step('lire plus bas agrandit la fiche, et la carte votée reste à l’écran', 
 step('coucher le téléphone : la photo à gauche, le texte sur toute la hauteur', async (context) => {
   const upright = screen;
   const tab = (name) => page.getByRole('tab', { name });
-  const turn = async (size) => {
-    screen = size;
-    await page.setViewportSize(size);
-    await page.waitForTimeout(800);
-  };
   const reads = await ana.cost(async () => {
     await turn({ width: 740, height: 360 });
     const { x, y, height } = await place(tab('Ressentis'));
@@ -265,7 +273,7 @@ step('écrire son ressenti, le clavier ouvert', async () => {
   await swipeTo(ana.button('Publier'), { top: 60 });
   await look();
   await touch(ana.button('Publier'));
-  if (android) await ana.button('Publication…').waitFor();
+  if (chromium) await ana.button('Publication…').waitFor();
   await ana.text('ana (toi)').waitFor();
   await page.waitForTimeout(1000);
   assert.equal(await typing(), 0);
@@ -306,5 +314,33 @@ step('demander une pierre : le clavier s’en va et ne revient pas', async () =>
   assert.equal(await typing(), 0);
   await swipeTo(ana.button(/Je la veux aussi/));
   await look();
+});
+
+step('téléphone couché, chercher plus loin les ressentis d’une tendance', async (context) => {
+  // En dernier : les tendances des autres pierres sont remplacées
+  await manyFeelings('/stones/quartz');
+  const upright = screen;
+  // Le plus petit iPhone
+  await turn({ width: 568, height: 320 });
+  await ana.open('/stones/quartz', 'Touche une tendance pour lire ceux qui en parlent.');
+  const trend = page.getByRole('switch', { name: /^Sommeil/ });
+  await swipeTo(trend, { top: 60 });
+  await touch(trend);
+  // La réponse vient d'elle-même à l'écran, avec le bouton qu'elle dit de toucher
+  await place(ana.text(/Aucun ressenti montré ici/));
+  const more = ana.button('En voir d’autres');
+  await place(more);
+  await look();
+  await turn({ width: 740, height: 360 });
+  await swipeTo(more, { top: 60 });
+  await touch(more);
+  await ana.text('2 ressentis sur 32 parlent de « Sommeil »').waitFor();
+  // Les nouveaux prennent la place du bouton, sous le doigt
+  await place(ana.text(/Texte 20\./));
+  await look();
+  const reads = await ana.cost(() => turn(upright));
+  await ana.text(/Texte 20\./).waitFor();
+  await look();
+  assert.equal(reads, 0, 'tourner le téléphone ne relit rien');
   assert.deepEqual(ana.errors, []);
 });
