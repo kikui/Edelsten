@@ -61,7 +61,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
-- Un petit téléphone, au doigt, clavier ouvert, debout et couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (3 à 5 min, Chromium, même site
+- Un petit téléphone, au doigt, clavier ouvert, debout et couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (4 à 6 min, 10 dans Firefox ; Chromium, même site
   compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone ; `firefox` : un Android ; les deux sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
   rouge. À relancer après un changement d'un formulaire, de `SlidingPanel`, de `FormPage`, de `SideBySide` ou de l'onglet Ressentis.
   - Aucun navigateur d'ici n'a de clavier à l'écran : l'essai réduit `visualViewport.height`, la seule chose que Flutter regarde.
@@ -459,6 +459,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     le champ et les demandes, le bouton. `StonePickerView` : la croix, le champ, les pierres trouvées à côté au lieu d'être dessous.
   - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
     clavier n'en laissant voir qu'une l'une sous l'autre.
+  - Ouvrir un écran à champ depuis un champ : fermer d'abord le clavier (`NoteFormView._pickStone`). Sinon, au retour, le premier champ le reprend
+    pendant que l'autre le rend ; dans un navigateur, Flutter calcule alors un clavier de hauteur négative et la page reste vide, sans
+    aucune erreur. Aucun test Flutter ne le voit, seul `essai.telephone.js`.
 - Une page à lire ou à remplir : une colonne au milieu, 640 au plus marges comprises (480 pour l'accueil, la recherche par
   ressenti et la sauvegarde). Toute liste qui défile prend `readablePadding(context, …)` comme marges, qui les rend telles quelles
   sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
