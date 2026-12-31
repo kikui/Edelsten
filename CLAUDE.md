@@ -6,7 +6,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lancer, tester
 
 - `flutter pub get`, `flutter analyze` (zéro remarque).
-- Toute la suite : `sh tool/tester.sh` (environ 8 min pour 971 tests). Il compile tous les fichiers en une fois, chacun gardant sa propre
+- Toute la suite : `sh tool/tester.sh` (environ 8 min pour 972 tests). Il compile tous les fichiers en une fois, chacun gardant sa propre
   mémoire (`--experimental-faster-testing`), et lance deux moitiés à la fois. Mesuré le 30/12/2026 sur 499 tests : 400 s de processeur au lieu
   de 560 à 650, 221 s d'attente au lieu de 240 à 280. À la fin, deux lignes « All tests passed! », une par moitié.
   - Pas un fichier qui importe les autres : ils partageraient `locator` et le stockage en mémoire.
@@ -29,13 +29,13 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 01/01/2027, 170 pierres : 1,21 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,19 de photos,
-  selon les pierres que montre l'accueil, 0,12 de textes ; 3,3 Mo avant les vignettes et avec l'option), puis 0,17 Mo pour ouvrir la liste sur un téléphone, 0,44 sur un ordinateur, et
+  bout, compressé en brotli) le 01/01/2027, 170 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,03 de photos,
+  0,13 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,19 Mo pour ouvrir la liste sur un téléphone, 0,50 sur un ordinateur, et
   environ 30 ko par pierre défilée. À partir de la deuxième visite, 15 vignettes jamais vues par jour de visite
   (0,5 à 0,6 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (une dizaine de jours, 5,3 Mo en tout). L'offre gratuite de
-  Firebase, 10 Go par mois, fait donc environ 7 000 premières visites par mois, 5 000 personnes qui ouvrent la liste et reviennent un autre jour
+  Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 000 personnes qui ouvrent la liste et reviennent un autre jour
   (1 700 quand toutes les vignettes partaient d'un coup), ou 1 700 qui reviennent dix jours ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
-  - L'essai échoue au-delà de 1,4 Mo, au-delà de 0,7 Mo pour un jour de retour, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
+  - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,7 Mo pour un jour de retour, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
   - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
     recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
     correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
@@ -119,8 +119,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
   `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
-  `sh tool/vignettes.sh` (ffmpeg), qui refait `assets/images/thumbnails/<id>.webp` (640 px). Tout ce qui montre une pierre en
-  petit ou en liste prend `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
+  `sh tool/vignettes.sh` (ffmpeg), 25 s, qui refait `assets/images/thumbnails/<id>.webp` (640 px) et
+  `assets/images/miniatures/<id>.webp` (carré de 192 px au centre de la photo, 5 ko : 64 points à 3 pixels par point). Une petite carte
+  (`_StoneCard` : accueil, recherche par ressenti, pierres proches) prend `Stone.miniature` ; tout autre endroit en petit ou en liste, `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
   Une vignette pèse 80 ko au plus : une pierre très grenue (basalte) demande une photo moins large, 600 px. Une photo recadrée le dit dans `author`.
   Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope).
   Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
@@ -142,6 +143,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     d'exemple, `AssetManifest.….bin`, logo de l'appli). Compilée sans Firebase, une donnée d'exemple n'est donc gardée qu'une fois lue. Ensuite : `THUMBNAILS_A_DAY` vignettes jamais vues par jour de
     visite, sauf en économie de données (toutes d'un coup coûteraient trois premières visites) ; le dernier jour servi est noté dans
     le cache des pages. Une pierre dont ni la photo ni la vignette n'est gardée s'ouvre sans image. Une grande photo jamais vue : la fiche montre la vignette.
+  - Miniatures : jamais gardées d'avance, seulement vues. Vignette de la même photo déjà gardée : le service worker la donne à la
+    place, rien ne part. Vignette impossible à joindre : il donne la miniature gardée (`otherSize`, dans la même version du site seulement).
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
     Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
   - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 30 s, sur `firebase/public` compilé avec n'importe quelle

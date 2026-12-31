@@ -168,7 +168,7 @@ appareil : ce qui y manque s'ajoute, rien n'est remplacé, et une note changée 
 L'appli n'envoie ce fichier nulle part. Il n'est pas chiffré.
 
 Après une première visite, la version web s'ouvre sans réseau (en `https`, compilée avec `--web-content-hash`) : catalogue,
-fiches, favoris et notes, avec les photos déjà vues. Les autres vignettes se gardent peu à peu, 15 par jour de visite. La communauté en
+fiches, favoris et notes, avec les photos déjà vues. Les vignettes des autres se gardent peu à peu, 15 par jour de visite. La communauté en
 ligne, elle, a besoin du réseau : les écrans le disent, et se relisent seuls quand il revient.
 
 Rien à configurer : le catalogue est livré avec l'application (`assets/data/stones.json`) et les favoris et les notes

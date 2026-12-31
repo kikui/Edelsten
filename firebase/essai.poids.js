@@ -8,8 +8,8 @@ import { after, before, test } from 'node:test';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { database, launch, Person } from './navigateur.js';
 
-/** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 7 000 premières visites : chercher ce qui a grossi. */
-const mostForFirstVisit = 1400;
+/** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 8 000 premières visites : chercher ce qui a grossi. */
+const mostForFirstVisit = 1250;
 
 /** Ce que coûte, chaque jour de visite, la part de vignettes jamais vues que garde le service worker. */
 const mostForNextDay = 700;
