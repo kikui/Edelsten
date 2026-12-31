@@ -18,7 +18,9 @@ const step = (name, run) => scene(name, async (context, bob) => {
 });
 const chromium = engine === 'chromium';
 let screen = { width: 360, height: 640 };
-const keyboard = 280;
+/** La hauteur du clavier, debout puis couché : il prend alors presque tout ce que la barre d'adresse laisse. */
+const keyboards = { upright: 280, lying: 190 };
+const keyboard = () => (screen.width > screen.height ? keyboards.lying : keyboards.upright);
 
 /** CAPTURES=dossier : une image de chaque moment, le clavier en rouge. */
 const shots = process.env.CAPTURES;
@@ -29,7 +31,7 @@ let page;
 let cdp;
 
 /** Joué dans la page, avant l'appli : le clavier du téléphone et son menu de partage, que ce navigateur n'a pas. */
-function phone(height) {
+function phone({ upright, lying }) {
   // Flutter reconnaît un iPhone à cela, que l'imitation de Playwright ne change pas
   if (/iPhone/.test(navigator.userAgent)) Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone' });
   let open = 0;
@@ -39,13 +41,16 @@ function phone(height) {
   const update = () => setTimeout(() => {
     const field = document.activeElement;
     const typing = field?.tagName === 'TEXTAREA' || (field?.tagName === 'INPUT' && ['text', 'url', 'search'].includes(field.type));
-    if (open === (typing ? height : 0)) return;
-    open = typing ? height : 0;
+    const height = typing ? (innerWidth > innerHeight ? lying : upright) : 0;
+    if (open === height) return;
+    open = height;
     window.keyboard = open;
     visualViewport.dispatchEvent(new Event('resize'));
   }, 150);
   addEventListener('focusin', update, true);
   addEventListener('focusout', update, true);
+  // Tourné, le téléphone change aussi de clavier
+  addEventListener('resize', update);
   window.shared = [];
   navigator.canShare = () => true;
   navigator.share = async (data) => {
@@ -98,7 +103,7 @@ async function touch(target) {
 /** Fait glisser le doigt de [distance], vers le haut si elle est négative. */
 async function swipe(distance, from = 330) {
   // Couché, le texte est à droite
-  const across = screen.width > screen.height ? screen.width * 0.7 : 180;
+  const across = screen.width > screen.height ? screen.width * 0.6 : 180;
   if (chromium) {
     await cdp.send('Input.synthesizeScrollGesture', { x: across, y: from, yDistance: distance, gestureSourceType: 'touch', speed: 900 });
   } else {
@@ -125,7 +130,9 @@ async function swipeTo(target, { top = 0, way = -1 } = {}) {
     const box = await target.count() ? await target.first().boundingBox() : null;
     if (box && box.y >= top && box.y + box.height <= bottom) return;
     const direction = !box ? way : box.y < top ? 1 : -1;
-    await swipe(direction * 130, bottom - 150);
+    // Couché, clavier ouvert, il ne reste qu'une centaine de pixels où poser le doigt
+    if (bottom < 200) await swipe((direction * bottom) / 2, bottom / 2 - (direction * bottom) / 4);
+    else await swipe(direction * 130, bottom - 150);
   }
   throw new Error(`${target} : introuvable en défilant`);
 }
@@ -133,7 +140,7 @@ async function swipeTo(target, { top = 0, way = -1 } = {}) {
 /** Attend le champ et le clavier, comme un doigt : dans les 100 premières millisecondes, Flutter perd sur iPhone ce qu'une machine tape. */
 async function ready(label) {
   await ana.focused(label);
-  await page.waitForFunction((height) => window.keyboard === height, keyboard);
+  await page.waitForFunction((height) => window.keyboard === height, keyboard());
   await page.waitForTimeout(100);
 }
 
@@ -160,7 +167,7 @@ step('ouvrir l’appli sur un réseau lent, et descendre au doigt', async (conte
     }[engine],
   });
   page = ana.page;
-  await page.addInitScript(phone, keyboard);
+  await page.addInitScript(phone, keyboards);
   if (chromium) {
     cdp = await page.context().newCDPSession(page);
     // Une 3G ordinaire : 0,4 s avant chaque réponse, 1,6 Mbit/s
@@ -182,7 +189,7 @@ step('chercher une pierre, le clavier ouvert', async () => {
   await ready(/Nom de la pierre/);
   await page.keyboard.type('rub');
   await place(ana.button('Rubis'));
-  assert.equal(await typing(), keyboard);
+  assert.equal(await typing(), keyboard());
   await look();
   await touch(ana.button('Rubis'));
   await touch(ana.button(/^Rubis, /));
@@ -269,7 +276,7 @@ step('écrire son ressenti, le clavier ouvert', async () => {
   await touch(field('Pseudo'));
   await ready('Pseudo');
   await page.keyboard.type('ana');
-  assert.equal(await typing(), keyboard);
+  assert.equal(await typing(), keyboard());
   await swipeTo(ana.button('Publier'), { top: 60 });
   await look();
   await touch(ana.button('Publier'));
@@ -292,7 +299,7 @@ step('partager la fiche, puis écrire une longue note et la partager', async () 
     await page.keyboard.type(`Ligne ${line}`);
     if (line < 12) await page.keyboard.press('Enter');
   }
-  assert.equal(await typing(), keyboard);
+  assert.equal(await typing(), keyboard());
   await look();
   await swipeTo(ana.button('Enregistrer'), { top: 60 });
   await touch(ana.button('Enregistrer'));
@@ -314,6 +321,79 @@ step('demander une pierre : le clavier s’en va et ne revient pas', async () =>
   assert.equal(await typing(), 0);
   await swipeTo(ana.button(/Je la veux aussi/));
   await look();
+});
+
+/** Ce qui se voit du champ [label], entre le haut de l'écran et le clavier. */
+async function seen(label) {
+  const { y, height } = await field(label).boundingBox();
+  return Math.min(y + height, screen.height - await typing()) - Math.max(y, 0);
+}
+
+step('téléphone couché, écrire son ressenti, le clavier ouvert', async (context) => {
+  // Un Android, sa barre d'adresse montrée
+  await turn({ width: 740, height: 300 });
+  await ana.open('/stones/amethyst', /Personne n’a encore/);
+  await swipeTo(ana.button('Dire mon ressenti'), { top: 60 });
+  await touch(ana.button('Dire mon ressenti'));
+  await touch(page.getByRole('checkbox', { name: 'Confiance' }));
+  await look();
+  await swipeTo(field(/Avec tes mots/), { top: 0 });
+  await touch(field(/Avec tes mots/));
+  await ready(/Avec tes mots/);
+  await page.keyboard.type(long);
+  await page.waitForTimeout(500);
+  await look();
+  const height = await seen(/Avec tes mots/);
+  context.diagnostic(`champ : ${Math.round(height)} px visibles sur ${screen.height - keyboard()}`);
+  assert.ok(height > 80, `${height} px du champ`);
+  // Le bouton se voit sans rien faire défiler ; il attend le pseudo
+  await place(ana.button('Publier'));
+  // Le doigt posé sur le long texte mène au champ suivant
+  await swipeTo(field('Pseudo'));
+  await touch(field('Pseudo'));
+  await ready('Pseudo');
+  await page.keyboard.type('ana');
+  await look();
+  await touch(ana.button('Publier'));
+  await ana.text('ana (toi)').waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  assert.ok((await list('/stones/amethyst/feelings')).some(({ text }) => text === long));
+});
+
+step('téléphone couché, écrire une note, et le redresser sans fermer le clavier', async (context) => {
+  const upright = { width: 360, height: 640 };
+  // Le plus petit iPhone
+  await turn({ width: 568, height: 290 });
+  await ana.open('/notes', 'Mes notes');
+  await touch(ana.button('Nouvelle note'));
+  await ready('Ta note');
+  await look();
+  for (let line = 1; line <= 12; line++) {
+    await page.keyboard.type(`Couché ${line}`);
+    if (line < 12) await page.keyboard.press('Enter');
+  }
+  await page.waitForTimeout(500);
+  await look();
+  const height = await seen('Ta note');
+  context.diagnostic(`champ : ${Math.round(height)} px visibles sur ${screen.height - keyboard()}`);
+  assert.ok(height > 80, `${height} px du champ`);
+  await place(ana.button('Enregistrer'));
+  await swipeTo(ana.button('Lier à une pierre'));
+  await look();
+  await turn(upright);
+  await ready('Ta note');
+  await page.keyboard.type(', puis debout');
+  await look();
+  await turn({ width: 568, height: 290 });
+  await ready('Ta note');
+  await touch(ana.button('Enregistrer'));
+  await ana.text(/Couché 1/).waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  await look();
+  assert.ok((await page.evaluate(() => JSON.stringify(localStorage))).includes('Couché 12, puis debout'));
+  await turn(upright);
 });
 
 step('téléphone couché, chercher plus loin les ressentis d’une tendance', async (context) => {

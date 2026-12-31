@@ -58,9 +58,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
-- Un petit téléphone, au doigt, clavier ouvert, puis couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
+- Un petit téléphone, au doigt, clavier ouvert, debout et couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
   compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone ; `firefox` : un Android ; les deux sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
-  rouge. À relancer après un changement d'un formulaire, de `SlidingPanel`, de `SideBySide` ou de l'onglet Ressentis.
+  rouge. À relancer après un changement d'un formulaire, de `SlidingPanel`, de `FormPage`, de `SideBySide` ou de l'onglet Ressentis.
   - Aucun navigateur d'ici n'a de clavier à l'écran : l'essai réduit `visualViewport.height`, la seule chose que Flutter regarde.
   - `touch` appuie là où l'élément se voit et refuse ce que le clavier cache ; le `tap` de Playwright, lui, ferait défiler sans le dire.
   - Taper seulement une fois le clavier ouvert (`ready`) : dans WebKit en iPhone, les lettres des tout premiers instants se perdent.
@@ -448,6 +448,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tourner le téléphone garde en haut la première pierre visible, pas le même nombre de pixels (`KeepPlace`, autour de la grille, la
   dernière de sa page), et y revient d'un tour à l'autre tant qu'on ne défile pas.
 - Favoris couchés : le résumé (`FavoritesSummary`) passe sous les pierres, il prendrait tout l'écran.
+- Écrire un ressenti ou une note : `FormPage` (`views/widgets/common/form_page.dart`). Couché, le clavier ne laisse qu'une centaine de pixels :
+  la croix passe à gauche, le bouton et ce qu'il attend à droite, toujours visibles, et les champs ont toute la hauteur. Tourner le téléphone garde le
+  texte et le clavier : les champs doivent rester à la même place dans l'arbre. Un champ n'y défile pas lui-même (`maxLines: null`),
+  sinon le doigt n'en sortirait plus. Tests : `lying_forms_test.dart`. Correction, photo et pierre demandée n'y sont pas encore.
 - Une page à lire ou à remplir : une colonne au milieu, 640 au plus marges comprises (480 pour l'accueil, la recherche par
   ressenti et la sauvegarde). Toute liste qui défile prend `readablePadding(context, …)` comme marges, qui les rend telles quelles
   sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
@@ -458,7 +462,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
-  avec le texte doublé, et couché (la fiche, la liste et les favoris, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  avec le texte doublé, et couché (la fiche, la liste, les favoris, le ressenti et la note, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
   désactivé, le texte tapé dans un champ, les bordures.
