@@ -29,8 +29,12 @@ const PATIENCE = 4000;
 const root = self.registration.scope;
 const address = (path) => new URL(path, root).href;
 
-/** Rangés avec les autres fichiers dès qu'on les voit, pas d'office : lourds, ou inutiles pour lire. */
-const onDemand = /^assets\/NOTICES|\/images\/(stones|thumbnails)\//;
+/**
+ * Rangés avec les autres fichiers dès qu'on les voit, pas d'office : lourds, inutiles pour lire, ou que la version en ligne ne
+ * demande jamais (la communauté d'exemple, la liste des fichiers au format des téléphones, le web lisant celle en `.json`, et le
+ * logo de l'appli, le web montrant `logo.png`).
+ */
+const onDemand = /^assets\/(NOTICES|AssetManifest\.[0-9a-f]{8}\.bin$)|\/data\/sample_|\/images\//;
 const thumbnails = /\/images\/thumbnails\//;
 
 /**

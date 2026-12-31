@@ -111,6 +111,19 @@ test('la première visite ne télécharge ni photo, ni licences, ni icône', asy
   assert.deepEqual(state.asked.filter((url) => /images|NOTICES|icons/.test(url)), []);
 });
 
+test('ce que la version en ligne ne lit jamais n’est gardé que si la page l’a demandé', async () => {
+  const sample = 'assets/assets/data/sample_feelings.55555555.json';
+  const forPhones = 'assets/AssetManifest.66666666.bin';
+  const forWeb = 'assets/AssetManifest.bin.77777777.json';
+  const logo = 'assets/assets/images/logo.88888888.png';
+  const state = browser(version('aaaaaaaa', [data, sample, forPhones, forWeb, logo]));
+  await state.visit();
+  assert.deepEqual(state.kept().filter((url) => /sample_|AssetManifest|logo\./.test(url)).sort(), [site + forWeb, `${site}logo.png`]);
+  // Compilée sans Firebase, l'appli lit la communauté d'exemple : elle s'ouvre alors aussi sans réseau
+  await state.visit({ loaded: [site + sample] });
+  assert.ok(state.kept().includes(site + sample));
+});
+
 test('une photo vue avant ou après est gardée, une autre non', async () => {
   const state = browser(version('aaaaaaaa'));
   await state.visit({ loaded: [site + photo] });

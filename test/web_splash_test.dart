@@ -22,7 +22,8 @@ void main() {
   });
 
   test('le logo est un fichier livré avec l\'appli', () {
-    // Une copie : en ligne, le nom de celui de l'appli change avec lui.
+    // Une copie : en ligne, le nom de celui de l'appli change avec lui. Dans un
+    // navigateur, `LogoWidget` montre celle-ci.
     expect(page, contains('<img src="logo.png"'));
     expect(
       File('web/logo.png').readAsBytesSync(),

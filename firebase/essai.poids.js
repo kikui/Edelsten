@@ -121,7 +121,11 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         assert.ok(total <= mostForFirstVisit, `${total} ko à la première ouverture, ${mostForFirstVisit} au plus`);
         assert.deepEqual(files.filter(({ path }) => /images\/stones\//.test(path)), [], 'une photo entière dès l’accueil');
         const paths = files.map(({ path }) => path);
-        assert.deepEqual(paths.filter((path, i) => paths.indexOf(path) !== i), [], 'envoyé deux fois');
+        // Par contenu : le même fichier sous deux adresses coûte aussi deux fois
+        const contents = paths.map((path) => file(path).etag);
+        assert.deepEqual(paths.filter((_, i) => contents.indexOf(contents[i]) !== i && !/shaders/.test(paths[i])), [], 'envoyé deux fois');
+        const useless = /\/data\/sample_|AssetManifest\.[0-9a-f]{8}\.bin$|NOTICES/;
+        assert.deepEqual(paths.filter((path) => useless.test(path)), [], 'envoyé sans que la version en ligne le lise');
       });
       await step('ouvrir la liste', (t) => weigh(t, async () => {
         await visitor.button('Ouvrir le grimoire').click();

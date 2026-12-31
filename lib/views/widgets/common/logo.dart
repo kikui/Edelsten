@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogoWidget extends StatelessWidget {
@@ -9,7 +10,11 @@ class LogoWidget extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Row(
         children: [
-          Image.asset('assets/images/logo.png'),
+          // Dans un navigateur, l'écran d'ouverture (`web/index.html`) l'a déjà
+          // téléchargé : la même adresse évite de le payer deux fois.
+          kIsWeb
+              ? Image.network('logo.png')
+              : Image.asset('assets/images/logo.png'),
           const SizedBox(width: 20),
           const Text(
             'Edelsten',
