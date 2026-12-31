@@ -52,7 +52,11 @@ void main() {
 
     await tester.tap(find.text('Rubis'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    // La carte peut commencer juste sous le bas de l'écran ; la fiche est la
+    // dernière page, l'accueil gardé dessous ayant le même bouton.
+    await tester.ensureVisible(
+      find.text('Pareil pour moi (7)', skipOffstage: false).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
@@ -87,7 +91,11 @@ void main() {
 
     await tester.tap(find.text('Rubis'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Pareil pour moi (7)'));
+    // La carte peut commencer juste sous le bas de l'écran ; la fiche est la
+    // dernière page, l'accueil gardé dessous ayant le même bouton.
+    await tester.ensureVisible(
+      find.text('Pareil pour moi (7)', skipOffstage: false).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pareil pour moi (7)'));
     await tester.pumpAndSettle();
