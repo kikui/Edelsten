@@ -151,10 +151,13 @@ export class Person {
     this.name = name;
     this.page = page;
     this.errors = [];
-    page.on('pageerror', (error) => this.errors.push(error.message));
     // Pour comprendre un échec : ce que le navigateur a dit, avec l'heure
     this.log = [];
-    const note = (text) => this.log.push(`${new Date().toISOString().slice(14, 23)} ${text.slice(0, 300)}`);
+    const note = (text) => this.log.push(`${new Date().toISOString().slice(14, 23)} ${text.slice(0, 1500)}`);
+    page.on('pageerror', (error) => {
+      this.errors.push(error.message);
+      note(error.stack || error.message);
+    });
     page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !message.text().includes('GL Driver') && note(message.text()));
     page.on('requestfailed', (request) => note(`${request.failure()?.errorText} ${request.url()}`));
   }

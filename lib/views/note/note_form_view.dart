@@ -64,6 +64,12 @@ class _NoteFormViewState extends State<NoteFormView> {
   }
 
   Future<void> _pickStone() async {
+    // Sur un téléphone, ma note reprendrait le clavier au retour, pendant que
+    // celui du choix se ferme : dans un navigateur, Flutter se trompe alors de
+    // hauteur et la page reste vide.
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
     final stone = await Navigator.push(
       context,
       MaterialPageRoute<Stone>(

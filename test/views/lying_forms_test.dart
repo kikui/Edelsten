@@ -1,4 +1,3 @@
-import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
@@ -342,7 +341,11 @@ void main() {
     ) async {
       await open(tester, size, RoutesNames.notes);
       await tap(tester, find.text('Nouvelle note'));
-      await tap(tester, find.text('Lier à une pierre'));
+      await turn(tester, size, keyboard);
+      await dragTo(tester, find.byType(OutlinedButton), left);
+      await tester.tap(find.byType(OutlinedButton));
+      await tester.pumpAndSettle();
+      await turn(tester, size, 0);
       await reach(tester, field(name));
       await turn(tester, size, keyboard);
       await tester.enterText(field(name), 'qua');
@@ -353,6 +356,8 @@ void main() {
       await tester.tap(stone);
       await tester.pumpAndSettle();
       await turn(tester, size, 0);
+      // La note ne reprend pas le clavier (voir `NoteFormView`).
+      expect(tester.testTextInput.isVisible, isFalse);
       expect(find.widgetWithText(InputChip, 'Quartz'), findsOneWidget);
     });
 

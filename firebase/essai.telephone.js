@@ -2,6 +2,7 @@
 // Dans Chromium, un Android. NAVIGATEUR=firefox : un Android aussi, webkit : un iPhone ; les deux sans le réseau lent, que Playwright
 // n'y imite pas.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { engine, list, manyFeelings, scenario, site, visit, write } from './navigateur.js';
 
@@ -394,6 +395,146 @@ step('téléphone couché, écrire une note, et le redresser sans fermer le clav
   await look();
   assert.ok((await page.evaluate(() => JSON.stringify(localStorage))).includes('Couché 12, puis debout'));
   await turn(upright);
+});
+
+/** Le champ [label], entier et au-dessus du clavier, sans l'étiquette de Flutter, qui dépasse. */
+async function clear(label) {
+  await ready(label);
+  await page.waitForTimeout(400);
+  const height = await seen(label);
+  assert.ok(height > 20, `${label} : ${height} px visibles`);
+}
+
+step('téléphone couché, proposer une correction, le clavier ouvert', async () => {
+  await turn({ width: 740, height: 300 });
+  await ana.open('/stones/amethyst', 'Ressentis');
+  await touch(page.getByRole('tab', { name: 'Résumé' }));
+  await page.getByRole('tab', { name: 'Résumé', selected: true }).waitFor();
+  await page.waitForTimeout(600);
+  await swipeTo(ana.button('Proposer une correction'), { top: 60 });
+  await touch(ana.button('Proposer une correction'));
+  await swipeTo(ana.choice('Étymologie'));
+  await touch(ana.choice('Étymologie'));
+  const value = /Ce qu’il faudrait lire/;
+  await swipeTo(field(value));
+  await touch(field(value));
+  await clear(value);
+  await page.keyboard.type(' Un essai.');
+  await look();
+  await place(ana.button('Publier'));
+  const source = /Source/;
+  await swipeTo(field(source));
+  await touch(field(source));
+  await clear(source);
+  await page.keyboard.type('https://fr.wikipedia.org/wiki/Améthyste');
+  await look();
+  await swipeTo(field('Pseudo'));
+  await touch(field('Pseudo'));
+  await clear('Pseudo');
+  await ana.holds('Pseudo', 'ana');
+  await look();
+  await touch(ana.button('Publier'));
+  await ana.text(/Encore 3 approbations/).waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  assert.equal((await list('/stones/amethyst/corrections')).length, 1);
+});
+
+step('téléphone couché, proposer une photo, le clavier ouvert', async () => {
+  // Commons, imité : essai.photos.js essaie le vrai
+  const [file, hash] = ['Essai.jpg', createHash('md5').update('Essai.jpg').digest('hex')];
+  await page.context().route('https://commons.wikimedia.org/w/api.php**', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { query: { pages: [{
+      title: `File:${file}`,
+      imageinfo: [{
+        width: 2000,
+        thumburl: `https://thumb.wikimedia.org/wikipedia/commons/thumb/${hash[0]}/${hash.slice(0, 2)}/${file}/500px-${file}`,
+        extmetadata: { Artist: { value: 'Une photographe' }, LicenseShortName: { value: 'CC BY-SA 4.0' } },
+      }],
+    }] } },
+  }));
+  await page.context().route(`https://*.wikimedia.org/wikipedia/**/*${file}`, (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' }, contentType: 'image/jpeg', path: '../assets/images/stones/amethyst.jpg',
+  }));
+  await touch(page.getByRole('tab', { name: 'Photos' }));
+  await page.getByRole('tab', { name: 'Photos', selected: true }).waitFor();
+  await page.waitForTimeout(600);
+  await swipeTo(ana.button('Proposer une photo'), { top: 60 });
+  await touch(ana.button('Proposer une photo'));
+  const link = /Le lien de la photo/;
+  await swipeTo(field(link));
+  await touch(field(link));
+  await clear(link);
+  await page.keyboard.type('https://commons.wikimedia.org/wiki/File:Essai.jpg');
+  await look();
+  await touch(ana.button('Chercher la photo'));
+  await ana.text(/Une photographe, CC BY-SA 4\.0/).waitFor({ state: 'attached' });
+  await page.waitForTimeout(600);
+  assert.equal(await typing(), 0);
+  await look();
+  await swipeTo(field('Pseudo'));
+  await touch(field('Pseudo'));
+  await clear('Pseudo');
+  await look();
+  await touch(ana.button('Publier'));
+  await ana.button('Publier').waitFor({ state: 'detached' });
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  assert.equal((await list('/stones/amethyst/corrections')).length, 2);
+});
+
+step('téléphone couché, demander une pierre, le clavier ouvert', async () => {
+  // Le plus petit iPhone
+  await turn({ width: 568, height: 290 });
+  await ana.open('/requests', 'Pierres demandées');
+  await look();
+  const name = 'Nom de la pierre';
+  await swipeTo(field(name));
+  await touch(field(name));
+  await clear(name);
+  await page.keyboard.type('Pierre de lune noire');
+  await look();
+  await touch(ana.button('Demander cette pierre'));
+  await ana.text(/« Pierre de lune noire » est demandée, merci/).waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  await place(ana.button('Retour'));
+  await look();
+});
+
+step('téléphone couché, chercher une pierre par son nom, le clavier ouvert', async () => {
+  // Pour la lier à une note
+  await ana.open('/notes', 'Mes notes');
+  await touch(ana.button('Nouvelle note'));
+  await ready('Ta note');
+  await swipeTo(ana.button('Lier à une pierre'));
+  await touch(ana.button('Lier à une pierre'));
+  const name = 'Nom de la pierre';
+  await swipeTo(field(name));
+  await touch(field(name));
+  await clear(name);
+  await page.keyboard.type('rubis');
+  await page.waitForTimeout(500);
+  await look();
+  await touch(ana.button('Rubis'));
+  await ana.button('Enregistrer').waitFor();
+  await ana.text('Rubis').waitFor();
+  // La note reprenait le clavier pendant que celui du choix se fermait, et la page restait vide
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  await look();
+  // Dans la liste
+  await ana.open('/stones', 'Rechercher');
+  await touch(ana.button('Rechercher'));
+  await clear(/Nom de la pierre/);
+  await page.keyboard.type('ru');
+  await page.waitForTimeout(500);
+  await look();
+  await touch(ana.button('Rubis'));
+  await touch(ana.button(/^Rubis, /));
+  await page.waitForURL(/#\/stones\/ruby$/);
+  assert.equal(await typing(), 0);
 });
 
 step('téléphone couché, chercher plus loin les ressentis d’une tendance', async (context) => {
