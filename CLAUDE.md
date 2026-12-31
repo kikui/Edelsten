@@ -451,10 +451,14 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tourner le téléphone garde en haut la première pierre visible, pas le même nombre de pixels (`KeepPlace`, autour de la grille, la
   dernière de sa page), et y revient d'un tour à l'autre tant qu'on ne défile pas.
 - Favoris couchés : le résumé (`FavoritesSummary`) passe sous les pierres, il prendrait tout l'écran.
-- Écrire un ressenti ou une note : `FormPage` (`views/widgets/common/form_page.dart`). Couché, le clavier ne laisse qu'une centaine de pixels :
+- Écrire un ressenti, une note, une correction ou une photo : `FormPage` (`views/widgets/common/form_page.dart`). Couché, le clavier ne laisse qu'une centaine de pixels :
   la croix passe à gauche, le bouton et ce qu'il attend à droite, toujours visibles, et les champs ont toute la hauteur. Tourner le téléphone garde le
   texte et le clavier : les champs doivent rester à la même place dans l'arbre. Un champ n'y défile pas lui-même (`maxLines: null`),
-  sinon le doigt n'en sortirait plus. Tests : `lying_forms_test.dart`. Correction, photo et pierre demandée n'y sont pas encore.
+  sinon le doigt n'en sortirait plus. Tests : `lying_forms_test.dart`.
+  - `FormColumns` (même fichier) : ces trois colonnes seules, pour un écran qui n'est pas qu'un formulaire. « Pierres demandées » : la flèche,
+    le champ et les demandes, le bouton. `StonePickerView` : la croix, le champ, les pierres trouvées à côté au lieu d'être dessous.
+  - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
+    clavier n'en laissant voir qu'une l'une sous l'autre.
 - Une page à lire ou à remplir : une colonne au milieu, 640 au plus marges comprises (480 pour l'accueil, la recherche par
   ressenti et la sauvegarde). Toute liste qui défile prend `readablePadding(context, …)` comme marges, qui les rend telles quelles
   sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
@@ -465,7 +469,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
-  avec le texte doublé, et couché (la fiche, la liste, les favoris, le ressenti et la note, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  avec le texte doublé, et couché (la fiche, la liste, les favoris, les formulaires et le choix d'une pierre, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
   désactivé, le texte tapé dans un champ, les bordures.
