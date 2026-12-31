@@ -29,13 +29,20 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 31/12/2026, 150 pierres : 1,27 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,24 de photos,
-  0,12 de textes ; 3,3 Mo avant les vignettes et avec l'option), puis 0,13 Mo pour ouvrir la liste sur un téléphone, 0,42 sur un ordinateur, et
+  bout, compressé en brotli) le 31/12/2026, 150 pierres : 1,24 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,23 de photos,
+  0,11 de textes ; 3,3 Mo avant les vignettes et avec l'option), puis 0,13 Mo pour ouvrir la liste sur un téléphone, 0,42 sur un ordinateur, et
   environ 30 ko par pierre défilée. À partir de la deuxième visite, 15 vignettes jamais vues par jour de visite
   (0,5 à 0,6 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (une dizaine de jours, 4,4 Mo en tout). L'offre gratuite de
   Firebase, 10 Go par mois, fait donc environ 7 000 premières visites par mois, 5 000 personnes qui ouvrent la liste et reviennent un autre jour
   (1 700 quand toutes les vignettes partaient d'un coup), ou 1 700 qui reviennent dix jours ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
-  - L'essai échoue au-delà de 1,4 Mo, au-delà de 0,7 Mo pour un jour de retour, si un fichier part deux fois, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
+  - L'essai échoue au-delà de 1,4 Mo, au-delà de 0,7 Mo pour un jour de retour, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
+  - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
+    recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
+    correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
+    réseau ; tous les écrans sauf l'accueil, 140 ko, mais le service worker doit les garder dès la première visite ; re-minifier (terser,
+    esbuild), 2 % ; écrire les couleurs au lieu de `ColorScheme.fromSeed`, rien (`ThemeData` garde le calcul) ; se passer de `showLicensePage`,
+    12 ko au plus. `flutter build web --dump-info` dit ce que pèse chaque bibliothèque.
+  - `core/online_build.dart` : `isOnlineBuild`, connu à la compilation, retire de la version en ligne les dépôts d'exemple (4 ko).
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
@@ -127,7 +134,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     des fichiers changent avec leur contenu, donc un fichier gardé est toujours bon et deux versions ne se mêlent pas.
   - La page, `flutter_bootstrap.js` et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
     manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
-  - Première visite : l'appli, ses textes, les photos vues. Ensuite : `THUMBNAILS_A_DAY` vignettes jamais vues par jour de
+  - Première visite : l'appli, ses textes, les photos vues, mais pas ce que la version en ligne ne lit jamais (`onDemand` : communauté
+    d'exemple, `AssetManifest.….bin`, logo de l'appli). Compilée sans Firebase, une donnée d'exemple n'est donc gardée qu'une fois lue. Ensuite : `THUMBNAILS_A_DAY` vignettes jamais vues par jour de
     visite, sauf en économie de données (toutes d'un coup coûteraient trois premières visites) ; le dernier jour servi est noté dans
     le cache des pages. Une pierre dont ni la photo ni la vignette n'est gardée s'ouvre sans image. Une grande photo jamais vue : la fiche montre la vignette.
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
@@ -156,7 +164,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     Un champ de plus dans un formulaire = l'ajouter à `draft` et à `fill`.
   - Jamais vu en vrai : l'émulateur n'a pas de limite, les tests et l'essai imitent le refus.
 - `web/index.html` : l'écran d'ouverture (logo, nom, barre), en HTML et CSS dans la page pour s'afficher avant le code de
-  l'appli ; `web/logo.png` est une copie de celui de l'appli, dont le nom en ligne change. Il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
+  l'appli ; `web/logo.png` est une copie de celui de l'appli, dont le nom en ligne change, et `LogoWidget` montre cette copie dans un navigateur pour ne pas télécharger les deux. Il part à l'événement `flutter-first-frame`. Une panne avant (script, moteur de dessin) y montre un message et
   « Réessayer ». Couleurs recopiées de `GradientBackground` et `LogoWidget`, contrôlées par `test/web_splash_test.dart`.
   Script et style sont dans la page : un en-tête `Content-Security-Policy` chez l'hébergeur devrait les autoriser.
   L'essayer : servir `build/web` et ralentir le réseau (outils du navigateur).
