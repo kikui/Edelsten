@@ -19,11 +19,12 @@ tar -cf - --exclude=./build --exclude=./.git --exclude=node_modules --exclude=./
 
 # Le compilateur de Flutter s'arrête proprement quand il lit « quit » ; tué, il ferait échouer Flutter. Écrire dans l'entrée d'un
 # autre programme n'est possible que sous Linux : ailleurs, il reste ouvert et la suite tourne comme sans cette étape.
+# Les crochets ([f]) évitent qu'un pgrep en trouve un autre, dont la ligne de commande contient le même motif.
 fermer_compilateurs() { # <dossier> : attend que ses tests partent, donc que tout soit compilé
   sortie=$1/build/isolate_spawning_tester/
   while [ -d "$travail" ]; do
-    if pgrep -f "flutter_tester .*$sortie"; then
-      for pid in $(pgrep -f "frontend_server.* --output-dill $sortie"); do
+    if pgrep -f "[f]lutter_tester .*$sortie"; then
+      for pid in $(pgrep -f "[f]rontend_server.* --output-dill $sortie"); do
         [ ! -p "/proc/$pid/fd/0" ] || echo quit > "/proc/$pid/fd/0" || true
       done
       return
