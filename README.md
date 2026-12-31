@@ -1,5 +1,10 @@
 # Edelsten
 
+![Les principaux écrans d'Edelsten sur un téléphone](docs/apercu.jpg)
+
+La communauté montrée est un exemple inventé. Les photos des pierres viennent de Wikimedia Commons : auteur et licence de chacune dans
+`assets/data/stones.json`. Planche refaite par `sh tool/ecrans.sh`.
+
 ## Edelsten : pierre précieuse en Norvégien
 
 ### Descriptif projet

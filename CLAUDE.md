@@ -157,6 +157,10 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   = la refaire. Photos CC0 ou du domaine public seulement. Son adresse doit être complète : `--web-define=SITE_ADDRESS=https://…/`, mis
   par `tool/publier.sh` (un autre domaine que `…web.app` : le changer là et dans `verifier-site.js`) ; sans lui, Flutter avertit et
   l'aperçu n'a pas d'image. L'adresse d'une fiche (`…/#/stones/ruby`) a ce même aperçu : ce qui suit `#` n'est jamais envoyé au site.
+- Planche des principaux écrans, `docs/apercu.jpg` (en tête du README) : `sh tool/ecrans.sh` compile sans Firebase, donc avec la
+  communauté d'exemple, puis `firebase/ecrans.js` photographie huit écrans de 390 × 844 dans Chromium et les réunit. Sans émulateur ;
+  même port que lui (5005). `--sans-compiler` garde `build/web` ; `CAPTURES=dossier` garde chaque écran. Favoris, notes et date y sont
+  fixés. À refaire quand l'allure d'un de ces écrans change.
 - Aperçu du lien d'une pierre : `…/pierre/ruby.html`, son nom, sa photo, l'auteur et la licence dans la description, puis la fiche
   s'ouvre (`location.replace`). `tool/pages.mjs` fait ces pages sur le site compilé, lancé par `tool/publier.sh`.
   - Des liens partagés y mènent : ne plus renommer le dossier `pierre/`, écrit aussi dans `stone_sharing.dart` et `service_worker.js`.
