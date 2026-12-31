@@ -137,11 +137,11 @@ async function swipeTo(target, { top = 0, way = -1 } = {}) {
   throw new Error(`${target} : introuvable en défilant`);
 }
 
-/** Attend le champ et le clavier, comme un doigt : dans les 100 premières millisecondes, Flutter perd sur iPhone ce qu'une machine tape. */
+/** Attend le champ et le clavier, comme un doigt : dans les premiers instants, plus longs sur une machine chargée, Flutter perd sur iPhone ce qu'une machine tape. */
 async function ready(label) {
   await ana.focused(label);
   await page.waitForFunction((height) => window.keyboard === height, keyboard());
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(400);
 }
 
 /** Tourne le téléphone, et attend que l'appli se soit rangée. */
