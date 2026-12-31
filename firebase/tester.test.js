@@ -1,5 +1,5 @@
 // tool/tester.sh, avec un faux flutter qui note ses appels : les deux moitiés tournent, un échec dans l'une ou l'autre se voit,
-// et une moitié arrêtée par manque de mémoire est relancée seule.
+// une moitié arrêtée par manque de mémoire est relancée seule, et les compilateurs sont fermés dès que les tests partent.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,8 +12,11 @@ const failed = { text: '+3 -1: test/a_test.dart: un essai [E]\n+11 -1: Some test
 const compilerKilled = { text: 'The Dart compiler exited unexpectedly.', code: 1 };
 const engineKilled = { text: 'un message', code: 247 };
 
-/** Lance la suite dans un faux dépôt ; `halves` : pour chaque moitié, ce que donne chacun de ses passages. */
-function run(t, { halves = [[passed], [passed]], args = [] } = {}) {
+/**
+ * Lance la suite dans un faux dépôt ; `halves` : pour chaque moitié, ce que donne chacun de ses passages ; `compilers` : le faux
+ * flutter laisse, comme le vrai, un compilateur ouvert pendant les tests.
+ */
+function run(t, { halves = [[passed], [passed]], args = [], compilers = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'tester-'));
   t.after(() => rmSync(root, { recursive: true }));
   for (const folder of ['bin', 'tmp', 'prevu', 'depot', 'depot/tool', 'depot/build']) mkdirSync(join(root, folder));
@@ -23,6 +26,13 @@ function run(t, { halves = [[passed], [passed]], args = [] } = {}) {
     writeFileSync(join(root, `prevu/${half}-${pass + 1}`), `${text}\n`);
     writeFileSync(join(root, `prevu/${half}-${pass + 1}.code`), `${code}`);
   }));
+  // Les vrais noms : le script reconnaît ces deux programmes à leur ligne de commande.
+  writeFileSync(join(root, 'bin/frontend_server'), '#!/bin/sh\nread -r mot\necho "$1 lit $mot" >> "$RACINE/journal$1"\n', { mode: 0o755 });
+  writeFileSync(
+    join(root, 'bin/flutter_tester'),
+    '#!/bin/sh\necho "$1 teste" >> "$RACINE/journal$1"\ni=0\nwhile [ $i -lt 50 ] && ! grep -q lit "$RACINE/journal$1"; do i=$((i + 1)); sleep 0.1; done\n',
+    { mode: 0o755 },
+  );
   writeFileSync(
     join(root, 'bin/flutter'),
     `#!/bin/sh
@@ -35,6 +45,12 @@ passage=$(($(wc -l < "$RACINE/passages$moitie")))
 # Au premier passage, la moitié 1 finit après l'autre : une relance trop tôt se verrait.
 [ "$moitie-$passage" != 1-1 ] || sleep 0.3
 [ "$passage" -eq 1 ] || echo "relance $moitie, moitiés finies : $(($(wc -l < "$RACINE/fins")))" >> "$RACINE/relances"
+if [ -n "$COMPILATEURS" ]; then
+  sortie=$(pwd -P)/build/isolate_spawning_tester
+  sleep 8 2>/dev/null | frontend_server "$moitie" --output-dill "$sortie/child.dill" > /dev/null 2>&1 &
+  sleep 1.5
+  flutter_tester "$moitie" "$sortie/root.dill"
+fi
 cat "$RACINE/prevu/$moitie-$passage"
 echo >> "$RACINE/fins"
 exit "$(cat "$RACINE/prevu/$moitie-$passage.code")"
@@ -43,12 +59,12 @@ exit "$(cat "$RACINE/prevu/$moitie-$passage.code")"
   );
   const { status, stdout, stderr } = spawnSync('sh', [join(root, 'depot/tool/tester.sh'), ...args], {
     encoding: 'utf8',
-    env: { ...process.env, PATH: join(root, 'bin') + delimiter + process.env.PATH, TMPDIR: join(root, 'tmp'), RACINE: root },
+    env: { ...process.env, PATH: join(root, 'bin') + delimiter + process.env.PATH, TMPDIR: join(root, 'tmp'), RACINE: root, COMPILATEURS: compilers ? '1' : '' },
   });
   const lines = (name) => {
     try { return readFileSync(join(root, name), 'utf8').trim().split('\n'); } catch { return []; }
   };
-  return { status, stdout, stderr, calls: lines('appels').sort(), reruns: lines('relances'), left: readdirSync(join(root, 'tmp')) };
+  return { status, stdout, stderr, calls: lines('appels').sort(), reruns: lines('relances'), journals: [lines('journal0'), lines('journal1')], left: readdirSync(join(root, 'tmp')) };
 }
 
 const half = 'test --no-pub --experimental-faster-testing --timeout 30s --reporter failures-only --total-shards 2 --shard-index';
@@ -59,6 +75,13 @@ test('lance chaque moitié dans son dossier, avec les options données, et retir
   assert.deepEqual(calls, [`copie : ${half} 1 --fail-fast`, 'depot : pub get', `depot : ${half} 0 --fail-fast`]);
   assert.equal(stdout.match(/All tests passed!/g).length, 2);
   assert.equal(stderr, '');
+  assert.deepEqual(left, []);
+});
+
+test('ferme le compilateur de chaque moitié quand ses tests partent, jamais avant', { skip: process.platform !== 'linux' }, (t) => {
+  const { status, journals, left } = run(t, { compilers: true });
+  assert.equal(status, 0);
+  assert.deepEqual(journals, [['0 teste', '0 lit quit'], ['1 teste', '1 lit quit']]);
   assert.deepEqual(left, []);
 });
 
