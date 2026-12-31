@@ -594,7 +594,7 @@ void main() {
   }
 
   testWidgets('notes et « Mes ressentis » : lisibles sur un ordinateur, '
-      'inchangés sur un téléphone, même couché', (tester) async {
+      'inchangés sur un téléphone, sauf les notes, couché', (tester) async {
     await locator<NoteRepository>().save(text: 'Ma note');
     await locator<FeelingRepository>().publish(
       stoneId: 'ruby',
@@ -612,8 +612,14 @@ void main() {
       ]) {
         await open(tester, size, route);
         final box = tester.getRect(finder);
-        expect(box.width, width, reason: '$route, $size');
-        expect(box.center.dx, size.width / 2, reason: '$route, $size');
+        if (route == RoutesNames.notes && size.height < 500) {
+          // À côté du champ : voir `lying_forms_test.dart`.
+          expect(box.left, greaterThan(size.width * 0.4));
+          expect(box.right, size.width - 8);
+        } else {
+          expect(box.width, width, reason: '$route, $size');
+          expect(box.center.dx, size.width / 2, reason: '$route, $size');
+        }
         await tester.pumpWidget(const SizedBox());
       }
     }
