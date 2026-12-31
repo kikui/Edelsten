@@ -59,8 +59,10 @@ void main() {
   for (final (size, expected) in const [
     (Size(390, 844), 1),
     (Size(820, 1180), 1),
-    // Les plus grands téléphones couchés : larges, mais bas.
-    (Size(960, 450), 1),
+    // Des téléphones couchés, du plus petit au plus grand : larges, mais bas.
+    (Size(568, 320), 2),
+    (Size(740, 360), 3),
+    (Size(960, 450), 3),
     (Size(900, 600), 3),
     (computer, 4),
     (Size(1920, 1080), 5),
@@ -71,6 +73,94 @@ void main() {
       expect(perRow(tester), expected);
     });
   }
+
+  /// Les pierres entières à l'écran.
+  int whole(WidgetTester tester) {
+    final list = tester.getRect(find.byType(StonesListViewWidget));
+    final items = find.byType(StoneListItem);
+    return [
+      for (var i = 0; i < items.evaluate().length; i++)
+        if (tester.getRect(items.at(i)) case final item
+            when item.top >= list.top && item.bottom <= list.bottom)
+          i,
+    ].length;
+  }
+
+  testWidgets('sur un téléphone couché, une ligne entière de pierres au moins, '
+      'sans rien couper', (tester) async {
+    for (final (size, expected) in const [
+      (Size(568, 320), 2),
+      (Size(740, 360), 3),
+      (Size(960, 450), 3),
+    ]) {
+      await open(tester, size, RoutesNames.stones);
+      expect(whole(tester), greaterThanOrEqualTo(expected), reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('sur un téléphone couché, l\'encoche ne cache aucune pierre', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(left: 47, right: 47);
+    await open(tester, const Size(844, 390), RoutesNames.stones);
+    final items = find.byType(StoneListItem);
+    expect(tester.getRect(items.first).left, 67);
+    expect(tester.getRect(items.at(2)).right, closeTo(844 - 67, 0.01));
+  });
+
+  testWidgets('tourner le téléphone garde en haut la même pierre', (
+    tester,
+  ) async {
+    await locator.reset();
+    // Assez de pierres pour défiler loin : le vrai catalogue.
+    setupLocator();
+    const upright = Size(390, 844);
+    const lying = Size(844, 390);
+    await open(tester, upright, RoutesNames.stones);
+    ScrollPosition list() => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(StonesListViewWidget),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    String first() {
+      final top = tester.getTopLeft(find.byType(StonesListViewWidget)).dy;
+      return tester
+          .widgetList<StoneListItem>(find.byType(StoneListItem))
+          .firstWhere(
+            (item) => tester.getBottomLeft(find.byWidget(item)).dy > top,
+          )
+          .stone
+          .id;
+    }
+
+    Future<void> turn(Size size) async {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    // La 31e, au début d'une ligne dans les deux sens.
+    list().jumpTo(30 * 200 + 50);
+    await tester.pumpAndSettle();
+    final stone = first();
+    for (final size in const [lying, upright, lying, upright]) {
+      await turn(size);
+      expect(first(), stone, reason: '$size');
+    }
+
+    // Tout en bas, on y reste sans dépasser ; tout en haut aussi.
+    list().jumpTo(list().maxScrollExtent);
+    await turn(lying);
+    expect(list().pixels, lessThanOrEqualTo(list().maxScrollExtent));
+    expect(list().pixels, greaterThan(list().maxScrollExtent - 800));
+    list().jumpTo(0);
+    await turn(upright);
+    expect(list().pixels, 0);
+  });
 
   testWidgets('sur un ordinateur, la barre de recherche ne s\'étire pas', (
     tester,

@@ -155,9 +155,9 @@ void main() {
       // Les autres ne sont que des variantes de ceux-là.
       if (size.width >= 900 && !_wideScreens.contains(name)) continue;
       final lying = size.width < 900 && size.width > size.height;
-      // Couchée, la fiche n'a rien à agrandir ; seule elle s'y range autrement.
+      // Couchée, la fiche n'a rien à agrandir.
       if (lying && name == 'fiche agrandie') continue;
-      if (lying && scale > 1 && !name.startsWith('fiche')) continue;
+      if (lying && scale > 1 && !_isLow(name)) continue;
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
         if (name.contains('qui reviennent')) await recur();
@@ -188,7 +188,7 @@ void main() {
     for (final name in _screens.keys) (name, const Size(390, 844)),
     for (final name in _wideScreens) (name, const Size(1366, 768)),
     for (final name in _wideScreens)
-      if (name.startsWith('fiche')) (name, const Size(740, 360)),
+      if (_isLow(name)) (name, const Size(740, 360)),
   ]) {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       if (name.contains('qui reviennent')) await recur();
@@ -462,6 +462,13 @@ final Map<String, _Open> _screens = {
   'sauver ses notes en panne': (tester) => _go(tester, RoutesNames.backup),
   'à propos': (tester) => _go(tester, RoutesNames.about),
 };
+
+/// La fiche et les listes de pierres : elles se rangent autrement sur un
+/// téléphone couché.
+bool _isLow(String name) =>
+    name.startsWith('fiche') ||
+    name.startsWith('liste') ||
+    name == 'pierres de la même famille';
 
 /// À contrôler aussi sur un écran large, où ils se rangent autrement.
 const _wideScreens = {
