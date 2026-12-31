@@ -186,6 +186,9 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
             ..._filter(cards.length)
           else if (cards.isEmpty)
             const MessageText('Personne n’a encore dit son ressenti.'),
+          // La réponse dit d'appuyer dessus : il vient à l'écran avec elle, même
+          // sur un téléphone couché.
+          if (cards.isEmpty && _model.mayHaveMore) _more(),
           ?cards.firstOrNull,
         ],
       ),
@@ -194,19 +197,10 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
 
   List<Widget> _rest(List<Widget> cards) => [
     ...cards.skip(1),
-    if (_model.mayHaveMore)
-      TextButton(
-        key: const ValueKey('more'),
-        focusNode: _moreNode,
-        style: TextButton.styleFrom(
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.all(14),
-        ),
-        // Pas désactivé pendant la lecture : il perdrait le clavier.
-        onPressed: _readMore,
-        child: Text(_model.readingMore ? 'Lecture…' : 'En voir d’autres'),
-      )
-    else if (_model.hasReadMore)
+    // Sans aucune carte, il est déjà juste sous la réponse.
+    if (_model.mayHaveMore && cards.isNotEmpty)
+      _more()
+    else if (!_model.mayHaveMore && _model.hasReadMore)
       Padding(
         key: const ValueKey('end'),
         padding: const EdgeInsets.all(14),
@@ -232,6 +226,18 @@ class _FeelingsStoneWidgetState extends State<FeelingsStoneWidget> {
         ),
     ],
   ];
+
+  Widget _more() => TextButton(
+    key: const ValueKey('more'),
+    focusNode: _moreNode,
+    style: TextButton.styleFrom(
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.all(14),
+    ),
+    // Pas désactivé pendant la lecture : il perdrait le clavier.
+    onPressed: _readMore,
+    child: Text(_model.readingMore ? 'Lecture…' : 'En voir d’autres'),
+  );
 
   List<Widget> _trends() {
     final trends = _model.trends;

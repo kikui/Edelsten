@@ -527,6 +527,35 @@ void main() {
       expect(more, findsOneWidget);
     });
 
+    testWidgets('sans ressenti montré, le bouton vient à l\'écran avec la '
+        'réponse, même couché', (tester) async {
+      // Plus petit encore, `essai.telephone.js`, avec les vraies lettres : celles
+      // des tests sont bien plus larges.
+      for (final size in const [Size(740, 360), Size(667, 375)]) {
+        await tester.pumpWidget(const SizedBox());
+        await open(tester, 'ruby', size);
+        final trend = find.descendant(
+          of: find.byType(TrendBar),
+          matching: find.text('Sommeil'),
+        );
+        await tester.ensureVisible(trend);
+        await tester.pumpAndSettle();
+        await tap(tester, trend);
+        final reason = '$size';
+        final about = find.textContaining('Aucun ressenti montré ici');
+        expect(about.hitTestable(), findsOneWidget, reason: reason);
+        expect(more.hitTestable(), findsOneWidget, reason: reason);
+        expect(
+          tester.getBottomLeft(more).dy,
+          lessThanOrEqualTo(size.height),
+          reason: reason,
+        );
+        await tap(tester, more);
+        expect(cards, findsWidgets, reason: reason);
+        expect(find.textContaining('2 ressentis sur 32'), findsOneWidget);
+      }
+    });
+
     testWidgets('illisible : le bouton reste, et marche ensuite', (
       tester,
     ) async {
