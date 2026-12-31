@@ -10,6 +10,7 @@ export 'focus_ring.dart';
 export 'gradient_background.dart';
 export 'heading.dart';
 export 'install_offer.dart';
+export 'keep_place.dart';
 export 'keyboard_support.dart';
 export 'link_line.dart';
 export 'loading.dart';

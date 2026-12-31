@@ -24,4 +24,5 @@ export 'stone_search_bar.dart';
 export 'stone_trend_card.dart';
 export 'stones_grid.dart';
 export 'stones_list.dart';
+export 'stones_sliver.dart';
 export 'stone_sources.dart';

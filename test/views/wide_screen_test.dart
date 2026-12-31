@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
@@ -160,6 +163,174 @@ void main() {
     list().jumpTo(0);
     await turn(upright);
     expect(list().pixels, 0);
+  });
+
+  group('favoris', () {
+    late List<String> ids;
+
+    /// Assez de favoris pour défiler loin : le vrai catalogue.
+    Future<void> openFavorites(
+      WidgetTester tester,
+      Size size, {
+      int count = 40,
+    }) async {
+      await locator.reset();
+      final all = jsonDecode(
+        File('assets/data/stones.json').readAsStringSync(),
+      ) as List;
+      ids = [for (final stone in all.take(count)) stone['id'] as String];
+      useMemoryStore(favorites: ids);
+      setupLocator();
+      await open(tester, size, RoutesNames.stones);
+      await tester.tap(find.text('Favoris'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    ScrollPosition page(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(StonesGridViewWidget),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    /// Les cartes à l'écran, même en partie.
+    List<(String, Rect)> cards(WidgetTester tester) {
+      final area = tester.getRect(find.byType(StonesGridViewWidget));
+      return [
+        for (final element in find.byType(StoneListItem).evaluate())
+          if (tester.getRect(find.byWidget(element.widget)) case final rect
+              when rect.bottom > area.top + 0.5 && rect.top < area.bottom - 0.5)
+            ((element.widget as StoneListItem).stone.id, rect),
+      ];
+    }
+
+    Future<void> turn(WidgetTester tester, Size size) async {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    for (final (size, columns) in const [
+      (Size(568, 320), 2),
+      (Size(740, 360), 3),
+      (Size(844, 390), 3),
+      (Size(960, 450), 3),
+    ]) {
+      testWidgets(
+        'couché en ${size.width.round()} sur ${size.height.round()} : '
+        'une ligne entière dès l\'ouverture, comme dans la liste',
+        (tester) async {
+          await openFavorites(tester, size);
+          final area = tester.getRect(find.byType(StonesGridViewWidget));
+          final whole = cards(tester)
+              .where((card) => card.$2.bottom <= area.bottom);
+          expect(whole.length, greaterThanOrEqualTo(columns));
+          final card = tester.getSize(find.byType(StoneListItem).first);
+          await tester.tap(find.text('Pierres'));
+          await tester.pumpAndSettle();
+          expect(tester.getSize(find.byType(StoneListItem).first), card);
+        },
+      );
+    }
+
+    // Les mêmes cartes carrées qu'avant : la largeur, marge du bas comprise.
+    for (final (size, columns, side) in const [
+      (Size(320, 568), 1, 280.0),
+      (Size(390, 844), 2, 165.0),
+      (Size(820, 1180), 3, 740 / 3),
+      (Size(900, 600), 3, 820 / 3),
+      (computer, 5, (1326 - 80) / 5),
+    ]) {
+      testWidgets('ailleurs, en ${size.width.round()} sur '
+          '${size.height.round()} : des cartes carrées, sous le résumé', (
+        tester,
+      ) async {
+        await openFavorites(tester, size, count: 6);
+        final summary = tester.getRect(find.byType(FavoritesSummary));
+        expect(summary.top, lessThan(120));
+        page(tester).jumpTo(summary.height);
+        await tester.pumpAndSettle();
+        final first = tester.getRect(find.byType(StoneListItem).first);
+        expect(first.width, closeTo(side, 0.01));
+        expect(first.height, closeTo(side, 0.01));
+        expect(perRow(tester), columns);
+      });
+    }
+
+    testWidgets('couché, le résumé est sous les pierres', (tester) async {
+      await openFavorites(tester, const Size(740, 360), count: 6);
+      expect(find.byType(FavoritesSummary).hitTestable(), findsNothing);
+      // Les deux lignes de pierres, puis lui.
+      page(tester).jumpTo(200);
+      await tester.pumpAndSettle();
+      expect(find.text('Ce qui revient dans tes favoris'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(FavoritesSummary)).dy,
+        greaterThanOrEqualTo(cards(tester).last.$2.bottom),
+      );
+    });
+
+    testWidgets('couché, rien sous l\'encoche', (tester) async {
+      tester.view.padding = const FakeViewPadding(left: 47, right: 47);
+      await openFavorites(tester, const Size(844, 390), count: 6);
+      final shown = cards(tester);
+      expect(shown.first.$2.left, 67);
+      expect(shown[2].$2.right, closeTo(844 - 67, 0.01));
+    });
+
+    testWidgets('tourner le téléphone garde le même favori en haut, autant de '
+        'fois qu\'on veut', (tester) async {
+      const upright = Size(390, 844);
+      const lying = Size(844, 390);
+      await openFavorites(tester, upright);
+      // Le résumé, plus haut, ne compte pas dans la place des pierres.
+      final summary = tester.getSize(find.byType(FavoritesSummary)).height;
+      page(tester).jumpTo(summary + 5 * 165 + 30);
+      await tester.pumpAndSettle();
+      final stone = cards(tester).first.$1;
+      expect(stone, ids[10]);
+      final area = find.byType(StonesGridViewWidget);
+      for (var i = 0; i < 4; i++) {
+        await turn(tester, lying);
+        final shown = cards(tester);
+        // Sur la première ligne, entière.
+        expect(shown.take(3).map((card) => card.$1), contains(stone));
+        expect(shown.first.$2.top, closeTo(tester.getRect(area).top, 0.5));
+        await turn(tester, upright);
+        expect(cards(tester).first.$1, stone, reason: 'tour $i');
+      }
+    });
+
+    testWidgets('tout en haut ou tout en bas, on y reste en tournant', (
+      tester,
+    ) async {
+      const upright = Size(390, 844);
+      const lying = Size(844, 390);
+      await openFavorites(tester, upright);
+      await turn(tester, lying);
+      expect(page(tester).pixels, 0);
+      expect(cards(tester).first.$1, ids.first);
+      await turn(tester, upright);
+      expect(page(tester).pixels, 0);
+      expect(find.byType(FavoritesSummary).hitTestable(), findsOneWidget);
+
+      page(tester).jumpTo(page(tester).maxScrollExtent);
+      await tester.pumpAndSettle();
+      final stone = cards(tester).first.$1;
+      await turn(tester, lying);
+      expect(cards(tester).take(3).map((card) => card.$1), contains(stone));
+      // En bas, couché, c'est le résumé : redressé, la dernière pierre.
+      page(tester).jumpTo(page(tester).maxScrollExtent);
+      await turn(tester, upright);
+      expect(
+        page(tester).pixels,
+        lessThanOrEqualTo(page(tester).maxScrollExtent),
+      );
+      expect(cards(tester).last.$1, ids.last);
+    });
   });
 
   testWidgets('sur un ordinateur, la barre de recherche ne s\'étire pas', (
