@@ -31,10 +31,11 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
   bout, compressé en brotli) le 31/12/2026, 150 pierres : 1,27 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,24 de photos,
   0,12 de textes ; 3,3 Mo avant les vignettes et avec l'option), puis 0,13 Mo pour ouvrir la liste sur un téléphone, 0,42 sur un ordinateur, et
-  environ 30 ko par pierre défilée. À la deuxième visite, le reste des vignettes (4,4 Mo, une seule fois), puis plus rien. L'offre gratuite de
-  Firebase, 10 Go par mois, fait donc environ 7 000 premières visites par mois, ou 1 700 personnes qui reviennent toutes ; au-delà, Firebase
-  coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
-  - L'essai échoue au-delà de 1,4 Mo, si un fichier part deux fois, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
+  environ 30 ko par pierre défilée. À partir de la deuxième visite, 15 vignettes jamais vues par jour de visite
+  (0,5 à 0,6 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (une dizaine de jours, 4,4 Mo en tout). L'offre gratuite de
+  Firebase, 10 Go par mois, fait donc environ 7 000 premières visites par mois, 5 000 personnes qui ouvrent la liste et reviennent un autre jour
+  (1 700 quand toutes les vignettes partaient d'un coup), ou 1 700 qui reviennent dix jours ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  - L'essai échoue au-delà de 1,4 Mo, au-delà de 0,7 Mo pour un jour de retour, si un fichier part deux fois, ou si l'accueil prend une photo entière. À relancer quand le catalogue ou les paquets grossissent.
 - `dart format lib test` avant de commiter.
 - Règles Firestore, sur l'émulateur : `cd firebase && npm ci && npm test` (environ 1 min, Java 25 ou plus). Sans Java :
   `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH" npm test` (dans l'atelier, `$HOME` est gardé d'une fois à l'autre).
@@ -126,8 +127,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     des fichiers changent avec leur contenu, donc un fichier gardé est toujours bon et deux versions ne se mêlent pas.
   - La page, `flutter_bootstrap.js` et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
     manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
-  - Première visite : l'appli, ses textes, les photos vues. Deuxième : toutes les vignettes, sauf en économie de données (à la
-    première, chaque visiteur coûterait trois fois plus à l'hébergeur). Une grande photo jamais vue : la fiche montre la vignette.
+  - Première visite : l'appli, ses textes, les photos vues. Ensuite : `THUMBNAILS_A_DAY` vignettes jamais vues par jour de
+    visite, sauf en économie de données (toutes d'un coup coûteraient trois premières visites) ; le dernier jour servi est noté dans
+    le cache des pages. Une pierre dont ni la photo ni la vignette n'est gardée s'ouvre sans image. Une grande photo jamais vue : la fiche montre la vignette.
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
     Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
   - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 30 s, sur `firebase/public` compilé avec n'importe quelle
