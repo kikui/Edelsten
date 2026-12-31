@@ -172,7 +172,15 @@ class _FormColumnsState extends State<FormColumns> {
       return;
     }
     final selection = field.textEditingValue.selection;
-    if (selection.isValid) field.bringIntoView(selection.extent);
+    if (!selection.isValid) return;
+    field.bringIntoView(selection.extent);
+    // Avec le bord du champ, comme Flutter quand on tape.
+    final text = field.renderEditable;
+    text.showOnScreen(
+      rect: field.widget.scrollPadding.inflateRect(
+        text.getLocalRectForCaret(selection.extent),
+      ),
+    );
   }
 
   @override

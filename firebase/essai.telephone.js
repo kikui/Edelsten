@@ -520,6 +520,8 @@ step('téléphone couché, demander une pierre, le clavier ouvert', async () => 
 });
 
 step('téléphone couché, chercher une pierre par son nom, le clavier ouvert', async () => {
+  // Le plus petit iPhone
+  await turn({ width: 568, height: 290 });
   // Pour la lier à une note
   await ana.open('/notes', 'Mes notes');
   await touch(ana.button('Nouvelle note'));
@@ -600,6 +602,7 @@ step('téléphone couché, chercher dans ses notes, le clavier ouvert', async (c
   await look();
   await touch(ana.button('Effacer la recherche'));
   await ana.text('Aucune note trouvée.').waitFor({ state: 'detached' });
+  await swipeTo(field(label));
   await touch(field(label));
   await clear(label);
   await page.keyboard.type('oreiller');

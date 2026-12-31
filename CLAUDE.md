@@ -478,6 +478,8 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
     Dans les trois, le champ garde sa place dans l'arbre, debout comme couché : une `GlobalKey` garde son texte dans Flutter et dans Chromium, mais dans WebKit en
     iPhone, tourner le téléphone le vide (le navigateur reçoit un autre champ). Les tests comparent le nœud lu par un lecteur d'écran, et
     `essai.telephone.js` (`turnTyping`) relit le texte dans WebKit.
+    Une liste de résultats a la recherche pour clé : elle reprend du début à chaque lettre, et le moteur web de Flutter 3.50, qui garde le décalage
+    d'une liste défilée puis trop courte pour défiler, ne donne plus aux lecteurs d'écran une place fausse.
     Tourner ramène aussi le curseur à l'écran : Flutter ne le fait que si le clavier grandit, et couché il est plus bas.
   - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
     clavier n'en laissant voir qu'une l'une sous l'autre.

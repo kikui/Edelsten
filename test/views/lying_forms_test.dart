@@ -516,6 +516,23 @@ void main() {
     });
   }
 
+  testWidgets('choisir une pierre : les pierres trouvées reprennent du début', (
+    tester,
+  ) async {
+    const size = Size(568, 290);
+    await open(tester, size, RoutesNames.notes);
+    await tap(tester, find.text('Nouvelle note'));
+    await tap(tester, find.text('Lier à une pierre'));
+    await tap(tester, field(name));
+    await turn(tester, size, 190);
+    await tester.drag(find.byType(ListTile).first, const Offset(0, -60));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(name), 'r');
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsAtLeast(2));
+    expect(tester.getRect(find.byType(ListTile).first).top, 0);
+  });
+
   testWidgets('tourner le téléphone garde la recherche dans ses notes', (
     tester,
   ) async {

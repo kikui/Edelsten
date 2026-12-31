@@ -94,6 +94,9 @@ class _StonePickerViewState extends State<StonePickerView> {
       );
     }
     return ListView(
+      // Reprises du début à chaque lettre. Une liste défilée puis raccourcie
+      // garde aussi, sur le web, un décalage pour les lecteurs d'écran.
+      key: ValueKey(_query),
       // Null : les marges de l'appareil, comme sans marge donnée.
       padding: isWideScreen(context)
           ? readablePadding(context, EdgeInsets.zero)
