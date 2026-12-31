@@ -78,7 +78,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `assets/data/stones.json` : le catalogue livré (130 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (150 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -494,7 +494,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - `readability_test.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
   est entouré, pas recouvert, et rien n'est sauté. Un élément qu'une liste a jeté puis reconstruit est reconnu à son nom et à sa place. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
 - Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
-  viennent d'abord, sinon il faudrait passer 260 boutons pour en changer.
+  viennent d'abord, sinon il faudrait passer 300 boutons pour en changer.
 - Formulaire à remplir : `UnsavedGuard` autour, et une croix qui appelle `Navigator.maybePop` (pas `pop`, qui ne demande rien).
 - Dans un navigateur, ce qui s'ouvre par-dessus la page (infobulle, propositions) change l'ordre de ce que reçoit un lecteur
   d'écran ; Flutter déplace alors la page elle-même, et le champ choisi ne l'est plus : la suite de ce qu'on tape se perd. Vu avec
@@ -515,7 +515,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 130 pierres, champs remplis, sources, photos libres
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 150 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
