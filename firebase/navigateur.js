@@ -248,6 +248,21 @@ export class Person {
     assert.equal(await field.inputValue(), text);
   }
 
+  /**
+   * [type], puis relit : tapées sans attendre sur une machine chargée, des lettres se sont perdues une fois dans WebKit (« b » au lieu
+   * de « bob »), et tout l'essai échouait plus loin. Le dit et recommence une fois : si cela revient souvent, chercher pourquoi.
+   */
+  async typeSurely(label, text) {
+    await this.type(label, text);
+    try {
+      await this.holds(label, text);
+    } catch (error) {
+      console.log(`⚠ lettres perdues en tapant « ${text} » : ${error.message.split('\n')[0]}`);
+      await this.type(label, text);
+      await this.holds(label, text);
+    }
+  }
+
   /** Combien de lectures coûte [action], réponses tardives comprises. */
   async cost(action) {
     const before = reads.get(this.name) ?? 0;
@@ -404,8 +419,8 @@ export async function manyFeelings(path) {
 export async function write(person, words, text, chakras = []) {
   await person.button('Dire mon ressenti').click();
   for (const word of [...words, ...chakras]) await person.page.getByRole('checkbox', { name: word }).click();
-  await person.type(/Avec tes mots/, text);
-  await person.type('Pseudo', person.name);
+  await person.typeSurely(/Avec tes mots/, text);
+  await person.typeSurely('Pseudo', person.name);
   await person.button('Publier').click();
   await person.text(`${person.name} (toi)`).waitFor();
 }
