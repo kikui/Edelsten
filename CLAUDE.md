@@ -57,9 +57,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
-- Un petit téléphone, au doigt, clavier ouvert, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
+- Un petit téléphone, au doigt, clavier ouvert, puis couché, sur un réseau lent : `npm run essai-telephone` dans `firebase/` (2 min, Chromium, même site
   compilé que l'essai de bout en bout). `NAVIGATEUR=webkit` devant : un iPhone, sans le réseau lent. `CAPTURES=dossier` : des images, le clavier en
-  rouge. À relancer après un changement d'un formulaire, de `SlidingPanel` ou de l'onglet Ressentis.
+  rouge. À relancer après un changement d'un formulaire, de `SlidingPanel`, de `SideBySide` ou de l'onglet Ressentis.
   - Aucun navigateur d'ici n'a de clavier à l'écran : l'essai réduit `visualViewport.height`, la seule chose que Flutter regarde.
   - `touch` appuie là où l'élément se voit et refuse ce que le clavier cache ; le `tap` de Playwright, lui, ferait défiler sans le dire.
   - Taper seulement une fois le clavier ouvert (`ready`) : dans WebKit en iPhone, les lettres des tout premiers instants se perdent.
@@ -424,10 +424,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Ouverte par son adresse, une fiche a sous elle l'accueil et la liste, déjà construits. Un écran se relit donc au retour par
   `BaseView(onReturn: …)` (`routeObserver`), jamais en attendant `Navigator.pushNamed`, qui ne voit que ses propres boutons.
 
-## Sur un écran d'ordinateur
+## Sur un écran d'ordinateur, ou un téléphone couché
 
 - `isWideScreen` (`views/widgets/common/wide_screen.dart`) : au moins 900 de large et 500 de haut, donc jamais un téléphone,
   même couché. Seule question à poser pour ranger un écran autrement ; sous ces tailles, rien ne change.
+- `isLowScreen` (même fichier) : un téléphone couché, au moins 560 de large et moins de 500 de haut. Une fenêtre d'ordinateur aussi basse
+  l'est aussi. Seule la fiche s'y range autrement : `SideBySide`, sans marges, la photo et ses boutons à gauche (276 au moins, plus
+  l'encoche), le texte à droite sur toute la hauteur. Un bouton de plus dans l'en-tête de la fiche = élargir ce minimum.
+- Tourner le téléphone, ou changer la fenêtre de taille, garde l'onglet et l'endroit lu, et ne relit rien : les onglets de la fiche
+  ont une `GlobalKey` et passent d'une présentation à l'autre sans être refaits.
 - Liste : une grille (`StonesListViewWidget`), des cartes de 400 de large au plus. Fiche : `SideBySide` à la place de
   `SlidingPanel`, photo entière à gauche avec son nom dessous, onglets à droite. Les deux partagent les mêmes onglets et le
   même en-tête (`stone_view.dart`).
@@ -441,7 +446,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
-  avec le texte doublé, et couché. Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  avec le texte doublé, et couché (la fiche, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
   désactivé, le texte tapé dans un champ, les bordures.

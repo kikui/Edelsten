@@ -7,6 +7,15 @@ bool isWideScreen(BuildContext context) {
   return size.width >= 900 && size.height >= 500;
 }
 
+/// Un téléphone couché, ou une fenêtre aussi basse : trop peu de hauteur pour
+/// poser le texte sous une photo. Plus étroit, les deux ne tiendraient pas côte
+/// à côte : un téléphone debout, même quand son clavier réduit la page, ne l'est
+/// donc jamais.
+bool isLowScreen(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  return size.width >= 560 && size.height < 500 && size.width > size.height;
+}
+
 /// La largeur d'une page à lire ou à remplir, marges comprises : au-delà, les
 /// lignes sont trop longues.
 const double readableWidth = 640;

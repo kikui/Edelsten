@@ -109,9 +109,9 @@ void main() {
     expect(find.byType(SideBySide), findsNothing);
   });
 
-  testWidgets('sur un téléphone, debout ou couché, la fiche reste un panneau '
-      'sur la photo', (tester) async {
-    for (final size in const [Size(390, 844), Size(960, 450)]) {
+  testWidgets('sur un téléphone ou une tablette debout, la fiche reste un '
+      'panneau sur la photo', (tester) async {
+    for (final size in const [Size(390, 844), Size(820, 1180)]) {
       await open(tester, size, RoutesNames.stone('ruby'));
       expect(find.byType(SideBySide), findsNothing);
       expect(photo(tester).fit, BoxFit.cover);
@@ -122,6 +122,104 @@ void main() {
         reason: '$size',
       );
       await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  // Du plus petit iPhone couché à un grand Android, et la barre d'adresse d'un
+  // navigateur, qui prend encore de la hauteur.
+  for (final size in const [
+    Size(568, 320),
+    Size(667, 280),
+    Size(740, 360),
+    Size(960, 450),
+  ]) {
+    testWidgets('téléphone couché, ${size.width.round()} sur '
+        '${size.height.round()} : la photo à gauche, le texte sur toute la '
+        'hauteur', (tester) async {
+      await open(tester, size, RoutesNames.stone('ruby'));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SlidingPanel), findsNothing);
+      expect(photo(tester).fit, BoxFit.cover);
+      final picture = tester.getRect(find.byType(StoneImage).first);
+      final text = tester.getRect(find.byType(TabBarView));
+      expect(picture.topLeft, Offset.zero);
+      expect(picture.height, size.height);
+      expect(text.left, picture.right);
+      expect(text.right, size.width);
+      expect(text.width, greaterThan(picture.width));
+      expect(text.height, greaterThanOrEqualTo(size.height - 50));
+      // Le nom et les boutons restent sur la photo.
+      for (final finder in [
+        find.text('Rubis').first,
+        find.byTooltip('Retour'),
+        find.byTooltip('Ajouter aux favoris'),
+      ]) {
+        final box = tester.getRect(finder);
+        expect(picture.intersect(box), box, reason: '$finder');
+      }
+      await tester.tap(find.text('Résumé'));
+      await tester.pumpAndSettle();
+      expect(find.text('Al2O3'), findsOneWidget);
+    });
+  }
+
+  testWidgets('téléphone couché : rien sous l\'encoche, d\'un côté ou de '
+      'l\'autre', (tester) async {
+    addTearDown(tester.view.reset);
+    for (final (left, right) in const [(47.0, 0.0), (0.0, 47.0)]) {
+      tester.view.padding = FakeViewPadding(
+        left: left,
+        right: right,
+        bottom: 21,
+      );
+      await open(tester, const Size(667, 375), RoutesNames.stone('ruby'));
+      expect(tester.takeException(), isNull);
+      // La photo va jusqu'au bord, pas ce qui se lit ou se touche.
+      final picture = tester.getRect(find.byType(StoneImage).first);
+      expect(picture.topLeft, Offset.zero);
+      expect(
+        tester.getTopLeft(find.byTooltip('Retour')).dx,
+        greaterThanOrEqualTo(left),
+      );
+      expect(
+        tester.getTopLeft(find.text('Rubis').first).dx,
+        greaterThanOrEqualTo(left),
+      );
+      expect(
+        tester.getRect(find.byTooltip('Ajouter aux favoris')).right,
+        lessThanOrEqualTo(picture.right),
+      );
+      final text = tester.getRect(find.byType(TabBarView));
+      expect(text.left, picture.right);
+      expect(text.right, 667 - right);
+      expect(text.bottom, 375 - 21);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('coucher puis redresser le téléphone garde l\'onglet et '
+      'l\'endroit lu', (tester) async {
+    await open(tester, const Size(360, 740), RoutesNames.stone('ruby'));
+    await tester.tap(find.text('Résumé'));
+    await tester.pumpAndSettle();
+    ScrollPosition reading() => tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byType(OverviewStoneWidget),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .first
+        .position;
+    reading().jumpTo(120);
+    await tester.pumpAndSettle();
+    final sheet = tester.state(find.byType(TabBarView));
+    for (final size in const [Size(740, 360), Size(360, 740)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(reading().pixels, 120, reason: '$size');
+      expect(tester.state(find.byType(TabBarView)), same(sheet));
     }
   });
 

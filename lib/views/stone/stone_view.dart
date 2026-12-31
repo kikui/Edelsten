@@ -112,7 +112,7 @@ class _StoneNotFound extends StatelessWidget {
   }
 }
 
-class _StoneSheet extends StatelessWidget {
+class _StoneSheet extends StatefulWidget {
   const _StoneSheet({
     required this.stone,
     required this.model,
@@ -132,15 +132,28 @@ class _StoneSheet extends StatelessWidget {
   final VoidCallback onCompare;
 
   @override
+  State<_StoneSheet> createState() => _StoneSheetState();
+}
+
+class _StoneSheetState extends State<_StoneSheet> {
+  /// Les onglets passent d'une présentation à l'autre sans être refaits : coucher
+  /// son téléphone ne fait ni perdre sa place dans le texte, ni rien relire.
+  final _tabsKey = GlobalKey();
+
+  Stone get stone => widget.stone;
+  StoneModel get model => widget.model;
+
+  @override
   Widget build(BuildContext context) {
+    final low = isLowScreen(context);
     final size = MediaQuery.sizeOf(context);
     // Au-dessus des deux présentations : l'onglet choisi reste choisi quand la
     // fenêtre change de taille.
     return DefaultTabController(
       length: 5,
-      child: isWideScreen(context)
+      child: isWideScreen(context) || low
           ? SideBySide(
-              picture: _besideText(),
+              picture: low ? _lowPicture(context) : _besideText(),
               header: _tabBar(context, SideBySide.panelWidth(context)),
               panel: _tabs(),
             )
@@ -156,21 +169,22 @@ class _StoneSheet extends StatelessWidget {
   }
 
   Widget _tabs() => TabBarView(
+    key: _tabsKey,
     children: [
       FeelingsStoneWidget(
         stoneId: stone.id,
         stoneTitle: stone.title,
-        model: feelings,
-        onOpenStone: onOpenStone,
+        model: widget.feelings,
+        onOpenStone: widget.onOpenStone,
       ),
       OverviewStoneWidget(
         stone: stone,
         others: model.others,
-        corrections: corrections,
-        onOpenSimilar: onOpenSimilar,
+        corrections: widget.corrections,
+        onOpenSimilar: widget.onOpenSimilar,
       ),
       HistoriesStoneWidget(stone: stone),
-      PicturesStoneWidget(stone: stone, corrections: corrections),
+      PicturesStoneWidget(stone: stone, corrections: widget.corrections),
       SourcesStoneWidget(stone: stone),
     ],
   );
@@ -239,7 +253,35 @@ class _StoneSheet extends StatelessWidget {
     ),
   );
 
-  Widget _caption() => Column(
+  /// Sur un téléphone couché : le nom sur la photo, comme debout.
+  Widget _lowPicture(BuildContext context) {
+    final edges = MediaQuery.paddingOf(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _background(context),
+        _caption(
+          overviewSize: 16,
+          padding: EdgeInsets.fromLTRB(
+            edges.left + 16,
+            32,
+            16,
+            edges.bottom + 12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _caption({
+    double overviewSize = 20,
+    EdgeInsets padding = const EdgeInsets.fromLTRB(
+      20,
+      32,
+      20,
+      SlidingPanel.radius + 10,
+    ),
+  }) => Column(
     children: [
       _header(),
       Expanded(
@@ -247,12 +289,8 @@ class _StoneSheet extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: _name(
             veiled: true,
-            padding: const EdgeInsets.fromLTRB(
-              20,
-              32,
-              20,
-              SlidingPanel.radius + 10,
-            ),
+            overviewSize: overviewSize,
+            padding: padding,
           ),
         ),
       ),
@@ -267,7 +305,7 @@ class _StoneSheet extends StatelessWidget {
           tooltip: 'Comparer avec une autre pierre',
           style: PageHeader.button,
           icon: const Icon(Icons.compare_arrows, color: Colors.white, size: 30),
-          onPressed: onCompare,
+          onPressed: widget.onCompare,
         ),
         StoneNotesButton(stone: stone),
         ShareButton(stoneId: stone.id),
@@ -280,7 +318,11 @@ class _StoneSheet extends StatelessWidget {
     ),
   );
 
-  Widget _name({required bool veiled, required EdgeInsets padding}) => SizedBox(
+  Widget _name({
+    required bool veiled,
+    required EdgeInsets padding,
+    double overviewSize = 20,
+  }) => SizedBox(
     width: double.infinity,
     child: Semantics(
       header: true,
@@ -288,7 +330,7 @@ class _StoneSheet extends StatelessWidget {
         title: stone.title,
         overview: stone.overview,
         titleSize: 30,
-        overviewSize: 20,
+        overviewSize: overviewSize,
         overviewLines: 3,
         centered: true,
         veiled: veiled,

@@ -147,12 +147,17 @@ void main() {
     ('téléphone', Size(390, 844), 1.0),
     ('petit téléphone, texte doublé', Size(320, 568), 2.0),
     ('téléphone couché', Size(700, 360), 1.0),
+    ('petit téléphone couché, texte doublé', Size(568, 320), 2.0),
     ('ordinateur', Size(1366, 768), 1.0),
     ('petite fenêtre, texte doublé', Size(900, 500), 2.0),
   ]) {
     for (final MapEntry(key: name, value: open) in _screens.entries) {
       // Les autres ne sont que des variantes de ceux-là.
       if (size.width >= 900 && !_wideScreens.contains(name)) continue;
+      final lying = size.width < 900 && size.width > size.height;
+      // Couchée, la fiche n'a rien à agrandir ; seule elle s'y range autrement.
+      if (lying && name == 'fiche agrandie') continue;
+      if (lying && scale > 1 && !name.startsWith('fiche')) continue;
       testWidgets('$name ($label)', (tester) async {
         final semantics = tester.ensureSemantics();
         if (name.contains('qui reviennent')) await recur();
@@ -170,7 +175,9 @@ void main() {
           tester,
           cropping: scale > 1,
           // Mêmes couleurs couché que debout : seule la place change.
-          colors: size.height > size.width,
+          // Sauf la fiche, où la photo est à côté du texte.
+          colors:
+              size.height > size.width || (lying && name == 'fiche, Résumé'),
         );
         semantics.dispose();
       });
@@ -180,6 +187,8 @@ void main() {
   for (final (name, size) in [
     for (final name in _screens.keys) (name, const Size(390, 844)),
     for (final name in _wideScreens) (name, const Size(1366, 768)),
+    for (final name in _wideScreens)
+      if (name.startsWith('fiche')) (name, const Size(740, 360)),
   ]) {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
       if (name.contains('qui reviennent')) await recur();
