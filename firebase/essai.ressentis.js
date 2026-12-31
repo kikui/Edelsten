@@ -142,7 +142,8 @@ step('plus de 30 ressentis : la suite à la demande, 10 lectures par appui', asy
   for (const text of [/Texte 24\./, /Texte 11\./]) {
     await ana.scrollTo(more);
     costs.push(await ana.cost(() => more.click()));
-    await ana.scrollTo(ana.text(text), -1);
+    // À la place du bouton, qui descend
+    await ana.scrollTo(ana.text(text));
   }
   context.diagnostic(`toucher, sommeil, cœur, suite, suite : ${costs.join(', ')} lectures`);
   // Une demande sans réponse compte aussi une lecture
