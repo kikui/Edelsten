@@ -540,6 +540,64 @@ step('téléphone couché, chercher une pierre par son nom, le clavier ouvert', 
   assert.equal(await typing(), 0);
 });
 
+step('téléphone couché, chercher dans ses notes, le clavier ouvert', async (context) => {
+  const upright = { width: 360, height: 640 };
+  const lying = { width: 568, height: 290 };
+  await turn(lying);
+  await ana.open('/notes', 'Mes notes');
+  await touch(ana.button('Nouvelle note'));
+  await ready('Ta note');
+  await page.keyboard.type('Un rêve bleu, posée sous l’oreiller');
+  await touch(ana.button('Enregistrer'));
+  const card = ana.text(/Un rêve bleu/);
+  await card.waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  await place(ana.button('Retour'));
+  await look();
+  const label = /Un mot, ou une pierre/;
+  await touch(field(label));
+  await clear(label);
+  await page.keyboard.type('reve bleu');
+  await place(ana.text('1 note trouvée'));
+  assert.equal(await typing(), keyboard());
+  await page.waitForTimeout(400);
+  await look();
+  // À côté du champ, et non dessous, derrière le clavier
+  const [box, typed] = [await card.boundingBox(), await field(label).boundingBox()];
+  const shown = Math.min(box.y + box.height, screen.height - keyboard()) - Math.max(box.y, 0);
+  context.diagnostic(`note trouvée : ${Math.round(shown)} px visibles sur ${screen.height - keyboard()}`);
+  assert.ok(box.x >= typed.x + typed.width, `note à ${box.x}, champ jusqu'à ${typed.x + typed.width}`);
+  assert.ok(shown > 40, `${shown} px de la note`);
+  // Redressé puis recouché, le champ garde son texte et le clavier
+  await turn(upright);
+  await ready(label);
+  await ana.holds(label, 'reve bleu');
+  await look();
+  await turn(lying);
+  await ready(label);
+  await page.keyboard.type(' introuvable');
+  await place(ana.text('Aucune note trouvée.'));
+  await look();
+  await touch(ana.button('Effacer la recherche'));
+  await ana.text('Aucune note trouvée.').waitFor({ state: 'detached' });
+  await touch(field(label));
+  await clear(label);
+  await page.keyboard.type('oreiller');
+  await place(ana.text('1 note trouvée'));
+  // Le doigt ouvre la note, là où elle dépasse du clavier
+  const { x, y, width } = await card.boundingBox();
+  await page.touchscreen.tap(x + width / 2, (y + screen.height - keyboard()) / 2);
+  await ana.button('Enregistrer').waitFor();
+  await page.waitForTimeout(1000);
+  await look();
+  await touch(ana.button('Fermer'));
+  await ana.text('1 note trouvée').waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await typing(), 0);
+  await look();
+});
+
 step('téléphone couché, chercher plus loin les ressentis d’une tendance', async (context) => {
   // En dernier : les tendances des autres pierres sont remplacées
   await manyFeelings('/stones/quartz');

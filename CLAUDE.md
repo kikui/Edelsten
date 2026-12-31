@@ -462,6 +462,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   sinon le doigt n'en sortirait plus. Tests : `lying_forms_test.dart`.
   - `FormColumns` (même fichier) : ces trois colonnes seules, pour un écran qui n'est pas qu'un formulaire. « Pierres demandées » : la flèche,
     le champ et les demandes, le bouton. `StonePickerView` : la croix, le champ, les pierres trouvées à côté au lieu d'être dessous.
+    Mes notes (`NotesView`), même sans clavier : la flèche, le champ et « Nouvelle note » (pas de bouton flottant, il cacherait les notes), les notes à côté.
   - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
     clavier n'en laissant voir qu'une l'une sous l'autre.
   - Ouvrir un écran à champ depuis un champ : fermer d'abord le clavier (`NoteFormView._pickStone`). Sinon, au retour, le premier champ le reprend
@@ -477,7 +478,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 ## Lisible par tous
 
 - `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
-  avec le texte doublé, et couché (la fiche, la liste, les favoris, les formulaires et le choix d'une pierre, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
+  avec le texte doublé, et couché (la fiche, la liste, les favoris, les notes, les formulaires et le choix d'une pierre, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
   désactivé, le texte tapé dans un champ, les bordures.
