@@ -34,23 +34,22 @@ let cdp;
 function phone({ upright, lying }) {
   // Flutter reconnaît un iPhone à cela, que l'imitation de Playwright ne change pas
   if (/iPhone/.test(navigator.userAgent)) Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone' });
-  let open = 0;
+  let open = false;
+  // Tourné, le téléphone change aussitôt de clavier
+  const taken = () => (open ? (innerWidth > innerHeight ? lying : upright) : 0);
+  Object.defineProperty(window, 'keyboard', { get: taken });
   const real = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height');
   // Un vrai clavier ne réduit que cette hauteur-là : c'est elle que Flutter regarde
-  Object.defineProperty(VisualViewport.prototype, 'height', { get() { return real.get.call(this) - open; } });
+  Object.defineProperty(VisualViewport.prototype, 'height', { get() { return real.get.call(this) - taken(); } });
   const update = () => setTimeout(() => {
     const field = document.activeElement;
     const typing = field?.tagName === 'TEXTAREA' || (field?.tagName === 'INPUT' && ['text', 'url', 'search'].includes(field.type));
-    const height = typing ? (innerWidth > innerHeight ? lying : upright) : 0;
-    if (open === height) return;
-    open = height;
-    window.keyboard = open;
+    if (open === typing) return;
+    open = typing;
     visualViewport.dispatchEvent(new Event('resize'));
   }, 150);
   addEventListener('focusin', update, true);
   addEventListener('focusout', update, true);
-  // Tourné, le téléphone change aussi de clavier
-  addEventListener('resize', update);
   window.shared = [];
   navigator.canShare = () => true;
   navigator.share = async (data) => {
@@ -352,7 +351,8 @@ step('téléphone couché, écrire son ressenti, le clavier ouvert', async (cont
   await swipeTo(field('Pseudo'));
   await touch(field('Pseudo'));
   await ready('Pseudo');
-  await page.keyboard.type('ana');
+  // Il retient celui du ressenti d'avant
+  await ana.holds('Pseudo', 'ana');
   await look();
   await touch(ana.button('Publier'));
   await ana.text('ana (toi)').waitFor();
