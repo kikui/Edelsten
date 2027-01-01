@@ -58,8 +58,9 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `package.json`, avec son nom ; `navigateur.js` : les personnes, et le relais qui compte les lectures. À relancer dès qu'un dépôt en ligne ou les
   règles changent : la base en mémoire des tests n'a ni règles, ni vraies transactions. Le compte ne voit pas les lectures
   que font les règles elles-mêmes, que Firebase facture aussi.
-  - Vu une fois le 31/12/2026, machine chargée, et pas revenu en 9 relances : `essai.chakras.js`, « trier la liste par ressentis », compte 2 lectures
-    au lieu d'une. Cause inconnue : le relancer seul avant d'accuser son changement.
+  - Le relais compte les messages de Firestore par numéro : un flux de réponses qui tarde de 0,2 s (machine chargée), le SDK
+    l'abandonne et le rouvre, et les mêmes messages reviennent, que Firebase ne facture pas. Comptés deux fois jusqu'au
+    01/01/2027 (« 2 lectures au lieu d'une »). Tests du compte : `firebase/navigateur.test.js` (`node --test navigateur.test.js`, sans émulateur).
 - Firefox et WebKit, le moteur de Safari : `npm run essai-navigateurs` dans `firebase/` (environ 25 min, même site compilé que
   l'essai de bout en bout ; `essai-firefox` et `essai-webkit` : l'un ou l'autre, à lancer ensemble dans deux conteneurs pour attendre moins) : `essai.parcours.js` (de l'accueil à une note enregistrée, sauvegarde comprise, puis les derniers
   ressentis, une pierre demandée, deux pierres comparées, une tendance touchée, les pierres du même pays, le tri, les nouvelles pierres et « Tout effacer »),

@@ -39,8 +39,15 @@ export async function launch(options = {}) {
 const reads = new Map();
 const add = (who, count) => reads.set(who, (reads.get(who) ?? 0) + count);
 
-/** Une réponse de Listen : des morceaux « longueur, retour à la ligne, JSON », au fil de l'eau. */
-function listenCounter(who, seen) {
+/** Ce qu'une session de Listen a déjà reçu : les lectures (targets) répondues, et le numéro de chaque message. */
+export const listenSession = () => ({ targets: new Set(), messages: new Set() });
+
+/**
+ * Une réponse de Listen : des morceaux « longueur, retour à la ligne, JSON », au fil de l'eau. [count] reçoit chaque lecture en plus.
+ * Un flux qui tarde (machine chargée), le SDK l'abandonne et le rouvre dans la même session : les messages qu'il n'a pas confirmés
+ * reviennent alors sous le même numéro. Ce n'est pas une nouvelle lecture.
+ */
+export function listenCounter(count, { targets, messages }) {
   const decoder = new TextDecoder();
   let left = '';
   return (chunk) => {
@@ -52,12 +59,14 @@ function listenCounter(who, seen) {
       const message = left.slice(start, start + Number(head));
       left = left.slice(start + Number(head));
       // Seules les réponses à un envoi, sans documents, ont autre chose que des couples [numéro, événements]
-      for (const event of JSON.parse(message).flatMap((part) => part[1] ?? [])) {
+      const fresh = JSON.parse(message).filter((part) => part[1] && !messages.has(part[0]));
+      for (const [number] of fresh) messages.add(number);
+      for (const event of fresh.flatMap((part) => part[1])) {
         const change = event.documentChange ?? event.documentDelete;
         for (const target of change?.targetIds ?? change?.removedTargetIds ?? []) {
           // Le premier est déjà compté avec la demande : ne rien trouver coûte aussi 1
-          if (seen.has(target)) add(who, 1);
-          seen.add(target);
+          if (targets.has(target)) count(1);
+          targets.add(target);
         }
       }
     }
@@ -98,7 +107,7 @@ function refused(request, response) {
 
 /** Entre les navigateurs et l'émulateur Firestore : laisse tout passer et compte, sauf offre épuisée ([exhaust]). */
 async function relay() {
-  const targets = new Map();
+  const sessions = new Map();
   const server = http.createServer((request, response) => {
     if (refused(request, response)) return;
     const who = request.headers['x-personne'] ?? '?';
@@ -115,8 +124,8 @@ async function relay() {
         if (request.url.includes('/Listen/')) {
           // Les numéros des lectures repartent de zéro à chaque page ouverte
           const session = new URL(request.url, site).searchParams.get('SID') ?? '';
-          if (!targets.has(session)) targets.set(session, new Set());
-          answer.on('data', listenCounter(who, targets.get(session)));
+          if (!sessions.has(session)) sessions.set(session, listenSession());
+          answer.on('data', listenCounter((count) => add(who, count), sessions.get(session)));
         } else if (request.url.includes(':batchGet') && request.method === 'POST') {
           // Firefox demande d'abord la permission (OPTIONS), à laquelle la réponse est vide
           const chunks = [];
