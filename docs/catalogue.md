@@ -44,12 +44,13 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope). Padparadscha : la seule photo assez grande est d’un rouge orangé trompeur.
   Jaspe dalmatien : des photos, mais aucune page source suffisante ; verre aventuriné : dureté sans source. À rechercher avant de les ajouter.
   Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
-- Crédits : `author` reprend le nom que la page demande quand elle en demande un (« crédit demandé » : « Rob Lavinsky,
+- Crédits : `author` reprend le nom que la page demande quand elle en demande un (« Rob Lavinsky,
   iRocks.com »), sinon son auteur. Une page qui renvoie au bot d’import (« Original uploader ») donne le nom plus bas, dans sa source.
   Deux pierres ne montrent jamais la même photo (`catalog_test.dart`) : le nom du fichier sur Commons nomme parfois l’espèce voisine.
 - Relire les crédits : `brain-atelier node node tool/credits.mjs` (auteur, licence, photo disparue ou contestée, et une petite
   copie de chaque image dans `build/credits/images/` à comparer avec la nôtre ; `--sans-images` en 15 s). Une ligne listée
-  se juge en lisant la page : un nom écrit autrement n’est pas une faute. Dernière relecture : 01/01/2027, les 210.
+  se juge en lisant la page : un nom écrit autrement n’est pas une faute (au
+  01/01/2027, les 210 relues : neuf lignes de ce genre, dont le rubis et la howlite, nommés d’après le texte de leur page).
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 
 ## Communauté d'exemple et phrases du jour

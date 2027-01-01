@@ -39,10 +39,13 @@ test('une photo disparue, une autre licence, un autre auteur se voient', () => {
   assert.deepEqual(problems(picture, page({ LicenseShortName: 'CC BY 4.0' })), ['auteur « Jeanne Martin », Commons dit « rien »']);
 });
 
-test('un crédit demandé ou une page contestée se signalent', () => {
-  assert.deepEqual(
-    problems(picture, page({ ...right, Attribution: 'Jeanne Martin, example.org' },
-      ['Category:Deletion requests January 2027', 'Category:Quartz'])),
-    ['crédit demandé : « Jeanne Martin, example.org »', 'Category:Deletion requests January 2027'],
-  );
+test('le crédit demandé par la page s’écrit tel quel, sans la licence', () => {
+  const asked = page({ ...right, Artist: 'J. M.', Attribution: 'Jeanne Martin, example.org – CC-BY-SA-3.0' });
+  assert.deepEqual(problems({ ...picture, author: 'Jeanne Martin, example.org' }, asked), []);
+  assert.deepEqual(problems(picture, asked), ['auteur « Jeanne Martin », crédit demandé « Jeanne Martin, example.org »']);
+});
+
+test('une page contestée se signale', () => {
+  assert.deepEqual(problems(picture, page(right, ['Category:Deletion requests January 2027', 'Category:Quartz'])),
+    ['Category:Deletion requests January 2027']);
 });

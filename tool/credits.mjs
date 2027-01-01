@@ -45,14 +45,18 @@ export function problems(picture, page) {
   const found = [];
   const license = licenseOf(metadata.LicenseShortName?.value);
   if (license !== picture.license) found.push(`licence « ${picture.license} », Commons dit « ${license || 'rien'} »`);
-  const artist = textOf(metadata.Artist?.value);
+  // Un nom demandé par la page l'emporte sur celui de l'auteur : il s'écrit tel quel, sans la licence qui le suit parfois.
+  const asked = textOf(metadata.Attribution?.value).replace(/\s*[–—-]\s*CC[- ]BY.*$/i, '');
   // Le catalogue peut dire « (photo recadrée) » après le nom.
   const own = plain(picture.author.replace(/\((photo )?recadrée\)/, ''));
-  if (!plain(artist).includes(own) && !(plain(artist) && own.includes(plain(artist)))) {
-    found.push(`auteur « ${picture.author} », Commons dit « ${artist || 'rien'} »`);
+  if (asked) {
+    if (own !== plain(asked)) found.push(`auteur « ${picture.author} », crédit demandé « ${asked} »`);
+  } else {
+    const artist = textOf(metadata.Artist?.value);
+    if (!plain(artist).includes(own) && !(plain(artist) && own.includes(plain(artist)))) {
+      found.push(`auteur « ${picture.author} », Commons dit « ${artist || 'rien'} »`);
+    }
   }
-  const attribution = textOf(metadata.Attribution?.value);
-  if (attribution) found.push(`crédit demandé : « ${attribution} »`);
   if (metadata.Restrictions?.value) found.push(`restrictions : ${metadata.Restrictions.value}`);
   for (const { title } of page.categories ?? []) {
     if (doubtful.test(title)) found.push(title);
