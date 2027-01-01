@@ -292,6 +292,11 @@ export class Person {
   }
 }
 
+/** Le bandeau de l'émulateur couvre les onglets du bas ; il n'existe pas en ligne. */
+export const hideBanner = (context) => context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+  document.head.appendChild(document.createElement('style')).textContent = '.firebase-emulator-warning { display: none; }';
+}));
+
 /** Un navigateur neuf pour [name], dont les lectures passent par le relais ; [options] de Playwright : un écran tactile… */
 export async function visit(browser, name, options = {}) {
   const context = await browser.newContext({
@@ -302,10 +307,7 @@ export async function visit(browser, name, options = {}) {
     ...options,
   });
   context.setDefaultTimeout(20_000);
-  // Le bandeau de l'émulateur couvre les onglets du bas ; il n'existe pas en ligne
-  await context.addInitScript(() => addEventListener('DOMContentLoaded', () => {
-    document.head.appendChild(document.createElement('style')).textContent = '.firebase-emulator-warning { display: none; }';
-  }));
+  await hideBanner(context);
   await context.route(`http://127.0.0.1:${firestore.port}/**`, (route) => {
     const request = route.request();
     return route.continue({

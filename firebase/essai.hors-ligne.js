@@ -2,65 +2,14 @@
 // l'émulateur d'hébergement. Lancé par tool/publier.sh (npm run essai-hors-ligne), avec n'importe quelle configuration : le
 // relais ne laisse passer que le site et Google (moteur de dessin, polices, code de Firebase), jamais le vrai projet.
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import net from 'node:net';
 import { after, before, test } from 'node:test';
 import { engine, launch, Person, site } from './navigateur.js';
+import { network, outside } from './reseau.js';
 
-const outside = ['www.gstatic.com', 'fonts.gstatic.com'];
 /** Le manifeste (nom et icône de l'appli installée), que WebKit redemande à chaque page, ne sert pas à l'ouvrir. */
 const needed = (url) => (url.startsWith(site) && url !== `${site}/manifest.json`) || outside.includes(new URL(url).hostname);
 /** Une photo ou une vignette jamais vue n'est pas gardée, ni toutes les miniatures dès le premier jour : c'est voulu. */
 const picture = /\/images\/(stones|thumbnails|miniatures)\//;
-
-/**
- * Tout le réseau du navigateur, service worker compris. Coupé, il ne répond plus à rien : `setOffline` seul ne dirait que ce que
- * Playwright sait couper.
- */
-async function network() {
-  const sockets = new Set();
-  const state = { cut: false };
-  const keep = (socket) => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket)).on('error', () => socket.destroy());
-  };
-  const server = http.createServer((request, response) => {
-    if (state.cut || !request.url.startsWith(`${site}/`)) return request.socket.destroy();
-    const forward = http.request(request.url, { method: request.method, headers: request.headers, agent: false }, (answer) => {
-      response.writeHead(answer.statusCode, answer.headers);
-      answer.pipe(response);
-    });
-    forward.on('error', () => response.destroy());
-    request.pipe(forward);
-  });
-  server.on('connection', keep);
-  server.on('connect', ({ url }, socket, head) => {
-    const [host, port] = url.split(':');
-    if (state.cut || port !== '443' || !outside.includes(host)) return socket.destroy();
-    const far = net.connect(443, host, () => {
-      socket.write('HTTP/1.1 200 OK\r\n\r\n');
-      far.write(head);
-      far.pipe(socket).pipe(far);
-    });
-    keep(far);
-    socket.on('close', () => far.destroy());
-    far.on('close', () => socket.destroy());
-  });
-  await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
-  const drop = () => sockets.forEach((socket) => socket.destroy());
-  return {
-    address: `http://127.0.0.1:${server.address().port}`,
-    cut: () => {
-      state.cut = true;
-      drop();
-    },
-    restore: () => (state.cut = false),
-    close: () => {
-      drop();
-      server.close();
-    },
-  };
-}
 
 let relay;
 let browser;
@@ -70,7 +19,7 @@ let failed = false;
 const arrive = async () => (visitor = new Person('Le visiteur', await context.newPage()));
 
 before(async () => {
-  relay = await network();
+  relay = await network(site);
   browser = await launch({ proxy: { server: relay.address } });
   context = await browser.newContext({ viewport: { width: 400, height: 1400 }, locale: 'fr-FR' });
   context.setDefaultTimeout(30_000);

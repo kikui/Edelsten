@@ -45,6 +45,7 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `npm run essai-couche` | 1 min | `StonesSliver` ou `KeepPlace` change |
 | `npm run essai-hors-ligne` | 30 s | `web/` change, ou Flutter ou Firebase monte de version |
 | `npm run essai-navigateurs` | 25 min | mêmes cas : Firefox et WebKit (`essai-firefox`, `essai-webkit` : un seul) |
+| `npm run essai-version` | 2 min | `service_worker.js` ou `index.html` change : passer d'une version publiée à la suivante (`essai-version-navigateurs` : Firefox et WebKit) |
 | `npm run essai-installer` | 1 min | la proposition d'installer change |
 | `npm run essai-poids` | 2 min | le catalogue ou les paquets grossissent |
 | `npm run essai-poids-navigateurs` | 5 min | `service_worker.js` change : Firefox et WebKit téléchargent autrement |
@@ -138,6 +139,7 @@ Autour :
 ### Version web
 
 - Charger quelque chose d'un nouveau site : l'ajouter au service worker et à `outside` (`essai.hors-ligne.js`).
+- Publier retire aussitôt les fichiers de la version d'avant : ce qu'une page ouverte demande encore peut répondre 404 (`hors-ligne.md`).
 - Un fichier de `web/` dont le nom ne change pas avec son contenu : dans `FIXED` (`service_worker.js`).
 - Un en-tête `Content-Security-Policy` chez l'hébergeur casserait l'écran d'ouverture, les photos proposées et la sauvegarde sans les
   autorisations notées dans `partage.md`, `communaute.md` et `ecrans.md`.

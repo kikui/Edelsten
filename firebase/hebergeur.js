@@ -15,28 +15,35 @@ const packed = new Map();
 /** `DOSSIER=../build/essai` : une autre version que celle de public/, pour les comparer. */
 export const folder = process.env.DOSSIER || 'public';
 
-/** Un fichier du site, compressé une seule fois ; les images le sont déjà. */
-export function file(path) {
-  if (!packed.has(path)) {
-    const content = readFileSync(`${folder}/${path}`);
+/** Un fichier du site compilé dans [from], compressé une seule fois ; les images le sont déjà. */
+export function file(path, from = folder) {
+  const key = `${from}/${path}`;
+  if (!packed.has(key)) {
+    const content = readFileSync(key);
     const small = !/\.(webp|png|jpg)$/.test(path);
-    packed.set(path, {
+    packed.set(key, {
       small,
       etag: `"${createHash('sha1').update(content).digest('hex')}"`,
       body: small ? brotliCompressSync(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }) : content,
     });
   }
-  return packed.get(path);
+  return packed.get(key);
 }
 
-/** Sert le site. [onSent] reçoit l'adresse et les octets de chaque fichier parti ; `cut(true)` coupe l'hébergeur. */
-export async function hosting(onSent = () => {}) {
+/**
+ * Sert le site. [onSent] reçoit l'adresse et les octets de chaque fichier parti ; `cut(true)` coupe l'hébergeur. `publish(dossier)` met
+ * une autre version en ligne : comme chez Firebase, ce qu'elle n'a plus répond aussitôt 404. [before] passe avant chaque réponse, avec
+ * son adresse : pour publier au milieu d'une ouverture, ou la faire attendre.
+ */
+export async function hosting(onSent = () => {}, before = async () => {}) {
   let down = false;
-  const server = http.createServer((request, response) => {
+  let current = folder;
+  const server = http.createServer(async (request, response) => {
     if (down) return request.socket.destroy();
     const path = decodeURIComponent(new URL(request.url, 'http://site').pathname).slice(1) || 'index.html';
-    if (path.includes('..') || !existsSync(`${folder}/${path}`)) return response.writeHead(404).end();
-    const { small, etag, body } = file(path);
+    await before(path);
+    if (path.includes('..') || !existsSync(`${current}/${path}`)) return response.writeHead(404).end();
+    const { small, etag, body } = file(path, current);
     const headers = {
       etag,
       'content-type': types[path.split('.').at(-1)] ?? 'application/octet-stream',
@@ -53,6 +60,9 @@ export async function hosting(onSent = () => {}) {
     site: `http://127.0.0.1:${server.address().port}`,
     cut: (value) => {
       down = value;
+    },
+    publish: (value) => {
+      current = value;
     },
     close: () => {
       server.closeAllConnections();
