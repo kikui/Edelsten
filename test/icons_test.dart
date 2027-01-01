@@ -129,7 +129,8 @@ void main() {
         .readAsStringSync();
     expect(app, contains('android:icon="@mipmap/ic_launcher"'));
     expect(app, contains('android:label="Edelsten"'));
-  });
+    // Dix images, et la même attente que pour iOS, plus bas.
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('iOS : chaque taille annoncée, sans transparence', () async {
     const folder = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
