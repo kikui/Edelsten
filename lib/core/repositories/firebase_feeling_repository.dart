@@ -284,33 +284,31 @@ class FirebaseFeelingRepository implements FeelingRepository {
     }
   }
 
-  Future<Map<String, StoneTrends>> _readTrends() {
+  Future<Map<String, StoneTrends>> _readTrends() async {
     final changes = _changes;
-    return _connection.ask((firestore, _) async {
-      final data = (await _trendsRef(firestore).get(_online)).data();
-      final trends = {
-        for (final MapEntry(key: stoneId, :value)
-            in (data?['stones'] as _Json? ?? const {}).entries)
-          if (value case {
-            'people': final int people && > 0,
-            'words': final _Json words,
-          })
-            stoneId: StoneTrends(
-              stoneId: stoneId,
-              people: people,
-              words: {
-                for (final word in FeelingWord.values)
-                  word: words[word.name] as int? ?? 0,
-              },
-              chakras: {
-                for (final chakra in Chakra.values)
-                  chakra: words[chakra.name] as int? ?? 0,
-              },
-            ),
-      };
-      if (changes == _changes) _trends = (readAt: _now(), trends: trends);
-      return trends;
-    });
+    final data = await _connection.read(_trendsPath);
+    final trends = {
+      for (final MapEntry(key: stoneId, :value)
+          in (data?['stones'] as _Json? ?? const {}).entries)
+        if (value case {
+          'people': final int people && > 0,
+          'words': final _Json words,
+        })
+          stoneId: StoneTrends(
+            stoneId: stoneId,
+            people: people,
+            words: {
+              for (final word in FeelingWord.values)
+                word: words[word.name] as int? ?? 0,
+            },
+            chakras: {
+              for (final chakra in Chakra.values)
+                chakra: words[chakra.name] as int? ?? 0,
+            },
+          ),
+    };
+    if (changes == _changes) _trends = (readAt: _now(), trends: trends);
+    return trends;
   }
 
   /// Une écriture faite, ou peut-être faite : les tendances sont à relire.
@@ -568,8 +566,10 @@ class FirebaseFeelingRepository implements FeelingRepository {
     }, SetOptions(merge: true));
   }
 
+  static const String _trendsPath = 'trends/all';
+
   static DocumentReference<_Json> _trendsRef(FirebaseFirestore firestore) =>
-      firestore.doc('trends/all');
+      firestore.doc(_trendsPath);
 
   static CollectionReference<_Json> _feelings(
     FirebaseFirestore firestore,

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/network_status.dart';
@@ -40,6 +42,7 @@ OnlineConnection? onlineConnection({
     network: network,
     quota: quota,
     readsExhausted: () => readsExhausted(config),
+    readDirectly: (path) => readDirectly(config, path),
   );
 }
 
@@ -49,22 +52,72 @@ Future<bool> readsExhausted(
   Map<String, String> config, {
   http.Client? client,
 }) async {
-  final path =
-      '/v1/projects/${config['FIREBASE_PROJECT_ID']}/databases/(default)'
-      '/documents/trends/all';
-  final key = {'key': config['FIREBASE_API_KEY']};
-  final uri = _emulators.isEmpty
-      ? Uri.https('firestore.googleapis.com', path, key)
-      : Uri.http('$_emulators:8085', path, key);
   try {
-    final response = await (client?.get(uri) ?? http.get(uri)).timeout(
-      const Duration(seconds: 5),
-    );
+    final response = await _get(
+      config,
+      'trends/all',
+      client,
+    ).timeout(const Duration(seconds: 5));
     return response.statusCode == 429;
   } catch (_) {
     return false;
   }
 }
+
+/// Le document [path], que les règles laissent lire à tous, sans le SDK : une
+/// seule demande. Null s'il n'existe pas ; [QuotaException] si l'offre est
+/// épuisée.
+Future<Map<String, dynamic>?> readDirectly(
+  Map<String, String> config,
+  String path, {
+  http.Client? client,
+}) async {
+  final response = await _get(
+    config,
+    path,
+    client,
+  ).timeout(const Duration(seconds: 10));
+  return switch (response.statusCode) {
+    200 => _valuesOf(jsonDecode(utf8.decode(response.bodyBytes)) as Map),
+    404 => null,
+    429 => throw const QuotaException(),
+    final status => throw http.ClientException('$status pour $path'),
+  };
+}
+
+Future<http.Response> _get(
+  Map<String, String> config,
+  String path,
+  http.Client? client,
+) {
+  final full =
+      '/v1/projects/${config['FIREBASE_PROJECT_ID']}/databases/(default)'
+      '/documents/$path';
+  final key = {'key': config['FIREBASE_API_KEY']};
+  final uri = _emulators.isEmpty
+      ? Uri.https('firestore.googleapis.com', full, key)
+      : Uri.http('$_emulators:8085', full, key);
+  return client?.get(uri) ?? http.get(uri);
+}
+
+/// Les `fields` d'un document ou d'un objet, en valeurs simples.
+Map<String, dynamic> _valuesOf(Map<dynamic, dynamic> holder) => {
+  for (final MapEntry(:key, :value)
+      in (holder['fields'] as Map? ?? const {}).entries)
+    key as String: _valueOf(value as Map),
+};
+
+/// Une valeur de Firestore, écrite avec son type : `{"integerValue": "12"}`.
+Object? _valueOf(Map<dynamic, dynamic> typed) => switch (typed) {
+  {'integerValue': final String value} => int.parse(value),
+  {'mapValue': final Map value} => _valuesOf(value),
+  {'arrayValue': final Map value} => [
+    for (final one in value['values'] as List? ?? const [])
+      _valueOf(one as Map),
+  ],
+  // Texte, booléen, nombre à virgule ; une date reste un texte.
+  _ => typed.values.firstOrNull,
+};
 
 Future<OnlineServices> _connect(Map<String, String> config) async {
   // Déjà là si une connexion précédente a échoué après cette étape.

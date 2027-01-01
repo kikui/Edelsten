@@ -137,6 +137,9 @@ async function relay() {
             const found = Buffer.concat(chunks).toString();
             if (answer.statusCode === 200) add(who, JSON.parse(found).filter((one) => one.found ?? one.missing).length);
           });
+        } else if (request.method === 'GET' && request.url.includes('/documents/') && [200, 404].includes(answer.statusCode)) {
+          // Un document lu sans le SDK (readDirectly, lib/firebase_setup.dart)
+          add(who, 1);
         }
         answer.pipe(response);
       },
@@ -282,7 +285,8 @@ export class Person {
     let last;
     do {
       last = reads.get(this.name) ?? 0;
-      await this.page.waitForTimeout(1000);
+      // Les tendances se lisent sans le SDK, qui se charge ensuite : les autres lectures ne viennent qu'après lui
+      await this.page.waitForTimeout(2500);
     } while (last !== (reads.get(this.name) ?? 0));
     return last - before;
   }

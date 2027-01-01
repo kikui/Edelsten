@@ -158,4 +158,107 @@ void main() {
       );
     },
   );
+
+  group('un document public, lu sans le SDK', () {
+    Future<Map<String, dynamic>?> answer(int status, [String body = '{}']) =>
+        readDirectly(
+          {'FIREBASE_PROJECT_ID': 'demo-essai', 'FIREBASE_API_KEY': 'inventee'},
+          'trends/all',
+          client: MockClient((request) async {
+            expect(
+              '${request.url}',
+              'https://firestore.googleapis.com/v1/projects/demo-essai/'
+                  'databases/(default)/documents/trends/all?key=inventee',
+            );
+            return http.Response(body, status);
+          }),
+        );
+
+    test('ses valeurs perdent leur type Firestore', () async {
+      const body = '''
+{"name": "projects/demo-essai/databases/(default)/documents/trends/all",
+ "fields": {
+  "stone": {"stringValue": "ruby"},
+  "shown": {"booleanValue": true},
+  "nothing": {"nullValue": null},
+  "list": {"arrayValue": {"values": [{"integerValue": "1"}]}},
+  "empty": {"arrayValue": {}},
+  "stones": {"mapValue": {"fields": {"ruby": {"mapValue": {"fields": {
+    "people": {"integerValue": "12"}, "words": {"mapValue": {}}}}}}}}}}''';
+      expect(await answer(200, body), {
+        'stone': 'ruby',
+        'shown': true,
+        'nothing': null,
+        'list': [1],
+        'empty': isEmpty,
+        'stones': {
+          'ruby': {'people': 12, 'words': isEmpty},
+        },
+      });
+    });
+
+    test('absent, refusé faute d\'offre, ou en panne', () async {
+      expect(await answer(404), isNull);
+      await expectLater(answer(429), throwsA(isA<QuotaException>()));
+      await expectLater(answer(503), throwsA(isA<http.ClientException>()));
+    });
+  });
+
+  group('lire un document : sans le SDK d\'abord', () {
+    late DailyQuota quota;
+    late NetworkStatus network;
+    late OnlineConnection online;
+    late Future<Map<String, dynamic>?> Function() direct;
+    late int connections;
+
+    setUp(() async {
+      quota = DailyQuota(now: () => DateTime.utc(2026, 12, 30, 20));
+      network = NetworkStatus();
+      connections = 0;
+      final firestore = MemoryFirestore();
+      await firestore.doc('trends/all').set({'par': 'le SDK'});
+      online = OnlineConnection(
+        () async {
+          connections++;
+          return (firestore: firestore, auth: MockFirebaseAuth());
+        },
+        network: network,
+        quota: quota,
+        readDirectly: (_) => direct(),
+      );
+    });
+
+    test('il se prépare derrière, sans qu\'on l\'attende', () async {
+      direct = () async => {'par': 'une demande'};
+      quota.exhaust();
+      expect(await online.read('trends/all'), {'par': 'une demande'});
+      expect(quota.backAt, isNull);
+      expect(connections, 1);
+    });
+
+    test('en panne : par le SDK', () async {
+      direct = () async => throw http.ClientException('coupé');
+      expect(await online.read('trends/all'), {'par': 'le SDK'});
+    });
+
+    test('offre épuisée : on sait quand revenir, sans le SDK', () async {
+      direct = () async => throw const QuotaException();
+      await expectLater(
+        online.read('trends/all'),
+        throwsA(isA<QuotaException>()),
+      );
+      expect(quota.backAt, DateTime.utc(2026, 12, 31, 8));
+      expect(connections, 0);
+    });
+
+    test('hors connexion : rien n\'est demandé', () async {
+      direct = () => fail('demandé sans réseau');
+      network.value = true;
+      await expectLater(
+        online.read('trends/all'),
+        throwsA(isA<OfflineException>()),
+      );
+      expect(connections, 0);
+    });
+  });
 }

@@ -38,8 +38,11 @@ abstract class CommunityModel extends BaseModel {
   }
 
   Future<void> _read() async {
+    // Demandées tout de suite, sans attendre les pierres. Leur échec se voit
+    // plus bas, sauf si les pierres échouent d'abord.
+    final trends = _feelingRepo.getTrends()..ignore();
     // Livrées avec l'appli : lues même si la communauté est injoignable.
     stones = await _stoneRepo.getAllStones();
-    trendsByStone = await _feelingRepo.getTrends();
+    trendsByStone = await trends;
   }
 }

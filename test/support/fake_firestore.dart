@@ -1,9 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:edelsten/core/gone_exception.dart';
-import 'package:edelsten/core/models/stone_trends.dart';
 import 'package:edelsten/core/services/online_connection.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 /// Une base en mémoire dont les transactions écrivent tout ou rien. Celles du
 /// paquet écrivent au fur et à mesure et ignorent `SetOptions(merge: true)`.
@@ -109,7 +107,7 @@ class _Transaction implements Transaction {
   }
 }
 
-/// Une connexion qui compte les lectures des tendances, reconnues à leur type.
+/// Une connexion qui compte les lectures des tendances.
 class CountingConnection extends OnlineConnection {
   CountingConnection(super.connect);
 
@@ -119,14 +117,10 @@ class CountingConnection extends OnlineConnection {
   Future<void> Function()? delay;
 
   @override
-  Future<T> ask<T>(
-    Future<T> Function(FirebaseFirestore firestore, FirebaseAuth auth) request,
-  ) {
-    if (T == Map<String, StoneTrends>) trendsRead++;
-    return super.ask((firestore, auth) async {
-      final answer = await request(firestore, auth);
-      await delay?.call();
-      return answer;
-    });
+  Future<Map<String, dynamic>?> read(String path) async {
+    trendsRead++;
+    final answer = await super.read(path);
+    await delay?.call();
+    return answer;
   }
 }
