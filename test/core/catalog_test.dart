@@ -25,8 +25,8 @@ void main() {
   late List<Stone> stones;
   setUpAll(() async => stones = await StoneRepository().getAllStones());
 
-  test('au moins 190 pierres, distinctes et dans l’ordre alphabétique', () {
-    expect(stones.length, greaterThanOrEqualTo(190));
+  test('au moins 210 pierres, distinctes et dans l’ordre alphabétique', () {
+    expect(stones.length, greaterThanOrEqualTo(210));
     expect(stones.map((s) => s.id).toSet(), hasLength(stones.length));
     final names = [for (final stone in stones) searchKey(stone.title)];
     expect(names.toSet(), hasLength(stones.length));

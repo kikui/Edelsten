@@ -756,5 +756,75 @@
   ],
   "graphite": [
     {"author": "Crayon", "words": ["concentration"], "text": "Elle laisse du gris sur les doigts et me rappelle d’écrire.", "date": "2026-11-08", "votes": 3}
+  ],
+  "blue-lace-agate": [
+    {"author": "Nuage_lent", "words": ["calme", "douceur"], "chakras": ["gorge"], "text": "Ses bandes me font penser à un ciel qui avance tout doucement.", "date": "2026-06-03", "votes": 16},
+    {"author": "Lune_rousse", "words": ["calme"], "date": "2026-09-14", "votes": 6},
+    {"author": "Tisane_du_soir", "words": ["sommeil", "calme"], "text": "Posée sur la table de nuit, je suis ses lignes des yeux.", "date": "2026-11-22", "votes": 4}
+  ],
+  "realgar": [
+    {"author": "Encre_violette", "words": ["energie"], "text": "Je la regarde derrière sa vitre : ce rouge me réveille.", "date": "2026-08-29", "votes": 5}
+  ],
+  "cobaltocalcite": [
+    {"author": "Pomme_de_pin", "words": ["joie", "douceur"], "chakras": ["coeur"], "text": "Un rose si franc que je souris à chaque fois.", "date": "2026-09-19", "votes": 9},
+    {"author": "Ecume", "words": ["reconfort"], "date": "2026-11-05", "votes": 3}
+  ],
+  "shattuckite": [
+    {"author": "Encre_violette", "words": ["clarte", "intuition"], "chakras": ["gorge", "oeil"], "text": "Devant ce bleu, je trouve mes mots plus facilement.", "date": "2026-10-21", "votes": 6}
+  ],
+  "ajoite": [
+    {"author": "Brume_du_matin", "words": ["douceur", "calme"], "chakras": ["coeur"], "text": "Une couleur de lagon, je ralentis en la regardant.", "date": "2026-11-08", "votes": 4}
+  ],
+  "dravite": [
+    {"author": "Racine", "words": ["ancrage", "reconfort"], "chakras": ["racine"], "text": "Brune et simple, comme la terre du jardin.", "date": "2026-10-02", "votes": 8},
+    {"author": "Galet_gris", "words": ["ancrage"], "date": "2026-12-27", "votes": 2}
+  ],
+  "herkimer-diamond": [
+    {"author": "Luciole", "words": ["clarte", "energie"], "chakras": ["couronne"], "text": "Minuscule, mais elle attrape toute la lumière de la pièce.", "date": "2026-05-30", "votes": 12},
+    {"author": "Sentier42", "words": ["concentration"], "date": "2026-10-11", "votes": 5}
+  ],
+  "almandine": [
+    {"author": "Cabane", "words": ["courage", "ancrage"], "chakras": ["racine"], "text": "Je la garde en poche les jours où il faut tenir bon.", "date": "2026-07-17", "votes": 7}
+  ],
+  "pyrope": [
+    {"author": "Orage_doux", "words": ["energie", "courage"], "chakras": ["racine"], "text": "Un petit feu dans la main.", "date": "2026-08-06", "votes": 6}
+  ],
+  "grossular": [
+    {"author": "Mousse_et_lichen", "words": ["joie"], "text": "Elle a la couleur des groseilles du jardin de mon enfance.", "date": "2026-09-27", "votes": 4}
+  ],
+  "red-beryl": [
+    {"author": "Vent_d_ouest", "words": ["courage", "joie"], "chakras": ["coeur"], "text": "Vue une seule fois dans un musée, je ne l’ai pas oubliée.", "date": "2026-10-30", "votes": 3}
+  ],
+  "goshenite": [
+    {"author": "Grain_de_sable", "words": ["clarte", "calme"], "text": "Rien à voir, rien à penser : ça me repose.", "date": "2026-08-18", "votes": 3}
+  ],
+  "hyalite": [
+    {"author": "Marmotte_7", "words": ["creativite", "joie"], "text": "On dirait des gouttes de pluie arrêtées en plein vol.", "date": "2026-09-08", "votes": 5}
+  ],
+  "fire-opal": [
+    {"author": "Lune_rousse", "words": ["creativite", "joie"], "chakras": ["sacre"], "text": "Son orange me donne envie de peindre.", "date": "2026-06-25", "votes": 11},
+    {"author": "Orage_doux", "words": ["energie"], "date": "2026-10-17", "votes": 4}
+  ],
+  "orbicular-jasper": [
+    {"author": "Ecume", "words": ["calme", "joie"], "text": "Je compte ses petits ronds comme des îles.", "date": "2026-07-05", "votes": 10},
+    {"author": "PetitCaillou", "words": ["creativite"], "date": "2026-11-13", "votes": 3}
+  ],
+  "watermelon-tourmaline": [
+    {"author": "Pomme_de_pin", "words": ["joie", "douceur"], "chakras": ["coeur"], "text": "Une tranche d’été, même en janvier.", "date": "2026-07-21", "votes": 13},
+    {"author": "Nuage_lent", "words": ["reconfort"], "chakras": ["coeur"], "date": "2026-12-05", "votes": 4}
+  ],
+  "soapstone": [
+    {"author": "Racine", "words": ["reconfort", "calme"], "text": "Si douce au toucher que le pouce y revient tout seul.", "date": "2026-08-11", "votes": 6}
+  ],
+  "fulgurite": [
+    {"author": "Veilleur", "words": ["energie", "courage"], "chakras": ["couronne"], "text": "Tenir un éclair entre ses doigts, ça remue.", "date": "2026-09-02", "votes": 9},
+    {"author": "Le_ramasseur", "words": ["concentration"], "date": "2026-11-30", "votes": 2}
+  ],
+  "pallasite": [
+    {"author": "Sentier42", "words": ["intuition", "clarte"], "chakras": ["couronne"], "text": "Elle vient de si loin que mes soucis rapetissent.", "date": "2026-06-14", "votes": 14},
+    {"author": "Encre_violette", "words": ["creativite"], "date": "2026-10-08", "votes": 5}
+  ],
+  "erythrite": [
+    {"author": "Fougere", "words": ["joie"], "text": "Un rose presque trop vif pour être vrai.", "date": "2026-12-09", "votes": 3}
   ]
 }
