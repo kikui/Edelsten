@@ -4,7 +4,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 ## Ajouter ou corriger une pierre
 
-- `assets/data/stones.json` : le catalogue livré (190 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (210 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -21,10 +21,10 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
   Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
   de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
-  - `brain-atelier node node tool/relire.mjs --de 1 --a 190` (rangs du catalogue) : télécharge les pages citées en texte dans
+  - `brain-atelier node node tool/relire.mjs --de 1 --a 210` (rangs du catalogue) : télécharge les pages citées en texte dans
     `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
     suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
-    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 40 suivantes le 01/01/2027).
+    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 60 suivantes le 01/01/2027).
     Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
     que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.
@@ -41,7 +41,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   `assets/images/miniatures/<id>.webp` (carré de 192 px au centre de la photo, 5 ko : 64 points à 3 pixels par point). Une petite carte
   (`_StoneCard` : accueil, recherche par ressenti, pierres proches) prend `Stone.miniature` ; tout autre endroit en petit ou en liste, `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
   Une vignette pèse 80 ko au plus : une pierre très grenue (basalte) demande une photo moins large, 600 px. Une photo recadrée le dit dans `author`.
-  Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope).
+  Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope). Padparadscha : la seule photo assez grande est d’un rouge orangé trompeur.
+  Jaspe dalmatien : des photos, mais aucune page source suffisante ; verre aventuriné : dureté sans source. À rechercher avant de les ajouter.
   Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 

@@ -30,7 +30,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 190 pierres, champs remplis, sources, photos libres
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 210 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Pas de `Future` créé d'avance dans un dépôt (`Future.value()` en champ) : attendu depuis `testWidgets`, il bloque.
 

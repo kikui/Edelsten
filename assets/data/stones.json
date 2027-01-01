@@ -521,7 +521,7 @@
   "added": "2027-01-01",
   "overview": "Le bleu-vert pris dans le quartz",
   "ethymology": "Du district d’Ajo, en Arizona, où se trouve la mine New Cornelia qui l’a fait connaître",
-  "description": "Un silicate de cuivre d’un vert bleuté, translucide, en gerbes de fins cristaux souvent fibreux. Elle naît de l’altération d’autres minéraux de cuivre. Les collectionneurs recherchent surtout les cristaux de quartz qui en renferment.",
+  "description": "Un silicate de cuivre d’un vert bleuté, translucide, en gerbes de fins cristaux souvent fibreux. Selon les sources, sa dureté va de 2 à 4. Elle naît de l’altération d’autres minéraux de cuivre. Les collectionneurs recherchent surtout les cristaux de quartz qui en renferment.",
   "colors": [
    "vert",
    "bleu"
@@ -755,9 +755,9 @@
   "id": "almandine",
   "title": "Almandin",
   "added": "2027-01-01",
-  "overview": "Le grenat le plus répandu",
+  "overview": "Le plus courant des grenats",
   "ethymology": "Une déformation d’alabandicus, le nom que Pline l’Ancien donnait à une pierre d’Alabanda, ville d’Asie Mineure",
-  "description": "Le grenat de fer et d’aluminium, d’un rouge profond qui tire sur le violet. On le rencontre souvent dans les schistes, en cristaux à facettes bien dessinées. Taillé en cabochon, il prend le nom d’escarboucle ; les qualités grossières, broyées, servent d’abrasif.",
+  "description": "Le grenat de fer et d’aluminium, d’un rouge profond qui tire sur le violet. Bien des schistes en renferment, en cristaux à facettes bien dessinées. Taillé en cabochon, il prend le nom d’escarboucle ; les qualités grossières, broyées, servent d’abrasif.",
   "colors": [
    "rouge",
    "violet",
@@ -2323,7 +2323,7 @@
   "added": "2027-01-01",
   "overview": "Le rouge rare de l’Utah",
   "ethymology": "Béryl, et sa couleur. Son ancien nom, bixbite, saluait Maynard Bixby, qui l’a découvert",
-  "description": "Une variété de béryl que le manganèse colore en rouge, avec des nuances orange, roses ou violettes. Elle se forme dans des rhyolites, des roches volcaniques, alors que les béryls gemmes viennent d’ordinaire des pegmatites. La plupart des cristaux font moins d’un centimètre.",
+  "description": "Une variété de béryl que le manganèse colore en rouge, avec des nuances orange, roses ou violettes. Elle se forme dans des rhyolites, des roches volcaniques, alors que les béryls gemmes viennent d’ordinaire de pegmatites ou de roches métamorphiques. La plupart des cristaux font moins d’un centimètre.",
   "colors": [
    "rouge",
    "rose",
@@ -3862,7 +3862,7 @@
    {
     "title": "Une trouvaille de l’île d’Elbe",
     "period": "1910",
-    "description": "Le minéralogiste italien Millosevich décrit cette calcite au cobalt d’après des échantillons de la mine de Capo Calamita, sur l’île d’Elbe, et forge son nom.",
+    "description": "Le minéralogiste italien Millosevich décrit cette calcite au cobalt d’après des échantillons de la mine de Capo Calamita, sur l’île d’Elbe.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Calcite&oldid=242116448"
    }
   ],
@@ -4735,7 +4735,7 @@
   "added": "2027-01-01",
   "overview": "Le quartz à deux pointes",
   "ethymology": "Du comté de Herkimer, dans l’État de New York ; « diamant » pour sa limpidité et ses faces bien formées",
-  "description": "Malgré son nom, c’est du quartz : des cristaux très limpides, terminés par une pointe à chaque bout. Ils ont grandi lentement dans les cavités d’une roche, la dolomie, et gardent parfois des inclusions, le plus souvent noires. Des quartz du même genre venus d’ailleurs sont souvent vendus sous ce nom.",
+  "description": "Malgré son nom, c’est du quartz : des cristaux très limpides, terminés par une pointe à chaque bout. Ils ont grandi lentement dans les cavités d’une roche, la dolomie, et gardent parfois des inclusions, dont un hydrocarbure noir. Des quartz du même genre venus d’ailleurs sont souvent vendus sous ce nom.",
   "colors": [
    "incolore"
   ],
@@ -4775,8 +4775,6 @@
     "fields": [
      "description",
      "ethymology",
-     "colors",
-     "group",
      "countries"
     ]
    },
@@ -5155,7 +5153,7 @@
    {
     "title": "Les cristaux de Yinnietharra",
     "period": "Années 1970",
-    "description": "En Australie-Occidentale, on découvre un gisement de dravites aux cristaux d’une forme presque parfaite, ce qui est rare chez les tourmalines. Il est aujourd’hui épuisé.",
+    "description": "En Australie-Occidentale, on découvre un gisement de dravites aux faces parfaitement formées, ce qui est rare chez les tourmalines. Il est aujourd’hui épuisé.",
     "source": "https://en.wikipedia.org/w/index.php?title=Tourmaline&oldid=1391712688"
    }
   ],
@@ -5595,13 +5593,13 @@
    {
     "title": "Au poids de l’or",
     "period": "1767",
-    "description": "Jean-Baptiste Romé de L’Isle signale des « fleurs de cobalt » venues d’Annaberg : même là-bas, écrit-il, elles sont si rares qu’on les achète au poids de l’or.",
+    "description": "Jean-Baptiste Romé de L’Isle signale des « fleurs de cobalt » venues d’Annaberg : même là-bas, écrit-il, les fleurs striées sont si rares qu’on les achète au poids de l’or.",
     "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89rythrite&oldid=220375795"
    },
    {
     "title": "Une mine de l’Isère",
     "period": "1832",
-    "description": "François Sulpice Beudant décrit l’érythrite à partir de cristaux des Chalanches, à Allemont.",
+    "description": "François Sulpice Beudant décrit l’érythrite d’après des échantillons des Chalanches, à Allemont.",
     "source": "https://fr.wikipedia.org/w/index.php?title=%C3%89rythrite&oldid=220375795"
    }
   ],
@@ -5628,7 +5626,6 @@
      "ethymology",
      "colors",
      "hardness",
-     "group",
      "cristallineSystem",
      "chemicalComposition",
      "countries"
@@ -6352,7 +6349,6 @@
      "description",
      "ethymology",
      "colors",
-     "group",
      "chemicalComposition",
      "countries"
     ]
@@ -6614,7 +6610,7 @@
   "id": "grossular",
   "title": "Grossulaire",
   "added": "2027-01-01",
-  "overview": "Le grenat couleur de groseille",
+  "overview": "Le grenat couleur de groseille à maquereau",
   "ethymology": "De Grossularia, nom savant du groseillier à maquereau, pour le vert des cristaux trouvés en Sibérie",
   "description": "Le grenat de calcium et d’aluminium, qui existe dans presque toutes les teintes : vert, jaune, brun, orange, rouge, rose, et même incolore. Il se forme dans des calcaires transformés au contact du magma. La tsavorite, verte, et la hessonite, couleur de cannelle, en sont des variétés.",
   "colors": [
@@ -7497,7 +7493,7 @@
   "added": "2027-01-01",
   "overview": "L’opale claire comme le verre",
   "ethymology": "Du grec hualitis, « (pierre) vitreuse »",
-  "description": "Une opale transparente, incolore à blanche, en petites boules empilées comme des gouttes. Elle se dépose à chaud dans les roches volcaniques, plus rarement dans les pegmatites. Sous une lampe à ultraviolets, elle brille d’un vert vif.",
+  "description": "Une opale transparente, incolore à blanche, en petites boules empilées comme des gouttes. Les roches volcaniques, où elle se dépose à chaud, en portent plus que les pegmatites. Sous une lampe à ultraviolets, elle brille d’un vert vif.",
   "colors": [
    "incolore",
    "blanc"
@@ -7524,7 +7520,7 @@
    {
     "title": "Un verre noir du même nom",
     "period": "1820",
-    "description": "En Bohême, on se met à fabriquer un verre noir, très dur et brillant, appelé lui aussi hyalite. Il remplace la porcelaine dans bien des usages.",
+    "description": "En Bohême, on se met à fabriquer un verre noir, très dur et brillant, appelé lui aussi hyalite. Il peut remplacer la porcelaine dans bien des usages.",
     "source": "https://fr.wiktionary.org/w/index.php?title=hyalite&oldid=38443541"
    }
   ],
@@ -7534,9 +7530,7 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Hyalite&oldid=229768364",
     "fields": [
      "description",
-     "ethymology",
      "colors",
-     "group",
      "chemicalComposition",
      "countries"
     ]
@@ -7546,9 +7540,7 @@
     "url": "https://en.wikipedia.org/w/index.php?title=Hyalite&oldid=1288584680",
     "fields": [
      "description",
-     "colors",
      "hardness",
-     "group",
      "cristallineSystem",
      "chemicalComposition"
     ]
@@ -8007,8 +7999,6 @@
     "url": "https://en.wikipedia.org/w/index.php?title=Orbicular_jasper&oldid=1322350765",
     "fields": [
      "description",
-     "group",
-     "chemicalComposition",
      "countries"
     ]
    },
@@ -10176,7 +10166,6 @@
     "fields": [
      "description",
      "colors",
-     "group",
      "cristallineSystem",
      "chemicalComposition",
      "countries"
@@ -10369,7 +10358,7 @@
    {
     "title": "La preuve venue du ciel",
     "period": "1794",
-    "description": "Le physicien Ernst Chladni s’appuie sur la masse de Krasnoïarsk, qui ne ressemble à aucune roche de sa région, pour soutenir que des pierres tombent vraiment du ciel. La plupart des savants n’y voyaient que des contes.",
+    "description": "Ernst Chladni s’appuie sur la masse de Krasnoïarsk, qui ne ressemble à aucune roche de sa région, pour soutenir que des pierres tombent vraiment du ciel. La plupart des savants n’y voyaient que des contes.",
     "source": "https://en.wikipedia.org/w/index.php?title=Pallasite&oldid=1391104946"
    }
   ],
@@ -11556,8 +11545,8 @@
   "histories": [
    {
     "title": "De faux rubis",
-    "period": "Autrefois",
-    "description": "Rubis du Colorado, de l’Arizona, de Californie ou du Cap : le commerce a donné au pyrope bien des noms trompeurs.",
+    "period": "Dans le commerce",
+    "description": "Rubis du Colorado, de l’Arizona, de Californie ou du Cap : le pyrope porte bien des noms trompeurs.",
     "source": "https://en.wikipedia.org/w/index.php?title=Pyrope&oldid=1348180678"
    },
    {
@@ -11968,7 +11957,7 @@
    {
     "title": "Un pigment pour Venise",
     "period": "Renaissance",
-    "description": "Les peintres vénitiens emploient le réalgar, presque seuls en Europe. L’usage s’éteint au XVIIIe siècle.",
+    "description": "Les peintres vénitiens emploient le réalgar, presque seuls en Europe. Cet usage vénitien a disparu au XVIIIe siècle au plus tard.",
     "source": "https://en.wikipedia.org/w/index.php?title=Realgar&oldid=1390278203"
    }
   ],
@@ -13425,7 +13414,7 @@
   "added": "2027-01-01",
   "overview": "Le cuivre en bleu",
   "ethymology": "De la mine Shattuck, à Bisbee, en Arizona, où on l’a découverte",
-  "description": "Un silicate de cuivre assez rare, du bleu clair au bleu foncé. Il se présente en masses grenues ou en fines aiguilles à l’éclat soyeux, souvent réunies en boules. Il naît de l’altération d’autres minéraux de cuivre, et voisine avec la malachite, la chrysocolle et l’ajoïte. On le taille parfois.",
+  "description": "Un silicate de cuivre assez rare, du bleu clair au bleu foncé. Il se présente en masses grenues ou en fines aiguilles à l’éclat soyeux, souvent réunies en boules. Il naît de l’altération d’autres minéraux secondaires, et voisine avec la malachite, la chrysocolle et l’ajoïte. On le taille parfois.",
   "colors": [
    "bleu"
   ],
@@ -14525,7 +14514,7 @@
   "added": "2027-01-01",
   "overview": "La pierre à savon",
   "ethymology": "De stéato-, « graisse », et -ite, « minéral » : elle est douce et grasse au toucher",
-  "description": "Une roche faite surtout de talc, si tendre qu’elle se sculpte avec des outils simples. Elle résiste à la chaleur et la garde longtemps : on en fait depuis des millénaires des marmites, des poêles et des statuettes. La dureté indiquée est celle du talc ; la roche est plus dure quand elle en contient moins.",
+  "description": "Une roche faite surtout de talc, si tendre qu’elle se sculpte avec des outils simples. Elle résiste à la chaleur et la garde longtemps : on en fait depuis des millénaires des marmites, des poêles et des statuettes. La dureté et les couleurs indiquées sont celles du talc ; la roche est plus dure quand elle en contient moins.",
   "colors": [
    "vert",
    "gris",
