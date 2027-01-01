@@ -206,25 +206,32 @@ const sharpness = async ([top, bottom]) => {
 };
 const capture = (name) => process.env.CAPTURES && visitor.page.screenshot({ path: `${process.env.CAPTURES}/${name}.png` });
 
+/** La netteté une fois que plus rien ne bouge (deux mesures de suite presque égales) et qu'elle dépasse [least] ; sinon la dernière au bout de 20 s. */
+async function settled(area, least = 0) {
+  let now = -1;
+  for (let last, left = 20; left; left--) {
+    await visitor.page.waitForTimeout(1000);
+    last = now;
+    now = await sharpness(area);
+    if (now > least && Math.abs(now - last) < now * 0.005) break;
+  }
+  return now;
+}
+
 /**
  * Sans toucher à la page, l'image devient aussi nette qu'après un rechargement. [back] rend le réseau ; [reload] rouvre la page.
  */
 async function becomesSharp(name, area, back, reload) {
-  await visitor.page.waitForTimeout(1500);
-  const blurred = await sharpness(area);
+  // Firefox dessine ici sans carte graphique : ses miniatures se font attendre
+  await visitor.page.waitForTimeout(2000);
+  const blurred = await settled(area);
   await capture(`${name}-sans-reseau`);
   await back();
-  let after = 0;
-  // Deux mesures égales de suite : plus rien n'arrive
-  for (let last = -1, left = 15; left && (after !== last || after < blurred * 1.1); left--) {
-    await visitor.page.waitForTimeout(1000);
-    last = after;
-    after = await sharpness(area);
-  }
+  const after = await settled(area, blurred * 1.1);
   await capture(`${name}-reseau-revenu`);
   await reload();
-  await visitor.page.waitForTimeout(3000);
-  const best = await sharpness(area);
+  await visitor.page.waitForTimeout(1000);
+  const best = await settled(area);
   await capture(`${name}-rechargee`);
   const measures = `floue ${blurred.toFixed(2)}, au retour ${after.toFixed(2)}, rechargée ${best.toFixed(2)}`;
   console.log(`${name} : ${measures}`);
