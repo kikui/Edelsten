@@ -75,6 +75,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   `essai-version-navigateurs` (5 min ; Firefox et WebKit). À relancer quand `service_worker.js` ou `index.html` change. Ce qu'il vérifie : `hors-ligne.md`.
   - La version suivante est inventée par `nouvelle-version.js` à partir du site compilé : code, catalogue, licences, images de 12 pierres et
     moteur de dessin changés, et les noms qui vont avec. `AVANT=dossier` : une vraie version d'avant, que `public/` remplace.
+    Compilée avant le commit 54b2172, sa page demande son code par `flutter_bootstrap.js` : quand le réseau tarde, c'est la nouvelle qui s'ouvre, et l'étape échoue à tort.
   - L'hébergeur de l'essai (`hebergeur.js`) publie comme Firebase : les fichiers de la version d'avant répondent aussitôt 404. Il peut publier au milieu
     d'une ouverture, ou faire attendre une réponse. Le relais de `reseau.js` coupe tout, service worker compris.
   - L'essai n'a pas de communauté (aucun émulateur) : l'accueil dit les tendances indisponibles, c'est normal.

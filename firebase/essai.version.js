@@ -103,7 +103,7 @@ async function visitor(t) {
 }
 
 /** Ce que Firefox et WebKit disent d'un fichier qui n'arrive pas, que la page soit réparée ensuite ou non. */
-const notLoaded = /module|aborted|Load failed/;
+const notLoaded = /module|aborted|Load failed|NetworkError/;
 
 /**
  * Une étape part de la précédente : rien après un échec, qui montre ce que le visiteur a sous les yeux. [broken] : l'essai empêche des
