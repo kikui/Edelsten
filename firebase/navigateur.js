@@ -13,8 +13,11 @@ const relayPort = 8087;
 /** Le moteur de l'essai : `NAVIGATEUR=firefox` ou `webkit` (celui de Safari) ; Chromium sans rien dire. */
 export const engine = process.env.NAVIGATEUR || 'chromium';
 
-/** Ouvre ce navigateur, avec les bibliothèques d'installer-navigateurs.sh s'il a servi. */
-export async function launch(options = {}) {
+/**
+ * Ouvre ce navigateur, avec les bibliothèques d'installer-navigateurs.sh s'il a servi. [profile], un dossier : rend une fenêtre
+ * ordinaire, qui y range son cache, au lieu d'un navigateur aux fenêtres privées (WebKit n'y garde aucun cache sur le disque).
+ */
+export async function launch(options = {}, profile) {
   const folder = `${homedir()}/navigateurs`;
   const lib = `${folder}/usr/lib/x86_64-linux-gnu`;
   let env = process.env;
@@ -32,7 +35,7 @@ export async function launch(options = {}) {
     };
   }
   const { default: playwright } = await import('playwright');
-  return playwright[engine].launch({ ...options, env });
+  return profile ? playwright[engine].launchPersistentContext(profile, { ...options, env }) : playwright[engine].launch({ ...options, env });
 }
 
 /** Lectures par personne : ce que les réponses de Firestore contiennent, sans les règles, qui en coûtent d'autres. */

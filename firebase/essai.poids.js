@@ -1,10 +1,11 @@
-// Ce que chaque visite coûte à l'hébergeur, service worker compris, dans Chromium : première ouverture, liste, puis les retours
+// Ce que chaque visite coûte à l'hébergeur, service worker compris, dans Chromium (`NAVIGATEUR` : un autre) : première ouverture, liste, puis les retours
 // jusqu'à ce que toutes les pierres aient une image sans réseau.
 // Sur le site compilé dans public/ (npm run essai-poids), servi compressé comme chez Firebase : son émulateur ne compresse rien.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
 import { after, before, test } from 'node:test';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { database, launch, Person } from './navigateur.js';
@@ -76,15 +77,14 @@ async function weigh(context, action) {
 
 const titles = new Map(JSON.parse(readFileSync('../assets/data/stones.json', 'utf8')).map(({ id, title }) => [id, title]));
 
-let browser;
 let site;
+const profiles = [];
 before(async () => {
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   site = `http://127.0.0.1:${server.address().port}`;
-  browser = await launch();
 });
-after(async () => {
-  await browser?.close();
+after(() => {
+  for (const profile of profiles) rmSync(profile, { recursive: true, force: true });
   server.closeAllConnections();
   server.close();
 });
@@ -98,8 +98,11 @@ async function talkAbout(ids) {
   await database('/trends/all', { method: 'PATCH', body: { fields: { stones: { mapValue: { fields: stones } } } } });
 }
 
+/** Dans une fenêtre ordinaire, comme tout le monde : en navigation privée, WebKit téléchargerait tout deux fois, faute de cache. */
 const arrive = async (viewport) => {
-  const context = await browser.newContext({ viewport, locale: 'fr-FR' });
+  const profile = mkdtempSync(`${tmpdir()}/edelsten-poids-`);
+  profiles.push(profile);
+  const context = await launch({ viewport, locale: 'fr-FR' }, profile);
   context.setDefaultTimeout(30_000);
   return new Person('Le visiteur', await context.newPage());
 };
