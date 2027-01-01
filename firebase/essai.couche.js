@@ -1,5 +1,5 @@
 // La liste et les favoris sur un téléphone couché, puis redressé : des cartes entières, et la même pierre en haut.
-// Lancer : npm run essai-couche, avec NAVIGATEUR=firefox ou webkit devant (voir CLAUDE.md).
+// Lancer : npm run essai-couche, avec NAVIGATEUR=firefox ou webkit devant (voir docs/essais.md).
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { engine, scenario, visit } from './navigateur.js';

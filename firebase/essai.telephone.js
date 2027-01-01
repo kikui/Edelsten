@@ -1,4 +1,4 @@
-// La visite d'un petit téléphone : au doigt, clavier ouvert, réseau lent. Lancer : npm run essai-telephone (voir CLAUDE.md).
+// La visite d'un petit téléphone : au doigt, clavier ouvert, réseau lent. Lancer : npm run essai-telephone (voir docs/essais.md).
 // Dans Chromium, un Android. NAVIGATEUR=firefox : un Android aussi, webkit : un iPhone ; les deux sans le réseau lent, que Playwright
 // n'y imite pas.
 import assert from 'node:assert/strict';

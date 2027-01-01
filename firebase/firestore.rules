@@ -146,7 +146,7 @@ service cloud.firestore {
         || new.get('stone', null) == stoneId && new != old;
     }
     // Les règles n'ont pas de boucle, et 1 000 opérations au plus : tout est écrit ici sans appel de
-    // fonction, bien plus cher. Marge mesurée dans CLAUDE.md, à refaire avant d'allonger ces listes.
+    // fonction, bien plus cher. Marge notée dans docs/firebase.md, à refaire avant d'allonger ces listes.
     function areAdded(old, new, added) {
       return (!('calme' in added) || new.calme == old.get('calme', 0) + 1)
         && (!('energie' in added) || new.energie == old.get('energie', 0) + 1)

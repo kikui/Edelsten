@@ -1,0 +1,54 @@
+# Compiler, publier, peser
+
+Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on apprend de nouveau sur ce sujet s'écrit ici.
+
+## Compiler et publier
+
+- `flutter build web --no-web-resources-cdn` : environ 2 min, sortie dans `build/web`. L'option livre CanvasKit avec
+  l'appli au lieu de le charger depuis un CDN. Sans `--web-content-hash`, l'appli ne s'ouvre pas sans réseau. Ne pas lancer deux `flutter build` à la fois dans le même dossier.
+- Publier la version web : `sh tool/publier.sh` (environ 5 min) teste l'appli et les règles, compile dans `firebase/public`,
+  vérifie ce site sur l'émulateur, l'ouvre réseau coupé dans Chromium, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
+  publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
+  `firebase/config.json` et `npx firebase login --no-localhost`.
+- `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
+  sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
+  l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
+  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, et `tester.test.js` les deux moitiés
+  de `tool/tester.sh`, leur relance et la fermeture des compilateurs.
+
+## Poids en ligne et offre gratuite
+
+- Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
+  hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
+  bout, compressé en brotli) le 01/01/2027, 190 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,02 de photos,
+  0,14 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,18 Mo pour ouvrir la liste sur un téléphone, 0,46 sur un ordinateur, et
+  environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 60 miniatures jamais vues par jour de visite
+  (0,30 à 0,35 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour sur un téléphone, 3 sur un ordinateur, 0,99 Mo en tout ; jusqu'au 01/01/2027
+  c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
+  Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
+  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
+    À 190 pierres, un téléphone est au plafond de 4 jours et à 0,99 Mo sur 1,2 : si une extension le dépasse, augmenter
+    `MINIATURES_A_DAY` ou relever le plafond en connaissance de cause.
+  - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
+    recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
+    correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
+    réseau ; tous les écrans sauf l'accueil, 140 ko, mais le service worker doit les garder dès la première visite ; re-minifier (terser,
+    esbuild), 2 % ; écrire les couleurs au lieu de `ColorScheme.fromSeed`, rien (`ThemeData` garde le calcul) ; se passer de `showLicensePage`,
+    12 ko au plus. `flutter build web --dump-info` dit ce que pèse chaque bibliothèque.
+  - `core/online_build.dart` : `isOnlineBuild`, connu à la compilation, retire de la version en ligne les dépôts d'exemple (4 ko).
+
+## Planche des écrans et icônes
+
+- Planche des principaux écrans, `docs/apercu.jpg` (en tête du README) : `sh tool/ecrans.sh` compile sans Firebase, donc avec la
+  communauté d'exemple, puis `firebase/ecrans.js` photographie huit écrans de 390 × 844 dans Chromium et les réunit. Sans émulateur ;
+  même port que lui (5005). `--sans-compiler` garde `build/web` ; `CAPTURES=dossier` garde chaque écran. Favoris, notes et date y sont
+  fixés. À refaire quand l'allure d'un de ces écrans change.
+- Icônes (web, Android dont l'adaptative, iOS) : toutes faites par `node tool/icones.mjs` d'après `assets/images/logo.png`,
+  sur fond blanc (le bleu marine du logo disparaîtrait sur celui de l'appli). Ne pas les retoucher à la main :
+  changer le script ou le logo, le relancer, puis `test/icons_test.dart` (tailles, transparence, zones sûres).
+
+## Android et iOS
+
+- Android et iOS : dossiers régénérés avec `flutter create` (Flutter 3.50), jamais compilés depuis (ni SDK Android ni
+  Xcode sous la main). La version vérifiée est le web.

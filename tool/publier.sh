@@ -61,7 +61,7 @@ site="https://$projet.web.app/"
 # Des noms de fichiers qui changent avec leur contenu : le navigateur les garde, et l'appli s'ouvre sans réseau
 # STONE_PAGES : « Partager » donne l'adresse des pages faites juste après
 flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS="$site" --dart-define=STONE_PAGES=true --dart-define-from-file="firebase/$config"
-# Le moteur de dessin vient de Google (voir CLAUDE.md) : sa copie locale ne servirait qu'à remplir l'hébergement
+# Le moteur de dessin vient de Google (voir docs/publier.md) : sa copie locale ne servirait qu'à remplir l'hébergement
 rm -rf firebase/public/canvaskit
 # Une page par pierre : son nom et sa photo dans l'aperçu de son lien
 node tool/pages.mjs firebase/public "$site"
@@ -71,7 +71,7 @@ etape "Vérification du site sur l'émulateur"
 
 etape "Ouverture réseau coupé, dans Chromium"
 (cd firebase && npm run essai-hors-ligne) ||
-  arret "L'essai réseau coupé a échoué (détail plus haut) : rien n'est publié. Voir « Sans réseau » dans CLAUDE.md."
+  arret "L'essai réseau coupé a échoué (détail plus haut) : rien n'est publié. Voir « Sans réseau » dans docs/hors-ligne.md."
 
 if [ $# -gt 0 ]; then
   etape "Essai réussi, rien n'est publié"

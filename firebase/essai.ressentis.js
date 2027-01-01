@@ -1,6 +1,6 @@
 // Les ressentis en ligne, de bout en bout : quatre personnes, chacune dans son navigateur, sur le site compilé et les
 // émulateurs, souvent en même temps. Les lectures comptées sont celles de l'offre gratuite : 50 000 par jour pour tous.
-// Lancer : npm run essai (voir CLAUDE.md).
+// Lancer : npm run essai (voir docs/essais.md).
 import assert from 'node:assert/strict';
 import { eraseAll, list, manyFeelings, scenario, together, trends, write } from './navigateur.js';
 
