@@ -826,5 +826,70 @@
   ],
   "erythrite": [
     {"author": "Fougere", "words": ["joie"], "text": "Un rose presque trop vif pour être vrai.", "date": "2026-12-09", "votes": 3}
+  ],
+  "grandidierite": [
+    {"author": "Ecume", "words": ["calme", "clarte"], "chakras": ["coeur", "gorge"], "text": "Ce bleu-vert me fait respirer plus lentement.", "date": "2026-10-19", "votes": 9},
+    {"author": "Luciole", "words": ["douceur"], "date": "2026-12-03", "votes": 2}
+  ],
+  "linarite": [
+    {"author": "Lune_rousse", "words": ["concentration"], "chakras": ["oeil"], "text": "Je la pose devant mon écran, ce bleu me garde sur ma tâche.", "date": "2026-11-11", "votes": 5}
+  ],
+  "brucite": [
+    {"author": "Marmotte_7", "words": ["joie", "douceur"], "chakras": ["plexus"], "text": "Un petit bloc de soleil pâle.", "date": "2026-12-27", "votes": 2}
+  ],
+  "atacamite": [
+    {"author": "Fougere", "words": ["ancrage"], "chakras": ["racine"], "text": "Vert sombre comme un sous-bois, il me pose.", "date": "2026-11-29", "votes": 3}
+  ],
+  "snowflake-obsidian": [
+    {"author": "Sentier42", "words": ["ancrage", "calme"], "chakras": ["racine"], "text": "Les flocons blancs me donnent quelque chose à suivre des yeux.", "date": "2026-07-14", "votes": 21},
+    {"author": "Cabane", "words": ["protection"], "date": "2026-08-30", "votes": 8},
+    {"author": "Nuage_lent", "words": ["calme", "sommeil"], "text": "Dans la main avant de dormir.", "date": "2026-10-05", "votes": 11}
+  ],
+  "anyolite": [
+    {"author": "Orage_doux", "words": ["energie", "courage"], "chakras": ["racine", "coeur"], "text": "Le rose sur le vert : ça me donne de l’élan.", "date": "2026-09-22", "votes": 13},
+    {"author": "PetitCaillou", "words": ["joie"], "date": "2026-11-08", "votes": 4}
+  ],
+  "aegirine": [
+    {"author": "Vent_d_ouest", "words": ["protection", "courage"], "chakras": ["racine"], "text": "Ces aiguilles noires me font l’effet d’une clôture.", "date": "2026-08-17", "votes": 7}
+  ],
+  "pink-opal": [
+    {"author": "Tisane_du_soir", "words": ["douceur", "reconfort"], "chakras": ["coeur"], "text": "Comme un drap propre.", "date": "2026-09-03", "votes": 16},
+    {"author": "Brume_du_matin", "words": ["calme", "sommeil"], "date": "2026-10-27", "votes": 6}
+  ],
+  "indicolite": [
+    {"author": "Galet_bleu", "words": ["clarte", "calme"], "chakras": ["gorge"], "text": "Je parle plus posément quand je l’ai sur moi.", "date": "2026-08-25", "votes": 10}
+  ],
+  "verdelite": [
+    {"author": "Mousse_et_lichen", "words": ["confiance", "joie"], "chakras": ["coeur"], "text": "Le vert d’un bocal tenu à la lumière.", "date": "2026-09-12", "votes": 8}
+  ],
+  "lazurite": [
+    {"author": "Encre_violette", "words": ["intuition", "concentration"], "chakras": ["oeil", "gorge"], "text": "Un bleu qui me fait écrire.", "date": "2026-07-30", "votes": 12}
+  ],
+  "hauyne": [
+    {"author": "Racine", "words": ["clarte", "energie"], "date": "2026-10-14", "votes": 3}
+  ],
+  "chalcanthite": [
+    {"author": "Pomme_de_pin", "words": ["energie"], "text": "Je la regarde sans la toucher, ce bleu me secoue.", "date": "2026-11-20", "votes": 4}
+  ],
+  "platinum": [
+    {"author": "Le_ramasseur", "words": ["confiance", "concentration"], "text": "Petit et très lourd, il me rend sérieux.", "date": "2026-06-21", "votes": 5}
+  ],
+  "spodumene": [
+    {"author": "Nuage_lent", "words": ["calme"], "chakras": ["couronne"], "text": "Les stries sous le pouce, encore et encore.", "date": "2026-09-28", "votes": 2}
+  ],
+  "diaspore": [
+    {"author": "Lune_rousse", "words": ["creativite", "intuition"], "chakras": ["oeil"], "text": "La couleur n’est jamais la même d’une lampe à l’autre.", "date": "2026-12-08", "votes": 6}
+  ],
+  "datolite": [
+    {"author": "Grain_de_sable", "words": ["clarte", "douceur"], "date": "2026-08-09", "votes": 3}
+  ],
+  "tremolite": [
+    {"author": "Ecume", "words": ["energie", "joie"], "chakras": ["plexus"], "text": "Une gerbe de paille qui aurait durci.", "date": "2026-10-31", "votes": 2}
+  ],
+  "anglesite": [
+    {"author": "Marmotte_7", "words": ["joie", "concentration"], "text": "Derrière sa vitre, ce jaune m’arrête à chaque passage.", "date": "2026-11-17", "votes": 4}
+  ],
+  "colemanite": [
+    {"author": "Cabane", "words": ["reconfort"], "date": "2026-12-18", "votes": 1}
   ]
 }

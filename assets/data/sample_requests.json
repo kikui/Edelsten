@@ -3,8 +3,8 @@
   { "name": "Jaspe dalmatien", "supports": 11, "date": "2026-07-09" },
   { "name": "Padparadscha", "supports": 9, "date": "2026-08-24" },
   { "name": "Opalite", "supports": 7, "date": "2026-09-16" },
-  { "name": "Grandidiérite", "supports": 5, "date": "2026-10-07" },
-  { "name": "Linarite", "supports": 4, "date": "2026-11-02" },
-  { "name": "Atacamite", "supports": 2, "date": "2026-11-26" },
-  { "name": "Brucite", "supports": 1, "date": "2026-12-26" }
+  { "name": "Ammonite", "supports": 5, "date": "2026-10-07" },
+  { "name": "Météorite", "supports": 4, "date": "2026-11-02" },
+  { "name": "Agate arbre", "supports": 2, "date": "2026-11-26" },
+  { "name": "Porphyre", "supports": 1, "date": "2026-12-26" }
 ]
