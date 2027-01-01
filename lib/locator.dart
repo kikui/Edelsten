@@ -15,6 +15,7 @@ import 'package:edelsten/core/services/backup_files.dart';
 import 'package:edelsten/core/services/commons_lookup.dart';
 import 'package:edelsten/core/services/daily_quota.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
+import 'package:edelsten/core/services/lacking_pictures.dart';
 import 'package:edelsten/core/services/link_opener.dart';
 import 'package:edelsten/core/services/network_status.dart';
 import 'package:edelsten/core/services/stone_sharing.dart';
@@ -38,6 +39,7 @@ void setupLocator({
   StoneSharing? stoneSharing,
   BackupFiles? backupFiles,
   NetworkStatus? networkStatus,
+  LackingPictures? lackingPictures,
   AppInstall? appInstall,
   DailyQuota? dailyQuota,
 }) {
@@ -47,6 +49,9 @@ void setupLocator({
   );
   locator.registerLazySingleton(() => stoneSharing ?? StoneSharing());
   locator.registerLazySingleton(() => networkStatus ?? NetworkStatus());
+  locator.registerLazySingleton(
+    () => lackingPictures ?? LackingPictures(locator<NetworkStatus>()),
+  );
   locator.registerLazySingleton(() => appInstall ?? AppInstall());
   locator.registerLazySingleton(() => dailyQuota ?? DailyQuota());
   locator.registerLazySingleton(() => backupFiles ?? BackupFiles());

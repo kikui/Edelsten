@@ -28,6 +28,9 @@ const LAST_DAY = 'dernier-jour-de-miniatures';
 /** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
 const PATIENCE = 4000;
 
+/** Redemandée pendant qu'elle arrive, une vignette n'est pas téléchargée deux fois, sauf si la première demande dure trop. */
+const GIVE_UP = 20_000;
+
 const root = self.registration.scope;
 const address = (path) => new URL(path, root).href;
 
@@ -39,6 +42,7 @@ const address = (path) => new URL(path, root).href;
 const onDemand = /^assets\/(NOTICES|AssetManifest\.[0-9a-f]{8}\.bin$)|\/data\/sample_|\/images\//;
 const thumbnails = /\/images\/thumbnails\//;
 const miniatures = /\/images\/miniatures\//;
+const pictures = /\/images\//;
 
 /**
  * Ce que l'appli charge d'ailleurs : son moteur de dessin, ses polices et le code de Firebase, à des adresses qui portent leur
@@ -92,8 +96,19 @@ async function kept(event, name, url) {
   if (saved) return saved;
   const response = await fetch(event.request);
   // Le script d'un autre site arrive parfois sans dire s'il est bon (`opaque`) : `visit` le reprendra.
-  if (response.ok) event.waitUntil(cache.put(url, response.clone()).catch(() => {}));
+  if (response.ok) {
+    const keeping = cache.put(url, response.clone()).then(() => pictures.test(url) && tell(event, 'image-gardee', url));
+    event.waitUntil(keeping.catch(() => {}));
+  }
   return response;
+}
+
+/**
+ * À la page qui a demandé cette image (lib/core/services/browser_pictures.dart) : remplacée, elle la redemandera ; gardée, le
+ * réseau marche, c'est le moment. Jamais dit avant que l'image soit gardée : redemandée, elle doit être là.
+ */
+async function tell(event, type, url) {
+  (await self.clients.get(event.clientId))?.postMessage({ type, url });
 }
 
 /** La miniature gardée, sinon la vignette de la même photo si elle l'est : la même image, en plus grand. */
@@ -102,19 +117,37 @@ async function miniature(event, url) {
   return (await cache.match(url)) ?? (await otherSize(cache, url)) ?? kept(event, FILES, url);
 }
 
+const coming = new Map();
+
+/** Une vignette prise au réseau, ou celle qui en arrive déjà ; undefined s'il ne la donne pas. */
+async function fetchThumbnail(event, url) {
+  let response = coming.get(url);
+  if (!response) {
+    response = kept(event, FILES, url).catch(() => undefined);
+    coming.set(url, response);
+    const done = () => coming.get(url) === response && coming.delete(url);
+    response.then(done);
+    setTimeout(done, GIVE_UP);
+  }
+  // Une copie : la même réponse ne se lit qu'une fois
+  return (await response)?.clone();
+}
+
 /** La vignette ; si elle ne vient pas, ou tarde, la miniature gardée : moins nette, mais la pierre se reconnaît. */
 async function thumbnail(event, url) {
   const cache = await caches.open(FILES);
   const saved = await cache.match(url);
   if (saved) return saved;
   const small = await otherSize(cache, url);
-  const response = kept(event, FILES, url).catch(() => undefined);
+  const response = fetchThumbnail(event, url);
   if (!small) return (await response) ?? Response.error();
   // Arrivée trop tard pour cette fois, la vignette est quand même gardée pour la suivante
   event.waitUntil(response);
   const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
   const first = await Promise.race([response, late]);
-  return first?.ok ? first : small;
+  if (first?.ok) return first;
+  event.waitUntil(tell(event, 'image-remplacee', url));
+  return small;
 }
 
 /** La vignette gardée d'une miniature, ou l'inverse. Dans la même version du site : la photo a pu changer depuis. */

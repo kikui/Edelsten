@@ -54,6 +54,7 @@ async function network() {
       state.cut = true;
       drop();
     },
+    restore: () => (state.cut = false),
     close: () => {
       drop();
       server.close();
@@ -183,4 +184,83 @@ step('réseau mort, que le navigateur croit bon', async () => {
   await visitor.open('/', 'Ouvrir le grimoire');
   await visitor.text(/Vérifie ta connexion/).waitFor();
   assert.deepEqual(missing, [], 'demandés au réseau, donc pas gardés');
+});
+
+/**
+ * La netteté de l'écran de [top] à [bottom] : l'écart moyen entre deux points voisins. Une miniature étirée à la place d'une vignette en a
+ * nettement moins. L'appli est dessinée : aucune image à interroger dans la page.
+ */
+const sharpness = async ([top, bottom]) => {
+  const image = (await visitor.page.screenshot({ clip: { x: 0, y: top, width: 400, height: bottom - top } })).toString('base64');
+  return visitor.page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const { width, height } = bitmap;
+    const canvas = new OffscreenCanvas(width, height).getContext('2d');
+    canvas.drawImage(bitmap, 0, 0);
+    const { data } = canvas.getImageData(0, 0, width, height);
+    let sum = 0;
+    for (let i = 4; i < data.length; i += 4) sum += Math.abs(data[i + 1] - data[i - 3]);
+    return sum / (width * height);
+  }, image);
+};
+const capture = (name) => process.env.CAPTURES && visitor.page.screenshot({ path: `${process.env.CAPTURES}/${name}.png` });
+
+/**
+ * Sans toucher à la page, l'image devient aussi nette qu'après un rechargement. [back] rend le réseau ; [reload] rouvre la page.
+ */
+async function becomesSharp(name, area, back, reload) {
+  await visitor.page.waitForTimeout(1500);
+  const blurred = await sharpness(area);
+  await capture(`${name}-sans-reseau`);
+  await back();
+  let after = 0;
+  // Deux mesures égales de suite : plus rien n'arrive
+  for (let last = -1, left = 15; left && (after !== last || after < blurred * 1.1); left--) {
+    await visitor.page.waitForTimeout(1000);
+    last = after;
+    after = await sharpness(area);
+  }
+  await capture(`${name}-reseau-revenu`);
+  await reload();
+  await visitor.page.waitForTimeout(3000);
+  const best = await sharpness(area);
+  await capture(`${name}-rechargee`);
+  const measures = `floue ${blurred.toFixed(2)}, au retour ${after.toFixed(2)}, rechargée ${best.toFixed(2)}`;
+  console.log(`${name} : ${measures}`);
+  assert.ok(blurred < best * 0.9, `sans réseau, l’image était déjà nette, l’essai ne prouve rien (${measures})`);
+  assert.ok(after > best * 0.97, `le réseau revenu, l’image reste floue (${measures})`);
+}
+
+const lose = async () => {
+  relay.cut();
+  await context.setOffline(true);
+};
+const recover = async () => {
+  relay.restore();
+  await context.setOffline(false);
+};
+
+for (const [name, path, ready, area] of [
+  // La fiche d'abord : la liste garderait sa vignette. Sa photo seule : le texte dessous change avec le réseau
+  ['fiche', '/stones/amazonite', 'Amazonite', [80, 480]],
+  ['liste', '/stones', /Agate/, [200, 1300]],
+]) {
+  step(`le réseau revient : la ${name} devient nette sans être rechargée`, async () => {
+    await lose();
+    await visitor.open(path, ready);
+    await becomesSharp(name, area, recover, () => visitor.open(path, ready));
+  });
+}
+
+step('un wifi sans Internet se remet à marcher, sans que le navigateur le dise', async () => {
+  // Plus bas dans la liste : les premières pierres sont maintenant gardées nettes
+  const look = async () => {
+    await visitor.open('/stones', /Agate/);
+    await visitor.page.mouse.move(200, 700);
+    await visitor.page.mouse.wheel(0, 4000);
+  };
+  relay.cut();
+  await look();
+  await becomesSharp('wifi', [200, 1300], relay.restore, look);
 });

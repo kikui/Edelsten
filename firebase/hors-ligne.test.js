@@ -28,7 +28,7 @@ function version(hash, assets = [data, photo, thumbnail, miniature, notices]) {
 function browser(published) {
   const stores = new Map();
   const listeners = {};
-  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [], day: 20_000 };
+  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [], told: [], day: 20_000 };
   const urlOf = (request) => (typeof request === 'string' ? request : request.url);
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -45,7 +45,7 @@ function browser(published) {
     state.asked.push(url);
     if (state.network === 'absent') throw new TypeError('Failed to fetch');
     if (state.network === 'muet') return new Promise(() => {});
-    // Plus long que la patience du service worker, que les minuteries d'ici ramènent à 5 ms
+    // Plus long que la patience du service worker (ici 4 ms), moins que ce qu'il laisse à une demande (ici 200 ms)
     if (state.network === 'lent') await new Promise((resolve) => setTimeout(resolve, 30));
     if (state.network === 'coupé') return new Response('quota', { status: 429 });
     const body = state.site[url.split('?')[0]];
@@ -53,12 +53,15 @@ function browser(published) {
   };
   const self = {
     registration: { scope: site },
-    clients: { claim: async () => {} },
+    clients: {
+      claim: async () => {},
+      get: async (id) => (id === 'page' ? { postMessage: ({ type, url }) => state.told.push([type, url]) } : undefined),
+    },
     skipWaiting: async () => {},
     addEventListener: (type, listener) => (listeners[type] = listener),
   };
-  // Les minuteries passent tout de suite : seul leur ordre compte.
-  const context = { self, caches: { open }, fetch, URL, Response, Promise, Date: { now: () => state.day * 86_400_000 }, setTimeout: (action) => setTimeout(action, 5) };
+  // Les minuteries passent vite : seul leur ordre compte.
+  const context = { self, caches: { open }, fetch, URL, Response, Promise, Date: { now: () => state.day * 86_400_000 }, setTimeout: (action, delay) => setTimeout(action, delay > 10_000 ? 200 : 4) };
   vm.runInNewContext(readFileSync('../web/service_worker.js', 'utf8'), context);
 
   return Object.assign(state, {
@@ -72,9 +75,11 @@ function browser(published) {
     /** Ce que la page reçoit ; undefined si le service worker laisse faire le navigateur. */
     async get(url, { mode = 'cors', method = 'GET' } = {}) {
       state.asked = [];
+      state.told = [];
       let answer;
       const waiting = [];
       listeners.fetch({
+        clientId: 'page',
         request: { url, mode, method },
         respondWith: (response) => (answer = response),
         waitUntil: (work) => waiting.push(work),
@@ -176,6 +181,8 @@ test('un réseau qui tarde ou se tait : la miniature gardée tout de suite, la v
   await state.visit({ loaded: [site + miniature] });
   state.network = 'muet';
   assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
+  // La demande restée sans réponse ne sert plus à rien : une autre peut partir
+  await new Promise((resolve) => setTimeout(resolve, 200));
   state.network = 'lent';
   assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
   assert.ok(state.kept().includes(site + thumbnail), 'arrivée trop tard, mais gardée');
@@ -186,6 +193,56 @@ test('un réseau qui tarde ou se tait : la miniature gardée tout de suite, la v
   const other = thumbnail.replace('ruby', 'opal');
   state.site[site + other] = 'opale';
   assert.equal((await state.get(site + other)).text, 'opale');
+});
+
+test('la page apprend ce qui est remplacé, puis ce qui est gardé, et pas avant', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + miniature] });
+  for (const network of ['absent', 'coupé', 'muet']) {
+    state.network = network;
+    await state.get(site + thumbnail);
+    assert.deepEqual(state.told, [['image-remplacee', site + thumbnail]], network);
+  }
+});
+
+test('une vignette en retard : remplacée, puis gardée', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + miniature] });
+  state.network = 'lent';
+  await state.get(site + thumbnail);
+  assert.deepEqual(state.told, [['image-remplacee', site + thumbnail], ['image-gardee', site + thumbnail]]);
+  // Redemandée, elle est là, et il n'y a plus rien à dire : la page ne redemande pas sans fin
+  assert.equal((await state.get(site + thumbnail)).text, `${thumbnail} aaaaaaaa`);
+  assert.deepEqual(state.told, []);
+});
+
+test('une photo arrivée le dit aussi, un autre fichier non', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.get(site + photo);
+  assert.deepEqual(state.told, [['image-gardee', site + photo]]);
+  await state.get(site + data);
+  assert.deepEqual(state.told, []);
+});
+
+test('une vignette redemandée pendant qu’elle arrive n’est pas téléchargée deux fois', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit({ loaded: [site + miniature] });
+  state.network = 'lent';
+  const first = state.get(site + thumbnail);
+  await new Promise((resolve) => setTimeout(resolve, 12));
+  const before = state.asked.length;
+  assert.equal(before, 1);
+  await state.get(site + thumbnail);
+  assert.deepEqual(state.asked, [], 'demandée au réseau une seconde fois');
+  await first;
+  // Une demande perdue avec le réseau d'avant n'empêche pas d'en refaire une
+  const other = browser(version('aaaaaaaa'));
+  await other.visit({ loaded: [site + miniature] });
+  other.network = 'muet';
+  await other.get(site + thumbnail);
+  other.network = 'ok';
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal((await other.get(site + thumbnail)).text, `${thumbnail} aaaaaaaa`);
 });
 
 test('la deuxième visite garde la miniature des pierres jamais vues, pas leur vignette ni leur photo', async () => {
