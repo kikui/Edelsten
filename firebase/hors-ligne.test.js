@@ -28,7 +28,7 @@ function version(hash, assets = [data, photo, thumbnail, miniature, notices]) {
 function browser(published) {
   const stores = new Map();
   const listeners = {};
-  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [], told: [], day: 20_000 };
+  const state = { site: { ...published, [engine('v1')]: 'moteur', [font]: 'police' }, network: 'ok', asked: [], options: [], told: [], day: 20_000 };
   const urlOf = (request) => (typeof request === 'string' ? request : request.url);
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -40,9 +40,10 @@ function browser(published) {
       keys: async () => [...store.keys()].map((url) => ({ url })),
     };
   };
-  const fetch = async (request) => {
+  const fetch = async (request, options = {}) => {
     const url = urlOf(request);
     state.asked.push(url);
+    state.options.push(options);
     if (state.network === 'absent') throw new TypeError('Failed to fetch');
     if (state.network === 'muet') return new Promise(() => {});
     // Plus long que la patience du service worker (ici 4 ms), moins que ce qu'il laisse à une demande (ici 200 ms)
@@ -102,6 +103,13 @@ test('après une visite, tout ce qu’il faut pour ouvrir et lire est là sans r
   for (const url of [...['flutter_bootstrap.js', 'logo.png', mainOf('aaaaaaaa'), data].map((path) => site + path), engine('v1'), font]) {
     assert.equal((await state.get(url)).status, 200, url);
   }
+});
+
+test('il demande les fichiers comme la page, pour que Firefox et Safari les reprennent dans leur cache', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  assert.ok(state.options.length);
+  assert.deepEqual(state.options.filter((options) => 'credentials' in options), []);
 });
 
 test('le lien partagé d’une pierre ouvre sa fiche sans rien demander au réseau', async () => {

@@ -227,8 +227,9 @@ async function addMiniaturesOfTheDay(pages, files, current) {
 
 const paths = (manifest) => manifest.entries.map(({ url }) => url);
 
+/** Sans `credentials: 'omit'` : Firefox et Safari ne retrouveraient pas dans leur cache ce que la page vient de charger, et le rechargeraient. */
 async function download(url, options) {
-  const response = await fetch(url, { credentials: 'omit', ...options });
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${response.status} ${url}`);
   return response;
 }
