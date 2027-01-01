@@ -44,11 +44,12 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   sur un téléphone. Des marges, pas une liste étroite : la molette doit défiler même à côté du texte. `NarrowPage` : en plus,
   étroite aussi sur une tablette debout. Les favoris gardent leur grille sur toute la largeur.
 - `test/views/wide_screen_test.dart` contrôle les deux présentations, la frontière entre elles, la largeur des pages et la
-  molette ; un écran nouveau s'ajoute aussi à `_wideScreens` de `readability_test.dart`.
+  molette ; un écran nouveau s'ajoute aussi à `_wideScreens` de `readability_screens.dart`.
 
 ## Lisible par tous
 
-- `test/views/readability_test.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau) sur un téléphone, sur un petit
+- `test/support/readability_screens.dart` ouvre chaque écran (`_screens` : y ajouter tout écran nouveau, que `_partOf` range dans une
+  partie de l'appli ; un fichier `test/views/readability_…_test.dart` par partie) sur un téléphone, sur un petit
   avec le texte doublé, et couché (la fiche, la liste, les favoris, les notes, les formulaires et le choix d'une pierre, aussi en texte doublé et au clavier). Il contrôle le contraste (WCAG AA : 4,5 pour 1, 3 pour un grand texte ou une icône),
   les textes coupés, la taille (44 px) et le nom des boutons, et au moins un titre par écran. Il mesure le contraste sur
   l'écran dessiné, avec des photos toutes blanches (`test/support/readability.dart`). Pas contrôlés : ce qui est
@@ -75,7 +76,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   prévoir écran par écran. Il entoure ce qui est choisi (`FocusRing`, dès une touche de déplacement, jusqu'au premier appui),
   ferme un formulaire plein écran avec Échap (toute route `fullscreenDialog`), et fait défiler la page avec les flèches,
   Page, Début et Fin. Échap ne quitte pas une page ordinaire.
-- `readability_test.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
+- `readability_screens.dart` fait aussi le tour de chaque écran avec Tab (`test/support/keyboard.dart`) : tout ce qui se choisit
   est entouré, pas recouvert, et rien n'est sauté. Un élément qu'une liste a jeté puis reconstruit est reconnu à son nom et à sa place. `keyboard_test.dart` : ordre, Échap, recherche, défilement.
 - Une liste se parcourt en entier avant ce qui l'entoure (`KeyboardScrollBehavior`). Dans le grimoire, les onglets du bas
   viennent d'abord, sinon il faudrait passer 300 boutons pour en changer.

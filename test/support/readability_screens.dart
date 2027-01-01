@@ -18,13 +18,13 @@ import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/fake_data.dart';
-import '../support/keyboard.dart';
-import '../support/readability.dart';
-import '../support/sample_catalog.dart';
-import '../support/sample_corrections.dart';
-import '../support/sample_feelings.dart';
-import '../support/sample_requests.dart';
+import 'fake_data.dart';
+import 'keyboard.dart';
+import 'readability.dart';
+import 'sample_catalog.dart';
+import 'sample_corrections.dart';
+import 'sample_feelings.dart';
+import 'sample_requests.dart';
 
 /// Quatre nouvelles pierres, dont le rubis, demandé par `fill`.
 final _withNew = datedCatalog({
@@ -37,7 +37,15 @@ final _withNew = datedCatalog({
 
 /// Chaque écran se lit-il par tous ? Contraste, textes agrandis deux fois, taille
 /// et nom des boutons, titres, parcours au clavier. Un écran nouveau s'ajoute à [_screens].
-void main() {
+///
+/// Un fichier de test par partie de l'appli (test/views/readability_…_test.dart) : changer les notes ne relance que les leurs.
+void checkReadability(Part part) {
+  final screens = {
+    for (final MapEntry(key: name, value: open) in _screens.entries)
+      if (_partOf(name) == part) name: open,
+  };
+  final wideScreens = _wideScreens.where(screens.containsKey);
+
   late FlakyFeelings feelings;
   late FlakyCorrections corrections;
   late FlakyRequests requests;
@@ -151,9 +159,9 @@ void main() {
     ('ordinateur', Size(1366, 768), 1.0),
     ('petite fenêtre, texte doublé', Size(900, 500), 2.0),
   ]) {
-    for (final MapEntry(key: name, value: open) in _screens.entries) {
+    for (final MapEntry(key: name, value: open) in screens.entries) {
       // Les autres ne sont que des variantes de ceux-là.
-      if (size.width >= 900 && !_wideScreens.contains(name)) continue;
+      if (size.width >= 900 && !wideScreens.contains(name)) continue;
       final lying = size.width < 900 && size.width > size.height;
       // Couchée, la fiche n'a rien à agrandir.
       if (lying && name == 'fiche agrandie') continue;
@@ -185,9 +193,9 @@ void main() {
   }
 
   for (final (name, size) in [
-    for (final name in _screens.keys) (name, const Size(390, 844)),
-    for (final name in _wideScreens) (name, const Size(1366, 768)),
-    for (final name in _wideScreens)
+    for (final name in screens.keys) (name, const Size(390, 844)),
+    for (final name in wideScreens) (name, const Size(1366, 768)),
+    for (final name in wideScreens)
       if (_isLow(name)) (name, const Size(740, 360)),
   ]) {
     testWidgets('$name (au clavier, ${size.width.round()})', (tester) async {
@@ -208,76 +216,100 @@ void main() {
     });
   }
 
-  testWidgets('une pierre de la liste se dit d\'un bloc, son favori à part', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await _start(tester, const Size(390, 844), 1);
-    await _go(tester, RoutesNames.stones);
-    expect(
-      find.bySemanticsLabel('Améthyste, Une pierre d’exemple'),
-      findsOneWidget,
-    );
-    final favorite = tester.getSemantics(find.byType(FavoryButton).first);
-    expect(favorite.getSemanticsData().label, 'Améthyste');
-    expect(favorite.getSemanticsData().tooltip, 'Ajouter aux favoris');
-    semantics.dispose();
-  });
+  if (part == Part.stones) {
+    testWidgets('une pierre de la liste se dit d\'un bloc, son favori à part', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _start(tester, const Size(390, 844), 1);
+      await _go(tester, RoutesNames.stones);
+      expect(
+        find.bySemanticsLabel('Améthyste, Une pierre d’exemple'),
+        findsOneWidget,
+      );
+      final favorite = tester.getSemantics(find.byType(FavoryButton).first);
+      expect(favorite.getSemanticsData().label, 'Améthyste');
+      expect(favorite.getSemanticsData().tooltip, 'Ajouter aux favoris');
+      semantics.dispose();
+    });
+  }
 
-  testWidgets('les données de la fiche se disent avec leur nom', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await _start(tester, const Size(390, 2400), 1);
-    await _openTab(tester, 'Résumé');
-    expect(find.bySemanticsLabel(RegExp('Provenance')), findsWidgets);
-    expect(find.bySemanticsLabel(RegExp(r'^Dureté.*\n9$')), findsOneWidget);
-    await _openTab(tester, 'Photos');
-    expect(find.bySemanticsLabel(RegExp('Photo : Rubis')), findsWidgets);
-    semantics.dispose();
-  });
+  if (part == Part.stone) {
+    testWidgets('les données de la fiche se disent avec leur nom', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _start(tester, const Size(390, 2400), 1);
+      await _openTab(tester, 'Résumé');
+      expect(find.bySemanticsLabel(RegExp('Provenance')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'^Dureté.*\n9$')), findsOneWidget);
+      await _openTab(tester, 'Photos');
+      expect(find.bySemanticsLabel(RegExp('Photo : Rubis')), findsWidgets);
+      semantics.dispose();
+    });
 
-  testWidgets('titre, correction et source se disent chacun à part', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await fill();
-    await _start(tester, const Size(390, 2400), 1);
-    await _openTab(tester, 'Résumé');
-    expect(find.bySemanticsLabel('Corrections proposées'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(
-        RegExp(r'^Communauté[^\n]*\nAvec 3 approbations[^\n]*$'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel('Source : fr.wikipedia.org'), findsWidgets);
-    expect(
-      tester
-          .getSemantics(find.bySemanticsLabel(RegExp('^Essai .toi.')))
-          .flagsCollection
-          .isLink,
-      isFalse,
-    );
-    semantics.dispose();
-  });
+    testWidgets('titre, correction et source se disent chacun à part', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await fill();
+      await _start(tester, const Size(390, 2400), 1);
+      await _openTab(tester, 'Résumé');
+      expect(find.bySemanticsLabel('Corrections proposées'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Communauté[^\n]*\nAvec 3 approbations[^\n]*$'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Source : fr.wikipedia.org'), findsWidgets);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel(RegExp('^Essai .toi.')))
+            .flagsCollection
+            .isLink,
+        isFalse,
+      );
+      semantics.dispose();
+    });
 
-  testWidgets('en grand texte, le résumé rétrécit plutôt que d\'être coupé', (
-    tester,
-  ) async {
-    await _start(tester, const Size(360, 640), 2);
-    await _go(tester, RoutesNames.stone('ruby'));
-    expect(find.text('Une pierre d’exemple'), findsOneWidget);
-    expect(croppedTexts(), isNot(contains('Une pierre d’exemple')));
-  });
+    testWidgets('en grand texte, le résumé rétrécit plutôt que d\'être coupé', (
+      tester,
+    ) async {
+      await _start(tester, const Size(360, 640), 2);
+      await _go(tester, RoutesNames.stone('ruby'));
+      expect(find.text('Une pierre d’exemple'), findsOneWidget);
+      expect(croppedTexts(), isNot(contains('Une pierre d’exemple')));
+    });
+  }
 
-  testWidgets('ce que Flutter dit lui-même est en français', (tester) async {
-    await _start(tester, const Size(390, 844), 1);
-    final context = tester.element(find.byType(LogoWidget));
-    expect(MaterialLocalizations.of(context).closeButtonTooltip, 'Fermer');
-    expect(Localizations.localeOf(context).languageCode, 'fr');
-  });
+  if (part == Part.home) {
+    testWidgets('ce que Flutter dit lui-même est en français', (tester) async {
+      await _start(tester, const Size(390, 844), 1);
+      final context = tester.element(find.byType(LogoWidget));
+      expect(MaterialLocalizations.of(context).closeButtonTooltip, 'Fermer');
+      expect(Localizations.localeOf(context).languageCode, 'fr');
+    });
+  }
 }
+
+/// Les parties de l'appli, chacune avec son fichier de test.
+enum Part { home, stones, favorites, notes, stone, compare, forms, community }
+
+/// Un écran qui n'entre dans aucune partie arrête les tests : il ne serait contrôlé nulle part.
+Part _partOf(String name) => switch (name.split(RegExp('[ ,]')).first) {
+  'accueil' || 'installer' || 'à' => Part.home,
+  'liste' || 'filtres' || 'recherche' => Part.stones,
+  'favoris' => Part.favorites,
+  'notes' || 'écrire' || 'choisir' || 'supprimer' || 'sauver' => Part.notes,
+  'fiche' => Part.stone,
+  'comparer' => Part.compare,
+  'dire' || 'brouillon' || 'proposer' => Part.forms,
+  'chercher' || 'mes' => Part.community,
+  'pierres' =>
+    name.startsWith('pierres demandées') ? Part.community : Part.stones,
+  _ => throw StateError('À quelle partie appartient « $name » ?'),
+};
 
 typedef _Open = Future<void> Function(WidgetTester tester);
 
