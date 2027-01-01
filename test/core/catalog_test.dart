@@ -181,7 +181,8 @@ void main() {
       expect((image.width, image.height), (192, 192), reason: reason);
       total += bytes.length;
     }
-    expect(total / used.length, lessThan(7 * 1000));
+    // Gardées d'avance sur l'appareil : toutes comptent (docs/publier.md).
+    expect(total / used.length, lessThan(5 * 1000));
     final shipped = Directory('assets/images/miniatures')
         .listSync()
         .map((file) => file.path);

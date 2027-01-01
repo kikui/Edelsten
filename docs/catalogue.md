@@ -37,8 +37,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
   `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
-  `sh tool/vignettes.sh` (ffmpeg), 25 s, qui refait `assets/images/thumbnails/<id>.webp` (640 px) et
-  `assets/images/miniatures/<id>.webp` (carré de 192 px au centre de la photo, 5 ko : 64 points à 3 pixels par point). Une petite carte
+  `sh tool/vignettes.sh` (ffmpeg), 2 min, qui refait `assets/images/thumbnails/<id>.webp` (640 px) et
+  `assets/images/miniatures/<id>.webp` (carré de 192 px au centre de la photo, 4,6 ko : 64 points à 3 pixels par point ; qualité choisie photo par photo, voir plus bas). Une petite carte
   (`_StoneCard` : accueil, recherche par ressenti, pierres proches) prend `Stone.miniature` ; tout autre endroit en petit ou en liste, `Stone.thumbnail` ; seules la fiche et ses photos prennent la photo entière (`defaultPicture`).
   Une vignette pèse 80 ko au plus : une pierre très grenue (basalte) demande une photo moins large, 600 px. Une photo recadrée le dit dans `author`.
   Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope). Padparadscha : la seule photo assez grande est d’un rouge orangé trompeur.
@@ -51,6 +51,11 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   copie de chaque image dans `build/credits/images/` à comparer avec la nôtre ; `--sans-images` en 15 s). Une ligne listée
   se juge en lisant la page : un nom écrit autrement n’est pas une faute (au
   01/01/2027, les 210 relues : neuf lignes de ce genre, dont le rubis et la howlite, nommés d’après le texte de leur page).
+- Qualité des miniatures, réglée le 01/01/2027 (0,97 Mo pour 210 au lieu de 1,18, soit 18 % de moins ; la plus lourde passe de 12,6 à 10,2 ko) :
+  `tool/vignettes.sh` essaie 50, 55, 60 puis 70 et garde la première fidèle au modèle sans perte (SSIM de la lumière, 0,94). 158 photos
+  restent à 50 ; 29 demandent 70, comme avant. Les 32 les plus changées, comparées avant et après à leur taille et au double : pas de différence.
+  - Écarté : une qualité plus basse pour les pierres grenues (30 : la mimétite et la tanzanite se ternissent, et le SSIM de la lumière ne
+    le voit pas) ; 50 pour toutes (0,93 Mo, mais le rubis et la tourmaline melon d'eau perdent leur grain) ; 160 px (moins de 3 pixels par point).
 - `StoneImage` accepte une adresse web ou un chemin `assets/…`.
 
 ## Communauté d'exemple et phrases du jour
