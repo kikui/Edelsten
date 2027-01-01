@@ -356,6 +356,52 @@ test('une mise à jour interrompue laisse la version d’avant entière', async 
   assert.equal((await state.get(site + mainOf('aaaaaaaa'))).status, 200);
 });
 
+test('une version publiée pendant que l’ancienne page est ouverte est gardée avec son propre moteur', async () => {
+  const withEngine = (hash, revision) => {
+    const published = version(hash);
+    published[site] += ` {"engineRevision":"${revision}","builds":[]}`;
+    return { ...published, [engine(revision)]: `moteur ${revision}` };
+  };
+  const [before, after] = ['a'.repeat(40), 'b'.repeat(40)];
+  const state = browser(withEngine('aaaaaaaa', before));
+  await state.visit({ loaded: [engine(before), font] });
+  Object.assign(state.site, withEngine('bbbbbbbb', after));
+  // La page d'avant, montrée parce que le réseau tardait, ne connaît que son moteur
+  const moteur = state.site[engine(after)];
+  delete state.site[engine(after)];
+  await state.visit({ loaded: [engine(before), font] });
+  const offline = async () => {
+    state.network = 'absent';
+    const page = (await open(state)).text;
+    state.network = 'ok';
+    return page;
+  };
+  assert.match(await offline(), /aaaaaaaa/, 'sans son moteur, la nouvelle version ne remplace pas celle qui s’ouvre');
+  assert.ok(state.kept().includes(engine(before)));
+  state.site[engine(after)] = moteur;
+  await state.visit({ loaded: [engine(before), font] });
+  assert.match(await offline(), /bbbbbbbb/);
+  assert.ok(state.kept().includes(engine(after)), 'sans lui, l’appli ne s’ouvre plus');
+});
+
+test('une photo ou les licences changées pendant que la page est ouverte : elle reçoit les nouvelles', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  const changed = [photo, thumbnail, miniature, notices].map((path) => path.replace(/\.[0-9a-f]{8}/, '.abcdabcd'));
+  for (const path of [photo, thumbnail, miniature, notices]) delete state.site[site + path];
+  Object.assign(state.site, version('bbbbbbbb', [data, ...changed]));
+  for (const [i, path] of [photo, miniature, notices].entries()) {
+    const now = [changed[0], changed[2], changed[3]][i];
+    assert.equal((await state.get(site + path)).text, `${now} bbbbbbbb`);
+    assert.ok(state.kept().includes(site + now), 'gardée sous son nom, pour la suite');
+    assert.ok(!state.kept().includes(site + path), 'pas sous celui d’une autre');
+  }
+  assert.equal((await state.get(site + thumbnail)).text, `${changed[1]} bbbbbbbb`);
+  // Retirée du catalogue, ou du code : rien à donner à la place
+  assert.equal((await state.get(site + photo.replace('ruby', 'opal'))).status, 404);
+  assert.equal((await state.get(site + mainOf('aaaaaaaa').replace('aaaaaaaa', 'cccccccc'))).status, 404);
+});
+
 test('une version publiée pendant la visite n’est pas mêlée à la liste d’avant', async () => {
   const state = browser(version('aaaaaaaa'));
   state.site[site] = `page ${mainOf('bbbbbbbb')}`;

@@ -157,11 +157,37 @@
           });
         }
         if (workers.controller) tell();
-        else workers.addEventListener('controllerchange', tell, { once: true });
+        // À la première visite, ou quand une version publiée change service_worker.js : celui d'avant s'arrête au milieu de
+        // ce qu'il gardait.
+        workers.addEventListener('controllerchange', tell);
         workers.register('service_worker.js').catch(function () {});
       }
 
       var splash = document.getElementById('splash');
+
+      // Une version publiée pendant que celle-ci s'ouvrait : l'hébergeur n'a plus les fichiers que cette page demande. La
+      // recharger donne la nouvelle, une seule fois par version, pour ne jamais tourner en rond.
+      function reloadIfReplaced() {
+        var code = _flutter.buildConfig.builds[0].mainJsPath;
+        if (sessionStorage.getItem('edelsten-remplacee') === code) return;
+        fetch('./', { cache: 'no-cache' }).then(function (response) {
+          return response.ok ? response.text() : '';
+        }).then(function (page) {
+          if (page.indexOf('main.dart.') < 0 || page.indexOf(code) >= 0) return;
+          sessionStorage.setItem('edelsten-remplacee', code);
+          location.reload();
+        }).catch(function () {});
+      }
+
+      // Sans le catalogue, l'appli s'ouvre mais n'a rien à montrer. Un navigateur qui ne dit pas le 404 garde le message de l'appli.
+      try {
+        new PerformanceObserver(function (list) {
+          var lost = list.getEntries().some(function (file) {
+            return file.responseStatus === 404 && /\/assets\/data\/stones\./.test(file.name);
+          });
+          if (lost) reloadIfReplaced();
+        }).observe({ type: 'resource', buffered: true });
+      } catch (_) {}
 
       // Une panne avant la première image : le dire, au lieu d'une attente sans fin. Si l'appli s'ouvre quand même,
       // l'écran part avec son message.
@@ -170,6 +196,8 @@
         if (event.target !== window && event.target.tagName !== 'SCRIPT') return;
         if (splash.classList.contains('failed')) return;
         splash.classList.add('failed');
+        // Sans stockage (réglage du navigateur), ou sans Flutter : le bouton reste
+        try { reloadIfReplaced(); } catch (_) {}
         var text = document.createElement('p');
         text.textContent = "Edelsten n'a pas pu s'ouvrir. Vérifie ta connexion, puis réessaie.";
         var retry = document.createElement('button');

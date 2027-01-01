@@ -48,6 +48,8 @@ const pictures = /\/images\//;
  * version. Une version nouvelle remplace l'ancienne. Jamais ce que dit la communauté : gardé, il passerait pour à jour.
  */
 const versioned = /^https:\/\/www\.gstatic\.com\/(flutter-canvaskit|firebasejs)\/([^/]+)\//;
+/** Dans la page : la version du moteur de dessin que son code demande. */
+const engineOfPage = /"engineRevision":\s*"([0-9a-f]+)"/;
 const isOutside = (url) => versioned.test(url) || url.startsWith('https://fonts.gstatic.com/');
 
 /** `main.dart.0123abcd.js`, `NOTICES.0123abcd` : une autre version aurait un autre nom. */
@@ -94,12 +96,46 @@ async function kept(event, name, url) {
   const saved = await cache.match(url);
   if (saved) return saved;
   const response = await fetch(event.request);
+  if (response.status === 404 && replaceable.test(url)) return (await inCurrentVersion(cache, url)) ?? response;
   // Le script d'un autre site arrive parfois sans dire s'il est bon (`opaque`) : `visit` le reprendra.
   if (response.ok) {
     const keeping = cache.put(url, response.clone()).then(() => pictures.test(url) && tell(event, 'image-gardee', url));
     event.waitUntil(keeping.catch(() => {}));
   }
   return response;
+}
+
+/** Ce qu'une page d'avant peut montrer dans sa version d'après : les images et les licences, jamais du code ni des données. */
+const replaceable = /\/images\/|\/NOTICES\./;
+
+/** La liste des fichiers en ligne, redemandée une fois par minute au plus : plusieurs images manquent souvent ensemble. */
+let online;
+function onlineFiles() {
+  if (!online) {
+    const asked = download(address(MANIFEST), { cache: 'no-cache' }).then(async (manifest) => paths(await manifest.json()));
+    online = asked;
+    const forget = () => online === asked && (online = undefined);
+    asked.catch(forget);
+    setTimeout(forget, 60_000);
+  }
+  return online;
+}
+
+/**
+ * Une version vient d'être publiée, et l'hébergeur n'a plus les fichiers changés de celle qu'un onglet ouvert affiche : le même sous
+ * son nouveau nom, et gardé sous ce nom. Undefined s'il n'existe plus.
+ */
+async function inCurrentVersion(cache, url) {
+  const nameless = (path) => path.replace(/\.[0-9a-f]{8}(?=(\.\w+)?$)/, '');
+  try {
+    const wanted = nameless(url.slice(root.length));
+    const path = (await onlineFiles()).find((one) => isHashed(address(one)) && nameless(one) === wanted);
+    if (!path) return undefined;
+    await addMissing(cache, [address(path)]);
+    return await cache.match(address(path));
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -190,19 +226,22 @@ async function visit({ loaded, frugal }) {
   const replaced = new Set();
   for (const url of loaded.filter((one) => miniatures.test(one))) if (await otherSize(files, url)) replaced.add(url);
   await addMissing(files, shipped.filter((url) => !onDemand.test(url.slice(root.length)) || (loaded.includes(url) && !replaced.has(url))));
-  await addMissing(await caches.open(OUTSIDE), loaded.filter(isOutside));
-
   // En dernier, et ensemble : sans réseau, la page ne demande que des fichiers déjà là.
   const urls = [root, ...FIXED.map(address)];
   const fixed = await Promise.all(urls.map((url) => download(url, { cache: 'no-cache' })));
   // La page dit quel code elle charge. Une nouvelle version vient d'être publiée : la liste lue n'est pas la sienne.
-  if (!(await fixed[0].clone().text()).includes(main)) return;
+  const page = await fixed[0].clone().text();
+  if (!page.includes(main)) return;
+  // Celle qui parle peut être la page d'avant, avec un autre moteur : sans le sien, la nouvelle ne s'ouvrirait pas hors connexion.
+  const [, engine] = engineOfPage.exec(page) ?? [];
+  const needed = loaded.filter(isOutside).map((url) => (engine ? url.replace(/(\/flutter-canvaskit\/)[^/]+/, `$1${engine}`) : url));
+  await addMissing(await caches.open(OUTSIDE), needed);
   await Promise.all(urls.map((url, i) => pages.put(url, fixed[i])));
   await pages.put(address(MANIFEST), manifest);
 
   // La version d'avant reste : un onglet ouvert peut encore s'en servir.
   await forget(files, new Set([...shipped, ...known.map(address)]));
-  await forgetOldVersions(loaded);
+  await forgetOldVersions(needed);
 
   if (known.length && !frugal) await addMiniaturesOfTheDay(pages, files, current);
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,14 @@ void main() {
     expect(page, contains("addEventListener('flutter-first-frame'"));
     expect(page, contains("addEventListener('error', fail, true)"));
     expect(page, contains("addEventListener('unhandledrejection', fail)"));
+  });
+
+  test('une version publiée pendant l\'ouverture fait recharger une fois', () {
+    // Essayé pour de vrai par `npm run essai-version`.
+    expect(page, contains("sessionStorage.setItem('edelsten-remplacee'"));
+    // Le catalogue a toujours ce nom en ligne.
+    expect(page, contains(r'/\/assets\/data\/stones\./'));
+    expect(StoneRepository.catalogPath, 'assets/data/stones.json');
   });
 
   test('la page garde l\'appli pour l\'ouvrir sans réseau', () {
