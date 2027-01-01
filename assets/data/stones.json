@@ -459,7 +459,7 @@
   "title": "Albâtre",
   "added": "2027-01-01",
   "overview": "La pierre douce des vases à parfum",
-  "ethymology": "Du latin alabaster, venu du grec alabastros, qui désignait un vase à parfum sans anse",
+  "ethymology": "Par le latin alabaster, du grec alabastros : le nom d’un petit vase à parfum dépourvu d’anses",
   "description": "Deux roches différentes portent ce nom. L’albâtre gypseux, fait de gypse, est si tendre (1,5 à 2) que l’ongle le raye ; l’albâtre calcaire, fait de calcite (3), est plus dur et souvent veiné de bandes miel ou brunes. Tous deux laissent passer un peu de lumière, se polissent bien et se réservent à l’intérieur.",
   "colors": [
    "blanc",
@@ -1691,7 +1691,7 @@
   "id": "axinite",
   "title": "Axinite",
   "added": "2027-01-01",
-  "overview": "La pierre en fer de hache",
+  "overview": "Des cristaux en fer de hache",
   "ethymology": "Du grec axine, la hache, pour la forme tranchante de ses cristaux",
   "description": "Un groupe de borosilicates de calcium et d’aluminium, aux cristaux plats, taillés en biseau, avec des arêtes vives et un éclat de verre. Brune, brun violacé ou brun rouge, elle peut aussi être jaune, grise, bleue ou rose, selon la part de fer, de manganèse et de magnésium. Les beaux cristaux sont parfois taillés en pierres fines.",
   "colors": [
@@ -1729,7 +1729,7 @@
    {
     "title": "Trouvée dans l’Oisans",
     "period": "Fin du XVIIIe siècle",
-    "description": "C’est dans l’Oisans que le naturaliste Johann Gottfried Schreiber, qui trouva aussi la stilbite et l’anatase, la découvre. Romé de Lisle est le premier à la décrire, et c’est René-Just Haüy qui la baptise, en songeant au tranchant d’une hache.",
+    "description": "C’est dans l’Oisans que le naturaliste Johann Gottfried Schreiber, qui trouva aussi la stilbite et l’anatase, la découvre. Romé de Lisle la décrit, et René-Just Haüy la baptise, en songeant au tranchant d’une hache.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Axinite&oldid=197731221"
    }
   ],
@@ -4857,7 +4857,7 @@
   "title": "Enstatite",
   "added": "2027-01-01",
   "overview": "La pierre qui refuse de fondre",
-  "ethymology": "Du grec enstates, « adversaire » : on n’arrive presque pas à la faire fondre",
+  "ethymology": "Du grec enstates, « adversaire » : elle est presque impossible à faire fondre",
   "description": "Un silicate de magnésium, de la grande famille des pyroxènes, blanc, gris, vert, jaune ou brun, à l’éclat de verre. Elle entre dans les roches du manteau de la Terre et se rencontre aussi dans des météorites. On la voit rarement en cristal seul ; les plus limpides sont taillés en gemmes.",
   "colors": [
    "blanc",
@@ -4892,12 +4892,12 @@
    {
     "title": "Les grands cristaux de Norvège",
     "period": "1874",
-    "description": "En 1874, à Kjørstad, près de Brevik, dans le sud de la Norvège, une mine d’apatite livre de grands cristaux d’une trentaine de centimètres. La plupart s’étaient presque entièrement changés en stéatite.",
+    "description": "En 1874, à Kjørstad, près de Brevik, dans le sud de la Norvège, une mine d’apatite livre de grands cristaux d’une trentaine de centimètres. Ils s’étaient en grande partie changés en stéatite.",
     "source": "https://en.wikipedia.org/w/index.php?title=Enstatite&oldid=1394228757"
    },
    {
     "title": "Jusque dans une comète",
-    "period": "Dans l’espace",
+    "period": "De nos jours",
     "description": "L’enstatite n’est pas réservée à notre planète. On l’a reconnue sur la Lune, là où s’est posée la mission Apollo 15, et dans la matière de la queue de la comète Wild 2.",
     "source": "https://de.wikipedia.org/w/index.php?title=Enstatit&oldid=272391996"
    }
@@ -5480,7 +5480,7 @@
   "histories": [
    {
     "title": "Un vert qui attire l’œil",
-    "period": "1966",
+    "period": "Années 1960",
     "description": "En explorant la dolomie de la Gaspésie, des employés d’une société minière remarquent, dans un filon, un minéral d’un vert clair inhabituel. Envoyé au laboratoire en Pennsylvanie, il se révèle inconnu. Donald Kohls et John Rodda le décrivent en 1966 et le nomment d’après le lieu.",
     "source": "https://de.wikipedia.org/w/index.php?title=Gasp%C3%A9it&oldid=269759570"
    }
@@ -5640,7 +5640,7 @@
   "hardness": "6",
   "group": "Roches",
   "cristallineSystem": "Variable (roche)",
-  "chemicalComposition": "Quartz, feldspaths et micas, environ 72 % de silice (SiO2)",
+  "chemicalComposition": "Quartz, feldspaths et micas, environ 72 à 75 % de silice (SiO2)",
   "countries": [
    "Afrique du Sud",
    "Brésil",
@@ -5708,7 +5708,7 @@
   "added": "2027-01-01",
   "overview": "La pierre des crayons",
   "ethymology": "Du grec graphein, « écrire » : l’Allemand Abraham Gottlob Werner forge ce mot en 1789, parce que la pierre marque le papier",
-  "description": "Du carbone, comme le diamant, mais rangé en feuillets : il est gris foncé à noir, d’éclat métallique ou mat. Très tendre et gras au toucher, il noircit les doigts et trace un trait sombre. Il sert dans les crayons, les lubrifiants et les électrodes.",
+  "description": "Du carbone, comme le diamant, mais rangé en feuillets : il est gris foncé à noir, d’éclat métallique ou mat. Si tendre qu’il suffit de le frotter sur le papier pour écrire, il paraît onctueux sous la main et la salit. Il sert dans les crayons, les lubrifiants et les électrodes.",
   "colors": [
    "noir",
    "gris"
@@ -6375,7 +6375,7 @@
   "title": "Hessonite",
   "added": "2027-01-01",
   "overview": "La pierre cannelle",
-  "ethymology": "Du grec hêssôn, « inférieur » : elle est moins dure et moins dense que la plupart des grenats",
+  "ethymology": "Du grec hêssôn, « inférieur » : moins dure et moins dense que la plupart des grenats selon les uns, moins précieuse que l’hyacinthe selon les autres",
   "description": "Une variété de grossulaire, un grenat de calcium et d’aluminium, que le fer colore. Son rouge tire vers l’orange ou le jaune, parfois jusqu’au brun de la cannelle. Sa dureté est proche de celle du quartz.",
   "colors": [
    "orange",
@@ -7375,7 +7375,7 @@
   "hardness": "5 à 5,5",
   "group": "Roches",
   "cristallineSystem": "Aucun (verre)",
-  "chemicalComposition": "Verre volcanique riche en silice (SiO2), de composition rhyolitique",
+  "chemicalComposition": "Verre volcanique riche en silice (SiO2), le plus souvent de composition rhyolitique",
   "countries": [
    "États-Unis"
   ],
@@ -7391,7 +7391,7 @@
    {
     "title": "Les guerriers de la montagne",
     "period": "Années 1870",
-    "description": "La légende raconte qu’environ 75 Apaches, trop peu nombreux face à la cavalerie américaine, ont lancé leurs chevaux du haut d’une montagne plutôt que de se laisser tuer, près de l’actuelle Superior, en Arizona. Les larmes de leurs femmes et de leurs familles se sont changées en pierre en touchant le sol.",
+    "description": "La légende raconte que, près de l’actuelle Superior, en Arizona, environ 75 Apaches affrontèrent la cavalerie américaine sur une montagne. Trop peu nombreux et sur le point d’être vaincus, leurs guerriers lancèrent leurs chevaux dans le vide plutôt que de se laisser tuer. En apprenant le drame, leurs femmes et leurs familles pleurèrent, et leurs larmes se changèrent en pierre en touchant le sol.",
     "source": "https://en.wikipedia.org/w/index.php?title=Apache_tears&oldid=1335445572"
    }
   ],
@@ -10593,7 +10593,7 @@
   "added": "2027-01-01",
   "overview": "Des aiguilles d’or prises dans le cristal",
   "ethymology": "« Rutilé » parce qu’il renferme du rutile, un minéral dont le nom vient du latin rutilus, « rouge »",
-  "description": "Un quartz traversé de fines aiguilles de rutile, dorées le plus souvent, parfois argentées, rouge cuivré ou noires. Elles partent en tous sens ou se groupent en faisceaux, jusqu’à rendre parfois la pierre presque opaque. Ailleurs, des inclusions font baisser le prix d’un cristal ; ici, ce sont elles qu’on recherche.",
+  "description": "Un quartz traversé de fines aiguilles de rutile, dorées le plus souvent, parfois argentées, rouge cuivré ou noires. Elles partent en tous sens ou se groupent en faisceaux, jusqu’à rendre parfois la pierre presque opaque. D’ordinaire, des inclusions font baisser le prix d’un cristal ; ici, ce sont elles qu’on recherche.",
   "colors": [
    "incolore",
    "jaune",
@@ -10815,13 +10815,13 @@
    {
     "title": "Les sables de la vallée de Cowee",
     "period": "1898",
-    "description": "Deux géologues remarquent dans les sables de cette vallée de Caroline du Nord des grenats d’une teinte inhabituelle. Une revue scientifique américaine annonce la trouvaille en 1898.",
+    "description": "Deux géologues remarquent dans les sables de la vallée de Cowee, en Caroline du Nord, des grenats d’une teinte inhabituelle. Une revue scientifique américaine annonce la trouvaille en 1898.",
     "source": "https://ru.wikipedia.org/w/index.php?title=%D0%A0%D0%BE%D0%B4%D0%BE%D0%BB%D0%B8%D1%82&oldid=146293383"
    },
    {
-    "title": "Un premier filon vite vidé",
+    "title": "Une première mine vite vidée",
     "period": "1901",
-    "description": "La mine américaine des débuts est déjà épuisée en 1901. La rhodolite vient ensuite surtout d’Inde, du Sri Lanka et de Tanzanie.",
+    "description": "La mine américaine des débuts est déjà épuisée en 1901. Aujourd’hui, la rhodolite vient surtout d’Inde, du Sri Lanka et de Tanzanie.",
     "source": "https://it.wikipedia.org/w/index.php?title=Rodolite&oldid=147850483"
    }
   ],
@@ -10967,8 +10967,8 @@
   "title": "Rhyolite",
   "added": "2027-01-01",
   "overview": "La cousine volcanique du granite",
-  "ethymology": "Du grec « couler » et « pierre » : sa texture garde la trace de la lave en mouvement",
-  "description": "Une roche volcanique qui a la composition du granite, mais qui a refroidi vite, à la surface. Grise, rosée, verdâtre ou bleutée, elle a une pâte très fine, parfois vitreuse, où se détachent des cristaux de quartz et des feldspaths. La dureté indiquée est celle de ces deux minéraux.",
+  "ethymology": "Du grec rheîn, « couler », et lithos, « pierre » : sa texture garde la trace de la lave en mouvement",
+  "description": "Une roche volcanique qui a la composition du granite, mais qui a refroidi vite, à la surface. Grise, rosée, verdâtre ou bleutée, elle a une pâte très fine, parfois vitreuse, où se détachent souvent des cristaux de quartz et de feldspath. La dureté indiquée est celle du quartz et de l’orthose, un feldspath.",
   "colors": [
    "gris",
    "rose",
@@ -11000,7 +11000,7 @@
    {
     "title": "Des pointes taillées en Pennsylvanie",
     "period": "Il y a 11 500 ans",
-    "description": "Il y a 11 500 ans, des peuples d’Amérique du Nord commencent à extraire cette roche à Carbaugh Run, en Pennsylvanie. Taillée, elle gardait un bord acéré : on en faisait des pointes de lance et de flèche, et des tonnes de pierre s’échangeaient jusque dans la péninsule de Delmarva.",
+    "description": "Des peuples d’Amérique du Nord se mettent alors à extraire cette roche à Carbaugh Run, en Pennsylvanie. Taillée, elle restait bien acérée : on en faisait des pointes de lance et de flèche, et des tonnes de pierre s’échangeaient à travers la péninsule de Delmarva.",
     "source": "https://en.wikipedia.org/w/index.php?title=Rhyolite&oldid=1388424558"
    }
   ],
@@ -11023,7 +11023,6 @@
     "url": "https://en.wikipedia.org/w/index.php?title=Rhyolite&oldid=1388424558",
     "fields": [
      "description",
-     "ethymology",
      "group",
      "cristallineSystem",
      "chemicalComposition"
@@ -12707,13 +12706,13 @@
    {
     "title": "Un minerai en forme de grenat",
     "period": "1797",
-    "description": "Dimitri Golitsyne le découvre et en envoie un morceau à Martin Heinrich Klaproth. L’analyse paraît en 1797, trente-cinq ans avant que Beudant ne baptise la pierre.",
+    "description": "Dimitri Golitsyne le découvre et en envoie un morceau à Martin Heinrich Klaproth. En 1797, Klaproth publie l’analyse de ce « minerai de manganèse en forme de grenat », trente-cinq ans avant que Beudant ne baptise la pierre.",
     "source": "https://de.wikipedia.org/w/index.php?title=Spessartin&oldid=262420909"
    },
    {
     "title": "Les pierres à rasoir d’Ardenne",
     "period": "Depuis le XVIIe siècle",
-    "description": "Le coticule de Vielsalm, en Belgique, doit à d’infimes cristaux de spessartine son mordant très fin. On en a tiré des pierres à affûter les rasoirs, réputées presque inusables.",
+    "description": "Le coticule de Vielsalm, en Belgique, doit à d’infimes cristaux de spessartine son mordant très fin. On en a tiré des pierres à affûter les rasoirs, très recherchées parce qu’elles durent longtemps.",
     "source": "https://fr.wikipedia.org/w/index.php?title=Spessartine&oldid=240406769"
    }
   ],
@@ -12753,7 +12752,6 @@
      "description",
      "ethymology",
      "colors",
-     "hardness",
      "group",
      "cristallineSystem",
      "chemicalComposition",
@@ -13907,7 +13905,7 @@
   "added": "2027-01-01",
   "overview": "La baguette noire aux flancs striés",
   "ethymology": "De l’allemand Schörl, un vieux mot d’origine discutée, parfois rattaché au village de Zschorlau, en Saxe",
-  "description": "Appelée schorl par les minéralogistes, c’est un silicate de bore riche en fer, et de loin la tourmaline la plus répandue. Ses prismes noirs à l’éclat vitreux, souvent striés dans la longueur, dessinent une section presque triangulaire. Les marchands la proposent surtout pour des bijoux de deuil.",
+  "description": "Les minéralogistes l’appellent schorl : c’est un silicate de bore riche en fer, et de loin la tourmaline la plus répandue. Ses prismes noirs à l’éclat vitreux, souvent striés dans la longueur, ont une section presque triangulaire. Les marchands la proposent surtout pour des bijoux de deuil.",
   "colors": [
    "noir",
    "brun"
@@ -13942,7 +13940,7 @@
    {
     "title": "Un mot qu’on voulut bannir",
     "period": "Début du XIXe siècle",
-    "description": "Tant de minéraux différents s’appelaient schörl que le minéralogiste Haüy voulut rayer le mot du vocabulaire. En 1810, l’Allemand Klaproth conseille au contraire de le garder pour la tourmaline noire.",
+    "description": "Tant de minéraux différents s’appelaient schörl que le minéralogiste Haüy voulut rayer le mot du vocabulaire. En 1810, l’Allemand Klaproth conseilla au contraire de le garder pour la tourmaline noire.",
     "source": "https://de.wikipedia.org/w/index.php?title=Sch%C3%B6rl_%28Mineral%29&oldid=270884576"
    }
   ],
@@ -14406,9 +14404,9 @@
   ],
   "histories": [
    {
-    "title": "Un faux dioptase",
-    "period": "À Saint-Pétersbourg",
-    "description": "Germain Henri Hess fait venir, pour une comparaison, un prétendu dioptase de Bissersk. Un minéral de cuivre posé sur du minerai de chrome l’intrigue : à l’examen, c’est un grenat au chrome encore inconnu.",
+    "title": "Une fausse dioptase",
+    "period": "1832",
+    "description": "À Saint-Pétersbourg, Germain Henri Hess fait venir, pour une comparaison, une prétendue dioptase de Bissersk. La présence d’un minéral de cuivre sur du minerai de chrome l’intrigue : à l’examen, c’est un grenat au chrome encore inconnu.",
     "source": "https://de.wikipedia.org/w/index.php?title=Uwarowit&oldid=272434821"
    }
   ],
@@ -14434,7 +14432,6 @@
      "description",
      "ethymology",
      "colors",
-     "hardness",
      "group",
      "cristallineSystem",
      "chemicalComposition",
