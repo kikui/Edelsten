@@ -31,11 +31,12 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
   bout, compressé en brotli) le 01/01/2027, 170 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,03 de photos,
   0,13 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,19 Mo pour ouvrir la liste sur un téléphone, 0,50 sur un ordinateur, et
-  environ 30 ko par pierre défilée. À partir de la deuxième visite, 15 vignettes jamais vues par jour de visite
-  (0,5 à 0,6 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (une dizaine de jours, 5,3 Mo en tout). L'offre gratuite de
-  Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 000 personnes qui ouvrent la liste et reviennent un autre jour
-  (1 700 quand toutes les vignettes partaient d'un coup), ou 1 700 qui reviennent dix jours ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
-  - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,7 Mo pour un jour de retour, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
+  environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 60 miniatures jamais vues par jour de visite
+  (0,30 à 0,35 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (3 jours de retour, 0,85 Mo en tout ; jusqu'au 01/01/2027
+  c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
+  Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
+  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
   - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
     recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
     correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
@@ -141,15 +142,21 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   - La page, `flutter_bootstrap.js` et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
     manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
   - Première visite : l'appli, ses textes, les photos vues, mais pas ce que la version en ligne ne lit jamais (`onDemand` : communauté
-    d'exemple, `AssetManifest.….bin`, logo de l'appli). Compilée sans Firebase, une donnée d'exemple n'est donc gardée qu'une fois lue. Ensuite : `THUMBNAILS_A_DAY` vignettes jamais vues par jour de
-    visite, sauf en économie de données (toutes d'un coup coûteraient trois premières visites) ; le dernier jour servi est noté dans
-    le cache des pages. Une pierre dont ni la photo ni la vignette n'est gardée s'ouvre sans image. Une grande photo jamais vue : la fiche montre la vignette.
-  - Miniatures : jamais gardées d'avance, seulement vues. Vignette de la même photo déjà gardée : le service worker la donne à la
-    place, rien ne part. Vignette impossible à joindre : il donne la miniature gardée (`otherSize`, dans la même version du site seulement).
+    d'exemple, `AssetManifest.….bin`, logo de l'appli). Compilée sans Firebase, une donnée d'exemple n'est donc gardée qu'une fois lue. Ensuite : `MINIATURES_A_DAY` miniatures jamais vues par jour de
+    visite, sauf en économie de données ; le dernier jour servi est noté dans
+    le cache des pages. Vignettes et photos : jamais gardées d'avance, seulement vues. Une grande photo jamais vue : la fiche montre la vignette.
+  - Vignette de la même photo déjà gardée : le service worker la donne à la place de la miniature, rien ne part, et la part du jour
+    saute cette pierre. Vignette impossible à joindre, ou qui tarde plus de 4 s : il donne la miniature gardée (`otherSize`, dans la même
+    version du site seulement), et garde la vignette si elle finit par arriver. Sans réseau, une pierre jamais vue se montre donc par sa
+    miniature, dans la liste comme sur sa fiche : floue sur un téléphone (192 px étirés sur toute la largeur, et seul le centre de la
+    photo), presque nette dans les colonnes d'un ordinateur, la pierre se reconnaît. Pas encore de miniature (premiers jours) : pas d'image.
+  - Essayé le 01/01/2027 et gardé : les miniatures d'avance à la place des vignettes (15 par jour, 5,3 Mo en dix jours de retour) ; un
+    retour coûte 0,35 Mo au lieu de 0,56 et chaque pierre a son image sans réseau au bout de 3 jours de retour au lieu de 11.
+    Ne pas garder de nouveau les vignettes d'avance sans du neuf : c'est ce que coûtait le plus une personne fidèle.
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
     Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
   - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 30 s, sur `firebase/public` compilé avec n'importe quelle
-    configuration) : une visite dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes. `tool/publier.sh` le lance
+    configuration) : deux visites dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes, et les vignettes jamais vues que remplace leur miniature (`miniaturesADay`, à changer avec `MINIATURES_A_DAY`). `tool/publier.sh` le lance
     et ne publie rien s'il échoue. À lancer aussi après une montée de version de Flutter ou de Firebase, ou un changement de
     `web/`. Tout passe par un relais qui n'autorise que le site et Google : charger quelque chose d'un autre site pour
     ouvrir l'appli = l'ajouter à `outside`, et au service worker.
