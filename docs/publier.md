@@ -20,16 +20,17 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 01/01/2027, 190 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,02 de photos,
-  0,14 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,18 Mo pour ouvrir la liste sur un téléphone, 0,46 sur un ordinateur, et
+  bout, compressé en brotli) le 01/01/2027, 210 pierres : 1,07 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,02 de photos,
+  0,15 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,17 Mo pour ouvrir la liste sur un téléphone, 0,55 sur un ordinateur, et
   environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 60 miniatures jamais vues par jour de visite
-  (0,30 à 0,35 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour sur un téléphone, 3 sur un ordinateur, 0,99 Mo en tout ; jusqu'au 01/01/2027
+  (0,32 à 0,36 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour, 1,14 Mo en tout sur un téléphone, 1,08 sur un ordinateur ; jusqu'au 01/01/2027
   c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
   Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
   (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
   - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
-    À 190 pierres, un téléphone est au plafond de 4 jours et à 0,99 Mo sur 1,2 : si une extension le dépasse, augmenter
-    `MINIATURES_A_DAY` ou relever le plafond en connaissance de cause.
+    À 210 pierres, un téléphone est au plafond de 4 jours et à 1,14 Mo sur 1,2 : il reste la place d'une dizaine de pierres. Au-delà, c'est le
+    poids total qui bloque, pas `MINIATURES_A_DAY` : alléger les miniatures (les plus lourdes font 10 à 13 ko), en garder moins d'avance, ou
+    relever le plafond en connaissance de cause.
   - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
     recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
     correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
