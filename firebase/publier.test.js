@@ -50,7 +50,7 @@ test('teste, compile, vérifie, publie les règles avant le site, puis vérifie 
     'flutter analyze',
     'flutter test --timeout 30s',
     'npm test',
-    'flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS=https://pierres-exemple.web.app/ --dart-define=STONE_PAGES=true --dart-define-from-file=firebase/config.json',
+    'flutter build web --wasm --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS=https://pierres-exemple.web.app/ --dart-define=STONE_PAGES=true --dart-define-from-file=firebase/config.json',
     'node tool/pages.mjs firebase/public https://pierres-exemple.web.app/',
     'npm run verifier-site',
     'npm run essai-hors-ligne',

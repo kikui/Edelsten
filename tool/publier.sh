@@ -60,7 +60,8 @@ site="https://$projet.web.app/"
 # SITE_ADDRESS : l'image de l'aperçu d'un lien partagé veut une adresse complète
 # Des noms de fichiers qui changent avec leur contenu : le navigateur les garde, et l'appli s'ouvre sans réseau
 # STONE_PAGES : « Partager » donne l'adresse des pages faites juste après
-flutter build web --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS="$site" --dart-define=STONE_PAGES=true --dart-define-from-file="firebase/$config"
+# --wasm : le code en WebAssembly, plus rapide, pour Chromium, et en JavaScript pour les autres (docs/publier.md)
+flutter build web --wasm --web-content-hash --output=firebase/public --web-define=SITE_ADDRESS="$site" --dart-define=STONE_PAGES=true --dart-define-from-file="firebase/$config"
 # Le moteur de dessin vient de Google (voir docs/publier.md) : sa copie locale ne servirait qu'à remplir l'hébergement
 rm -rf firebase/public/canvaskit
 # Une page par pierre : son nom et sa photo dans l'aperçu de son lien

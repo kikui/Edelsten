@@ -45,14 +45,14 @@ const wait = async (page, condition, message, seconds = 60) => {
   for (const end = Date.now() + seconds * 1000; !(await condition()); await page.waitForTimeout(300)) assert.ok(Date.now() < end, message);
 };
 
-/** Le code de la version gardée sur l'appareil : la liste de ses fichiers y est rangée en dernier. */
-const keptCode = (page) => page.evaluate(async () => {
+/** La liste des fichiers de la version gardée sur l'appareil, rangée en dernier. */
+const keptVersion = (page) => page.evaluate(async () => {
   const saved = await caches.match('precache_manifest.json');
-  return saved ? /main\.dart\.[0-9a-f]{8}\.js/.exec(await saved.text())?.[0] : undefined;
+  return saved ? saved.text() : '';
 });
 /** Le code que la page ouverte a chargé. */
 const openCode = (page) => page.evaluate(() =>
-  performance.getEntriesByType('resource').map(({ name }) => /main\.dart\.[0-9a-f]{8}\.js/.exec(name)?.[0]).find(Boolean));
+  performance.getEntriesByType('resource').map(({ name }) => /main\.dart\.[0-9a-f]{8}\.(js|wasm)$/.exec(name)?.[0]).find(Boolean));
 
 /** Attend que plus rien ne parte pendant 2 s : le service worker télécharge après la page. */
 async function quiet(page) {
@@ -87,7 +87,7 @@ async function visitor(t) {
     await person.text(ready).waitFor({ timeout: 60_000 });
   };
   /** Attend que la version de [dossier] soit gardée en entier. */
-  person.keeps = (dossier) => wait(person.page, async () => (await keptCode(person.page)) === codeOf(dossier), `la version de ${dossier} n’est pas gardée`);
+  person.keeps = (dossier) => wait(person.page, async () => (await keptVersion(person.page)).includes(codeOf(dossier)), `la version de ${dossier} n’est pas gardée`);
   person.cut = async (value) => {
     if (value) relay.cut();
     else relay.restore();

@@ -1,13 +1,18 @@
 // Une version suivante inventée, tirée d'un site compilé avec `--web-content-hash` : le code, le catalogue, les licences et les images de
 // quelques pierres y changent, donc leurs noms, et ceux des fichiers qui les citent. Évite une seconde compilation à essai.version.js.
 import { createHash } from 'node:crypto';
-import { cpSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { engine } from './navigateur.js';
 
 /** Les fichiers publiés dont la liste est tenue par Flutter. */
 export const filesOf = (folder) => JSON.parse(readFileSync(`${folder}/precache_manifest.json`, 'utf8')).entries.map(({ url }) => url);
 
-/** Le code que charge sa page. */
-export const codeOf = (folder) => filesOf(folder).find((path) => /^main\.dart\.[0-9a-f]{8}\.js$/.test(path));
+const codeFile = /^main\.dart\.[0-9a-f]{8}\.(js|mjs|wasm)$/;
+/** Le code que sa page charge dans ce navigateur : en WebAssembly dans Chromium, s'il y est, en JavaScript ailleurs. */
+export const codeOf = (folder) => {
+  const ends = (end) => filesOf(folder).find((path) => codeFile.test(path) && path.endsWith(end));
+  return (engine === 'chromium' && ends('.wasm')) || ends('.js');
+};
 
 const hash = /\.([0-9a-f]{8})(?=(\.\w+){0,2}$)/;
 const isPicture = (path) => /\.(webp|png|jpg)$/.test(path);
@@ -36,7 +41,7 @@ const otherEngine = '95122026668d749d712dbdb069255e7385e5029f';
 export function nextVersion(source, target) {
   cpSync(source, target, { recursive: true });
   const files = filesOf(source);
-  const seeds = new Set(files.filter((path) => /^main\.dart\.[0-9a-f]{8}\.js$|\/NOTICES\.|\/data\/stones\./.test(path)));
+  const seeds = new Set(files.filter((path) => codeFile.test(path) || /\/NOTICES\.|\/data\/stones\./.test(path)));
   for (const size of ['stones', 'thumbnails', 'miniatures']) {
     const pictures = files.filter((path) => path.includes(`/images/${size}/`)).sort();
     for (let i = 0; i < repainted; i++) {
@@ -45,7 +50,9 @@ export function nextVersion(source, target) {
     }
   }
   for (const path of seeds) {
-    if (/\.js$/.test(path)) write(`${target}/${path}`, `${read(`${target}/${path}`)}\n// La version suivante\n`);
+    // Une section de plus, que WebAssembly ignore : son type (0), sa longueur, puis un nom précédé de la sienne
+    if (/\.wasm$/.test(path)) appendFileSync(`${target}/${path}`, '\x00\x09\x08suivante');
+    if (/\.m?js$/.test(path)) write(`${target}/${path}`, `${read(`${target}/${path}`)}\n// La version suivante\n`);
     if (/\/NOTICES\.|\/stones\.[0-9a-f]{8}\.json$/.test(path)) write(`${target}/${path}`, `${read(`${target}/${path}`)}\n`);
   }
 

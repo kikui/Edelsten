@@ -168,12 +168,19 @@
       // Une version publiée pendant que celle-ci s'ouvrait : l'hébergeur n'a plus les fichiers que cette page demande. La
       // recharger donne la nouvelle, une seule fois par version, pour ne jamais tourner en rond.
       function reloadIfReplaced() {
-        var code = _flutter.buildConfig.builds[0].mainJsPath;
+        // Le même en WebAssembly et en JavaScript : Flutter prend celui que le navigateur sait lire
+        var files = [];
+        _flutter.buildConfig.builds.forEach(function (build) {
+          files.push(build.mainWasmPath, build.jsSupportRuntimePath, build.mainJsPath);
+        });
+        files = files.filter(Boolean);
+        var code = files.join(' ');
         if (sessionStorage.getItem('edelsten-remplacee') === code) return;
         fetch('./', { cache: 'no-cache' }).then(function (response) {
           return response.ok ? response.text() : '';
         }).then(function (page) {
-          if (page.indexOf('main.dart.') < 0 || page.indexOf(code) >= 0) return;
+          if (page.indexOf('main.dart.') < 0) return;
+          if (files.every(function (file) { return page.indexOf(file) >= 0; })) return;
           sessionStorage.setItem('edelsten-remplacee', code);
           location.reload();
         }).catch(function () {});

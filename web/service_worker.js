@@ -44,6 +44,13 @@ const miniatures = /\/images\/miniatures\//;
 const pictures = /\/images\//;
 
 /**
+ * Le code de l'appli, publié deux fois (`--wasm`) : en JavaScript, ou en WebAssembly (`.wasm`, et le `.mjs` qui le lance), plus rapide,
+ * que Flutter choisit dans Chromium. Un navigateur n'en lit qu'un : seul celui-là est gardé.
+ */
+const code = /^main\.dart\.[0-9a-f]{8}\.(js|mjs|wasm)$/;
+const isWasm = (path) => /\.(mjs|wasm)$/.test(path);
+
+/**
  * Ce que l'appli charge d'ailleurs : son moteur de dessin, ses polices et le code de Firebase, à des adresses qui portent leur
  * version. Une version nouvelle remplace l'ancienne. Jamais ce que dit la communauté : gardé, il passerait pour à jour.
  */
@@ -52,7 +59,7 @@ const versioned = /^https:\/\/www\.gstatic\.com\/(flutter-canvaskit|firebasejs)\
 const engineOfPage = /"engineRevision":\s*"([0-9a-f]+)"/;
 const isOutside = (url) => versioned.test(url) || url.startsWith('https://fonts.gstatic.com/');
 
-/** `main.dart.0123abcd.js`, `NOTICES.0123abcd` : une autre version aurait un autre nom. */
+/** `main.dart.0123abcd.wasm`, `NOTICES.0123abcd` : une autre version aurait un autre nom. */
 const isHashed = (url) => url.startsWith(root) && /\.[0-9a-f]{8}(\.\w+){0,2}$/.test(url);
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -218,10 +225,13 @@ async function visit({ loaded, frugal }) {
 
   const manifest = await download(address(MANIFEST), { cache: 'no-cache' });
   const current = paths(await manifest.clone().json());
-  const main = current.find((path) => /^main\.dart\.[0-9a-f]{8}\.js$/.test(path));
-  if (!main) return;
+  // Comme la page ouverte, qui dit ce qu'elle a chargé
+  const wasm = loaded.some((url) => url.startsWith(root) && code.test(url.slice(root.length)) && isWasm(url));
+  const codes = current.filter((path) => code.test(path));
+  const main = codes.filter((path) => isWasm(path) === (wasm && codes.some(isWasm)));
+  if (!main.length) return;
 
-  const shipped = current.map(address).filter(isHashed);
+  const shipped = current.filter((path) => !code.test(path) || main.includes(path)).map(address).filter(isHashed);
   // Une miniature que sa vignette a remplacée est dite chargée, sans l'avoir été
   const replaced = new Set();
   for (const url of loaded.filter((one) => miniatures.test(one))) if (await otherSize(files, url)) replaced.add(url);
@@ -231,7 +241,7 @@ async function visit({ loaded, frugal }) {
   const fixed = await Promise.all(urls.map((url) => download(url, { cache: 'no-cache' })));
   // La page dit quel code elle charge. Une nouvelle version vient d'être publiée : la liste lue n'est pas la sienne.
   const page = await fixed[0].clone().text();
-  if (!page.includes(main)) return;
+  if (!main.every((path) => page.includes(path))) return;
   // Celle qui parle peut être la page d'avant, avec un autre moteur : sans le sien, la nouvelle ne s'ouvrirait pas hors connexion.
   const [, engine] = engineOfPage.exec(page) ?? [];
   const needed = loaded.filter(isOutside).map((url) => (engine ? url.replace(/(\/flutter-canvaskit\/)[^/]+/, `$1${engine}`) : url));
@@ -239,8 +249,8 @@ async function visit({ loaded, frugal }) {
   await Promise.all(urls.map((url, i) => pages.put(url, fixed[i])));
   await pages.put(address(MANIFEST), manifest);
 
-  // La version d'avant reste : un onglet ouvert peut encore s'en servir.
-  await forget(files, new Set([...shipped, ...known.map(address)]));
+  // La version d'avant reste : un onglet ouvert peut encore s'en servir. Pas l'autre code de celle-ci, que ce navigateur ne lit plus.
+  await forget(files, new Set([...shipped, ...known.filter((path) => !codes.includes(path)).map(address)]));
   await forgetOldVersions(needed);
 
   if (known.length && !frugal) await addMiniaturesOfTheDay(pages, files, current);
@@ -287,11 +297,13 @@ async function forget(cache, wanted) {
   for (const { url } of await cache.keys()) if (!wanted.has(url)) await cache.delete(url);
 }
 
+/** Un seul moteur de dessin aussi : celui du JavaScript et celui du WebAssembly ont la même version, pas le même nom. */
 async function forgetOldVersions(loaded) {
   const versions = new Map(loaded.map((url) => versioned.exec(url)).filter(Boolean).map(([, name, version]) => [name, version]));
   const cache = await caches.open(OUTSIDE);
   for (const { url } of await cache.keys()) {
     const [, name, version] = versioned.exec(url) ?? [];
-    if (versions.has(name) && versions.get(name) !== version) await cache.delete(url);
+    const unused = name === 'flutter-canvaskit' && !loaded.includes(url);
+    if (versions.has(name) && (versions.get(name) !== version || unused)) await cache.delete(url);
   }
 }

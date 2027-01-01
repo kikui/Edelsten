@@ -12,8 +12,8 @@ import { launch, Person } from './navigateur.js';
 const slow4G = { offline: false, latency: 150 * 3.75, downloadThroughput: (1.6e6 / 8) * 0.9, uploadThroughput: (750e3 / 8) * 0.9 };
 const slowdown = 4;
 
-/** Au-delà, chercher ce qui a ralenti (`DETAIL=1`) : un cinquième de plus que mesuré le 01/01/2027, une machine occupée en prenant sa part. */
-const most = { splash: 2, home: 24, trends: 27, list: 4 };
+/** Au-delà, chercher ce qui a ralenti (`DETAIL=1`) : un cinquième de plus que mesuré le 01/01/2027 (WebAssembly), une machine occupée en prenant sa part. */
+const most = { splash: 2, home: 22, trends: 24, list: 3 };
 
 const passes = Number(process.env.PASSAGES || 3);
 

@@ -402,6 +402,57 @@ test('une photo ou les licences changées pendant que la page est ouverte : elle
   assert.equal((await state.get(site + mainOf('aaaaaaaa').replace('aaaaaaaa', 'cccccccc'))).status, 404);
 });
 
+/** Un site compilé avec `--wasm` : le même code deux fois, que la page cite tous. */
+const codeOf = (hash) => [`main.dart.${hash}.mjs`, `main.dart.${hash}.wasm`];
+function doubled(hash) {
+  const published = version(hash, [data, photo, thumbnail, miniature, notices, ...codeOf(hash)]);
+  published[site] += ` ${codeOf(hash).join(' ')}`;
+  return { ...published, [skwasm('v1')]: 'moteur wasm' };
+}
+const skwasm = (revision) => `https://www.gstatic.com/flutter-canvaskit/${revision}/skwasm.wasm`;
+const codeKept = (state) => state.kept().filter((url) => url.includes('main.dart.')).map((url) => url.slice(site.length)).sort();
+
+test('le code en WebAssembly ou en JavaScript : seul celui que la page a chargé est gardé', async () => {
+  const state = browser(doubled('aaaaaaaa'));
+  await state.visit({ loaded: [...codeOf('aaaaaaaa').map((path) => site + path), skwasm('v1'), font] });
+  assert.deepEqual(codeKept(state), codeOf('aaaaaaaa'));
+  assert.ok(!state.asked.includes(site + mainOf('aaaaaaaa')), 'téléchargé pour rien');
+  state.network = 'absent';
+  for (const path of codeOf('aaaaaaaa')) assert.equal((await state.get(site + path)).status, 200);
+
+  const other = browser(doubled('aaaaaaaa'));
+  await other.visit({ loaded: [site + mainOf('aaaaaaaa'), engine('v1')] });
+  assert.deepEqual(codeKept(other), [mainOf('aaaaaaaa')]);
+  assert.deepEqual(other.asked.filter((url) => /\.(mjs|wasm)$/.test(url) && url.startsWith(site)), []);
+});
+
+test('un navigateur qui passe au WebAssembly : l’autre code et son moteur partent, une mise à jour garde le même', async () => {
+  const state = browser(doubled('aaaaaaaa'));
+  await state.visit({ loaded: [site + mainOf('aaaaaaaa'), engine('v1'), font] });
+  const loaded = [...codeOf('aaaaaaaa').map((path) => site + path), skwasm('v1')];
+  await state.visit({ loaded });
+  assert.deepEqual(codeKept(state), codeOf('aaaaaaaa'));
+  assert.ok(state.kept().includes(skwasm('v1')) && state.kept().includes(font));
+  assert.ok(!state.kept().includes(engine('v1')));
+  Object.assign(state.site, doubled('bbbbbbbb'));
+  // L'onglet ouvert peut encore se servir de la version d'avant, jusqu'à la visite suivante
+  await state.visit({ loaded });
+  assert.deepEqual(codeKept(state), [...codeOf('aaaaaaaa'), ...codeOf('bbbbbbbb')]);
+  await state.visit({ loaded });
+  assert.deepEqual(codeKept(state), codeOf('bbbbbbbb'));
+});
+
+test('la version suivante n’est plus publiée qu’en JavaScript : c’est lui qui est gardé', async () => {
+  const state = browser(doubled('aaaaaaaa'));
+  const loaded = [...codeOf('aaaaaaaa').map((path) => site + path), skwasm('v1')];
+  await state.visit({ loaded });
+  Object.assign(state.site, version('bbbbbbbb'));
+  await state.visit({ loaded });
+  state.network = 'absent';
+  assert.equal((await open(state)).text, `page ${mainOf('bbbbbbbb')}`);
+  assert.equal((await state.get(site + mainOf('bbbbbbbb'))).status, 200);
+});
+
 test('une version publiée pendant la visite n’est pas mêlée à la liste d’avant', async () => {
   const state = browser(version('aaaaaaaa'));
   state.site[site] = `page ${mainOf('bbbbbbbb')}`;

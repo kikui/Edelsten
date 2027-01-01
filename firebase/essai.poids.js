@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { after, test } from 'node:test';
 import { file, hosting, talkAbout } from './hebergeur.js';
-import { launch, Person } from './navigateur.js';
+import { engine, launch, Person } from './navigateur.js';
 
 /** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 8 000 premières visites : chercher ce qui a grossi. */
 const mostForFirstVisit = 1250;
@@ -22,7 +22,7 @@ const mostDays = 4;
 let sent = [];
 const host = await hosting((one) => sent.push(one));
 
-const kind = (path) => (/\/images\//.test(path) ? 'photos' : /\.js$/.test(path) ? 'code' : 'reste');
+const kind = (path) => (/\/images\//.test(path) ? 'photos' : /\.(js|mjs|wasm)$/.test(path) ? 'code' : 'reste');
 const kilo = (files) => Math.round(files.reduce((all, { size }) => all + size, 0) / 1000);
 
 /** Relève ce qui est parti pendant [action], et l'écrit. */
@@ -91,6 +91,9 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         // Par contenu : le même fichier sous deux adresses coûte aussi deux fois
         const contents = paths.map((path) => file(path).etag);
         assert.deepEqual(paths.filter((_, i) => contents.indexOf(contents[i]) !== i && !/shaders/.test(paths[i])), [], 'envoyé deux fois');
+        // Publié deux fois, en WebAssembly et en JavaScript : ce navigateur n'en lit qu'un
+        const codes = paths.filter((path) => path.startsWith('main.dart.')).map((path) => path.split('.').at(-1)).sort();
+        assert.deepEqual(codes, engine === 'chromium' ? ['mjs', 'wasm'] : ['js']);
         const useless = /\/data\/sample_|AssetManifest\.[0-9a-f]{8}\.bin$|NOTICES/;
         assert.deepEqual(paths.filter((path) => useless.test(path)), [], 'envoyé sans que la version en ligne le lise');
       });

@@ -22,9 +22,18 @@ test("l'accueil est la page de l'appli", async () => {
   const response = await get('/');
   assert.equal(response.status, 200);
   // Le code que lance la page est bien celui qui est publié avec elle
-  const main = published.find((path) => /^\/main\.dart\.[0-9a-f]{8}\.js$/.test(path));
   const page = await response.text();
-  assert.ok(main && page.includes(main.slice(1)), 'la page ne lance pas le code publié');
+  for (const type of ['js', 'mjs', 'wasm']) {
+    const main = publishedAs('/main.dart', `.${type}`);
+    assert.ok(main && page.includes(main.slice(1)), `la page ne lance pas le code publié (.${type})`);
+  }
+});
+
+test('le code en WebAssembly est servi sous son vrai type', async () => {
+  // Sinon le navigateur le refuse, et l'appli ne s'ouvre pas
+  const type = async (end) => (await head(publishedAs('/main.dart', end))).headers.get('content-type');
+  assert.equal(await type('.wasm'), 'application/wasm');
+  assert.match(await type('.mjs'), /^(text|application)\/javascript/);
 });
 
 test('ce qui garde son nom est redemandé à chaque visite', async () => {
