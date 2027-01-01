@@ -16,11 +16,10 @@ const mainOf = (hash) => `main.dart.${hash}.js`;
 
 /** Un site publié : adresse → contenu. */
 function version(hash, assets = [data, photo, thumbnail, miniature, notices]) {
-  const paths = ['index.html', 'flutter_bootstrap.js', 'logo.png', 'icons/Icon-512.png', mainOf(hash), ...assets];
+  const paths = ['index.html', 'logo.png', 'icons/Icon-512.png', mainOf(hash), ...assets];
   return {
-    [site]: `page ${hash}`,
+    [site]: `page ${mainOf(hash)}`,
     ...Object.fromEntries(paths.map((path) => [site + path, `${path} ${hash}`])),
-    [`${site}flutter_bootstrap.js`]: `charge ${mainOf(hash)}`,
     [`${site}precache_manifest.json`]: JSON.stringify({ version: 1, entries: paths.map((url) => ({ url })) }),
   };
 }
@@ -99,8 +98,8 @@ test('après une visite, tout ce qu’il faut pour ouvrir et lire est là sans r
   const state = browser(version('aaaaaaaa'));
   await state.visit();
   state.network = 'absent';
-  assert.equal((await open(state)).text, 'page aaaaaaaa');
-  for (const url of [...['flutter_bootstrap.js', 'logo.png', mainOf('aaaaaaaa'), data].map((path) => site + path), engine('v1'), font]) {
+  assert.equal((await open(state)).text, `page ${mainOf('aaaaaaaa')}`);
+  for (const url of [...['logo.png', mainOf('aaaaaaaa'), data].map((path) => site + path), engine('v1'), font]) {
     assert.equal((await state.get(url)).status, 200, url);
   }
 });
@@ -307,7 +306,7 @@ test('une visite interrompue pendant les miniatures n’enlève rien, et la suit
   state.day += 1;
   await state.visit();
   state.network = 'absent';
-  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  assert.equal((await open(state)).text, `page ${mainOf('aaaaaaaa')}`);
   assert.equal((await state.get(site + miniature)).status, 200);
 });
 
@@ -329,7 +328,7 @@ test('avec du réseau, la nouvelle version s’ouvre tout de suite', async () =>
   const state = browser(version('aaaaaaaa'));
   await state.visit();
   Object.assign(state.site, version('bbbbbbbb'));
-  assert.equal((await open(state)).text, 'page bbbbbbbb');
+  assert.equal((await open(state)).text, `page ${mainOf('bbbbbbbb')}`);
 });
 
 test('une version nouvelle ne retélécharge que ce qui change, et l’avant-dernière part', async () => {
@@ -353,13 +352,13 @@ test('une mise à jour interrompue laisse la version d’avant entière', async 
   delete state.site[site + mainOf('bbbbbbbb')];
   await state.visit();
   state.network = 'absent';
-  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  assert.equal((await open(state)).text, `page ${mainOf('aaaaaaaa')}`);
   assert.equal((await state.get(site + mainOf('aaaaaaaa'))).status, 200);
 });
 
 test('une version publiée pendant la visite n’est pas mêlée à la liste d’avant', async () => {
   const state = browser(version('aaaaaaaa'));
-  state.site[`${site}flutter_bootstrap.js`] = `charge ${mainOf('bbbbbbbb')}`;
+  state.site[site] = `page ${mainOf('bbbbbbbb')}`;
   await state.visit();
   assert.ok(!state.kept().includes(site));
 });
@@ -369,7 +368,7 @@ for (const network of ['muet', 'coupé']) {
     const state = browser(version('aaaaaaaa'));
     await state.visit();
     state.network = network;
-    assert.equal((await open(state)).text, 'page aaaaaaaa');
+    assert.equal((await open(state)).text, `page ${mainOf('aaaaaaaa')}`);
   });
 }
 
@@ -379,7 +378,7 @@ test('compilé sans --web-content-hash, rien n’est gardé et tout passe', asyn
   const state = browser(published);
   await state.visit();
   assert.deepEqual(state.kept(), []);
-  assert.equal((await open(state)).text, 'page aaaaaaaa');
+  assert.equal((await open(state)).text, `page ${mainOf('aaaaaaaa')}`);
 });
 
 test('la communauté, les photos de Commons et les écritures ne passent pas par là', async () => {

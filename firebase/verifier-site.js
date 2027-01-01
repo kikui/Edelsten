@@ -21,13 +21,16 @@ const publishedAs = (start, end) => published.find((path) => path.startsWith(`${
 test("l'accueil est la page de l'appli", async () => {
   const response = await get('/');
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /flutter_bootstrap\.js/);
+  // Le code que lance la page est bien celui qui est publié avec elle
+  const main = published.find((path) => /^\/main\.dart\.[0-9a-f]{8}\.js$/.test(path));
+  const page = await response.text();
+  assert.ok(main && page.includes(main.slice(1)), 'la page ne lance pas le code publié');
 });
 
 test('ce qui garde son nom est redemandé à chaque visite', async () => {
   // Gardés par le navigateur, ils cacheraient la nouvelle version.
   const paths = ['/', ...published.filter((path) => !assets.includes(path)), '/precache_manifest.json', '/service_worker.js'];
-  for (const path of ['/index.html', '/flutter_bootstrap.js', '/logo.png']) assert.ok(paths.includes(path), path);
+  for (const path of ['/index.html', '/logo.png']) assert.ok(paths.includes(path), path);
   for (const path of paths) {
     const response = await head(path);
     assert.equal(response.status, 200, path);

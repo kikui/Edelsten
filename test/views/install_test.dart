@@ -174,7 +174,7 @@ void main() {
     final page = File('web/index.html').readAsStringSync();
     final listens = page.indexOf("addEventListener('beforeinstallprompt'");
     expect(listens, isNonNegative);
-    expect(page.indexOf('flutter_bootstrap.js" async'), greaterThan(listens));
+    expect(page.indexOf('{{flutter_bootstrap_js}}'), greaterThan(listens));
     expect(page, contains("addEventListener('appinstalled'"));
   });
 }

@@ -18,7 +18,7 @@ void main() {
     final name = page.indexOf('>Edelsten</div>');
     expect(splash, isNonNegative);
     expect(name, greaterThan(splash));
-    expect(page.indexOf('flutter_bootstrap.js" async'), greaterThan(name));
+    expect(page.indexOf('{{flutter_bootstrap_js}}'), greaterThan(name));
   });
 
   test('le logo est un fichier livré avec l\'appli', () {

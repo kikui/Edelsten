@@ -13,10 +13,9 @@ const FILES = 'edelsten-fichiers';
 const OUTSIDE = 'edelsten-ailleurs';
 
 const MANIFEST = 'precache_manifest.json';
-const BOOTSTRAP = 'flutter_bootstrap.js';
 
 /** Ceux qui gardent leur nom d'une version à l'autre, avec la page elle-même. */
-const FIXED = [BOOTSTRAP, 'logo.png'];
+const FIXED = ['logo.png'];
 
 /** La petite page d'une pierre (tool/pages.mjs), adresse des liens partagés. */
 const stonePage = /^pierre\/([a-z-]+)\.html$/;
@@ -196,8 +195,8 @@ async function visit({ loaded, frugal }) {
   // En dernier, et ensemble : sans réseau, la page ne demande que des fichiers déjà là.
   const urls = [root, ...FIXED.map(address)];
   const fixed = await Promise.all(urls.map((url) => download(url, { cache: 'no-cache' })));
-  // Une nouvelle version vient d'être publiée : la liste lue n'est pas la sienne.
-  if (!(await fixed[1].clone().text()).includes(main)) return;
+  // La page dit quel code elle charge. Une nouvelle version vient d'être publiée : la liste lue n'est pas la sienne.
+  if (!(await fixed[0].clone().text()).includes(main)) return;
   await Promise.all(urls.map((url, i) => pages.put(url, fixed[i])));
   await pages.put(address(MANIFEST), manifest);
 

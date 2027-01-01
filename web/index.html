@@ -191,13 +191,11 @@
     })();
   </script>
   <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
+    Ce qui lance Flutter (web/flutter_bootstrap.js), que `flutter build web` écrit ici au lieu d'un fichier à part : un
+    aller-retour de moins avant de demander le code de l'appli, 0,7 s en 4G lente (firebase/essai.ouverture.js).
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+{{flutter_bootstrap_js}}
+  </script>
 </body>
 </html>
