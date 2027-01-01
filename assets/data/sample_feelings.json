@@ -691,5 +691,70 @@
   "libyan-desert-glass": [
     {"author": "Encre_violette", "words": ["confiance", "joie"], "chakras": ["plexus"], "text": "Du soleil figé : je la garde dans ma poche les jours gris.", "date": "2026-06-21", "votes": 9},
     {"author": "Marmotte_7", "words": ["confiance"], "date": "2026-10-24", "votes": 3}
+  ],
+  "granite": [
+    {"author": "Galet_gris", "words": ["ancrage", "calme"], "chakras": ["racine"], "text": "Le seuil de la maison de mes grands-parents : je m’y sens posé.", "date": "2026-08-02", "votes": 6}
+  ],
+  "stromatolite": [
+    {"author": "Marée_basse", "words": ["calme", "concentration"], "text": "Penser au temps qu’il a fallu pour ces couches me ralentit.", "date": "2026-07-21", "votes": 5},
+    {"author": "Fougère", "words": ["ancrage"], "date": "2026-10-03", "votes": 2}
+  ],
+  "rhyolite": [
+    {"author": "Sentier42", "words": ["courage"], "text": "Je la glisse dans ma poche les jours de rentrée.", "date": "2026-09-11", "votes": 3}
+  ],
+  "pumice": [
+    {"author": "Écume", "words": ["douceur"], "text": "Légère dans la main, elle me fait sourire.", "date": "2026-06-30", "votes": 4}
+  ],
+  "apache-tears": [
+    {"author": "Nuit_claire", "words": ["reconfort", "protection"], "chakras": ["coeur"], "text": "Petite, ronde, je la serre quand le chagrin remonte.", "date": "2026-05-19", "votes": 12},
+    {"author": "Brume_du_matin", "words": ["reconfort"], "date": "2026-09-14", "votes": 5}
+  ],
+  "rhodolite": [
+    {"author": "Églantine", "words": ["joie", "confiance"], "chakras": ["coeur"], "text": "Son rouge rosé me met de bonne humeur.", "date": "2026-08-27", "votes": 6}
+  ],
+  "uvarovite": [
+    {"author": "Mousse", "words": ["energie", "joie"], "text": "Des petits éclats verts, comme une forêt de poche.", "date": "2026-10-08", "votes": 4}
+  ],
+  "spessartine": [
+    {"author": "Braise", "words": ["energie", "creativite"], "chakras": ["sacre"], "text": "Posée sur mon bureau quand je dessine.", "date": "2026-07-15", "votes": 7}
+  ],
+  "demantoid": [
+    {"author": "Lueur", "words": ["clarte"], "text": "Elle accroche la moindre lumière et réveille mes idées.", "date": "2026-11-04", "votes": 3}
+  ],
+  "hessonite": [
+    {"author": "Cannelle", "words": ["confiance", "douceur"], "date": "2026-09-23", "votes": 2}
+  ],
+  "wavellite": [
+    {"author": "Rosace", "words": ["creativite", "joie"], "text": "Ses petits soleils me donnent envie d’inventer.", "date": "2026-08-09", "votes": 5}
+  ],
+  "gaspeite": [
+    {"author": "Pomme_verte", "words": ["joie", "energie"], "text": "Un vert qui me secoue gentiment.", "date": "2026-10-27", "votes": 3}
+  ],
+  "axinite": [
+    {"author": "Lame_de_fond", "words": ["concentration"], "text": "Ses arêtes nettes m’aident à trier mes pensées.", "date": "2026-07-03", "votes": 2}
+  ],
+  "enstatite": [
+    {"author": "Cabane", "words": ["calme", "ancrage"], "date": "2026-11-19", "votes": 1}
+  ],
+  "phosphosiderite": [
+    {"author": "Lavande", "words": ["calme", "sommeil"], "chakras": ["couronne"], "text": "Près du lit, son lilas me repose les yeux.", "date": "2026-09-30", "votes": 9},
+    {"author": "Nuit_claire", "words": ["sommeil"], "date": "2026-12-02", "votes": 4}
+  ],
+  "schorl": [
+    {"author": "Veilleur", "words": ["protection", "ancrage"], "chakras": ["racine"], "text": "Dans l’entrée, comme un gardien.", "date": "2026-05-08", "votes": 18},
+    {"author": "Galet_gris", "words": ["protection"], "date": "2026-08-16", "votes": 7},
+    {"author": "Fougère", "words": ["calme"], "date": "2026-12-11", "votes": 2}
+  ],
+  "alabaster": [
+    {"author": "Lueur", "words": ["douceur", "calme"], "text": "Devant une bougie, la lumière la traverse un peu.", "date": "2026-06-12", "votes": 5}
+  ],
+  "rutilated-quartz": [
+    {"author": "Brindille", "words": ["clarte", "intuition"], "chakras": ["oeil"], "text": "Je me perds dans ses aiguilles dorées et les idées se rangent.", "date": "2026-07-28", "votes": 8}
+  ],
+  "fire-agate": [
+    {"author": "Braise", "words": ["courage", "energie"], "chakras": ["sacre"], "text": "On dirait des braises sous la surface.", "date": "2026-10-15", "votes": 6}
+  ],
+  "graphite": [
+    {"author": "Crayon", "words": ["concentration"], "text": "Elle laisse du gris sur les doigts et me rappelle d’écrire.", "date": "2026-11-08", "votes": 3}
   ]
 }

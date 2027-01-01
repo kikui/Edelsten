@@ -1,10 +1,10 @@
 [
   { "name": "Nuummite", "supports": 14, "date": "2026-05-12" },
-  { "name": "Granite", "supports": 10, "date": "2026-06-24" },
-  { "name": "Stromatolithe", "supports": 8, "date": "2026-07-09" },
-  { "name": "Rhodolite", "supports": 7, "date": "2026-08-13" },
-  { "name": "Wavellite", "supports": 4, "date": "2026-09-05" },
-  { "name": "Gaspéite", "supports": 3, "date": "2026-10-18" },
-  { "name": "Axinite", "supports": 2, "date": "2026-11-02" },
-  { "name": "Enstatite", "supports": 1, "date": "2026-11-26" }
+  { "name": "Agate dentelle bleue", "supports": 12, "date": "2026-06-24" },
+  { "name": "Jaspe dalmatien", "supports": 10, "date": "2026-07-09" },
+  { "name": "Réalgar", "supports": 8, "date": "2026-08-13" },
+  { "name": "Cobaltocalcite", "supports": 6, "date": "2026-09-05" },
+  { "name": "Shattuckite", "supports": 4, "date": "2026-10-18" },
+  { "name": "Ajoïte", "supports": 2, "date": "2026-11-02" },
+  { "name": "Dravite", "supports": 1, "date": "2026-12-26" }
 ]
