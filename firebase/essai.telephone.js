@@ -260,6 +260,7 @@ step('coucher le téléphone : la photo à gauche, le texte sur toute la hauteur
     await page.getByRole('tab', { name: 'Histoires', selected: true }).waitFor();
     await look();
     // Un petit iPhone, dont la barre d'adresse prend encore de la hauteur
+    // Tourné sans attendre la fin du glissement : l'onglet touché doit rester choisi
     await turn({ width: 568, height: 260 });
     await place(ana.button('Partager'));
     await look();

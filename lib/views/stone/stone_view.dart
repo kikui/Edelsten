@@ -155,38 +155,44 @@ class _StoneSheetState extends State<_StoneSheet> {
           ? SideBySide(
               picture: low ? _lowPicture(context) : _besideText(),
               header: _tabBar(context, SideBySide.panelWidth(context)),
-              panel: _tabs(),
+              panel: _tabs(context),
             )
           : SlidingPanel(
               minHeight: size.height / 1.7,
               maxHeight: size.height * 3 / 4,
               header: _tabBar(context, size.width),
-              panel: _tabs(),
+              panel: _tabs(context),
               body: _background(context),
               caption: _caption(),
             ),
     );
   }
 
-  Widget _tabs() => TabBarView(
-    key: _tabsKey,
-    children: [
-      FeelingsStoneWidget(
-        stoneId: stone.id,
-        stoneTitle: stone.title,
-        model: widget.feelings,
-        onOpenStone: widget.onOpenStone,
-      ),
-      OverviewStoneWidget(
-        stone: stone,
-        others: model.others,
-        corrections: widget.corrections,
-        onOpenSimilar: widget.onOpenSimilar,
-      ),
-      HistoriesStoneWidget(stone: stone),
-      PicturesStoneWidget(stone: stone, corrections: widget.corrections),
-      SourcesStoneWidget(stone: stone),
-    ],
+  /// Flutter fait glisser les onglets vers une place en pixels, et la garde si
+  /// la largeur change en route : la fiche finirait sur un autre onglet. Changer
+  /// de parent, par cette clé, les remet aussitôt sur l'onglet choisi.
+  Widget _tabs(BuildContext context) => KeyedSubtree(
+    key: ValueKey(MediaQuery.sizeOf(context).width),
+    child: TabBarView(
+      key: _tabsKey,
+      children: [
+        FeelingsStoneWidget(
+          stoneId: stone.id,
+          stoneTitle: stone.title,
+          model: widget.feelings,
+          onOpenStone: widget.onOpenStone,
+        ),
+        OverviewStoneWidget(
+          stone: stone,
+          others: model.others,
+          corrections: widget.corrections,
+          onOpenSimilar: widget.onOpenSimilar,
+        ),
+        HistoriesStoneWidget(stone: stone),
+        PicturesStoneWidget(stone: stone, corrections: widget.corrections),
+        SourcesStoneWidget(stone: stone),
+      ],
+    ),
   );
 
   Widget _tabBar(BuildContext context, double width) {

@@ -484,6 +484,46 @@ void main() {
     }
   });
 
+  // Flutter vise une place en pixels : l'écran rétréci pendant le glissement,
+  // la même place tombe un onglet plus loin.
+  for (final (name, sizes) in const [
+    ('un téléphone couché rétrécit', [Size(740, 360), Size(568, 260)]),
+    ('un téléphone debout rétrécit', [Size(430, 740), Size(320, 740)]),
+    ('la fenêtre rétrécit', [Size(1600, 900), Size(900, 900)]),
+    ('la fenêtre s\'élargit', [Size(900, 900), Size(1600, 900)]),
+    ('le téléphone se couche', [Size(360, 740), Size(740, 360)]),
+    ('le téléphone se redresse', [Size(740, 360), Size(360, 740)]),
+  ]) {
+    testWidgets('$name pendant qu\'un onglet glisse : l\'onglet touché reste '
+        'choisi', (tester) async {
+      await open(tester, sizes.first, RoutesNames.stone('ruby'));
+      // Un onglet voisin et un plus loin : Flutter ne les fait pas glisser
+      // de la même façon.
+      for (final (tab, index) in const [
+        ('Histoires', 2),
+        ('Photos', 3),
+        ('Résumé', 1),
+      ]) {
+        tester.view.physicalSize = sizes.first;
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(tab));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        tester.view.physicalSize = sizes.last;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final shown = find.byType(TabBarView);
+        final controller = DefaultTabController.of(tester.element(shown));
+        expect(controller.index, index, reason: tab);
+        expect(controller.offset, 0, reason: tab);
+        final pages = tester.widget<PageView>(
+          find.descendant(of: shown, matching: find.byType(PageView)),
+        );
+        expect(pages.controller!.page, index, reason: tab);
+      }
+    });
+  }
+
   testWidgets('changer la taille de la fenêtre garde l\'onglet choisi', (
     tester,
   ) async {

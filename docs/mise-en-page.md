@@ -11,6 +11,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   l'encoche), le texte à droite sur toute la hauteur. Un bouton de plus dans l'en-tête de la fiche = élargir ce minimum.
 - Tourner le téléphone, ou changer la fenêtre de taille, garde l'onglet et l'endroit lu, et ne relit rien : les onglets de la fiche
   ont une `GlobalKey` et passent d'une présentation à l'autre sans être refaits.
+  - Même pendant qu'un onglet glisse (0,3 s) : Flutter vise une place en pixels et la garde si la largeur change, donc « Histoires » finissait
+    sur « Photos ». Les onglets changent alors de parent (`KeyedSubtree`, dont la clé est la largeur), ce qui les remet sur l'onglet choisi.
 - Liste : une grille (`StonesListViewWidget`), des cartes de 400 de large au plus. Fiche : `SideBySide` à la place de
   `SlidingPanel`, photo entière à gauche avec son nom dessous, onglets à droite. Les deux partagent les mêmes onglets et le
   même en-tête (`stone_view.dart`).
