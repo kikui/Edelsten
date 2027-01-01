@@ -45,6 +45,8 @@ function browser(published) {
     state.asked.push(url);
     if (state.network === 'absent') throw new TypeError('Failed to fetch');
     if (state.network === 'muet') return new Promise(() => {});
+    // Plus long que la patience du service worker, que les minuteries d'ici ramènent à 5 ms
+    if (state.network === 'lent') await new Promise((resolve) => setTimeout(resolve, 30));
     if (state.network === 'coupé') return new Response('quota', { status: 429 });
     const body = state.site[url.split('?')[0]];
     return body === undefined ? new Response('', { status: 404 }) : new Response(body);
@@ -78,7 +80,8 @@ function browser(published) {
         waitUntil: (work) => waiting.push(work),
       });
       const response = await answer;
-      await Promise.all(waiting);
+      // Un réseau muet ne finit jamais ce qu'il a commencé
+      await Promise.race([Promise.all(waiting), new Promise((resolve) => setTimeout(resolve, 60))]);
       return response && { status: response.status, to: response.headers.get('location'), text: await response.text() };
     },
   });
@@ -168,62 +171,93 @@ test('une miniature vue est gardée, et remplace sa vignette tant que le réseau
   assert.equal((await state.get(site + thumbnail)).text, `${thumbnail} aaaaaaaa`);
 });
 
-test('les miniatures jamais vues ne se téléchargent pas d’avance', async () => {
+test('un réseau qui tarde ou se tait : la miniature gardée tout de suite, la vignette pour la fois suivante', async () => {
   const state = browser(version('aaaaaaaa'));
-  await state.visit();
-  await state.visit();
-  assert.ok(state.kept().includes(site + thumbnail));
-  assert.ok(!state.kept().includes(site + miniature));
+  await state.visit({ loaded: [site + miniature] });
+  state.network = 'muet';
+  assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
+  state.network = 'lent';
+  assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
+  assert.ok(state.kept().includes(site + thumbnail), 'arrivée trop tard, mais gardée');
+  state.network = 'absent';
+  assert.equal((await state.get(site + thumbnail)).text, `${thumbnail} aaaaaaaa`);
+  // Sans miniature à montrer, on attend la vignette
+  state.network = 'lent';
+  const other = thumbnail.replace('ruby', 'opal');
+  state.site[site + other] = 'opale';
+  assert.equal((await state.get(site + other)).text, 'opale');
 });
 
-test('la deuxième visite garde les vignettes, sauf en économie de données', async () => {
+test('la deuxième visite garde la miniature des pierres jamais vues, pas leur vignette ni leur photo', async () => {
   const state = browser(version('aaaaaaaa'));
   await state.visit();
+  assert.ok(!state.kept().includes(site + miniature), 'dès la première visite');
   await state.visit({ frugal: true });
-  assert.ok(!state.kept().includes(site + thumbnail));
+  assert.ok(!state.kept().includes(site + miniature), 'en économie de données');
   await state.visit();
-  assert.ok(state.kept().includes(site + thumbnail));
-  assert.ok(!state.kept().includes(site + photo));
+  assert.ok(state.kept().includes(site + miniature));
+  assert.deepEqual(state.kept().filter((url) => /thumbnails|stones\//.test(url)), []);
+  // Sans réseau, la liste montre la pierre par sa miniature
+  state.network = 'absent';
+  assert.equal((await state.get(site + thumbnail)).text, `${miniature} aaaaaaaa`);
 });
 
-test('les vignettes jamais vues arrivent par parts, une par jour de visite', async () => {
-  const all = Array.from({ length: 40 }, (_, i) => `assets/assets/images/thumbnails/pierre-${i}.${String(i).padStart(8, '0')}.webp`);
-  const state = browser(version('aaaaaaaa', [data, ...all]));
-  const count = () => state.kept().filter((url) => /thumbnails/.test(url)).length;
-  // Vues dans la liste : gardées en plus de la part du jour
-  await state.visit({ loaded: [site + all[0], site + all[39]] });
-  assert.equal(count(), 2);
+test('les miniatures jamais vues arrivent par parts, une par jour de visite', async () => {
+  const name = (size, i) => `assets/assets/images/${size}/pierre-${i}.${String(i).padStart(7, '0')}${size === 'miniatures' ? 'a' : 'b'}.webp`;
+  const small = Array.from({ length: 150 }, (_, i) => name('miniatures', i));
+  const large = Array.from({ length: 150 }, (_, i) => name('thumbnails', i));
+  const state = browser(version('aaaaaaaa', [data, ...small, ...large]));
+  const count = () => state.kept().filter((url) => /images\/miniatures/.test(url)).length;
+  // Une miniature vue sur l'accueil et deux vignettes vues dans la liste : en plus de la part du jour
+  await state.visit({ loaded: [site + small[5], site + large[0], site + large[149]] });
+  assert.equal(count(), 1);
   await state.visit();
-  assert.equal(count(), 17);
+  assert.equal(count(), 61);
+  assert.ok(!state.kept().includes(site + small[0]), 'sa vignette est gardée : rien à télécharger');
   await state.visit();
-  assert.equal(count(), 17, 'une seule part par jour');
+  assert.equal(count(), 61, 'une seule part par jour');
   state.day += 1;
   await state.visit({ frugal: true });
-  assert.equal(count(), 17);
+  assert.equal(count(), 61);
   await state.visit();
-  assert.equal(count(), 32, 'l’économie de données n’use pas la part du jour');
+  assert.equal(count(), 121, 'l’économie de données n’use pas la part du jour');
   state.day += 7;
   await state.visit();
-  assert.equal(count(), 40);
+  assert.equal(count(), 148);
   state.day += 1;
   await state.visit();
-  assert.deepEqual(state.asked.filter((url) => /thumbnails/.test(url)), []);
+  assert.deepEqual(state.asked.filter((url) => /images/.test(url)), []);
+  assert.equal(state.kept().filter((url) => /thumbnails/.test(url)).length, 2, 'aucune vignette d’avance');
   state.network = 'absent';
-  for (const path of all) assert.equal((await state.get(site + path)).status, 200, path);
+  for (const path of [...small, ...large]) assert.equal((await state.get(site + path)).status, 200, path);
 });
 
-test('une visite interrompue pendant les vignettes n’enlève rien, et la suite vient le lendemain', async () => {
+test('une visite interrompue pendant les miniatures n’enlève rien, et la suite vient le lendemain', async () => {
   const state = browser(version('aaaaaaaa'));
   await state.visit();
-  const lost = state.site[site + thumbnail];
-  delete state.site[site + thumbnail];
+  const lost = state.site[site + miniature];
+  delete state.site[site + miniature];
   await state.visit();
-  state.site[site + thumbnail] = lost;
+  state.site[site + miniature] = lost;
   state.day += 1;
   await state.visit();
   state.network = 'absent';
   assert.equal((await open(state)).text, 'page aaaaaaaa');
-  assert.equal((await state.get(site + thumbnail)).status, 200);
+  assert.equal((await state.get(site + miniature)).status, 200);
+});
+
+test('une photo changée : sa nouvelle miniature vient avec la part du jour, l’ancienne part ensuite', async () => {
+  const state = browser(version('aaaaaaaa'));
+  await state.visit();
+  await state.visit();
+  const changed = miniature.replace('99999999', 'abcdabcd');
+  Object.assign(state.site, version('bbbbbbbb', [data, photo, thumbnail, changed, notices]));
+  state.day += 1;
+  await state.visit();
+  assert.ok(state.kept().includes(site + changed));
+  state.day += 1;
+  await state.visit();
+  assert.ok(!state.kept().includes(site + miniature));
 });
 
 test('avec du réseau, la nouvelle version s’ouvre tout de suite', async () => {

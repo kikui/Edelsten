@@ -1,4 +1,5 @@
-// Ce que chaque visite coûte à l'hébergeur, service worker compris, dans Chromium : première ouverture, liste, deuxième visite.
+// Ce que chaque visite coûte à l'hébergeur, service worker compris, dans Chromium : première ouverture, liste, puis les retours
+// jusqu'à ce que toutes les pierres aient une image sans réseau.
 // Sur le site compilé dans public/ (npm run essai-poids), servi compressé comme chez Firebase : son émulateur ne compresse rien.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,8 +12,12 @@ import { database, launch, Person } from './navigateur.js';
 /** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 8 000 premières visites : chercher ce qui a grossi. */
 const mostForFirstVisit = 1250;
 
-/** Ce que coûte, chaque jour de visite, la part de vignettes jamais vues que garde le service worker. */
-const mostForNextDay = 700;
+/** Ce que coûte, chaque jour de visite, la part de miniatures jamais vues que garde le service worker. */
+const mostForNextDay = 450;
+
+/** Ce que coûtent tous ces jours ensemble, et leur nombre : au-delà, revoir la part (`MINIATURES_A_DAY`) ou le poids des miniatures. */
+const mostForEveryDay = 1200;
+const mostDays = 4;
 
 const types = {
   html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png',
@@ -36,7 +41,10 @@ function file(path) {
 
 /** Ce que l'hébergeur a envoyé depuis le dernier relevé : adresse et octets. */
 let sent = [];
+/** L'hébergeur ne répond plus : comme sans réseau, service worker compris. */
+let down = false;
 const server = http.createServer((request, response) => {
+  if (down) return request.socket.destroy();
   const path = decodeURIComponent(new URL(request.url, 'http://site').pathname).slice(1) || 'index.html';
   if (path.includes('..') || !existsSync(`public/${path}`)) return response.writeHead(404).end();
   const { small, etag, body } = file(path);
@@ -136,21 +144,35 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         const useless = /\/data\/sample_|AssetManifest\.[0-9a-f]{8}\.bin$|NOTICES/;
         assert.deepEqual(paths.filter((path) => useless.test(path)), [], 'envoyé sans que la version en ligne le lise');
       });
-      await step('ouvrir la liste', (t) => weigh(t, async () => {
-        await visitor.button('Ouvrir le grimoire').click();
-        await visitor.text(/Agate/).waitFor();
-        await quiet(page);
-      }));
+      let list;
+      await step('ouvrir la liste', async (t) => {
+        list = await weigh(t, async () => {
+          await visitor.button('Ouvrir le grimoire').click();
+          await visitor.text(/Agate/).waitFor();
+          await quiet(page);
+        });
+      });
       const comeBack = (t) => weigh(t, async () => {
         await page.goto('about:blank');
         await openHome(visitor);
       });
-      const thumbnails = ({ files }) => files.filter(({ path }) => /images\/thumbnails\//.test(path)).map(({ path }) => path);
-      let first;
-      await step('deuxième visite : une part des vignettes', async (t) => {
+      /** Le service worker croit que la dernière part date d'un autre jour. */
+      const nextDay = () => page.evaluate(async () => {
+        const pages = await caches.open('edelsten-pages');
+        const day = (await pages.keys()).find(({ url }) => url.endsWith('/dernier-jour-de-miniatures'));
+        await pages.put(day, new Response('0'));
+      });
+      const only = (size, { files }) => files.filter(({ path }) => path.includes(`images/${size}/`)).map(({ path }) => path);
+      const stone = (path) => path.split('/').at(-1).split('.')[0];
+      const seen = only('thumbnails', list).map(stone);
+      const days = [];
+      await step('deuxième visite : une part des miniatures, aucune vignette', async (t) => {
         const back = await comeBack(t);
-        first = thumbnails(back);
-        assert.ok(first.length > 0, 'aucune vignette gardée');
+        days.push(back);
+        const part = only('miniatures', back);
+        assert.ok(part.length > 0, 'aucune miniature gardée');
+        assert.deepEqual(back.files.filter(({ path }) => /images\/(stones|thumbnails)\//.test(path)), [], 'plus grand qu’une miniature');
+        assert.deepEqual(part.filter((path) => seen.includes(stone(path))), [], 'miniature envoyée alors que la vignette est gardée');
         assert.ok(back.total <= mostForNextDay, `${back.total} ko à la deuxième visite, ${mostForNextDay} au plus`);
       });
       await step('troisième visite le même jour : plus rien', async (t) => {
@@ -158,24 +180,41 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         assert.ok(total <= 20, `${total} ko à la troisième visite`);
       });
       await step('une pierre de plus sur l’accueil, sa vignette déjà gardée : pas de miniature', async (t) => {
-        const id = first[0].split('/').at(-1).split('.')[0];
+        const id = seen.find((one) => !usual.includes(one));
         await talkAbout([...usual.slice(1), id]);
         const { files } = await comeBack(t);
         await visitor.text(titles.get(id)).waitFor();
         assert.deepEqual(files.filter(({ path }) => /images\//.test(path)), []);
       });
-      await step('le lendemain : la part suivante', async (t) => {
-        // Le service worker croit que la dernière part date d'un autre jour
-        await page.evaluate(async () => {
-          const pages = await caches.open('edelsten-pages');
-          const day = (await pages.keys()).find(({ url }) => url.endsWith('/dernier-jour-de-vignettes'));
-          await pages.put(day, new Response('0'));
-        });
-        const back = await comeBack(t);
-        const next = thumbnails(back);
-        assert.ok(next.length > 0, 'aucune vignette de plus');
-        assert.deepEqual(next.filter((path) => first.includes(path)), [], 'déjà envoyées la veille');
-        assert.ok(back.total <= mostForNextDay, `${back.total} ko le lendemain, ${mostForNextDay} au plus`);
+      await step('les jours suivants : le reste des miniatures, puis plus rien', async (t) => {
+        for (let last = days[0]; only('miniatures', last).length; days.push(last)) {
+          assert.ok(days.length <= mostDays, `plus de ${mostDays} jours pour tout garder`);
+          await nextDay();
+          last = await comeBack(t);
+          assert.ok(last.total <= mostForNextDay, `${last.total} ko un jour de retour, ${mostForNextDay} au plus`);
+        }
+        days.pop();
+        const sent = days.flatMap((day) => only('miniatures', day));
+        assert.equal(new Set(sent).size, sent.length, 'une miniature envoyée deux fois');
+        // Sur l'accueil à la première ouverture, ou leur vignette vue dans la liste : les autres pierres ont déjà une image
+        assert.ok(sent.length >= titles.size - 40 && sent.length < titles.size, `${sent.length} miniatures pour ${titles.size} pierres`);
+        const total = days.reduce((all, day) => all + day.total, 0);
+        t.diagnostic(`${days.length} jours de retour et ${total} ko pour avoir une image de chaque pierre sans réseau`);
+        assert.ok(total <= mostForEveryDay, `${total} ko en tout, ${mostForEveryDay} au plus`);
+      });
+      await step('sans réseau : chaque pierre a une image dans la liste', async () => {
+        down = true;
+        try {
+          const missing = await page.evaluate(async () => {
+            const manifest = await (await caches.match('precache_manifest.json')).json();
+            const all = manifest.entries.map(({ url }) => url).filter((url) => url.includes('/images/thumbnails/'));
+            const answers = await Promise.all(all.map((url) => fetch(url).then(({ ok }) => ok, () => false)));
+            return all.filter((_, i) => !answers[i]);
+          });
+          assert.deepEqual(missing, []);
+        } finally {
+          down = false;
+        }
       });
       assert.deepEqual(visitor.errors, []);
     } catch (error) {

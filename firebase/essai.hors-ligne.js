@@ -10,7 +10,7 @@ import { engine, launch, Person, site } from './navigateur.js';
 const outside = ['www.gstatic.com', 'fonts.gstatic.com'];
 /** Le manifeste (nom et icône de l'appli installée), que WebKit redemande à chaque page, ne sert pas à l'ouvrir. */
 const needed = (url) => (url.startsWith(site) && url !== `${site}/manifest.json`) || outside.includes(new URL(url).hostname);
-/** Une photo, une vignette ou une miniature jamais vue n'est pas gardée : c'est voulu. */
+/** Une photo ou une vignette jamais vue n'est pas gardée, ni toutes les miniatures dès le premier jour : c'est voulu. */
 const picture = /\/images\/(stones|thumbnails|miniatures)\//;
 
 /**
@@ -102,6 +102,30 @@ step('première visite : l’appli se garde sur l’appareil', async () => {
   }
 });
 
+/**
+ * Les vignettes du site auxquelles le service worker répond, et leur nombre. Demandées comme le fait l'appli : avec
+ * `cache: 'no-store'`, Firefox hors connexion refuse sans même passer par le service worker.
+ */
+const thumbnails = () => visitor.page.evaluate(async () => {
+  const manifest = await (await caches.match('precache_manifest.json')).json();
+  const all = manifest.entries.map(({ url }) => url).filter((url) => url.includes('/images/thumbnails/'));
+  const answers = await Promise.all(all.map((url) => fetch(url).then(({ ok }) => ok, () => false)));
+  return { all: all.length, answered: answers.filter(Boolean).length };
+});
+
+/** Autant que `MINIATURES_A_DAY` dans web/service_worker.js. */
+const miniaturesADay = 60;
+step('deuxième visite : une part des miniatures jamais vues', async () => {
+  await visitor.open('/', 'Ouvrir le grimoire');
+  const kept = () => visitor.page.evaluate(async () => {
+    const files = await caches.open('edelsten-fichiers');
+    return (await files.keys()).filter(({ url }) => url.includes('/images/miniatures/')).length;
+  });
+  for (const end = Date.now() + 60_000; (await kept()) < miniaturesADay; await visitor.page.waitForTimeout(500)) {
+    assert.ok(Date.now() < end, `une minute après le retour, ${await kept()} miniatures gardées sur ${miniaturesADay}`);
+  }
+});
+
 const missing = [];
 step('le réseau est coupé', async () => {
   // Sinon le cache ordinaire du navigateur, qu'il vide quand il veut, cacherait un oubli du service worker
@@ -147,6 +171,11 @@ for (const [name, path, ready, look = async () => {}] of [
     assert.deepEqual(missing, [], 'demandés au réseau, donc pas gardés');
   });
 }
+
+step('réseau coupé : une vignette jamais vue est remplacée par sa miniature', async () => {
+  const { all, answered } = await thumbnails();
+  assert.ok(answered >= miniaturesADay && answered < all, `${answered} vignettes sur ${all} ont une image`);
+});
 
 step('réseau mort, que le navigateur croit bon', async () => {
   // Un wifi sans Internet : l'appli tente de joindre la communauté, donc demande aussi le code de Firebase

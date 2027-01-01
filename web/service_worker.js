@@ -2,9 +2,10 @@
 // fichiers (precache_manifest.json) et leurs noms, qui changent avec leur contenu, viennent de là. Sans elle, rien n'est gardé.
 // Le moteur de dessin n'est gardé que s'il vient de Google, comme en ligne (donc pas avec `--no-web-resources-cdn`).
 //
-// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : les autres vignettes, quelques-unes par
-// jour de visite, sauf en économie de données. Toutes d'un coup (5,3 Mo) coûteraient à l'hébergeur quatre premières visites.
-// Les miniatures (petites cartes) ne se gardent que vues : une vignette déjà là les remplace, sans rien télécharger.
+// Dès la première visite : l'appli, ses textes, et les photos vues. Dès la deuxième : la miniature (petites cartes, 5 ko) des
+// pierres jamais vues, une part par jour de visite, sauf en économie de données. Sans réseau, elle remplace la vignette (liste,
+// 30 ko), qui ne se garde que vue, comme la photo : toutes les vignettes d'avance coûtaient 5,3 Mo par personne à l'hébergeur.
+// Une vignette déjà là remplace de même sa miniature, sans rien télécharger.
 'use strict';
 
 const PAGES = 'edelsten-pages';
@@ -20,9 +21,9 @@ const FIXED = [BOOTSTRAP, 'logo.png'];
 /** La petite page d'une pierre (tool/pages.mjs), adresse des liens partagés. */
 const stonePage = /^pierre\/([a-z-]+)\.html$/;
 
-/** Les vignettes jamais vues gardées par jour de visite, environ 30 ko chacune, et où est noté le dernier jour servi. */
-const THUMBNAILS_A_DAY = 15;
-const LAST_DAY = 'dernier-jour-de-vignettes';
+/** Les miniatures jamais vues gardées par jour de visite, environ 5 ko chacune, et où est noté le dernier jour servi. */
+const MINIATURES_A_DAY = 60;
+const LAST_DAY = 'dernier-jour-de-miniatures';
 
 /** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
 const PATIENCE = 4000;
@@ -101,22 +102,35 @@ async function miniature(event, url) {
   return (await cache.match(url)) ?? (await otherSize(cache, url)) ?? kept(event, FILES, url);
 }
 
-/** La vignette ; si elle ne peut pas venir, la miniature gardée, moins nette mais mieux que rien. */
+/** La vignette ; si elle ne vient pas, ou tarde, la miniature gardée : moins nette, mais la pierre se reconnaît. */
 async function thumbnail(event, url) {
-  const response = await kept(event, FILES, url).catch(() => undefined);
-  if (response?.ok) return response;
-  return (await otherSize(await caches.open(FILES), url)) ?? response ?? Response.error();
+  const cache = await caches.open(FILES);
+  const saved = await cache.match(url);
+  if (saved) return saved;
+  const small = await otherSize(cache, url);
+  const response = kept(event, FILES, url).catch(() => undefined);
+  if (!small) return (await response) ?? Response.error();
+  // Arrivée trop tard pour cette fois, la vignette est quand même gardée pour la suivante
+  event.waitUntil(response);
+  const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
+  const first = await Promise.race([response, late]);
+  return first?.ok ? first : small;
 }
 
 /** La vignette gardée d'une miniature, ou l'inverse. Dans la même version du site : la photo a pu changer depuis. */
 async function otherSize(cache, url) {
   const manifest = await (await caches.open(PAGES)).match(address(MANIFEST));
   const current = manifest ? paths(await manifest.json()) : [];
-  if (!current.includes(url.slice(root.length))) return undefined;
-  const start = url.slice(root.length).replace(/[0-9a-f]{8}\.webp$/, '')
+  const path = url.slice(root.length);
+  const other = current.includes(path) && twin(current, path);
+  return other ? cache.match(address(other)) : undefined;
+}
+
+/** Dans la liste des fichiers du site, la vignette de la même photo qu'une miniature, ou l'inverse. */
+function twin(current, path) {
+  const start = path.replace(/[0-9a-f]{8}\.webp$/, '')
     .replace(/(thumbnails|miniatures)/, (size) => (size === 'miniatures' ? 'thumbnails' : 'miniatures'));
-  const other = current.find((path) => path.startsWith(start));
-  return other && cache.match(address(other));
+  return current.find((other) => other.startsWith(start));
 }
 
 // La page dit à chaque ouverture ce qu'elle a chargé : à la première, ce fichier n'était pas encore là pour le voir.
@@ -158,16 +172,20 @@ async function visit({ loaded, frugal }) {
   await forget(files, new Set([...shipped, ...known.map(address)]));
   await forgetOldVersions(loaded);
 
-  if (known.length && !frugal) await addThumbnailsOfTheDay(pages, files, shipped.filter((url) => thumbnails.test(url)));
+  if (known.length && !frugal) await addMiniaturesOfTheDay(pages, files, current);
 }
 
-/** La suite des vignettes, une fois par jour : ouvrir l'appli dix fois ne coûte pas dix fois plus. */
-async function addThumbnailsOfTheDay(pages, files, urls) {
+/** La suite des miniatures, une fois par jour : ouvrir l'appli dix fois ne coûte pas dix fois plus. */
+async function addMiniaturesOfTheDay(pages, files, current) {
   const today = String(Math.floor(Date.now() / 86_400_000));
   const last = await pages.match(address(LAST_DAY));
   if (last && (await last.text()) === today) return;
   const kept = new Set((await files.keys()).map(({ url }) => url));
-  const missing = urls.filter((url) => !kept.has(url)).slice(0, THUMBNAILS_A_DAY);
+  const has = (path) => !!path && kept.has(address(path));
+  // Une pierre dont la vignette est gardée a déjà son image, en mieux
+  const missing = current.filter((path) => miniatures.test(path) && isHashed(address(path)))
+    .filter((path) => !has(path) && !has(twin(current, path)))
+    .slice(0, MINIATURES_A_DAY).map(address);
   if (!missing.length) return;
   // Noté avant : une visite interrompue ne recommence pas une part entière à la suivante
   await pages.put(address(LAST_DAY), new Response(today));
