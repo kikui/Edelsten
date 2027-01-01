@@ -81,7 +81,7 @@ flutter analyze                               # doit rester sans remarque
 flutter build web --no-web-resources-cdn      # version web dans build/web
 ```
 
-Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web --web-content-hash` : le moteur de Flutter et la
+Pour mettre en ligne ailleurs que chez Firebase, compiler plutôt avec `flutter build web --wasm --web-content-hash` : le moteur de Flutter et la
 police viennent alors des serveurs de Google, et une première ouverture ne prend qu’environ 1,3 Mo à l'hébergeur au lieu de 3.
 Ajouter `--web-define=SITE_ADDRESS=https://…/` (l'adresse du site, `/` final compris) pour que l'aperçu d'un lien partagé ait son image.
 Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase ».

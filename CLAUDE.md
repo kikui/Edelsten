@@ -143,6 +143,8 @@ Autour :
 - Un fichier de `web/` dont le nom ne change pas avec son contenu : dans `FIXED` (`service_worker.js`).
 - Un en-tête `Content-Security-Policy` chez l'hébergeur casserait l'écran d'ouverture, les photos proposées et la sauvegarde sans les
   autorisations notées dans `partage.md`, `communaute.md` et `ecrans.md`.
+- `--wasm` publie le code deux fois : WebAssembly dans Chromium, JavaScript dans Firefox et Safari. Un changement de code se voit donc dans deux
+  compilations : essayer dans Chromium et dans un autre navigateur (`publier.md`).
 - Déjà essayé pour alléger, sans gain suffisant : `deferred`, re-minifier (détail dans `publier.md`).
 
 ### Tests

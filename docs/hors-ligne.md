@@ -8,6 +8,9 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   après la première image et lui dit ce que la page a chargé.
   - Il lit `precache_manifest.json`, que Flutter n'écrit qu'avec `--web-content-hash` (mis par `tool/publier.sh`) : les noms
     des fichiers changent avec leur contenu, donc un fichier gardé est toujours bon et deux versions ne se mêlent pas.
+  - Le code est publié en WebAssembly et en JavaScript (`publier.md`) : seul celui que la page a chargé est gardé, avec son moteur de dessin. Un navigateur
+    qui change de code (mis à jour, par exemple) garde le nouveau et jette l'autre à sa première visite en ligne. Limite connue : s'il change
+    alors qu'il est hors connexion, l'appli ne s'ouvre qu'au retour du réseau.
   - La page et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
     manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
   - Première visite : l'appli, ses textes, les photos vues, mais pas ce que la version en ligne ne lit jamais (`onDemand` : communauté

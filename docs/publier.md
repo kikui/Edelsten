@@ -10,6 +10,10 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   vérifie ce site sur l'émulateur, l'ouvre réseau coupé dans Chromium, publie les règles et les index, puis le site, et le revérifie en ligne. Toute erreur avant la
   publication l'arrête. `--essai` fait tout sauf publier, avec le projet inventé de `firebase/config.essai.json`. Demande Java,
   `firebase/config.json` et `npx firebase login --no-localhost`.
+- `--wasm` : le code est publié deux fois, en WebAssembly (`main.dart.….wasm`, et le `.mjs` qui le lance, avec le moteur `skwasm`) et en
+  JavaScript (`main.dart.….js`, avec CanvasKit). Flutter choisit à l'ouverture : WebAssembly dans Chromium (Chrome, Edge, Android), JavaScript dans Firefox
+  et Safari (`defaultWasmSupport` dans son `flutter.js`, donc à revoir à une montée de version). Chaque personne n'en télécharge et n'en garde
+  qu'un. `verifier-site.js` contrôle le type `application/wasm`, sans lequel l'appli ne s'ouvrirait pas.
 - `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
   sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
   l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
@@ -20,13 +24,14 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 01/01/2027, 210 pierres : 1,07 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,02 de photos,
-  0,15 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,17 Mo pour ouvrir la liste sur un téléphone, 0,55 sur un ordinateur, et
+  bout, compressé en brotli) le 01/01/2027, 210 pierres : 1,18 Mo chez l'hébergeur à la première ouverture dans Chromium, en WebAssembly (1,07 dans Firefox et
+  WebKit, en JavaScript) : 1,01 de code (0,9 en JavaScript), 0,02 de photos,
+  0,15 de textes (1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,17 Mo pour ouvrir la liste sur un téléphone, 0,55 sur un ordinateur, et
   environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 75 miniatures jamais vues par jour de visite
   (0,32 à 0,37 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (3 jours de retour, 0,93 Mo en tout sur un téléphone, 0,89 sur un ordinateur ; jusqu'au 01/01/2027
   c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
-  Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
-  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm` : voir le temps d'ouverture, plus bas.
+  Firebase, 10 Go par mois, fait donc environ 8 400 premières visites par mois, 5 200 personnes qui ouvrent la liste et reviennent un autre jour
+  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 300 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant.
   - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
     À 210 pierres, un téléphone en est à 3 jours sur 4 et à 0,93 Mo sur 1,2 (1,14 avant les miniatures allégées du 01/01/2027) : à 4,6 ko la
     miniature, il reste la place d'une cinquantaine de pierres. Au-delà, c'est le poids total qui bloque, pas `MINIATURES_A_DAY`. Les alléger
@@ -62,8 +67,17 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - Gardé :
   - les tendances lues sans le SDK Firebase (`firebase.md`), environ 8 s : il pèse 0,27 Mo, ne partait qu'après l'accueil, puis faisait trois demandes de suite ;
   - ce qui lance Flutter écrit dans `index.html`, 0,5 à 1 s selon les mesures : un aller-retour de moins avant de demander le moteur et le code.
-- Essayé, pas gardé pour l'instant : `--wasm`, accueil 1,5 à 2 s plus tôt et liste 1 s plus vite (moteur de 1,23 Mo au lieu de 1,57, code de 1,0 Mo au
-  lieu de 0,89, calcul plus rapide). À faire à part : le service worker garderait les deux versions du code, et tous les essais sont à rejouer.
+  - `--wasm`, depuis le 01/01/2027, dans Chromium seulement : moteur de 1,23 Mo au lieu de 1,57, code de 1,0 Mo au lieu de 0,89, calcul plus rapide.
+    Mesuré l'un après l'autre, deux séries de trois visites, 210 pierres :
+
+    | Depuis l'adresse ouverte | JavaScript | WebAssembly |
+    |---|---|---|
+    | accueil lisible | 19,9 et 19,7 s | 18,2 et 18,0 s |
+    | tendances à l'écran | 22,1 et 22,4 s | 20,0 et 19,9 s |
+    | de l'accueil à la liste | 2,5 et 2,5 s | 1,6 et 1,6 s |
+
+- Pas essayé : le WebAssembly dans Firefox et Safari (`wasmAllowList`), que Flutter y laisse éteint ; leur moteur, `skwasm_heavy`, pèse plus lourd
+  (5,2 Mo non compressé). Le dessin dans un fil à part demande d'isoler la page (en-têtes COOP et COEP), ce qui peut bloquer les photos de Commons.
 - Sans effet à attendre : demander plus tôt la police, les icônes ou `stones.json` ; ils arrivent avant que le moteur soit prêt, et prendraient
   sa place sur le réseau.
 
