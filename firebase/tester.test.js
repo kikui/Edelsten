@@ -1,5 +1,6 @@
 // tool/tester.sh, avec un faux flutter qui note ses appels : les deux moitiés tournent, un échec dans l'une ou l'autre se voit,
 // une moitié arrêtée par manque de mémoire est relancée seule, et les compilateurs sont fermés dès que les tests partent.
+// Le tri des tests à lancer est remplacé par un faux dart ; le vrai est essayé par tests-touches.test.js.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,9 +15,10 @@ const engineKilled = { text: 'un message', code: 247 };
 
 /**
  * Lance la suite dans un faux dépôt ; `halves` : pour chaque moitié, ce que donne chacun de ses passages ; `compilers` : le faux
- * flutter laisse, comme le vrai, un compilateur ouvert pendant les tests.
+ * flutter laisse, comme le vrai, un compilateur ouvert pendant les tests ; `choice` : ce que le tri répond, `broken` : la
+ * commande du tri qui échoue.
  */
-function run(t, { halves = [[passed], [passed]], args = [], compilers = false } = {}) {
+function run(t, { halves = [[passed], [passed]], args = [], compilers = false, choice, broken = '' } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'tester-'));
   t.after(() => rmSync(root, { recursive: true }));
   for (const folder of ['bin', 'tmp', 'prevu', 'depot', 'depot/tool', 'depot/build']) mkdirSync(join(root, folder));
@@ -33,13 +35,31 @@ function run(t, { halves = [[passed], [passed]], args = [], compilers = false } 
     '#!/bin/sh\necho "$1 teste" >> "$RACINE/journal$1"\ni=0\nwhile [ $i -lt 50 ] && ! grep -q lit "$RACINE/journal$1"; do i=$((i + 1)); sleep 0.1; done\n',
     { mode: 0o755 },
   );
+  if (choice !== undefined) {
+    const packages = 'flutter/packages/flutter_tools/.dart_tool';
+    for (const folder of [packages, 'depot/.dart_tool']) mkdirSync(join(root, folder), { recursive: true });
+    writeFileSync(join(root, packages, 'package_config.json'), '{}');
+    writeFileSync(join(root, 'depot/.dart_tool/package_config.json'), `{\n  "flutterRoot": "file://${join(root, 'flutter')}",\n  "x": 1\n}\n`);
+    writeFileSync(join(root, 'choix'), choice);
+  }
+  writeFileSync(
+    join(root, 'bin/dart'),
+    `#!/bin/sh
+case "$*" in *--snapshot=*) for mot; do case "$mot" in --snapshot=*) echo > "\${mot#*=}" ;; esac; done; exit 0 ;; esac
+shift
+echo "$1 $(($# - 1))" >> "$RACINE/tri"
+[ "$1" != "${broken}" ] || exit 1
+[ "$1" != choisir ] || cat "$RACINE/choix"
+`,
+    { mode: 0o755 },
+  );
   writeFileSync(
     join(root, 'bin/flutter'),
     `#!/bin/sh
 [ -f pubspec.yaml ] || exit 9
 [ -d build ] && ici=depot || ici=copie
-echo "$ici : $*" >> "$RACINE/appels"
-case "$*" in *'shard-index 0'*) moitie=0 ;; *'shard-index 1'*) moitie=1 ;; *) exit 0 ;; esac
+echo "$ici : $*" | sed 's|json:[^ ]*/|json:|' >> "$RACINE/appels"
+case "$*" in *'shard-index 0'*) moitie=0 ;; *'shard-index 1'*) moitie=1 ;; *failures-only*) moitie=0 ;; *) exit 0 ;; esac
 echo >> "$RACINE/passages$moitie"
 passage=$(($(wc -l < "$RACINE/passages$moitie")))
 # Au premier passage, la moitié 1 finit après l'autre : une relance trop tôt se verrait.
@@ -59,15 +79,17 @@ exit "$(cat "$RACINE/prevu/$moitie-$passage.code")"
   );
   const { status, stdout, stderr } = spawnSync('sh', [join(root, 'depot/tool/tester.sh'), ...args], {
     encoding: 'utf8',
-    env: { ...process.env, PATH: join(root, 'bin') + delimiter + process.env.PATH, TMPDIR: join(root, 'tmp'), RACINE: root, COMPILATEURS: compilers ? '1' : '' },
+    env: { ...process.env, PATH: join(root, 'bin') + delimiter + process.env.PATH, TMPDIR: join(root, 'tmp'), RACINE: root, EDELSTEN_TESTS: join(root, 'memoire'), COMPILATEURS: compilers ? '1' : '' },
   });
   const lines = (name) => {
     try { return readFileSync(join(root, name), 'utf8').trim().split('\n'); } catch { return []; }
   };
-  return { status, stdout, stderr, calls: lines('appels').sort(), reruns: lines('relances'), journals: [lines('journal0'), lines('journal1')], left: readdirSync(join(root, 'tmp')) };
+  return { status, stdout, stderr, calls: lines('appels').sort(), sorting: lines('tri'), reruns: lines('relances'), journals: [lines('journal0'), lines('journal1')], left: readdirSync(join(root, 'tmp')) };
 }
 
-const half = 'test --no-pub --experimental-faster-testing --timeout 30s --reporter failures-only --total-shards 2 --shard-index';
+const all = 'test --no-pub --experimental-faster-testing --timeout 30s --reporter failures-only';
+const half = `${all} --total-shards 2 --shard-index`;
+const marked = (index) => `copie : ${all} --file-reporter json:rapport${index} --total-shards 2 --shard-index ${index}`;
 
 test('lance chaque moitié dans son dossier, avec les options données, et retire la copie', (t) => {
   const { status, stdout, stderr, calls, left } = run(t, { args: ['--fail-fast'] });
@@ -157,4 +179,55 @@ test('ne relance ni une erreur de compilation, ni une moitié tuée après un te
   });
   assert.equal(status, 1);
   assert.equal(calls.length, 3);
+});
+
+test('ne lance que les tests choisis, dans deux copies marquées, puis garde les réussites', (t) => {
+  const { status, calls, sorting, left } = run(t, { choice: '300\ntest/a_test.dart\ntest/b_test.dart\n' });
+  assert.equal(status, 0);
+  assert.deepEqual(calls, [`${marked(0)} test/a_test.dart test/b_test.dart`, `${marked(1)} test/a_test.dart test/b_test.dart`, 'depot : pub get']);
+  assert.deepEqual(sorting, ['choisir 3', 'marquer 5', 'noter 5']);
+  assert.deepEqual(left, []);
+});
+
+test('peu de tests : une seule moitié', (t) => {
+  const { status, calls, sorting } = run(t, { choice: '12\ntest/a_test.dart\n' });
+  assert.equal(status, 0);
+  assert.deepEqual(calls, [`copie : ${all} --file-reporter json:rapport0 test/a_test.dart`, 'depot : pub get']);
+  assert.deepEqual(sorting, ['choisir 3', 'marquer 4', 'noter 4']);
+});
+
+test('rien à relancer : réussit sans lancer de test', (t) => {
+  const { status, calls, left } = run(t, { choice: '0\n' });
+  assert.equal(status, 0);
+  assert.deepEqual(calls, ['depot : pub get']);
+  assert.deepEqual(left, []);
+});
+
+test('--tout : toute la suite, et ses réussites gardées', (t) => {
+  const { status, calls, sorting } = run(t, { choice: '0\n', args: ['--tout'] });
+  assert.equal(status, 0);
+  assert.deepEqual(calls, [marked(0), marked(1), 'depot : pub get']);
+  assert.equal(sorting.at(-1), 'noter 5');
+});
+
+test('avec une option de flutter test : toute la suite, sans tri', (t) => {
+  const { calls, sorting } = run(t, { choice: '0\n', args: ['--name', 'x'] });
+  assert.deepEqual(calls, [`copie : ${half} 1 --name x`, 'depot : pub get', `depot : ${half} 0 --name x`]);
+  assert.deepEqual(sorting, []);
+});
+
+for (const broken of ['choisir', 'marquer']) {
+  test(`toute la suite, sans marques, si « ${broken} » échoue`, (t) => {
+    const { status, stderr, calls, left } = run(t, { choice: '12\ntest/a_test.dart\n', broken });
+    assert.equal(status, 0);
+    assert.deepEqual(calls, [`copie : ${half} 1`, 'depot : pub get', `depot : ${half} 0`]);
+    assert.match(stderr, /toute la suite est lancée/);
+    assert.deepEqual(left, []);
+  });
+}
+
+test('garde aussi les réussites d’un passage en échec, et échoue', (t) => {
+  const { status, sorting } = run(t, { choice: '300\ntest/a_test.dart\n', halves: [[failed], [passed]] });
+  assert.equal(status, 1);
+  assert.equal(sorting.at(-1), 'noter 5');
 });

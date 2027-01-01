@@ -16,6 +16,8 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+    # Se sert de l’analyseur livré avec Flutter, pas d’un paquet du projet.
+    - tool/tests_touches.dart
 
 linter:
   # The lint rules applied to this project can be customized in the
