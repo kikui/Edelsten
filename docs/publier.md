@@ -31,6 +31,11 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     À 210 pierres, un téléphone est au plafond de 4 jours et à 1,14 Mo sur 1,2 : il reste la place d'une dizaine de pierres. Au-delà, c'est le
     poids total qui bloque, pas `MINIATURES_A_DAY` : alléger les miniatures (les plus lourdes font 10 à 13 ko), en garder moins d'avance, ou
     relever le plafond en connaissance de cause.
+  - Firefox et WebKit (`npm run essai-poids-navigateurs`) : mêmes plafonds depuis le 01/01/2027. Avant, leur première visite coûtait 2,1 Mo : le
+    service worker redemandait les fichiers avec `credentials: 'omit'`, et ces deux moteurs ne reprennent alors pas dans leur cache ce que la page
+    vient de charger. Chromium, si, donc l'essai ne voyait rien. Ne pas remettre cette option (`hors-ligne.test.js` le refuse).
+    L'essai ouvre une fenêtre ordinaire (`launch(…, profile)`) : en navigation privée, WebKit n'a pas de cache sur le disque et télécharge tout
+    deux fois à la première visite, puis 83 ko à chaque retour, sans que l'appli y puisse grand-chose.
   - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
     recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
     correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans

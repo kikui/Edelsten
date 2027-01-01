@@ -46,7 +46,8 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `npm run essai-hors-ligne` | 30 s | `web/` change, ou Flutter ou Firebase monte de version |
 | `npm run essai-navigateurs` | 25 min | mêmes cas : Firefox et WebKit (`essai-firefox`, `essai-webkit` : un seul) |
 | `npm run essai-installer` | 1 min | la proposition d'installer change |
-| `npm run essai-poids` | 1 min 30 | le catalogue ou les paquets grossissent |
+| `npm run essai-poids` | 2 min | le catalogue ou les paquets grossissent |
+| `npm run essai-poids-navigateurs` | 5 min | `service_worker.js` change : Firefox et WebKit téléchargent autrement |
 | `node --test <fichier>.test.js` | | `navigateur`, `hors-ligne`, `relire` : sans émulateur |
 | `sh tool/publier.sh` | 5 min | publie pour de vrai (demande `firebase/config.json` et une connexion) |
 

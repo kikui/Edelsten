@@ -39,6 +39,9 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   - Un champ qui se choisit tout seul : `focused` avant de taper, WebKit étant un peu en retard. `type` pour les autres.
   - `typeSurely` relit ce qu'il a tapé et recommence : une fois sur une centaine de saisies, WebKit, machine chargée, a perdu des lettres (« b » pour « bob »). Jamais
     reproduit, ni à vitesse humaine ; il écrit « ⚠ lettres perdues » dans la sortie de l'essai : si cela revient, chercher dans l'appli.
+  - Rejoués le 01/01/2027 avec 190 pierres, les miniatures gardées d'avance et la vignette nette au retour du réseau : tous passés (mêmes versions).
+    Firefox a mis 25 min à lui seul, sur une machine occupée, et un conteneur de l'atelier est arrêté à 30 : lancer `essai-firefox` et `essai-webkit` à part.
+  - Ce que coûte chaque visite y est différent de Chromium : `npm run essai-poids-navigateurs` (voir `publier.md`).
   - Tous passés le 30/12/2026 (Firefox 162, WebKit 27.2), avec `essai.demandes.js`, `essai.ressentis.js` et `essai.chakras.js`. Pas vus : un vrai iPhone (son clavier, son menu de
     partage) et Firefox avec une carte graphique (ici, il dessine sans).
 
