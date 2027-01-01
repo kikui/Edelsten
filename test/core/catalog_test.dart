@@ -133,6 +133,12 @@ void main() {
     expect(shipped.toSet(), used);
   });
 
+  test('deux pierres ne montrent pas la même photo', () {
+    final pictures = stones.expand((stone) => stone.pictures).toList();
+    final pages = pictures.map((picture) => picture.url);
+    expect(pages.toSet(), hasLength(pictures.length));
+  });
+
   test('chaque photo a une vignette légère, et aucune ne traîne', () {
     final used = <String>{};
     var total = 0;

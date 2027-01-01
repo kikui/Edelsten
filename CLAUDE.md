@@ -86,7 +86,7 @@ Autour :
 - `firebase/` : `firestore.rules`, index, hébergement (`firebase.json`), tests des règles (`*.test.js`), essais en navigateur (`essai.*.js`),
   exemples lus par les deux suites (`*.examples.json`). `navigateur.js` : les personnes, et le relais qui compte les lectures.
 - `web/` : `index.html` (écran d'ouverture, aperçu d'un lien), `service_worker.js` et `flutter_bootstrap.js`, écrits à la main.
-- `tool/` : suite de tests, publication, vignettes, pages des pierres, icônes, planches d'images, relecture des sources.
+- `tool/` : suite de tests, publication, vignettes, pages des pierres, icônes, planches d'images, relecture des sources et des crédits.
 - `test/` : `core/`, `views/`, `support/` (catalogue d'exemple, faux dépôts, faux Firestore, contrôles de lisibilité et de clavier).
 
 ## Pièges
