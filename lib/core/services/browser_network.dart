@@ -10,8 +10,8 @@ void followBrowser(void Function(bool offline) onChange) {
   void tell([Event? _]) {
     final offline = !window.navigator.onLine;
     again?.cancel();
-    // Firefox n'annonce pas toujours le retour du réseau à une page ouverte
-    // sans lui. Relire ne demande rien au réseau.
+    // Firefox, piloté par Playwright, n'annonce pas le retour du réseau à une
+    // page ouverte sans lui. Relire ne demande rien au réseau.
     again = offline ? Timer(const Duration(seconds: 3), tell) : null;
     onChange(offline);
   }

@@ -19,13 +19,21 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     version du site seulement), et garde la vignette si elle finit par arriver. Sans réseau, une pierre jamais vue se montre donc par sa
     miniature, dans la liste comme sur sa fiche : floue sur un téléphone (192 px étirés sur toute la largeur, et seul le centre de la
     photo), presque nette dans les colonnes d'un ordinateur, la pierre se reconnaît. Pas encore de miniature (premiers jours) : pas d'image.
+  - Le réseau revient : ce qui était flou ou manquait se redemande seul, sans recharger (`core/services/lacking_pictures.dart`). Flutter garde
+    en mémoire ce qu'il a reçu : `StoneImage` change donc la clé de l'image (`RetriedImage`, `attemptOf`), et l'ancienne reste à l'écran
+    jusqu'à la nouvelle. Le service worker dit à la page ce qu'il a remplacé (`image-remplacee`) et ce qui vient d'être gardé
+    (`image-gardee`), lus par `browser_pictures.dart` : changer ces mots des deux côtés.
+    - Trois signes que le réseau marche : ce qu'en dit le navigateur, une image qui arrive, et sinon un essai après 10, 30 puis 90 s (un wifi
+      sans Internet qui se remet à marcher ne le dit pas). Une vignette déjà en route n'est pas téléchargée deux fois (`coming`).
+    - Toute image d'une pierre passe par `StoneImage`, sinon elle reste floue. Tests : `test/views/lacking_pictures_test.dart`.
   - Essayé le 01/01/2027 et gardé : les miniatures d'avance à la place des vignettes (15 par jour, 5,3 Mo en dix jours de retour) ; un
     retour coûte 0,35 Mo au lieu de 0,56 et chaque pierre a son image sans réseau au bout de 3 jours de retour au lieu de 11.
     Ne pas garder de nouveau les vignettes d'avance sans du neuf : c'est ce que coûtait le plus une personne fidèle.
   - Moteur de dessin, police et SDK Firebase viennent de Google : gardés aussi, reconnus par leur adresse (`versioned`). Si
     Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
-  - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 30 s, sur `firebase/public` compilé avec n'importe quelle
-    configuration) : deux visites dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes, et les vignettes jamais vues que remplace leur miniature (`miniaturesADay`, à changer avec `MINIATURES_A_DAY`). `tool/publier.sh` le lance
+  - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 1 min 30, sur `firebase/public` compilé avec n'importe quelle
+    configuration) : deux visites dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes, et les vignettes jamais vues que remplace leur miniature (`miniaturesADay`, à changer avec `MINIATURES_A_DAY`), puis le réseau rétabli : la netteté de la fiche et de la liste, mesurée sur des
+    captures (`CAPTURES=dossier` les garde), doit égaler celle de la page rechargée. `tool/publier.sh` le lance
     et ne publie rien s'il échoue. À lancer aussi après une montée de version de Flutter ou de Firebase, ou un changement de
     `web/`. Tout passe par un relais qui n'autorise que le site et Google : charger quelque chose d'un autre site pour
     ouvrir l'appli = l'ajouter à `outside`, et au service worker.
@@ -35,7 +43,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 ## Savoir si le réseau est là
 
-- `core/services/network_status.dart` : vrai si le navigateur se dit hors connexion (jamais hors du web). `OnlineConnection`
+- `core/services/network_status.dart` : vrai si le navigateur se dit hors connexion (jamais hors du web). Relu toutes les 3 s
+  tant qu'il l'est : Firefox, piloté par Playwright, n'annonce pas le retour du réseau à une page ouverte sans lui. `OnlineConnection`
   échoue alors tout de suite, sans attendre Firebase. Un écran qui lit la communauté : `RetryMessage(online: !isSample)`, qui
   parle du réseau et se relit seul à son retour ; une action ratée : `failureText`. Avec la communauté d'exemple, tout est sur
   l'appareil : ne pas y accuser le réseau.

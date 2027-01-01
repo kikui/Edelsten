@@ -4,7 +4,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 ## Suite Flutter
 
-- Toute la suite : `sh tool/tester.sh` (environ 8 min pour 972 tests). Il compile tous les fichiers en une fois, chacun gardant sa propre
+- Toute la suite : `sh tool/tester.sh` (environ 8 min pour 978 tests). Il compile tous les fichiers en une fois, chacun gardant sa propre
   mémoire (`--experimental-faster-testing`), et lance deux moitiés à la fois. Mesuré le 30/12/2026 sur 499 tests : 400 s de processeur au lieu
   de 560 à 650, 221 s d'attente au lieu de 240 à 280. À la fin, deux lignes « All tests passed! », une par moitié.
   - Pas un fichier qui importe les autres : ils partageraient `locator` et le stockage en mémoire.
