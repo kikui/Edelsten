@@ -55,7 +55,10 @@ void main() {
     // Celui de Flutter, chargé par défaut, prendrait sa place.
     expect(
       File('web/flutter_bootstrap.js').readAsStringSync(),
-      contains('_flutter.loader.load();'),
+      allOf(
+        contains('_flutter.loader.load('),
+        isNot(contains('serviceWorkerSettings:')),
+      ),
     );
   });
 

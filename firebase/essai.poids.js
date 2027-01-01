@@ -134,10 +134,13 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
       });
       await step('une pierre de plus sur l’accueil, sa vignette déjà gardée : pas de miniature', async (t) => {
         const id = seen.find((one) => !usual.includes(one));
-        await talkAbout([...usual.slice(1), id]);
+        const shown = [...usual.slice(1), id];
+        await talkAbout(shown);
         const { files } = await comeBack(t);
         await visitor.text(titles.get(id)).waitFor();
-        assert.deepEqual(files.filter(({ path }) => /images\//.test(path)), []);
+        // Les nouvelles pierres, plus bas, prennent parfois les leurs : construites si les tendances tardent, qui les repoussent ensuite
+        const wrong = ({ path }) => /images\/(stones|thumbnails)\//.test(path) || (/images\//.test(path) && shown.includes(stone(path)));
+        assert.deepEqual(files.filter(wrong), []);
       });
       await step('les jours suivants : le reste des miniatures, puis plus rien', async (t) => {
         for (let last = days[0]; only('miniatures', last).length; days.push(last)) {
