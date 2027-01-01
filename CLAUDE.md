@@ -29,14 +29,16 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   `firebase/config.json` et `npx firebase login --no-localhost`.
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 01/01/2027, 170 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,03 de photos,
-  0,13 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,19 Mo pour ouvrir la liste sur un téléphone, 0,50 sur un ordinateur, et
+  bout, compressé en brotli) le 01/01/2027, 190 pierres : 1,06 Mo chez l'hébergeur à la première ouverture (0,9 de code, 0,02 de photos,
+  0,14 de textes ; 1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,18 Mo pour ouvrir la liste sur un téléphone, 0,46 sur un ordinateur, et
   environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 60 miniatures jamais vues par jour de visite
-  (0,30 à 0,35 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (3 jours de retour, 0,85 Mo en tout ; jusqu'au 01/01/2027
+  (0,30 à 0,35 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour sur un téléphone, 3 sur un ordinateur, 0,99 Mo en tout ; jusqu'au 01/01/2027
   c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
   Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
   (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
   - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
+    À 190 pierres, un téléphone est au plafond de 4 jours et à 0,99 Mo sur 1,2 : si une extension le dépasse, augmenter
+    `MINIATURES_A_DAY` ou relever le plafond en connaissance de cause.
   - Le code (3,5 Mo, 0,89 compressé) : 8 % sont à nous, le reste est surtout Flutter, son moteur et Material. Essayé et écarté le 31/12/2026, ne pas
     recommencer sans du neuf : charger à l'ouverture (`deferred`) « À propos », sauvegarde, demandes, « Mes ressentis », comparaison et formulaires de
     correction et de photo, 28 ko de moins en tout, alors que Flutter refuse `deferred` avec `--web-content-hash`, dont dépend l'ouverture sans
@@ -95,7 +97,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 
 ## Architecture (`lib/`)
 
-- `assets/data/stones.json` : le catalogue livré (170 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (190 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -112,12 +114,15 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
   Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
   de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
-  - `brain-atelier node node tool/relire.mjs --de 1 --a 170` (rangs du catalogue) : télécharge les pages citées en texte dans
+  - `brain-atelier node node tool/relire.mjs --de 1 --a 190` (rangs du catalogue) : télécharge les pages citées en texte dans
     `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
     suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
-    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 20 suivantes le 01/01/2027).
+    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 40 suivantes le 01/01/2027).
     Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
     que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
+- Chercher une photo : la recherche de Wikimedia Commons répond souvent « too busy » ; patienter et réessayer, ou lister
+  une catégorie (`generator=categorymembers&gcmtitle=Category:…` avec `prop=imageinfo`). La fiche s’ouvre sur la photo en
+  plein écran : un petit objet sur un grand fond uni s’y voit mal, préférer une pierre qui remplit le cadre.
 - Photos : `assets/images/stones/<id>.jpg` (960 px au plus), licence libre seulement (CC0, domaine public, CC BY,
   CC BY-SA), avec `author`, `license` et `url` dans `pictures`. Une licence nouvelle : son lien dans
   `lib/core/licenses.dart`. Ajouter ou changer une photo = relancer
@@ -569,7 +574,7 @@ null safety). Le code vit sur `develop`. Dépôt public : aucun secret, aucune d
 - Tests du dépôt en ligne : `MemoryFirestore` (`test/support/fake_firestore.dart`), pas `FakeFirebaseFirestore`, dont les
   transactions ignorent `merge`. Cette base ne connaît pas les règles. Elle garde aussi les tris d'une requête à l'autre
   sur un même objet collection : en demander un neuf par requête.
-- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 170 pierres, champs remplis, sources, photos libres
+- `test/core/catalog_test.dart` contrôle le vrai catalogue (au moins 190 pierres, champs remplis, sources, photos libres
   et présentes) ; `test/views/catalog_views_test.dart` ouvre chaque fiche sur un petit écran.
 - Tests : les écrans se testent sur `test/support/sample_catalog.dart` (5 fiches d'exemple), pas sur le vrai catalogue ;
   `test/support/fake_data.dart` donne un stockage en mémoire (`useMemoryStore()`, avant `setupLocator()`), un catalogue
