@@ -115,7 +115,7 @@ const thumbnails = () => visitor.page.evaluate(async () => {
 });
 
 /** Autant que `MINIATURES_A_DAY` dans web/service_worker.js. */
-const miniaturesADay = 60;
+const miniaturesADay = 75;
 step('deuxième visite : une part des miniatures jamais vues', async () => {
   await visitor.open('/', 'Ouvrir le grimoire');
   const kept = () => visitor.page.evaluate(async () => {

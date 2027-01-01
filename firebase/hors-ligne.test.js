@@ -268,26 +268,26 @@ test('la deuxième visite garde la miniature des pierres jamais vues, pas leur v
 
 test('les miniatures jamais vues arrivent par parts, une par jour de visite', async () => {
   const name = (size, i) => `assets/assets/images/${size}/pierre-${i}.${String(i).padStart(7, '0')}${size === 'miniatures' ? 'a' : 'b'}.webp`;
-  const small = Array.from({ length: 150 }, (_, i) => name('miniatures', i));
-  const large = Array.from({ length: 150 }, (_, i) => name('thumbnails', i));
+  const small = Array.from({ length: 180 }, (_, i) => name('miniatures', i));
+  const large = Array.from({ length: 180 }, (_, i) => name('thumbnails', i));
   const state = browser(version('aaaaaaaa', [data, ...small, ...large]));
   const count = () => state.kept().filter((url) => /images\/miniatures/.test(url)).length;
   // Une miniature vue sur l'accueil et deux vignettes vues dans la liste : en plus de la part du jour
-  await state.visit({ loaded: [site + small[5], site + large[0], site + large[149]] });
+  await state.visit({ loaded: [site + small[5], site + large[0], site + large[179]] });
   assert.equal(count(), 1);
   await state.visit();
-  assert.equal(count(), 61);
+  assert.equal(count(), 76);
   assert.ok(!state.kept().includes(site + small[0]), 'sa vignette est gardée : rien à télécharger');
   await state.visit();
-  assert.equal(count(), 61, 'une seule part par jour');
+  assert.equal(count(), 76, 'une seule part par jour');
   state.day += 1;
   await state.visit({ frugal: true });
-  assert.equal(count(), 61);
+  assert.equal(count(), 76);
   await state.visit();
-  assert.equal(count(), 121, 'l’économie de données n’use pas la part du jour');
+  assert.equal(count(), 151, 'l’économie de données n’use pas la part du jour');
   state.day += 7;
   await state.visit();
-  assert.equal(count(), 148);
+  assert.equal(count(), 178);
   state.day += 1;
   await state.visit();
   assert.deepEqual(state.asked.filter((url) => /images/.test(url)), []);

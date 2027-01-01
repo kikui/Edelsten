@@ -21,7 +21,7 @@ const FIXED = ['logo.png'];
 const stonePage = /^pierre\/([a-z-]+)\.html$/;
 
 /** Les miniatures jamais vues gardées par jour de visite, environ 5 ko chacune, et où est noté le dernier jour servi. */
-const MINIATURES_A_DAY = 60;
+const MINIATURES_A_DAY = 75;
 const LAST_DAY = 'dernier-jour-de-miniatures';
 
 /** Un réseau qui ne répond pas ne doit pas retarder longtemps une appli déjà gardée. */
