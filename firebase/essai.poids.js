@@ -2,13 +2,11 @@
 // jusqu'à ce que toutes les pierres aient une image sans réseau.
 // Sur le site compilé dans public/ (npm run essai-poids), servi compressé comme chez Firebase : son émulateur ne compresse rien.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import http from 'node:http';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { after, before, test } from 'node:test';
-import { brotliCompressSync, constants } from 'node:zlib';
-import { database, launch, Person } from './navigateur.js';
+import { after, test } from 'node:test';
+import { file, hosting, talkAbout } from './hebergeur.js';
+import { launch, Person } from './navigateur.js';
 
 /** Au-delà, l'offre gratuite (10 Go par mois) fait moins de 8 000 premières visites : chercher ce qui a grossi. */
 const mostForFirstVisit = 1250;
@@ -20,46 +18,9 @@ const mostForNextDay = 450;
 const mostForEveryDay = 1200;
 const mostDays = 4;
 
-const types = {
-  html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png',
-  jpg: 'image/jpeg', otf: 'font/otf', ttf: 'font/ttf',
-};
-const packed = new Map();
-
-/** Un fichier du site, compressé une seule fois ; les images le sont déjà. */
-function file(path) {
-  if (!packed.has(path)) {
-    const content = readFileSync(`public/${path}`);
-    const small = !/\.(webp|png|jpg)$/.test(path);
-    packed.set(path, {
-      small,
-      etag: `"${createHash('sha1').update(content).digest('hex')}"`,
-      body: small ? brotliCompressSync(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }) : content,
-    });
-  }
-  return packed.get(path);
-}
-
 /** Ce que l'hébergeur a envoyé depuis le dernier relevé : adresse et octets. */
 let sent = [];
-/** L'hébergeur ne répond plus : comme sans réseau, service worker compris. */
-let down = false;
-const server = http.createServer((request, response) => {
-  if (down) return request.socket.destroy();
-  const path = decodeURIComponent(new URL(request.url, 'http://site').pathname).slice(1) || 'index.html';
-  if (path.includes('..') || !existsSync(`public/${path}`)) return response.writeHead(404).end();
-  const { small, etag, body } = file(path);
-  const headers = {
-    etag,
-    'content-type': types[path.split('.').at(-1)] ?? 'application/octet-stream',
-    // Comme dans firebase.json
-    'cache-control': path.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-    ...(small && { 'content-encoding': 'br' }),
-  };
-  if (request.headers['if-none-match'] === etag) return response.writeHead(304, headers).end();
-  sent.push({ path, size: body.length });
-  response.writeHead(200, headers).end(body);
-});
+const host = await hosting((one) => sent.push(one));
 
 const kind = (path) => (/\/images\//.test(path) ? 'photos' : /\.js$/.test(path) ? 'code' : 'reste');
 const kilo = (files) => Math.round(files.reduce((all, { size }) => all + size, 0) / 1000);
@@ -77,26 +38,12 @@ async function weigh(context, action) {
 
 const titles = new Map(JSON.parse(readFileSync('../assets/data/stones.json', 'utf8')).map(({ id, title }) => [id, title]));
 
-let site;
+const { site } = host;
 const profiles = [];
-before(async () => {
-  await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
-  site = `http://127.0.0.1:${server.address().port}`;
-});
 after(() => {
   for (const profile of profiles) rmSync(profile, { recursive: true, force: true });
-  server.closeAllConnections();
-  server.close();
+  host.close();
 });
-
-/** Une communauté qui a déjà parlé : l'accueil montre alors ces cinq pierres et leurs photos. */
-async function talkAbout(ids) {
-  const count = (value) => ({ integerValue: String(value) });
-  const stones = Object.fromEntries(ids.map((stone) => [stone, {
-    mapValue: { fields: { people: count(9), words: { mapValue: { fields: { calme: count(7) } } } } },
-  }]));
-  await database('/trends/all', { method: 'PATCH', body: { fields: { stones: { mapValue: { fields: stones } } } } });
-}
 
 /** Dans une fenêtre ordinaire, comme tout le monde : en navigation privée, WebKit téléchargerait tout deux fois, faute de cache. */
 const arrive = async (viewport) => {
@@ -206,7 +153,7 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
         assert.ok(total <= mostForEveryDay, `${total} ko en tout, ${mostForEveryDay} au plus`);
       });
       await step('sans réseau : chaque pierre a une image dans la liste', async () => {
-        down = true;
+        host.cut(true);
         try {
           const missing = await page.evaluate(async () => {
             const manifest = await (await caches.match('precache_manifest.json')).json();
@@ -216,7 +163,7 @@ for (const [name, viewport] of [['un téléphone', { width: 390, height: 760 }],
           });
           assert.deepEqual(missing, []);
         } finally {
-          down = false;
+          host.cut(false);
         }
       });
       assert.deepEqual(visitor.errors, []);
