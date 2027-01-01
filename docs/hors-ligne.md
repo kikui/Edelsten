@@ -42,6 +42,26 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   - Rien de la communauté en ligne n'est gardé : elle passerait pour à jour. Tests : `firebase/hors-ligne.test.js`
     (`node --test hors-ligne.test.js`, sans émulateur).
 
+## D'une version publiée à la suivante
+
+Chez Firebase, publier retire aussitôt les fichiers de la version d'avant : tout fichier changé répond 404 à une page restée dessus.
+Essayé par `npm run essai-version` (détail dans `essais.md`).
+
+- L'appli ouverte continue sur sa version, sans se recharger : code et textes sont gardés depuis la première visite. Une image ou les licences
+  changées : le service worker cherche le même nom dans la liste en ligne et donne la nouvelle (`inCurrentVersion`), jamais du code ni des données.
+- La personne qui revient a la nouvelle version tout de suite. Notes, favoris et pseudo ne sont pas dans les caches du service worker : rien n'y touche.
+- Le réseau tarde (4 s) : la version gardée s'ouvre, et la nouvelle se garde derrière. La page qui parle au service worker est alors l'ancienne,
+  avec l'ancien moteur de dessin. Jusqu'au 01/01/2027, après une montée de version de Flutter, la nouvelle page était gardée sans son moteur et
+  l'appli ne s'ouvrait plus sans réseau. Le service worker lit donc `engineRevision` dans la page qu'il garde.
+  Le SDK Firebase n'a pas ce soin : sa version est dans le code, et l'appli s'ouvre sans lui.
+- Le réseau coupe au milieu : la version d'avant reste entière et s'ouvre.
+- La publication tombe pendant une première ouverture, sans service worker encore : il manquait le code (« n'a pas pu s'ouvrir, vérifie ta
+  connexion ») ou le catalogue (« Pierres indisponibles »). `index.html` relit la page en ligne et, si elle demande un autre code, se
+  recharge, une fois par version (`reloadIfReplaced`). Le catalogue manquant, c'est l'appli qui le dit à la page (`newer_version.dart`) : WebKit ne donne
+  pas à la page le statut 404 d'un fichier, un `PerformanceObserver` n'y voit rien.
+- `service_worker.js` changé par la publication : celui d'avant est arrêté au milieu de ce qu'il gardait. La page reparle au nouveau
+  (`controllerchange`).
+
 ## Savoir si le réseau est là
 
 - `core/services/network_status.dart` : vrai si le navigateur se dit hors connexion (jamais hors du web). Relu toutes les 3 s

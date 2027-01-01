@@ -45,9 +45,9 @@ const wait = async (page, condition, message, seconds = 60) => {
   for (const end = Date.now() + seconds * 1000; !(await condition()); await page.waitForTimeout(300)) assert.ok(Date.now() < end, message);
 };
 
-/** Le code que la page gardée sur l'appareil demande, une fois tout le reste gardé. */
+/** Le code de la version gardée sur l'appareil : la liste de ses fichiers y est rangée en dernier. */
 const keptCode = (page) => page.evaluate(async () => {
-  const saved = await (await caches.open('edelsten-pages')).match(new URL('./', location.href.split('#')[0]).href);
+  const saved = await caches.match('precache_manifest.json');
   return saved ? /main\.dart\.[0-9a-f]{8}\.js/.exec(await saved.text())?.[0] : undefined;
 });
 /** Le code que la page ouverte a chargé. */
@@ -102,14 +102,20 @@ async function visitor(t) {
   return person;
 }
 
-/** Une étape part de la précédente : rien après un échec, qui montre ce que le visiteur a sous les yeux. */
-function steps(t, person) {
+/** Ce que Firefox et WebKit disent d'un fichier qui n'arrive pas, que la page soit réparée ensuite ou non. */
+const notLoaded = /module|aborted|Load failed/;
+
+/**
+ * Une étape part de la précédente : rien après un échec, qui montre ce que le visiteur a sous les yeux. [broken] : l'essai empêche des
+ * fichiers d'arriver, le navigateur s'en plaint à raison.
+ */
+function steps(t, person, { broken = false } = {}) {
   let failed = false;
   return (name, run) => t.test(name, async (step) => {
     if (failed) return step.skip('une étape d’avant a échoué');
     try {
       await run(step);
-      assert.deepEqual(person.errors, [], 'erreurs dans le navigateur');
+      assert.deepEqual(person.errors.filter((text) => !broken || !notLoaded.test(text)), [], 'erreurs dans le navigateur');
     } catch (error) {
       failed = true;
       step.diagnostic(await person.report());
@@ -234,7 +240,7 @@ test('le réseau tarde : la version d’avant s’ouvre, la suivante se garde de
 test('le réseau coupe au milieu de la mise à jour : la version d’avant s’ouvre encore', async (t) => {
   const person = await visitor(t);
   const { page } = person;
-  const step = steps(t, person);
+  const step = steps(t, person, { broken: true });
   await step('une visite, la publication, puis la page reçue sans son code', async () => {
     await person.visit();
     await person.keeps(old);
@@ -251,9 +257,10 @@ test('le réseau coupe au milieu de la mise à jour : la version d’avant s’o
 
 // Le moment où la publication tombe : juste après la page, ou une fois le code reçu, avant ses textes
 for (const [name, moment] of [['le code', /^main\.dart\./], ['les textes', /^assets\/(AssetManifest|FontManifest)/], ['le catalogue', /\/data\/stones\./]]) {
-  test(`première visite, la publication tombe avant ${name} : l’appli s’ouvre`, async (t) => {
+  // C'est la page d'avant qui se répare : rien à voir avec une version plus ancienne que ce correctif
+  test(`première visite, la publication tombe avant ${name} : l’appli s’ouvre`, { skip: !!real }, async (t) => {
     const person = await visitor(t);
-    await steps(t, person)('ouvrir', async (s) => {
+    await steps(t, person, { broken: true })('ouvrir', async (s) => {
       let published = false;
       meanwhile = async (path) => {
         if (published || !moment.test(path)) return;

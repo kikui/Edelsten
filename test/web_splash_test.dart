@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,9 +40,13 @@ void main() {
   test('une version publiée pendant l\'ouverture fait recharger une fois', () {
     // Essayé pour de vrai par `npm run essai-version`.
     expect(page, contains("sessionStorage.setItem('edelsten-remplacee'"));
-    // Le catalogue a toujours ce nom en ligne.
-    expect(page, contains(r'/\/assets\/data\/stones\./'));
-    expect(StoneRepository.catalogPath, 'assets/data/stones.json');
+    // Le nom qu'appelle l'appli quand le catalogue manque.
+    const name = 'edelstenReloadIfReplaced';
+    expect(page, contains('window.$name = function'));
+    expect(
+      File('lib/core/services/newer_version.dart').readAsStringSync(),
+      contains("@JS('$name')"),
+    );
   });
 
   test('la page garde l\'appli pour l\'ouvrir sans réseau', () {

@@ -179,15 +179,10 @@
         }).catch(function () {});
       }
 
-      // Sans le catalogue, l'appli s'ouvre mais n'a rien à montrer. Un navigateur qui ne dit pas le 404 garde le message de l'appli.
-      try {
-        new PerformanceObserver(function (list) {
-          var lost = list.getEntries().some(function (file) {
-            return file.responseStatus === 404 && /\/assets\/data\/stones\./.test(file.name);
-          });
-          if (lost) reloadIfReplaced();
-        }).observe({ type: 'resource', buffered: true });
-      } catch (_) {}
+      // Le catalogue manque : l'appli s'ouvre sans rien à montrer, et le dit (lib/core/services/newer_version.dart).
+      window.edelstenReloadIfReplaced = function () {
+        try { reloadIfReplaced(); } catch (_) {}
+      };
 
       // Une panne avant la première image : le dire, au lieu d'une attente sans fin. Si l'appli s'ouvre quand même,
       // l'écran part avec son message.
@@ -197,7 +192,7 @@
         if (splash.classList.contains('failed')) return;
         splash.classList.add('failed');
         // Sans stockage (réglage du navigateur), ou sans Flutter : le bouton reste
-        try { reloadIfReplaced(); } catch (_) {}
+        window.edelstenReloadIfReplaced();
         var text = document.createElement('p');
         text.textContent = "Edelsten n'a pas pu s'ouvrir. Vérifie ta connexion, puis réessaie.";
         var retry = document.createElement('button');

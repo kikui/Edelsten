@@ -7,7 +7,7 @@ import { cpSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 export const filesOf = (folder) => JSON.parse(readFileSync(`${folder}/precache_manifest.json`, 'utf8')).entries.map(({ url }) => url);
 
 /** Le code que charge sa page. */
-export const codeOf = (folder) => /main\.dart\.[0-9a-f]{8}\.js/.exec(readFileSync(`${folder}/index.html`, 'utf8'))[0];
+export const codeOf = (folder) => filesOf(folder).find((path) => /^main\.dart\.[0-9a-f]{8}\.js$/.test(path));
 
 const hash = /\.([0-9a-f]{8})(?=(\.\w+){0,2}$)/;
 const isPicture = (path) => /\.(webp|png|jpg)$/.test(path);

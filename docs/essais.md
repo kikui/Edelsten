@@ -69,6 +69,18 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   - Le service worker y est bloqué : ce qu'il demande échappe au réseau lent de Chromium.
   - Pas de carte graphique ici : Flutter dessine par le processeur, ce qu'un vrai téléphone ne fait pas. Après l'accueil, compter moins.
 
+## D'une version publiée à la suivante
+
+- `npm run essai-version` dans `firebase/` (2 min, Chromium, même site compilé que l'essai de bout en bout, sans émulateur) et
+  `essai-version-navigateurs` (5 min ; Firefox et WebKit). À relancer quand `service_worker.js` ou `index.html` change. Ce qu'il vérifie : `hors-ligne.md`.
+  - La version suivante est inventée par `nouvelle-version.js` à partir du site compilé : code, catalogue, licences, images de 12 pierres et
+    moteur de dessin changés, et les noms qui vont avec. `AVANT=dossier` : une vraie version d'avant, que `public/` remplace.
+  - L'hébergeur de l'essai (`hebergeur.js`) publie comme Firebase : les fichiers de la version d'avant répondent aussitôt 404. Il peut publier au milieu
+    d'une ouverture, ou faire attendre une réponse. Le relais de `reseau.js` coupe tout, service worker compris.
+  - L'essai n'a pas de communauté (aucun émulateur) : l'accueil dit les tendances indisponibles, c'est normal.
+  - Mesuré le 01/01/2027, dans les trois navigateurs : passer à la version suivante coûte 1,0 Mo à l'hébergeur, dont 0,89 de code, plus la
+    part de miniatures du jour. Presque autant qu'une première visite : chaque publication se paie une fois par personne qui revient.
+
 ## Installation
 
 - Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle

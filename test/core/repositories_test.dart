@@ -23,10 +23,16 @@ void main() {
 
     test('réessaie après une lecture ratée', () async {
       final bundle = FakeBundle(null);
-      final repository = StoneRepository(bundle: bundle);
+      var missing = 0;
+      final repository = StoneRepository(
+        bundle: bundle,
+        onMissing: () => missing++,
+      );
       await expectLater(repository.getAllStones(), throwsStateError);
+      expect(missing, 1, reason: 'la page peut être d\'une version remplacée');
       bundle.json = '[{"id": "opal", "title": "Opale"}]';
       expect(await repository.getAllStones(), hasLength(1));
+      expect(missing, 1);
     });
   });
 
