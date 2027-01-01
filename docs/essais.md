@@ -58,6 +58,17 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   l'essai de bout en bout), `NAVIGATEUR=firefox` ou `webkit` devant. Cartes entières, même pierre en haut. `CAPTURES=dossier` : des images.
   À relancer après un changement de `StonesSliver` ou de `KeepPlace`.
 
+## Temps d'ouverture
+
+- Une première visite sur un téléphone modeste, processeur ralenti 4 fois et 4G lente : `npm run essai-ouverture` dans `firebase/` (2 min,
+  Chromium, même site compilé que l'essai de bout en bout, servi compressé par `hebergeur.js`, commun avec l'essai du poids). Échoue si le temps
+  du milieu dépasse de beaucoup celui mesuré (`most`). Résultats et pistes : `publier.md`.
+  - `DETAIL=1` : chaque fichier, quand il est demandé et reçu. `PASSAGES=5` : plus de visites. `DOSSIER=../build/avant` : une autre version
+    compilée, à comparer. `PROFIL=../build/a.cpuprofile` : où part le calcul, sur une version compilée avec `--profile`.
+  - Machine occupée : les temps montent et se dispersent (25 s au lieu de 21 vu une fois). Comparer deux versions l'une juste après l'autre.
+  - Le service worker y est bloqué : ce qu'il demande échappe au réseau lent de Chromium.
+  - Pas de carte graphique ici : Flutter dessine par le processeur, ce qu'un vrai téléphone ne fait pas. Après l'accueil, compter moins.
+
 ## Installation
 
 - Proposer l'installation : `npm run essai-installer` dans `firebase/` (1 min, Chromium, même site compilé, n'importe quelle

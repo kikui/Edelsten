@@ -8,7 +8,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   après la première image et lui dit ce que la page a chargé.
   - Il lit `precache_manifest.json`, que Flutter n'écrit qu'avec `--web-content-hash` (mis par `tool/publier.sh`) : les noms
     des fichiers changent avec leur contenu, donc un fichier gardé est toujours bon et deux versions ne se mêlent pas.
-  - La page, `flutter_bootstrap.js` et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
+  - La page et `logo.png` gardent leur nom : pris au réseau d'abord, la copie gardée servant s'il
     manque, tarde (4 s) ou si l'hébergeur a coupé le site. Un fichier de plus sans nom changeant : dans `FIXED`.
   - Première visite : l'appli, ses textes, les photos vues, mais pas ce que la version en ligne ne lit jamais (`onDemand` : communauté
     d'exemple, `AssetManifest.….bin`, logo de l'appli). Compilée sans Firebase, une donnée d'exemple n'est donc gardée qu'une fois lue. Ensuite : `MINIATURES_A_DAY` miniatures jamais vues par jour de
@@ -37,7 +37,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     et ne publie rien s'il échoue. À lancer aussi après une montée de version de Flutter ou de Firebase, ou un changement de
     `web/`. Tout passe par un relais qui n'autorise que le site et Google : charger quelque chose d'un autre site pour
     ouvrir l'appli = l'ajouter à `outside`, et au service worker.
-  - `web/flutter_bootstrap.js` : le nôtre, pour que celui de Flutter n'enregistre pas son service worker à la place.
+  - `web/flutter_bootstrap.js` : le nôtre, pour que celui de Flutter n'enregistre pas son service worker à la place. Flutter l'écrit dans la
+    page (`{{flutter_bootstrap_js}}`), qui dit donc elle-même quel code elle charge ; le fichier publié à part ne sert plus.
   - Rien de la communauté en ligne n'est gardé : elle passerait pour à jour. Tests : `firebase/hors-ligne.test.js`
     (`node --test hors-ligne.test.js`, sans émulateur).
 

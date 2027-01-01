@@ -48,6 +48,7 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `npm run essai-installer` | 1 min | la proposition d'installer change |
 | `npm run essai-poids` | 2 min | le catalogue ou les paquets grossissent |
 | `npm run essai-poids-navigateurs` | 5 min | `service_worker.js` change : Firefox et WebKit téléchargent autrement |
+| `npm run essai-ouverture` | 2 min | ce qui se passe avant l'accueil change (`main.dart`, `index.html`, lectures de l'accueil) |
 | `node --test <fichier>.test.js` | | `navigateur`, `hors-ligne`, `relire` : sans émulateur |
 | `sh tool/publier.sh` | 5 min | publie pour de vrai (demande `firebase/config.json` et une connexion) |
 
@@ -140,7 +141,7 @@ Autour :
 - Un fichier de `web/` dont le nom ne change pas avec son contenu : dans `FIXED` (`service_worker.js`).
 - Un en-tête `Content-Security-Policy` chez l'hébergeur casserait l'écran d'ouverture, les photos proposées et la sauvegarde sans les
   autorisations notées dans `partage.md`, `communaute.md` et `ecrans.md`.
-- Déjà essayé pour alléger, sans gain suffisant : `deferred`, `--wasm`, re-minifier (détail dans `publier.md`).
+- Déjà essayé pour alléger, sans gain suffisant : `deferred`, re-minifier (détail dans `publier.md`).
 
 ### Tests
 

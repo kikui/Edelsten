@@ -26,7 +26,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   (0,32 à 0,36 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour, 1,14 Mo en tout sur un téléphone, 1,08 sur un ordinateur ; jusqu'au 01/01/2027
   c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
   Firebase, 10 Go par mois, fait donc environ 9 000 premières visites par mois, 5 500 personnes qui ouvrent la liste et reviennent un autre jour
-  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm`, essayé : 10 % de moins seulement, pas retenu.
+  (1 700 quand toutes les vignettes partaient d'un coup), ou 4 500 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant. `--wasm` : voir le temps d'ouverture, plus bas.
   - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
     À 210 pierres, un téléphone est au plafond de 4 jours et à 1,14 Mo sur 1,2 : il reste la place d'une dizaine de pierres. Au-delà, c'est le
     poids total qui bloque, pas `MINIATURES_A_DAY` : alléger les miniatures (les plus lourdes font 10 à 13 ko), en garder moins d'avance, ou
@@ -43,6 +43,29 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     esbuild), 2 % ; écrire les couleurs au lieu de `ColorScheme.fromSeed`, rien (`ThemeData` garde le calcul) ; se passer de `showLicensePage`,
     12 ko au plus. `flutter build web --dump-info` dit ce que pèse chaque bibliothèque.
   - `core/online_build.dart` : `isOnlineBuild`, connu à la compilation, retire de la version en ligne les dépôts d'exemple (4 ko).
+
+## Temps d'ouverture
+
+- `npm run essai-ouverture` (détail dans `essais.md`), première visite, processeur ralenti 4 fois et 4G lente, 190 pierres, le 01/01/2027 :
+
+  | Depuis l'adresse ouverte | Avant | Maintenant |
+  |---|---|---|
+  | logo | 0,7 s | 0,8 s |
+  | accueil lisible | 20,6 s | 20,1 s |
+  | tendances à l'écran | 30,5 s | 22,7 s |
+  | liste, ouverte aussitôt les tendances là | 33,0 s | 25,8 s |
+
+  De l'accueil à la liste seule : 3,1 s au lieu de 2,5, le SDK se chargeant pendant ce temps au lieu d'avant.
+
+- Où part le temps, en gros : 14 s à télécharger 2,5 Mo (1,57 de moteur de dessin chez Google, 0,89 de code), 1,5 s à lancer le moteur, 3 s pour
+  calculer et dessiner la première image, sans rien de l'appli qui domine.
+- Gardé :
+  - les tendances lues sans le SDK Firebase (`firebase.md`), environ 8 s : il pèse 0,27 Mo, ne partait qu'après l'accueil, puis faisait trois demandes de suite ;
+  - ce qui lance Flutter écrit dans `index.html`, 0,5 à 1 s selon les mesures : un aller-retour de moins avant de demander le moteur et le code.
+- Essayé, pas gardé pour l'instant : `--wasm`, accueil 1,5 à 2 s plus tôt et liste 1 s plus vite (moteur de 1,23 Mo au lieu de 1,57, code de 1,0 Mo au
+  lieu de 0,89, calcul plus rapide). À faire à part : le service worker garderait les deux versions du code, et tous les essais sont à rejouer.
+- Sans effet à attendre : demander plus tôt la police, les icônes ou `stones.json` ; ils arrivent avant que le moteur soit prêt, et prendraient
+  sa place sur le réseau.
 
 ## Planche des écrans et icônes
 

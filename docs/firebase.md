@@ -12,6 +12,9 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     même temps (une page ouverte par son adresse et l'accueil dessous), elles ne se lisent qu'une fois (`_readingTrends`). Une fiche en
     coûte 32 au plus : les 20 ressentis les plus votés, les 10 derniers seulement s'il y en a 20 ou plus (sinon chacun
     serait compté deux fois), le mien, ma voix. Lecture toujours sur le serveur : hors ligne, le cache dirait « aucun ».
+    Elles se lisent sans le SDK (`OnlineConnection.read`, `readDirectly` dans `firebase_setup.dart`) : une demande ordinaire, dès que
+    l'appli démarre. Le SDK se charge derrière, pour la suite, et prend le relais si elle échoue. Un autre document que les règles laissent lire
+    à tous peut passer par là ; une liste, ou ce qui demande un compte, non.
   - `stones/{pierre}/voices/{uid}` : ma voix, privée : le ressenti que j'ai écrit et ceux que j'ai votés, avec leurs mots.
     C'est elle qui fait compter une personne une seule fois par pierre et par mot. L'identifiant de l'auteur n'est jamais
     dans le ressenti public.
