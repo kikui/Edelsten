@@ -143,6 +143,34 @@
       window.addEventListener('appinstalled', function () { set(null); });
     })();
 
+    // Le téléphone tourné pendant qu'on écrit : Flutter ne regarde que ce que le clavier laisse voir, et sur Android un téléphone
+    // redressé y paraît plus large que haut. Il garde alors la largeur d'avant, et le bouton du formulaire sort de l'écran. Lui
+    // donner d'abord la hauteur entière, puis, l'instant d'après, celle que laisse le clavier (docs/mise-en-page.md).
+    (function () {
+      var view = window.visualViewport;
+      // Sur iPhone, Flutter mesure la page, que le clavier ne change pas
+      if (!view || !/Android/.test(navigator.userAgent)) return;
+      var seen = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height').get;
+      function isUpright() { return window.innerHeight > window.innerWidth; }
+      var upright = isUpright();
+      var turning = false;
+      Object.defineProperty(view, 'height', {
+        configurable: true,
+        get: function () { return turning ? window.innerHeight : seen.call(view); },
+      });
+      // Avant Flutter, qui écoute le même événement plus tard
+      view.addEventListener('resize', function () {
+        if (isUpright() === upright) return;
+        upright = !upright;
+        if (window.innerHeight - seen.call(view) < 1) return;
+        turning = true;
+        setTimeout(function () {
+          turning = false;
+          view.dispatchEvent(new Event('resize'));
+        });
+      });
+    })();
+
     (function () {
       // Garder l'appli sur l'appareil, pour l'ouvrir sans réseau : voir service_worker.js. Un navigateur qui refuse (page
       // sans https, navigation privée) n'empêche rien d'autre.

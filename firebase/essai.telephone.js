@@ -87,6 +87,7 @@ async function place(target) {
   }
   const bottom = screen.height - await typing();
   assert.ok(box.y >= 0 && box.y + box.height <= bottom + 1, `${target} : de ${box.y} à ${box.y + box.height}, visible jusqu'à ${bottom}`);
+  assert.ok(box.x >= 0 && box.x + box.width <= screen.width + 1, `${target} : de ${box.x} à ${box.x + box.width} en largeur, sur ${screen.width}`);
   return box;
 }
 
@@ -153,6 +154,12 @@ async function turn(size) {
 
 const field = (name) => page.getByRole('textbox', { name });
 
+/** Le champ [label] ne dépasse pas sur les côtés : la page a bien la largeur de l'écran. */
+async function inside(label) {
+  const { x, width } = await field(label).boundingBox();
+  assert.ok(x >= 0 && x + width <= screen.width + 1, `${label} : de ${x} à ${x + width} en largeur, sur ${screen.width}`);
+}
+
 /** Redresse le téléphone puis le recouche, clavier ouvert : le champ [label] garde [text], que WebKit vidait s'il changeait de place. */
 async function turnTyping(label, text) {
   const lying = screen;
@@ -161,6 +168,7 @@ async function turnTyping(label, text) {
     await ready(label);
     await ana.holds(label, text);
     await look();
+    await inside(label);
   }
 }
 
@@ -399,6 +407,8 @@ step('téléphone couché, écrire une note, et le redresser sans fermer le clav
   await ready('Ta note');
   await page.keyboard.type(', puis debout');
   await look();
+  // Redressée, la page reprend la largeur du téléphone, clavier ouvert
+  await inside('Ta note');
   await turn({ width: 568, height: 290 });
   await ready('Ta note');
   await touch(ana.button('Enregistrer'));
