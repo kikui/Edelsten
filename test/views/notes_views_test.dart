@@ -167,6 +167,16 @@ void main() {
     expect(find.text('2 notes trouvées'), findsOneWidget);
     await search('reve bleu');
     expect(find.textContaining(RegExp(r'^… .*Un rêve bleu$')), findsOneWidget);
+    // Par un autre nom de la pierre, qui se montre ; puis avec une faute.
+    final linked = find.widgetWithText(TextButton, 'Rubis · Corindon rouge');
+    await search('corindon');
+    expect(find.text('1 note trouvée'), findsOneWidget);
+    expect(linked, findsOneWidget);
+    await search('corrindon');
+    expect(find.text('Aucune note à ce nom. Nom proche :'), findsOneWidget);
+    expect(linked, findsOneWidget);
+    await search('rubis');
+    expect(find.widgetWithText(TextButton, 'Rubis'), findsOneWidget);
     await search('grenat');
     expect(find.text('Aucune note trouvée.'), findsOneWidget);
     expect(find.byType(NoteCard), findsNothing);

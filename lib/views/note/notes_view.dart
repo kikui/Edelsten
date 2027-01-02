@@ -156,16 +156,16 @@ class NotesView extends StatelessWidget {
 
   /// Les notes à montrer, et combien une recherche en trouve.
   List<Widget> _notes(BuildContext context, NotesModel model) {
-    final shown = model.visibleNotes;
+    final found = model.found;
     return [
-      if (model.searching) _count(shown.length),
+      if (model.searching) _count(found),
       if (model.notes.isEmpty && !model.searching)
         MessageText(
           stone == null
               ? 'Aucune note pour l’instant.'
               : 'Aucune note sur cette pierre.',
         ),
-      for (final note in shown) _card(context, model, note),
+      for (final item in found.notes) _card(context, model, item),
     ];
   }
 
@@ -236,16 +236,17 @@ class NotesView extends StatelessWidget {
   }
 
   /// Un lecteur d'écran l'annonce pendant la frappe.
-  Widget _count(int found) => Padding(
+  Widget _count(NoteSearch found) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Semantics(
       container: true,
       liveRegion: true,
       child: Text(
-        switch (found) {
+        switch (found.notes.length) {
           0 => 'Aucune note trouvée.',
+          _ when found.approximate => 'Aucune note à ce nom. Nom proche :',
           1 => '1 note trouvée',
-          _ => '$found notes trouvées',
+          final count => '$count notes trouvées',
         },
         textAlign: TextAlign.center,
         style: const TextStyle(color: Colors.white),
@@ -253,13 +254,15 @@ class NotesView extends StatelessWidget {
     ),
   );
 
-  Widget _card(BuildContext context, NotesModel model, Note note) {
+  Widget _card(BuildContext context, NotesModel model, FoundNote found) {
+    final note = found.note;
     final linked = stone ?? model.stoneOf(note.stoneId);
     return NoteCard(
       key: ValueKey(note.id),
       note: note,
       excerpt: noteExcerpt(note.text, model.search.text),
       stoneTitle: linked?.title,
+      otherName: found.otherName,
       onTap: () => _write(context, model, note),
       // Sur les notes d'une pierre, la rappeler sur chacune n'apprend rien.
       onOpenStone: linked == null || stone != null

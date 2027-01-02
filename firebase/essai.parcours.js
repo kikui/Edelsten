@@ -200,6 +200,15 @@ step('chercher dans ses notes, sans accent, par le texte puis par la pierre', as
   await look(ana);
   await ana.type(label, 'quartz');
   await ana.text('1 note trouvée').waitFor();
+  // Par un autre nom de la pierre, que la carte montre, puis avec une faute dans ce nom
+  const linked = ana.button(/Quartz · Cristal de roche/);
+  await ana.type(label, 'cristal de roche');
+  await ana.text('1 note trouvée').waitFor();
+  await linked.waitFor();
+  await ana.type(label, 'cristale de roche');
+  await ana.text('Aucune note à ce nom. Nom proche :').waitFor();
+  await linked.waitFor();
+  await look(ana);
   await ana.type(label, 'introuvable');
   await ana.text('Aucune note trouvée.').waitFor();
   await look(ana);

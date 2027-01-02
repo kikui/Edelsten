@@ -52,6 +52,13 @@ NameSearch searchByName(Iterable<Stone> stones, String query) {
   return (stones: closest, approximate: closest.isNotEmpty);
 }
 
+/// Vrai si un des noms de [stone] contient, à lui seul, tous les mots de [query].
+bool hasName(Stone stone, String query) {
+  final key = searchKey(query);
+  return key.isNotEmpty &&
+      [stone.title, ...stone.otherNames].any((name) => _contains(name, key));
+}
+
 /// L'autre nom par lequel [query] trouve [stone], à montrer avec elle ; null si
 /// son titre suffit à comprendre.
 String? otherNameFound(Stone stone, String query) {

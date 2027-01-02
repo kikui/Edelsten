@@ -29,18 +29,13 @@ class NotesModel extends BaseModel {
   /// Une seule note : rien à chercher.
   bool get canSearch => notes.length > 1 || search.text.isNotEmpty;
 
-  /// Les notes à montrer : celles qu'on cherche, ou toutes.
-  List<Note> get visibleNotes => [
-    for (final note in notes)
-      if (_isFound(note)) note,
-  ];
-
-  /// Sur les notes d'une pierre, son nom les trouverait toutes : il ne compte
-  /// que s'il est écrit dans le texte.
-  bool _isFound(Note note) => noteMatches(
-    note,
+  /// Les notes à montrer : celles qu'on cherche, ou toutes. Sur les notes d'une
+  /// pierre, son nom les trouverait toutes : il ne compte que s'il est écrit dans
+  /// le texte.
+  NoteSearch get found => searchNotes(
+    notes,
     search.text,
-    stoneTitle: _stoneId == null ? stoneOf(note.stoneId)?.title : null,
+    stones: _stoneId == null ? stones : const [],
   );
 
   /// Les pierres qu'on peut lier ; vide si le catalogue est illisible, ce qui
@@ -100,13 +95,14 @@ class NotesModel extends BaseModel {
     final saved = await _write(
       () => _noteRepo.save(id: note?.id, text: text.trim(), stoneId: stoneId),
     );
-    if (saved &&
-        notes.any(
-          (other) =>
-              (other.id == note?.id || !known.contains(other.id)) &&
-              !_isFound(other),
-        )) {
-      search.clear();
+    if (saved) {
+      final shown = {for (final item in found.notes) item.note.id};
+      final hidden = notes.any(
+        (other) =>
+            (other.id == note?.id || !known.contains(other.id)) &&
+            !shown.contains(other.id),
+      );
+      if (hidden) search.clear();
     }
     return saved;
   }

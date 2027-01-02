@@ -1,4 +1,4 @@
-import 'package:edelsten/core/models/note.dart';
+import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/note_search.dart';
 import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -72,11 +72,11 @@ void main() {
 
   group('chercher', () {
     bool found(String query, {String text = 'Été à l’île', String? stone}) =>
-        noteMatches(
-          Note(id: '1', text: text, updated: DateTime(2026)),
+        searchNotes(
+          [Note(id: '1', text: text, updated: DateTime(2026), stoneId: stone)],
           query,
-          stoneTitle: stone,
-        );
+          stones: [if (stone != null) Stone(id: stone, title: stone)],
+        ).notes.isNotEmpty;
 
     test('un mot du texte ou le nom de la pierre, sans accent', () {
       expect(found('ete'), isTrue);
@@ -90,6 +90,84 @@ void main() {
       expect(found('tigre'), isFalse);
       expect(found('  '), isTrue);
       expect(found('?'), isFalse);
+    });
+
+    group('un autre nom de la pierre, une faute de frappe', () {
+      const stones = [
+        Stone(id: 'garnet', title: 'Grenat'),
+        Stone(id: 'granite', title: 'Granate'),
+        Stone(id: 'tiger', title: 'Œil-de-tigre'),
+        Stone(
+          id: 'schorl',
+          title: 'Tourmaline noire',
+          otherNames: ['Schorl', 'Aphrizite'],
+        ),
+      ];
+      Note note(String text, [String? stoneId]) =>
+          Note(id: text, text: text, updated: DateTime(2026), stoneId: stoneId);
+      final notes = [
+        note('Portée au réveil', 'schorl'),
+        note('Sur mon bureau', 'granite'),
+        note('Un œil ouvert', 'tiger'),
+        note('Sans pierre'),
+      ];
+      void expectFound(
+        String query,
+        List<String> texts, {
+        bool approximate = false,
+        String? otherName,
+      }) {
+        final search = searchNotes(notes, query, stones: stones);
+        expect(
+          [for (final found in search.notes) found.note.text],
+          texts,
+          reason: query,
+        );
+        expect(search.approximate, approximate, reason: query);
+        for (final found in search.notes) {
+          expect(found.otherName, otherName, reason: query);
+        }
+      }
+
+      test('par un autre nom, qui se montre', () {
+        expectFound('schorl', ['Portée au réveil'], otherName: 'Schorl');
+        expectFound('SCHO', ['Portée au réveil'], otherName: 'Schorl');
+        expectFound('reveil schorl', ['Portée au réveil'], otherName: 'Schorl');
+        expectFound('tourmaline', ['Portée au réveil']);
+        // Un mot de chaque nom : ce n'est le nom de rien.
+        expectFound('noire schorl', []);
+      });
+
+      test('malgré une faute, à défaut de mieux', () {
+        expectFound(
+          'shorl',
+          ['Portée au réveil'],
+          approximate: true,
+          otherName: 'Schorl',
+        );
+        expectFound(
+          'shorl réveil',
+          ['Portée au réveil'],
+          approximate: true,
+          otherName: 'Schorl',
+        );
+        expectFound('tourmalline', ['Portée au réveil'], approximate: true);
+        // « œil » est aussi dans le texte.
+        expectFound('oeil de tygre', ['Un œil ouvert'], approximate: true);
+        expectFound('shorl hiver', []);
+        // Écrit tel quel dans une note : rien d'approchant.
+        final search = searchNotes(
+          [...notes, note('Lu : shorl')],
+          'shorl',
+          stones: stones,
+        );
+        expect(search.notes.single.note.text, 'Lu : shorl');
+        expect(search.approximate, isFalse);
+      });
+
+      test('le nom exact d\'une autre pierre n\'est pas une faute', () {
+        expectFound('grenat', []);
+      });
     });
 
     test('un mot trop loin pour se voir : l\'extrait commence près de lui', () {
@@ -137,7 +215,7 @@ void main() {
       await model.load();
       notes.working = false;
       List<String> shown() => [
-        for (final note in model.visibleNotes) note.text,
+        for (final found in model.found.notes) found.note.text,
       ];
       expect(model.canSearch, isTrue);
       expect(shown(), hasLength(2));
@@ -145,6 +223,8 @@ void main() {
       expect(shown(), hasLength(2));
       model.search.text = 'REVEIL';
       expect(shown(), ['Posée au réveil']);
+      model.search.text = 'corindon';
+      expect(shown(), ['Comme une émeraude']);
       model.search.text = 'agate';
       expect(shown(), isEmpty);
       expect(model.notes, hasLength(2));
@@ -152,8 +232,10 @@ void main() {
       // Sur une pierre, son nom seul ne trouve pas tout.
       notes.working = true;
       await model.load('emerald');
-      model.search.text = 'emeraude';
-      expect(shown(), isEmpty);
+      for (final name in ['emeraude', 'emerode']) {
+        model.search.text = name;
+        expect(shown(), isEmpty);
+      }
       model.dispose();
     });
 
@@ -171,7 +253,7 @@ void main() {
       model.search.text = 'reve';
       await model.save(text: 'neuve');
       expect(model.search.text, isEmpty);
-      expect(model.visibleNotes, hasLength(4));
+      expect(model.found.notes, hasLength(4));
       model.dispose();
     });
 

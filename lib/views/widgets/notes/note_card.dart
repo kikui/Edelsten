@@ -13,6 +13,7 @@ class NoteCard extends StatelessWidget {
     required this.onDelete,
     this.excerpt,
     this.stoneTitle,
+    this.otherName,
     this.onOpenStone,
   });
 
@@ -27,6 +28,9 @@ class NoteCard extends StatelessWidget {
 
   /// La pierre liée, dont le nom part avec la note partagée.
   final String? stoneTitle;
+
+  /// Un autre nom de cette pierre, à côté du premier : celui qu'on a cherché.
+  final String? otherName;
 
   /// Null : la carte ne montre pas la pierre.
   final VoidCallback? onOpenStone;
@@ -89,7 +93,7 @@ class NoteCard extends StatelessWidget {
                                 foregroundColor: Colors.white,
                               ),
                               icon: const Icon(Icons.link, size: 18),
-                              label: Text(stoneTitle),
+                              label: Text([stoneTitle, ?otherName].join(' · ')),
                               onPressed: onOpenStone,
                             ),
                         ],

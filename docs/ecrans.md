@@ -103,8 +103,13 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - Partager une note (`ShareNoteButton`, sur chaque carte) : seulement à l'appui, son texte entier même si la carte n'en montre qu'un
   extrait, puis « Pierre : Rubis » (`Note.sharedText`). Catalogue illisible : le texte seul. Le formulaire n'a pas ce bouton : on ne
   saurait pas s'il envoie le texte enregistré ou celui qu'on tape.
-- Chercher dans ses notes (`core/note_search.dart`, champ de `NotesView` dès deux notes) : tous les mots, dans le texte ou le nom de la
-  pierre, avec le `searchKey` des noms de pierres. Parmi les notes déjà lues, rien n'est relu ni retenu (`NotesModel.visibleNotes`).
+- Chercher dans ses notes (`core/note_search.dart`, champ de `NotesView` dès deux notes) : tous les mots, dans le texte ou dans un même
+  nom de la pierre (titre ou `otherNames`), avec le `searchKey` des noms de pierres. Parmi les notes déjà lues, rien n'est relu ni retenu
+  (`NotesModel.found`).
+  - Trouvée par un autre nom, la carte le montre : « Tourmaline noire · Schorl ».
+  - Aucune note ne contient ce qui est tapé : celles dont la pierre a un nom proche, sous « Nom proche ». Une faute ne se pardonne que dans
+    le nom de la pierre, pas dans le texte. Le nom proche se cherche dans tout le catalogue, pas parmi les seules pierres des notes :
+    « grenat », bien écrit, ne doit pas mener à la note sur une pierre qui lui ressemble.
   - Sur les notes d'une seule pierre, son nom ne compte pas : il les trouverait toutes.
   - Un mot trop loin pour se voir sur la carte : elle montre l'extrait qui commence près de lui (`noteExcerpt`).
   - La croix efface sans rendre le champ : dans un navigateur, le reprendre dans le même appui échoue (vu dans Chromium, pas dans les

@@ -162,7 +162,7 @@ les tendances de la communauté.
 L'onglet « Notes » du grimoire garde des notes libres, liées à une pierre si on veut ; celles d'une pierre s'ouvrent aussi
 depuis sa fiche. Elles restent sur l'appareil et ne sont jamais publiées ; « Partager la note »
 en envoie une seule, avec le nom de sa pierre, par le menu du téléphone, ou la copie sur un ordinateur. Dès deux notes, on y cherche
-par un mot du texte ou par le nom de la pierre, sans tenir compte des accents.
+par un mot du texte ou par un nom de la pierre (« schorl » pour la tourmaline noire), malgré une faute dans ce nom et sans tenir compte des accents.
 
 « Les sauver ou les reprendre », sous les notes, met les notes et les favoris dans un fichier, à ouvrir sur un autre
 appareil : ce qui y manque s'ajoute, rien n'est remplacé, et une note changée des deux côtés est gardée en deux versions.
