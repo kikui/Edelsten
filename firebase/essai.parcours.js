@@ -47,10 +47,10 @@ step('toucher la famille ouvre ses pierres, à une adresse qui se recharge', asy
   await ana.tab('Résumé');
   await ana.button(/Famille.*Oxydes/s).click();
   await ana.page.waitForURL(/#\/stones\?famille=Oxydes$/);
-  await ana.button(/^Hématite,/).waitFor();
+  await ana.button(/^Alexandrite,/).waitFor();
   await look(ana);
   await ana.page.reload();
-  await ana.button(/^Hématite,/).waitFor();
+  await ana.button(/^Alexandrite,/).waitFor();
   assert.equal(await ana.text(/^Agate,/).count(), 0);
   await ana.open('/stones/ruby', 'Partager');
 });

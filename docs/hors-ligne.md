@@ -36,7 +36,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     Flutter ou Firebase en change, l'appli ne s'ouvre plus sans réseau : seul l'essai ci-dessous le voit.
   - `firebase/essai.hors-ligne.js` (`npm run essai-hors-ligne`, 1 min 30, sur `firebase/public` compilé avec n'importe quelle
     configuration) : deux visites dans Chromium, le réseau coupé, puis accueil, liste, fiche et notes, et les vignettes jamais vues que remplace leur miniature (`miniaturesADay`, à changer avec `MINIATURES_A_DAY`), puis le réseau rétabli : la netteté de la fiche et de la liste, mesurée sur des
-    captures (`CAPTURES=dossier` les garde), doit égaler celle de la page rechargée. `tool/publier.sh` le lance
+    captures (`CAPTURES=dossier` les garde), doit égaler celle de la page rechargée. Sur un serveur chargé, l’étape du wifi sans Internet a échoué une fois le
+    02/01/2027 (8,03 au retour contre 8,88 rechargée), puis réussi à la relance : relancer avant de chercher un défaut. `tool/publier.sh` le lance
     et ne publie rien s'il échoue. À lancer aussi après une montée de version de Flutter ou de Firebase, ou un changement de
     `web/`. Tout passe par un relais qui n'autorise que le site et Google : charger quelque chose d'un autre site pour
     ouvrir l'appli = l'ajouter à `outside`, et au service worker.
