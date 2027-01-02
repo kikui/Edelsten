@@ -41,6 +41,9 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     reproduit, ni à vitesse humaine ; il écrit « ⚠ lettres perdues » dans la sortie de l'essai : si cela revient, chercher dans l'appli.
   - Rejoués le 01/01/2027 avec 190 pierres, les miniatures gardées d'avance et la vignette nette au retour du réseau : tous passés (mêmes versions).
     Firefox a mis 25 min à lui seul, sur une machine occupée, et un conteneur de l'atelier est arrêté à 30 : lancer `essai-firefox` et `essai-webkit` à part.
+  - Rejoués le 02/01/2027 avec 250 pierres. Firefox s'est figé une fois plus de 20 s sur une case à cocher (« Racine »), machine très chargée, sans erreur dans
+    la page ; pas revu en rejouant. Si cela revient, chercher dans l'appli.
+  - Regarder aussi les images (`CAPTURES`) : un écran trop large y sautait aux yeux alors que tous les essais passaient.
   - Un conteneur limité à 1,75 Go ne suffit ni à l'essai réseau coupé dans Firefox, ni aux quatre personnes de `essai.chakras.js` dans WebKit : le navigateur
     est tué (« Target crashed », « browser has been closed »), sans que l'appli y soit pour rien. `essai.couche.js` y tient, dans les trois.
   - Ce que coûte chaque visite y est différent de Chromium : `npm run essai-poids-navigateurs` (voir `publier.md`).
