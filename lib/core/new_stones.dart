@@ -39,7 +39,7 @@ List<NewStone> newStones(
     final first = day.difference(DateTime.utc(2026)).inDays * shown;
     for (var i = 0; i < batch.length; i++) {
       final stone = batch[(first + i) % batch.length];
-      final wanted = asked.contains(StoneRequest.idOf(stone.title));
+      final wanted = StoneRequest.idsFor(stone).any(asked.contains);
       (wanted ? mine : others).add((stone: stone, asked: wanted));
     }
   }

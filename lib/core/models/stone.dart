@@ -9,6 +9,7 @@ class Stone {
   const Stone({
     required this.id,
     required this.title,
+    this.otherNames = const [],
     this.added,
     this.overview = '',
     this.ethymology = '',
@@ -29,6 +30,7 @@ class Stone {
     : this(
         id: data['id'] as String,
         title: data['title'] as String,
+        otherNames: List<String>.from(data['otherNames'] as List? ?? const []),
         added: _day(data['added'] as String?),
         overview: data['overview'] as String? ?? '',
         ethymology: data['ethymology'] as String? ?? '',
@@ -62,6 +64,10 @@ class Stone {
 
   final String id;
   final String title;
+
+  /// Les autres noms courants, pour la trouver aussi par eux : « Schorl » pour
+  /// la tourmaline noire. Jamais le nom d'une autre pierre du catalogue.
+  final List<String> otherNames;
 
   /// Le jour de son entrée au catalogue, à minuit UTC.
   final DateTime? added;
@@ -103,6 +109,9 @@ class Stone {
     'chemicalComposition',
     'countries',
   ];
+
+  /// Celle qui n'existe pas pour toutes les pierres, mais veut alors une source.
+  static const otherNamesField = 'otherNames';
 
   /// Les pays de [countries], chacun une fois, les régions sous le leur.
   Set<String> get wholeCountries => countries.map(countryOf).toSet();

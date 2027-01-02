@@ -6,6 +6,7 @@ import 'package:edelsten/routes/app_router.dart';
 import 'package:edelsten/routes/routes_names.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +56,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'rubi');
     await tester.pumpAndSettle();
     expect(find.byType(StoneListItem), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'rubix');
+    await tester.enterText(find.byType(TextField), 'zircon');
     await tester.pumpAndSettle();
     expect(find.text('Aucune pierre à ce nom.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'rubis');
@@ -128,6 +129,51 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Obsidienne'), findsOneWidget);
+  });
+
+  testWidgets('une faute de frappe montre les noms proches', (tester) async {
+    useSize(tester, const Size(400, 900));
+    await openStones(tester);
+    await tester.tap(find.text('Chercher une pierre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'amethys');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Noms proches'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'amethiste');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(StoneListItem, 'Améthyste'), findsOneWidget);
+    expect(find.byType(StoneListItem), findsOneWidget);
+    expect(find.text('Aucune pierre à ce nom. Noms proches :'), findsOneWidget);
+    // Peut-être pas une faute, mais une pierre absente.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demander cette pierre'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'amethiste'), findsOneWidget);
+  });
+
+  testWidgets('un autre nom trouve la pierre, et se lit partout', (
+    tester,
+  ) async {
+    useSize(tester, const Size(400, 900));
+    await openStones(tester);
+    await tester.tap(find.text('Chercher une pierre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'corindon');
+    await tester.pumpAndSettle();
+    expect(find.text('Corindon rouge'), findsOneWidget);
+    expect(find.textContaining('Noms proches'), findsNothing);
+    await tester.tap(find.text('Rubis (Corindon rouge)'));
+    await tester.pumpAndSettle();
+    // Le champ prend le titre : plus rien à expliquer sur la carte.
+    expect(find.widgetWithText(TextField, 'Rubis'), findsOneWidget);
+    expect(find.text('Corindon rouge'), findsNothing);
+    await tester.tap(find.byType(StoneListItem));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Résumé'));
+    await tester.pumpAndSettle();
+    expect(find.text('Corindon rouge'), findsOneWidget);
+    expect(find.textContaining('Autre nom'), findsOneWidget);
   });
 
   testWidgets('filtres : choisir, combiner au nom, retirer', (tester) async {

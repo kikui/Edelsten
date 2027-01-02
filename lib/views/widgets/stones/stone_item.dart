@@ -33,7 +33,10 @@ class StoneListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rank = model.rankLabel(stone);
+    final label = [
+      ?model.otherNameFound(stone),
+      ?model.rankLabel(stone),
+    ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
@@ -57,19 +60,23 @@ class StoneListItem extends StatelessWidget {
                 ),
               ),
             ),
-            if (rank != null)
+            if (label.isNotEmpty)
               Positioned(
                 top: 12,
                 left: 12,
                 // La place du bouton des favoris.
                 right: 65,
-                child: ExcludeSemantics(child: _RankLabel(rank)),
+                child: ExcludeSemantics(child: _Label(label)),
               ),
             Positioned.fill(
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  label: [stone.title, stone.overview, ?rank].join(', '),
+                  label: [
+                    stone.title,
+                    stone.overview,
+                    if (label.isNotEmpty) label,
+                  ].join(', '),
                   child: Material(
                     type: MaterialType.transparency,
                     child: InkWell(onTap: () => _open(context)),
@@ -93,9 +100,9 @@ class StoneListItem extends StatelessWidget {
   }
 }
 
-/// Ce qui classe la pierre, sur sa photo.
-class _RankLabel extends StatelessWidget {
-  const _RankLabel(this.text);
+/// L'autre nom qui l'a fait trouver et ce qui la classe, sur sa photo.
+class _Label extends StatelessWidget {
+  const _Label(this.text);
 
   final String text;
 

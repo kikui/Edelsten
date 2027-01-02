@@ -27,6 +27,32 @@ step('l’accueil, puis la liste', async (context, ana) => {
   await look(ana);
 });
 
+step('une faute de frappe, puis un autre nom, trouvent quand même la pierre', async (context, ana) => {
+  const field = /Nom de la pierre/;
+  await ana.button('Rechercher').click();
+  await ana.focused(field);
+  await ana.page.keyboard.type('amethiste');
+  await ana.text(/Noms proches/).waitFor();
+  await ana.button(/^Améthyste, /).waitFor();
+  // Les noms proches arrivent pendant la frappe : rien ne doit s'en perdre
+  await ana.holds(field, 'amethiste');
+  await look(ana);
+  await ana.button('Fermer la recherche').click();
+  await ana.button('Rechercher').click();
+  await ana.focused(field);
+  await ana.page.keyboard.type('schorl');
+  await ana.button('Tourmaline noire (Schorl)').waitFor();
+  await look(ana);
+  await ana.button('Tourmaline noire (Schorl)').click();
+  await ana.button(/^Tourmaline noire, /).click();
+  await ana.page.waitForURL(/#\/stones\/schorl$/);
+  await ana.tab('Résumé');
+  await ana.text(/Autre nom/).waitFor();
+  await look(ana);
+  await ana.page.goBack();
+  await ana.button('Fermer la recherche').click();
+});
+
 step('chercher une pierre, ouvrir sa fiche, la mettre en favori', async (context, ana) => {
   await ana.button('Rechercher').click();
   await ana.focused(/Nom de la pierre/);

@@ -1,3 +1,4 @@
+import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/name_search.dart';
 import 'package:edelsten/core/text_filter.dart';
 
@@ -49,6 +50,10 @@ class StoneRequest {
   /// « Œil de faucon » et « œil-de-faucon » : la même demande. Les règles
   /// Firestore font le même calcul.
   static String idOf(String name) => searchKey(name).replaceAll(' ', '-');
+
+  /// Les demandes auxquelles [stone] répond : à son titre, ou à un autre nom.
+  static Iterable<String> idsFor(Stone stone) =>
+      [stone.title, ...stone.otherNames].map(idOf);
 
   static final _spaces = RegExp(r'\s+');
   static final _combining = RegExp('[\u0300-\u036f]');

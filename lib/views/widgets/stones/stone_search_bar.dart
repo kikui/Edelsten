@@ -97,10 +97,12 @@ class StoneSearchBar extends StatelessWidget {
       displayStringForOption: (stone) => stone.title,
       optionsBuilder: (value) => model.suggestions(value.text),
       onSelected: (_) => _leaveField(),
-      optionsViewBuilder: low
-          ? (context, choose, stones) =>
-                _SuggestionsRow(stones: stones.toList(), onChoose: choose)
-          : null,
+      optionsViewBuilder: (context, choose, stones) => _Suggestions(
+        stones: stones.toList(),
+        otherNameOf: (stone) => model.otherNameFound(stone),
+        sideways: low,
+        onChoose: choose,
+      ),
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
           TextField(
             controller: controller,
@@ -128,12 +130,19 @@ class StoneSearchBar extends StatelessWidget {
   }
 }
 
-/// Les propositions côte à côte, sur un téléphone couché : l'une sous l'autre,
-/// le clavier n'en laisserait voir qu'une.
-class _SuggestionsRow extends StatelessWidget {
-  const _SuggestionsRow({required this.stones, required this.onChoose});
+/// Les propositions, l'une sous l'autre ; [sideways], côte à côte : sur un
+/// téléphone couché, le clavier n'en laisserait voir qu'une.
+class _Suggestions extends StatelessWidget {
+  const _Suggestions({
+    required this.stones,
+    required this.otherNameOf,
+    required this.sideways,
+    required this.onChoose,
+  });
 
   final List<Stone> stones;
+  final String? Function(Stone stone) otherNameOf;
+  final bool sideways;
   final ValueChanged<Stone> onChoose;
 
   @override
@@ -141,13 +150,21 @@ class _SuggestionsRow extends StatelessWidget {
     final highlighted = AutocompleteHighlightedOption.of(context);
     return Material(
       elevation: 4,
-      child: SizedBox(
-        height: max(48, MediaQuery.textScalerOf(context).scale(32)),
+      child: ConstrainedBox(
+        constraints: sideways
+            ? BoxConstraints.tightFor(
+                height: max(48, MediaQuery.textScalerOf(context).scale(32)),
+              )
+            : const BoxConstraints(maxHeight: 200),
         child: ListView.builder(
-          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.zero,
+          shrinkWrap: !sideways,
+          scrollDirection: sideways ? Axis.horizontal : Axis.vertical,
           itemCount: stones.length,
           itemBuilder: (context, index) => _Suggestion(
             title: stones[index].title,
+            otherName: otherNameOf(stones[index]),
+            sideways: sideways,
             highlighted: index == highlighted,
             onTap: () => onChoose(stones[index]),
           ),
@@ -160,11 +177,17 @@ class _SuggestionsRow extends StatelessWidget {
 class _Suggestion extends StatelessWidget {
   const _Suggestion({
     required this.title,
+    required this.otherName,
+    required this.sideways,
     required this.highlighted,
     required this.onTap,
   });
 
   final String title;
+
+  /// Celui qui l'a fait trouver, sans quoi la proposition surprendrait.
+  final String? otherName;
+  final bool sideways;
   final bool highlighted;
   final VoidCallback onTap;
 
@@ -176,6 +199,7 @@ class _Suggestion extends StatelessWidget {
         if (context.mounted) Scrollable.ensureVisible(context, alignment: 0.5);
       });
     }
+    final text = Text(otherName == null ? title : '$title ($otherName)');
     return Semantics(
       button: true,
       selected: highlighted,
@@ -183,8 +207,10 @@ class _Suggestion extends StatelessWidget {
         onTap: onTap,
         child: Ink(
           color: highlighted ? Theme.of(context).focusColor : null,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Center(child: Text(title)),
+          padding: sideways
+              ? const EdgeInsets.symmetric(horizontal: 16)
+              : const EdgeInsets.all(16),
+          child: sideways ? Center(child: text) : text,
         ),
       ),
     );

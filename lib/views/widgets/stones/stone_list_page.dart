@@ -90,8 +90,18 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
                   : 'Aucune pierre ne correspond.')
             : null);
     if (message == null) {
-      // Un autre ordre se lit depuis le haut.
-      return KeyedSubtree(key: ValueKey(model.order), child: builder(model));
+      return Column(
+        children: [
+          if (model.approximate) _approximate(context, model),
+          Expanded(
+            // Un autre ordre se lit depuis le haut.
+            child: KeyedSubtree(
+              key: ValueKey(model.order),
+              child: builder(model),
+            ),
+          ),
+        ],
+      );
     }
     final onNotFound = this.onNotFound;
     final name = model.filter.text.trim();
@@ -108,19 +118,49 @@ class StoneListPage<T extends StoneListModel> extends StatelessWidget {
         child: Column(
           children: [
             MessageText(message),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white54),
-                padding: const EdgeInsets.all(14),
-              ),
-              icon: const Icon(Icons.playlist_add),
-              label: const Text('Demander cette pierre'),
-              onPressed: () => onNotFound(context, name),
-            ),
+            _askButton(context, name, const EdgeInsets.all(14)),
           ],
         ),
       ),
     );
   }
+
+  Widget _askButton(BuildContext context, String name, EdgeInsets padding) =>
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: const BorderSide(color: Colors.white54),
+          padding: padding,
+        ),
+        icon: const Icon(Icons.playlist_add),
+        label: const Text('Demander cette pierre'),
+        onPressed: () => onNotFound!(context, name),
+      );
+
+  /// Au-dessus des noms proches : ce n'est peut-être pas une faute de frappe,
+  /// mais une pierre absente.
+  Widget _approximate(BuildContext context, T model) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+    child: Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      children: [
+        Semantics(
+          container: true,
+          liveRegion: true,
+          child: const Text(
+            'Aucune pierre à ce nom. Noms proches :',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+        if (onNotFound != null && model.filters.count == 0)
+          _askButton(
+            context,
+            model.filter.text.trim(),
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          ),
+      ],
+    ),
+  );
 }

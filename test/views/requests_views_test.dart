@@ -146,6 +146,15 @@ void main() {
     await type(tester, 'RUBIS');
     expect(find.text('« Rubis » est déjà dans le grimoire.'), findsOneWidget);
     expect(enabled(tester, ask), isFalse);
+    await type(tester, 'corindon rouge');
+    expect(
+      find.text(
+        '« Corindon rouge » est un autre nom de « Rubis », déjà dans le '
+        'grimoire.',
+      ),
+      findsOneWidget,
+    );
+    expect(enabled(tester, ask), isFalse);
     await type(tester, 'www.exemple.test');
     expect(find.text('Pas de lien.'), findsOneWidget);
     await type(tester, 'lazulite');

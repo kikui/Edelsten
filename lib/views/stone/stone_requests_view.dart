@@ -273,6 +273,10 @@ class _RequestsState extends State<_Requests> with DraftKeeper {
     final blocked = _model.full && request?.supported != true;
     final hint = problem != null
         ? null
+        : stone != null &&
+              StoneRequest.idOf(stone.title) != StoneRequest.idOf(name)
+        ? '« $name » est un autre nom de « ${stone.title} », déjà dans le '
+              'grimoire.'
         : stone != null
         ? '« ${stone.title} » est déjà dans le grimoire.'
         : request != null && request.supported

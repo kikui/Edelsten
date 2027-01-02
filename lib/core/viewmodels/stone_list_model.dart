@@ -1,5 +1,6 @@
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/name_search.dart';
+import 'package:edelsten/core/name_search.dart' as name_search;
 import 'package:edelsten/core/repositories/feeling_repository.dart';
 import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/stone_order.dart';
@@ -40,13 +41,23 @@ abstract class StoneListModel extends BaseModel {
     setState(ViewState.idle);
   }
 
-  Iterable<Stone> get _filteredStones => stones.where(filters.matches);
+  /// Parmi toutes les pierres : une pierre que les filtres cachent ne se fait pas
+  /// remplacer par une autre au nom proche.
+  NameSearch get _search => searchByName(stones, filter.text);
 
   List<Stone> get visibleStones => sortStones(
-    searchByName(_filteredStones, filter.text),
+    _search.stones.where(filters.matches).toList(),
     order,
     _trends ?? const {},
   );
+
+  /// Vrai si aucune pierre ne porte le nom cherché : [visibleStones] sont celles
+  /// dont le nom s'en approche.
+  bool get approximate => _search.approximate;
+
+  /// L'autre nom par lequel la recherche trouve [stone], ou null.
+  String? otherNameFound(Stone stone, [String? query]) =>
+      name_search.otherNameFound(stone, query ?? filter.text);
 
   /// L'ordre de la liste.
   StoneOrder order = StoneOrder.name;
@@ -115,7 +126,7 @@ abstract class StoneListModel extends BaseModel {
 
   /// Les noms à proposer pendant la frappe, parmi les pierres filtrées.
   List<Stone> suggestions(String query) =>
-      suggestByName(_filteredStones, query);
+      suggestByName(stones, query, where: filters.matches);
 
   /// Seulement les choix qui existent parmi les pierres de l'écran.
   List<StoneColor> get availableColors => [

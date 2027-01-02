@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:edelsten/core/models/stone.dart';
 
 const _plain = {
@@ -23,39 +25,180 @@ String withoutAccents(String text) => text
 String searchKey(String text) =>
     withoutAccents(text.toLowerCase()).replaceAll(_separators, ' ').trim();
 
-/// Les pierres dont le nom contient tous les mots cherchés, dans leur ordre.
-List<Stone> searchByName(Iterable<Stone> stones, String query) {
+/// Ce qu'une recherche par nom a donné. [approximate] : aucun nom ne contient ce
+/// qui est cherché, [stones] sont celles dont un nom s'en approche le plus.
+typedef NameSearch = ({List<Stone> stones, bool approximate});
+
+/// Les pierres dont un nom contient tous les mots cherchés, dans leur ordre ; à
+/// défaut, celles dont le nom est le plus proche, pour une faute de frappe.
+NameSearch searchByName(Iterable<Stone> stones, String query) {
   // Que des signes (« ? ») : aucun nom ne correspond, plutôt que tous.
   final key = searchKey(query);
-  if (key.isEmpty) return query.trim().isEmpty ? stones.toList() : const [];
-  final words = key.split(' ');
-  return [
+  if (key.isEmpty) {
+    final all = query.trim().isEmpty ? stones.toList() : const <Stone>[];
+    return (stones: all, approximate: false);
+  }
+  final exact = [
     for (final stone in stones)
-      if (words.every(searchKey(stone.title).contains)) stone,
+      if (_namesOf(stone).any((name) => _contains(name, key))) stone,
   ];
+  if (exact.isNotEmpty) return (stones: exact, approximate: false);
+  final closest = _closest(stones, key);
+  return (stones: closest, approximate: closest.isNotEmpty);
 }
 
-/// Au plus [limit] pierres à proposer pendant la frappe : d'abord les noms qui
-/// commencent par le texte, puis ceux dont un mot commence ainsi, puis le reste.
+/// L'autre nom par lequel [query] trouve [stone], à montrer avec elle ; null si
+/// son titre suffit à comprendre.
+String? otherNameFound(Stone stone, String query) {
+  final key = searchKey(query);
+  if (key.isEmpty || _contains(stone.title, key)) return null;
+  final containing = stone.otherNames.where((name) => _contains(name, key));
+  if (containing.isNotEmpty) {
+    return containing.firstWhere(
+      (name) => searchKey(name).startsWith(key),
+      orElse: () => containing.first,
+    );
+  }
+  String? found;
+  var best = _distance(stone.title, key);
+  for (final name in stone.otherNames) {
+    final distance = _distance(name, key);
+    if (distance != null && (best == null || distance < best)) {
+      (found, best) = (name, distance);
+    }
+  }
+  return found;
+}
+
+/// Au plus [limit] pierres à proposer pendant la frappe, parmi celles que
+/// [where] garde : d'abord les titres qui commencent par le texte, puis ceux
+/// dont un mot commence ainsi, puis les autres noms de même, puis le reste.
 List<Stone> suggestByName(
   Iterable<Stone> stones,
   String query, {
+  bool Function(Stone stone)? where,
   int limit = 5,
 }) {
   final key = searchKey(query);
   if (key.isEmpty) return const [];
-  final ranks = [<Stone>[], <Stone>[], <Stone>[]];
-  for (final stone in searchByName(stones, query)) {
+  final ranks = [for (var i = 0; i < 5; i++) <Stone>[]];
+  for (final stone in searchByName(stones, query).stones) {
+    if (where != null && !where(stone)) continue;
     final title = searchKey(stone.title);
+    final others = stone.otherNames.map(searchKey);
     final rank = title.startsWith(key)
         ? 0
         : title.contains(' $key')
         ? 1
-        : 2;
+        : others.any((name) => name.startsWith(key))
+        ? 2
+        : others.any((name) => name.contains(' $key'))
+        ? 3
+        : 4;
     ranks[rank].add(stone);
   }
   final found = ranks.expand((stones) => stones).take(limit).toList();
   // Le nom est déjà écrit en entier : plus rien à compléter.
   final complete = found.length == 1 && searchKey(found.single.title) == key;
   return complete ? const [] : found;
+}
+
+List<String> _namesOf(Stone stone) => [stone.title, ...stone.otherNames];
+
+bool _contains(String name, String key) =>
+    key.split(' ').every(searchKey(name).contains);
+
+List<Stone> _closest(Iterable<Stone> stones, String key) {
+  var closest = <Stone>[];
+  int? best;
+  for (final stone in stones) {
+    for (final name in _namesOf(stone)) {
+      final distance = _distance(name, key);
+      if (distance == null || (best != null && distance > best)) continue;
+      if (best == null || distance < best) closest = [];
+      best = distance;
+      if (closest.lastOrNull != stone) closest.add(stone);
+    }
+  }
+  return closest;
+}
+
+/// Combien de fautes séparent [key] du nom, ou null s'il y en a trop. Mot par mot
+/// (« oeil tygre »), ou d'un seul tenant (« lapislazulli »).
+int? _distance(String name, String key) {
+  final words = searchKey(name).split(' ');
+  final whole = _wordDistance(words.join(), key.replaceAll(' ', ''));
+  var total = 0;
+  for (final typed in key.split(' ')) {
+    int? nearest;
+    for (final word in words) {
+      final distance = _wordDistance(word, typed);
+      if (distance != null && (nearest == null || distance < nearest)) {
+        nearest = distance;
+      }
+    }
+    if (nearest == null) return whole;
+    total += nearest;
+  }
+  return whole == null ? total : min(whole, total);
+}
+
+/// Un mot pas fini d'être tapé se compare au début de [word]. De un, deux ou
+/// quatre sons, il ressemblerait à trop de débuts : il se compare à un mot entier.
+int? _wordDistance(String word, String typed) {
+  final sounds = _sounds(typed);
+  // D'après ce qui est tapé : « vert » n'est pas « verre ».
+  final allowed = switch (typed.length) {
+    < 5 => 0,
+    < 9 => 1,
+    _ => 2,
+  };
+  final distance = _edits(
+    _sounds(word),
+    sounds,
+    beginning: sounds.length == 3 || sounds.length > 4,
+  );
+  return distance > allowed ? null : distance;
+}
+
+final _doubled = RegExp(r'(.)\1+');
+
+/// À peu près comme on l'entend, pour que les fautes les plus courantes ne
+/// comptent pas : « malakite » et « malachite », « safir » et « saphir ».
+String _sounds(String word) => word
+    .replaceAll('ph', 'f')
+    .replaceAll('qu', 'k')
+    .replaceAll('ch', 'k')
+    .replaceAll('h', '')
+    .replaceAll('y', 'i')
+    .replaceAll(RegExp('c(?=[ei])'), 's')
+    .replaceAll(RegExp('[cq]'), 'k')
+    .replaceAll('z', 's')
+    .replaceAllMapped(_doubled, (match) => match[1]!);
+
+/// Les lettres à ajouter, retirer, changer ou échanger avec leur voisine pour
+/// passer de [typed] à [word], ou à son [beginning] le plus proche.
+int _edits(String word, String typed, {required bool beginning}) {
+  var before = <int>[];
+  var above = [for (var j = 0; j <= word.length; j++) j];
+  for (var i = 1; i <= typed.length; i++) {
+    final row = [i];
+    for (var j = 1; j <= word.length; j++) {
+      final same = typed[i - 1] == word[j - 1];
+      var edits = min(
+        above[j - 1] + (same ? 0 : 1),
+        min(above[j], row[j - 1]) + 1,
+      );
+      if (i > 1 &&
+          j > 1 &&
+          typed[i - 1] == word[j - 2] &&
+          typed[i - 2] == word[j - 1]) {
+        edits = min(edits, before[j - 2] + 1);
+      }
+      row.add(edits);
+    }
+    before = above;
+    above = row;
+  }
+  return beginning ? above.reduce(min) : above.last;
 }

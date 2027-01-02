@@ -2,6 +2,9 @@
  {
   "id": "actinolite",
   "title": "Actinote",
+  "otherNames": [
+   "Actinolite"
+  ],
   "added": "2026-12-30",
   "overview": "L’amphibole en rayons verts",
   "ethymology": "Du grec aktis, « rayon », pour ses fibres",
@@ -53,7 +56,8 @@
      "group",
      "hardness",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -147,6 +151,9 @@
  {
   "id": "aegirine",
   "title": "Aegirine",
+  "otherNames": [
+   "Acmite"
+  ],
   "added": "2027-01-01",
   "overview": "Le pyroxène sombre du dieu de la mer",
   "ethymology": "D’Ægir, dieu de la mer dans la mythologie nordique",
@@ -202,7 +209,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -392,6 +400,9 @@
  {
   "id": "blue-lace-agate",
   "title": "Agate dentelle bleue",
+  "otherNames": [
+   "Blue lace agate"
+  ],
   "added": "2027-01-01",
   "overview": "L’agate aux rubans bleu pâle",
   "ethymology": "De ses bandes bleues et blanches, ondulées comme une dentelle",
@@ -445,7 +456,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -675,6 +687,9 @@
  {
   "id": "alabaster",
   "title": "Albâtre",
+  "otherNames": [
+   "Alabastrite"
+  ],
   "added": "2027-01-01",
   "overview": "La pierre douce des vases à parfum",
   "ethymology": "Par le latin alabaster, du grec alabastros : le nom d’un petit vase à parfum dépourvu d’anses",
@@ -733,7 +748,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -930,6 +946,10 @@
  {
   "id": "almandine",
   "title": "Almandin",
+  "otherNames": [
+   "Almandine",
+   "Almandite"
+  ],
   "added": "2027-01-01",
   "overview": "Le plus courant des grenats",
   "ethymology": "D’Alabanda, ville d’Asie Mineure : Pline l’Ancien appelait alabandicus une pierre qui en venait, et le mot s’est déformé",
@@ -988,7 +1008,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -1002,7 +1023,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -1010,6 +1032,9 @@
  {
   "id": "amazonite",
   "title": "Amazonite",
+  "otherNames": [
+   "Amazonstone"
+  ],
   "added": "2026-12-29",
   "overview": "Le feldspath vert",
   "ethymology": "Du nom du fleuve Amazone, d’où l’on croyait autrefois tirer des pierres vertes, sans certitude qu’il s’agissait d’amazonite",
@@ -1072,7 +1097,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -1167,6 +1193,11 @@
  {
   "id": "amber",
   "title": "Ambre",
+  "otherNames": [
+   "Ambre jaune",
+   "Succin",
+   "Karabé"
+  ],
   "added": "2026-12-29",
   "overview": "La résine fossile",
   "ethymology": "Issu de l’arabe anbar, un mot qui nommait au départ l’ambre gris : une matière produite par le cachalot, dont on faisait des parfums.",
@@ -1225,7 +1256,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -1244,7 +1276,8 @@
     "title": "ambre (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=ambre&oldid=39740230",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -1316,6 +1349,10 @@
  {
   "id": "ametrine",
   "title": "Amétrine",
+  "otherNames": [
+   "Bolivianite",
+   "Trystine"
+  ],
   "added": "2026-12-30",
   "overview": "Le quartz violet et jaune",
   "ethymology": "Mot-valise formé sur « améthyste » et « citrine »",
@@ -1370,7 +1407,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -1378,6 +1416,10 @@
  {
   "id": "ammolite",
   "title": "Ammolite",
+  "otherNames": [
+   "Korite",
+   "Calcentine"
+  ],
   "added": "2026-12-30",
   "overview": "La nacre fossile des ammonites",
   "ethymology": "Formé sur « ammonite » et la terminaison -lite, venue du grec líthos, « pierre »",
@@ -1430,7 +1472,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -1445,6 +1488,10 @@
  {
   "id": "anatase",
   "title": "Anatase",
+  "otherNames": [
+   "Octaédrite",
+   "Oisanite"
+  ],
   "added": "2026-12-31",
   "overview": "Les petites pointes de titane",
   "ethymology": "Du grec anatasis, « allongement », à cause de ses cristaux en octaèdres étirés",
@@ -1498,7 +1545,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -1859,6 +1907,9 @@
  {
   "id": "anhydrite",
   "title": "Anhydrite",
+  "otherNames": [
+   "Karsténite"
+  ],
   "added": "2027-01-02",
   "overview": "Le gypse sans eau",
   "ethymology": "Du grec anhudros, « sans eau »",
@@ -1926,7 +1977,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -1948,6 +2000,9 @@
  {
   "id": "anyolite",
   "title": "Anyolite",
+  "otherNames": [
+   "Ruby zoisite"
+  ],
   "added": "2027-01-01",
   "overview": "Le rubis serti dans la zoïsite verte",
   "ethymology": "Du massaï anyoli, « vert »",
@@ -1999,7 +2054,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -2040,6 +2096,9 @@
  {
   "id": "apatite",
   "title": "Apatite",
+  "otherNames": [
+   "Pierre d’asperge"
+  ],
   "added": "2026-12-29",
   "overview": "La pierre qui trompe",
   "ethymology": "Du grec apatao, « tromper » : on la confondait souvent avec d’autres minéraux",
@@ -2098,7 +2157,8 @@
      "ethymology",
      "colors",
      "hardness",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -2303,6 +2363,9 @@
  {
   "id": "silver",
   "title": "Argent",
+  "otherNames": [
+   "Argent natif"
+  ],
   "added": "2026-12-30",
   "overview": "Le métal blanc en fils",
   "ethymology": "Du latin argentum ; en grec arguros, « lumineux »",
@@ -2351,7 +2414,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -2718,6 +2782,11 @@
  {
   "id": "azurite",
   "title": "Azurite",
+  "otherNames": [
+   "Chessylite",
+   "Bleu de montagne",
+   "Azur de cuivre"
+  ],
   "added": "2026-12-29",
   "overview": "Le carbonate bleu du cuivre",
   "ethymology": "Formé sur « azur » ; le mot a été forgé en 1824 par François Sulpice Beudant",
@@ -2787,7 +2856,8 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=azurite&oldid=40093695",
     "fields": [
      "ethymology",
-     "colors"
+     "colors",
+     "otherNames"
     ]
    }
   ]
@@ -2795,6 +2865,11 @@
  {
   "id": "barite",
   "title": "Barytine",
+  "otherNames": [
+   "Baryte",
+   "Barite",
+   "Spath pesant"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre lourde",
   "ethymology": "Du grec barús, « lourd »",
@@ -2855,7 +2930,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -3031,6 +3107,9 @@
  {
   "id": "red-beryl",
   "title": "Béryl rouge",
+  "otherNames": [
+   "Bixbite"
+  ],
   "added": "2027-01-01",
   "overview": "Le rouge rare de l’Utah",
   "ethymology": "Béryl, et sa couleur. Son ancien nom, bixbite, saluait Maynard Bixby, qui l’a découvert",
@@ -3082,7 +3161,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -3194,6 +3274,9 @@
  {
   "id": "petrified-wood",
   "title": "Bois pétrifié",
+  "otherNames": [
+   "Bois fossile"
+  ],
   "added": "2026-12-31",
   "overview": "Des arbres devenus pierre",
   "ethymology": "Du grec petra, « pierre » : du bois transformé en pierre",
@@ -3250,7 +3333,8 @@
      "colors",
      "group",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -3303,6 +3387,10 @@
  {
   "id": "bornite",
   "title": "Bornite",
+  "otherNames": [
+   "Cuivre panaché",
+   "Érubescite"
+  ],
   "added": "2026-12-30",
   "overview": "Le minerai aux couleurs de paon",
   "ethymology": "D’Ignaz von Born, minéralogiste autrichien",
@@ -3359,7 +3447,8 @@
      "colors",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -3624,6 +3713,9 @@
  {
   "id": "chalcedony",
   "title": "Calcédoine",
+  "otherNames": [
+   "Chalcédoine"
+  ],
   "added": "2026-12-29",
   "overview": "La silice aux cristaux invisibles",
   "ethymology": "Du latin chalcedonius, probablement tiré de Chalcédoine, ville d’Asie Mineure",
@@ -3677,7 +3769,8 @@
      "description",
      "hardness",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -3696,6 +3789,10 @@
  {
   "id": "calcite",
   "title": "Calcite",
+  "otherNames": [
+   "Spath calcaire",
+   "Spath d’Islande"
+  ],
   "added": "2026-12-29",
   "overview": "Le minéral du calcaire et du marbre",
   "ethymology": "De l’allemand Calcit, tiré du latin calx, « chaux » ; Johann Carl Freiesleben a donné ce nom en 1836",
@@ -3754,7 +3851,8 @@
      "colors",
      "hardness",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -3782,6 +3880,10 @@
  {
   "id": "cassiterite",
   "title": "Cassitérite",
+  "otherNames": [
+   "Pierre d’étain",
+   "Étain oxydé"
+  ],
   "added": "2026-12-31",
   "overview": "Le grand minerai d’étain",
   "ethymology": "Du grec kassiteros, « étain », le métal qu’elle contient",
@@ -3834,7 +3936,8 @@
      "colors",
      "hardness",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -3929,6 +4032,9 @@
  {
   "id": "celestine",
   "title": "Célestine",
+  "otherNames": [
+   "Célestite"
+  ],
   "added": "2026-12-30",
   "overview": "Le cristal qui doit son nom au ciel",
   "ethymology": "Du latin caelestis, « céleste » : les premiers cristaux découverts étaient bleutés",
@@ -3987,7 +4093,8 @@
      "colors",
      "hardness",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -4023,6 +4130,10 @@
  {
   "id": "cerussite",
   "title": "Cérusite",
+  "otherNames": [
+   "Cérussite",
+   "Céruse"
+  ],
   "added": "2026-12-30",
   "overview": "Le carbonate de plomb aux cristaux brillants",
   "ethymology": "Du latin cerussa, « blanc de plomb »",
@@ -4073,7 +4184,8 @@
      "group",
      "hardness",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -4101,6 +4213,10 @@
  {
   "id": "chabazite",
   "title": "Chabazite",
+  "otherNames": [
+   "Chabasie",
+   "Chabasite"
+  ],
   "added": "2027-01-02",
   "overview": "La zéolite aux faux cubes",
   "ethymology": "De « chabasie », son premier nom, tiré du grec chabazios",
@@ -4157,7 +4273,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -4178,6 +4295,10 @@
  {
   "id": "chalcanthite",
   "title": "Chalcanthite",
+  "otherNames": [
+   "Chalcantite",
+   "Vitriol bleu"
+  ],
   "added": "2027-01-01",
   "overview": "Le bleu qui fond dans l’eau",
   "ethymology": "Du grec chalkos, « cuivre », et anthos, « fleur », par le latin chalcanthum",
@@ -4230,7 +4351,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -4251,6 +4373,11 @@
  {
   "id": "chalcopyrite",
   "title": "Chalcopyrite",
+  "otherNames": [
+   "Pyrite cuivreuse",
+   "Cuivre jaune",
+   "Or des fous"
+  ],
   "added": "2026-12-30",
   "overview": "Le premier minerai de cuivre",
   "ethymology": "Du grec chalkos, « cuivre », et de pyrite",
@@ -4305,7 +4432,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -4394,6 +4522,10 @@
  {
   "id": "chiastolite",
   "title": "Chiastolite",
+  "otherNames": [
+   "Macle",
+   "Crucite"
+  ],
   "added": "2026-12-31",
   "overview": "La pierre à la croix",
   "ethymology": "Du grec chiastos, « en forme de croix », d’après la lettre grecque chi",
@@ -4458,7 +4590,8 @@
      "ethymology",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -4718,6 +4851,9 @@
  {
   "id": "cinnabar",
   "title": "Cinabre",
+  "otherNames": [
+   "Cinnabarite"
+  ],
   "added": "2026-12-30",
   "overview": "Le rouge du mercure",
   "ethymology": "Du grec kinnabari",
@@ -4777,7 +4913,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -5173,6 +5310,9 @@
  {
   "id": "coral",
   "title": "Corail",
+  "otherNames": [
+   "Corail rouge"
+  ],
   "added": "2026-12-30",
   "overview": "L’or rouge de la Méditerranée",
   "ethymology": "Du grec korallion, par le latin coralium ; pour Pline, de koura, « tonte », car on le ramassait au ciseau",
@@ -5224,7 +5364,8 @@
      "colors",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -5330,6 +5471,9 @@
  {
   "id": "covellite",
   "title": "Covellite",
+  "otherNames": [
+   "Covelline"
+  ],
   "added": "2026-12-30",
   "overview": "Le cuivre bleu indigo",
   "ethymology": "En l’honneur du minéralogiste italien Niccola Covelli, qui l’a découverte",
@@ -5388,7 +5532,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -5410,6 +5555,9 @@
  {
   "id": "crocoite",
   "title": "Crocoïte",
+  "otherNames": [
+   "Crocoïse"
+  ],
   "added": "2026-12-30",
   "overview": "Les aiguilles orange du plomb rouge",
   "ethymology": "Du grec krokos, « safran », pour sa couleur",
@@ -5455,7 +5603,8 @@
      "ethymology",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -5561,6 +5710,10 @@
  {
   "id": "cuprite",
   "title": "Cuprite",
+  "otherNames": [
+   "Rubérite",
+   "Ziguéline"
+  ],
   "added": "2026-12-30",
   "overview": "Le cuivre rubis",
   "ethymology": "Du latin cuprum, « cuivre »",
@@ -5616,7 +5769,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -6044,6 +6198,10 @@
  {
   "id": "diaspore",
   "title": "Diaspore",
+  "otherNames": [
+   "Zultanite",
+   "Csarite"
+  ],
   "added": "2027-01-01",
   "overview": "La pierre qui éclate au feu",
   "ethymology": "Du grec diaspeirein, « disperser » : chauffé fortement, il vole en éclats",
@@ -6116,7 +6274,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -6205,6 +6364,9 @@
  {
   "id": "dioptase",
   "title": "Dioptase",
+  "otherNames": [
+   "Achirite"
+  ],
   "added": "2026-12-30",
   "overview": "Le vert qu’on prit pour l’émeraude",
   "ethymology": "Du grec dia, « à travers », et optazo, « je vois » : ses plans de clivage se voient à travers le cristal",
@@ -6259,7 +6421,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -6288,6 +6451,10 @@
  {
   "id": "kyanite",
   "title": "Disthène",
+  "otherNames": [
+   "Cyanite",
+   "Kyanite"
+  ],
   "added": "2026-12-29",
   "overview": "Aussi appelé cyanite ou kyanite",
   "ethymology": "Du grec « deux » et « force » ; son autre nom, cyanite, vient du grec ancien kyanos, « bleu sombre »",
@@ -6344,7 +6511,8 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Disth%C3%A8ne&oldid=233016878",
     "fields": [
      "ethymology",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -6444,6 +6612,9 @@
  {
   "id": "dravite",
   "title": "Dravite",
+  "otherNames": [
+   "Tourmaline magnésique"
+  ],
   "added": "2027-01-01",
   "overview": "La tourmaline brune",
   "ethymology": "De la Drave, affluent du Danube, dans la région où on l’a trouvée",
@@ -6499,7 +6670,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -6885,6 +7057,10 @@
  {
   "id": "erythrite",
   "title": "Érythrite",
+  "otherNames": [
+   "Érythrine",
+   "Fleur de cobalt"
+  ],
   "added": "2027-01-01",
   "overview": "La fleur de cobalt",
   "ethymology": "Du grec erythros, « rouge », pour sa couleur",
@@ -6945,7 +7121,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -7113,6 +7290,11 @@
  {
   "id": "fluorite",
   "title": "Fluorite",
+  "otherNames": [
+   "Fluorine",
+   "Spath fluor",
+   "Chaux fluatée"
+  ],
   "added": "2026-12-29",
   "overview": "Un des minéraux les plus colorés",
   "ethymology": "Du latin fluere, « couler » : le minéral sert de fondant en métallurgie",
@@ -7174,7 +7356,8 @@
      "ethymology",
      "hardness",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -7281,6 +7464,10 @@
  {
   "id": "fulgurite",
   "title": "Fulgurite",
+  "otherNames": [
+   "Pierre de foudre",
+   "Pierre de tonnerre"
+  ],
   "added": "2027-01-01",
   "overview": "L’éclair pétrifié",
   "ethymology": "Du latin fulgur, « foudre »",
@@ -7334,7 +7521,8 @@
      "description",
      "ethymology",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -7758,6 +7946,9 @@
  {
   "id": "granite",
   "title": "Granite",
+  "otherNames": [
+   "Granit"
+  ],
   "added": "2027-01-01",
   "overview": "La roche grenue des continents",
   "ethymology": "De l’italien granito, tiré du latin granum, le grain",
@@ -7810,7 +8001,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -7838,6 +8030,10 @@
  {
   "id": "graphite",
   "title": "Graphite",
+  "otherNames": [
+   "Plombagine",
+   "Mine de plomb"
+  ],
   "added": "2027-01-01",
   "overview": "La pierre des crayons",
   "ethymology": "Du grec graphein, « écrire » : l’Allemand Abraham Gottlob Werner forge ce mot en 1789, parce que la pierre marque le papier",
@@ -7891,7 +8087,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -7929,6 +8126,9 @@
  {
   "id": "garnet",
   "title": "Grenat",
+  "otherNames": [
+   "Escarboucle"
+  ],
   "added": "2026-12-29",
   "overview": "Une famille de pierres colorées",
   "ethymology": "Du latin granatus, de granum, « grain », peut-être en référence à la grenade.",
@@ -7988,7 +8188,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -8161,6 +8362,9 @@
  {
   "id": "halite",
   "title": "Halite",
+  "otherNames": [
+   "Sel gemme"
+  ],
   "added": "2026-12-30",
   "overview": "Le sel à l’état de cristal",
   "ethymology": "Du grec hals, « sel », et lithos, « pierre »",
@@ -8228,7 +8432,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -8440,6 +8645,10 @@
  {
   "id": "heliotrope",
   "title": "Héliotrope",
+  "otherNames": [
+   "Pierre de sang",
+   "Jaspe sanguin"
+  ],
   "added": "2026-12-29",
   "overview": "La pierre de sang",
   "ethymology": "Du grec hêlios, « soleil », et trépein, « tourner » : on croyait qu’une fois dans l’eau, face au soleil, elle laissait voir des coulées rouge sang.",
@@ -8491,7 +8700,8 @@
      "ethymology",
      "colors",
      "hardness",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -8520,6 +8730,10 @@
  {
   "id": "hematite",
   "title": "Hématite",
+  "otherNames": [
+   "Oligiste",
+   "Fer oligiste"
+  ],
   "added": "2026-12-29",
   "overview": "L’oxyde de fer à la trace rouge",
   "ethymology": "Du grec haima, « sang », à cause de la coloration rouge de certaines variétés",
@@ -8573,7 +8787,8 @@
      "colors",
      "hardness",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -8602,6 +8817,9 @@
  {
   "id": "hemimorphite",
   "title": "Hémimorphite",
+  "otherNames": [
+   "Calamine"
+  ],
   "added": "2026-12-30",
   "overview": "Le cristal aux deux bouts différents",
   "ethymology": "Formé sur le grec hemi (« moitié ») et morphê (« forme ») : les deux bouts de ses cristaux diffèrent",
@@ -8661,7 +8879,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -8981,6 +9200,9 @@
  {
   "id": "hyalite",
   "title": "Hyalite",
+  "otherNames": [
+   "Hyaline"
+  ],
   "added": "2027-01-01",
   "overview": "L’opale claire comme le verre",
   "ethymology": "Du grec hualitis, « (pierre) vitreuse »",
@@ -9023,7 +9245,8 @@
      "description",
      "colors",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -9147,6 +9370,9 @@
  {
   "id": "indicolite",
   "title": "Indigolite",
+  "otherNames": [
+   "Indicolite"
+  ],
   "added": "2027-01-01",
   "overview": "La tourmaline bleue",
   "ethymology": "Du nom de l’indigo, pour sa couleur",
@@ -9219,7 +9445,8 @@
      "description",
      "ethymology",
      "colors",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -9243,6 +9470,11 @@
  {
   "id": "iolite",
   "title": "Iolite",
+  "otherNames": [
+   "Cordiérite",
+   "Dichroïte",
+   "Saphir d’eau"
+  ],
   "added": "2026-12-29",
   "overview": "La cordiérite bleu-violet",
   "ethymology": "Le grec ion désigne la violette, dont la pierre rappelle la teinte",
@@ -9295,7 +9527,8 @@
     "fields": [
      "description",
      "ethymology",
-     "cristallineSystem"
+     "cristallineSystem",
+     "otherNames"
     ]
    },
    {
@@ -9317,6 +9550,9 @@
  {
   "id": "jadeite",
   "title": "Jadéite",
+  "otherNames": [
+   "Jade"
+  ],
   "added": "2026-12-29",
   "overview": "Le plus précieux des jades",
   "ethymology": "Via le français « jade », de l’espagnol piedra de ijada, « pierre du flanc » : on croyait qu’elle guérissait les maux de reins. Alexis Damour a nommé la jadéite en 1863",
@@ -9369,7 +9605,8 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Jad%C3%A9ite&oldid=240818625",
     "fields": [
      "ethymology",
-     "colors"
+     "colors",
+     "otherNames"
     ]
    },
    {
@@ -9391,6 +9628,9 @@
  {
   "id": "jet",
   "title": "Jais",
+  "otherNames": [
+   "Jayet"
+  ],
   "added": "2026-12-29",
   "overview": "Le bois fossile d’un noir brillant",
   "ethymology": "La pierre tient son nom (gagates en latin) de Gages, en Lycie ; en français, on disait autrefois « jayet »",
@@ -9459,7 +9699,8 @@
     "title": "jais (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=jais&oldid=39950542",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -9545,6 +9786,9 @@
  {
   "id": "orbicular-jasper",
   "title": "Jaspe orbiculaire",
+  "otherNames": [
+   "Ocean jasper"
+  ],
   "added": "2027-01-01",
   "overview": "Le jaspe aux petits ronds",
   "ethymology": "Jaspe, du latin iaspis ; « orbiculaire » pour ses nombreux motifs en cercle",
@@ -9586,7 +9830,8 @@
     "url": "https://en.wikipedia.org/w/index.php?title=Orbicular_jasper&oldid=1322350765",
     "fields": [
      "description",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -9753,6 +9998,10 @@
  {
   "id": "labradorite",
   "title": "Labradorite",
+  "otherNames": [
+   "Labrador",
+   "Spectrolite"
+  ],
   "added": "2026-12-29",
   "overview": "Le feldspath aux reflets changeants",
   "ethymology": "Tient son nom du Labrador, une région du Canada : c’est là que se trouve sa localité type",
@@ -9808,7 +10057,8 @@
      "ethymology",
      "colors",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -9837,6 +10087,9 @@
  {
   "id": "lapis-lazuli",
   "title": "Lapis-lazuli",
+  "otherNames": [
+   "Pierre d’azur"
+  ],
   "added": "2026-12-29",
   "overview": "La roche bleu outremer",
   "ethymology": "Du latin lapis, « pierre », et lazuli, « d’azur », un mot venu du persan par l’arabe",
@@ -9909,7 +10162,8 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=lapis-lazuli&oldid=39710133",
     "fields": [
      "description",
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -9917,6 +10171,10 @@
  {
   "id": "larimar",
   "title": "Larimar",
+  "otherNames": [
+   "Pectolite bleue",
+   "Turquoise dominicaine"
+  ],
   "added": "2026-12-29",
   "overview": "La pectolite bleue des Caraïbes",
   "ethymology": "Un mot-valise : le début de Larissa, la fille de Miguel Méndez, suivi de mar, qui veut dire « mer » en espagnol",
@@ -9961,7 +10219,8 @@
     "url": "https://fr.wikipedia.org/w/index.php?title=Larimar&oldid=242761797",
     "fields": [
      "description",
-     "hardness"
+     "hardness",
+     "otherNames"
     ]
    },
    {
@@ -9990,6 +10249,9 @@
  {
   "id": "apache-tears",
   "title": "Larme d’Apache",
+  "otherNames": [
+   "Marékanite"
+  ],
   "added": "2027-01-01",
   "overview": "Le galet noir d’une légende",
   "ethymology": "D’une légende apache : les pleurs versés sur des guerriers morts se seraient changés en pierre",
@@ -10031,7 +10293,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10049,6 +10312,10 @@
  {
   "id": "larvikite",
   "title": "Larvikite",
+  "otherNames": [
+   "Granite bleu",
+   "Blue pearl"
+  ],
   "added": "2026-12-31",
   "overview": "La roche aux reflets bleus",
   "ethymology": "De la ville de Larvik, en Norvège, près de laquelle on l’exploite",
@@ -10100,7 +10367,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10112,7 +10380,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10128,6 +10397,10 @@
  {
   "id": "lazulite",
   "title": "Lazulite",
+  "otherNames": [
+   "Klaprothine",
+   "Spath bleu"
+  ],
   "added": "2026-12-30",
   "overview": "Le phosphate bleu azur",
   "ethymology": "Associe le latin médiéval lazulum (« azur »), qu’on retrouve dans lapis-lazuli, au mot grec lithos, qui veut dire « pierre »",
@@ -10200,7 +10473,8 @@
     "title": "lazulite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=lazulite&oldid=39584461",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -10278,6 +10552,9 @@
  {
   "id": "lepidolite",
   "title": "Lépidolite",
+  "otherNames": [
+   "Lépidolithe"
+  ],
   "added": "2026-12-30",
   "overview": "Le mica lilas riche en lithium",
   "ethymology": "Du grec lepis, « écaille », et lithos, « pierre », pour son aspect écailleux",
@@ -10350,7 +10627,8 @@
     "title": "lépidolite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=l%C3%A9pidolite&oldid=39266127",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -10444,6 +10722,9 @@
  {
   "id": "magnesite",
   "title": "Magnésite",
+  "otherNames": [
+   "Giobertite"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre blanche qui imite la turquoise",
   "ethymology": "Du magnésium qu’elle contient ; le minéralogiste allemand Karsten a fixé ce nom en 1808",
@@ -10495,7 +10776,8 @@
      "colors",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10522,6 +10804,10 @@
  {
   "id": "magnetite",
   "title": "Magnétite",
+  "otherNames": [
+   "Pierre d’aimant",
+   "Aimantine"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre noire qui attire le fer",
   "ethymology": "Du latin magnes, « aimant », tiré du nom de la Magnésie, une province de Grèce riche en magnétite",
@@ -10574,7 +10860,8 @@
      "ethymology",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -10765,6 +11052,10 @@
  {
   "id": "marcasite",
   "title": "Marcassite",
+  "otherNames": [
+   "Marcasite",
+   "Pyrite blanche"
+  ],
   "added": "2026-12-30",
   "overview": "La jumelle fragile de la pyrite",
   "ethymology": "Le nom remonte à l’arabe marqachita. Au Moyen Âge, sa forme latine marchasita englobait la pyrite et ses proches",
@@ -10820,7 +11111,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10849,6 +11141,9 @@
  {
   "id": "iron-meteorite",
   "title": "Météorite de fer",
+  "otherNames": [
+   "Météorite ferreuse"
+  ],
   "added": "2027-01-02",
   "overview": "Le cœur brisé d’un astéroïde",
   "ethymology": "« Météorite » est formé sur « météore » ; « de fer », pour le métal qui la compose",
@@ -10906,7 +11201,8 @@
      "ethymology",
      "group",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -10952,6 +11248,9 @@
  {
   "id": "mimetite",
   "title": "Mimétite",
+  "otherNames": [
+   "Mimétésite"
+  ],
   "added": "2027-01-01",
   "overview": "L’imitatrice de la pyromorphite",
   "ethymology": "Du grec mimetes, « imitateur » : on la confond avec la pyromorphite",
@@ -11003,7 +11302,8 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries",
-     "group"
+     "group",
+     "otherNames"
     ]
    },
    {
@@ -11323,6 +11623,9 @@
  {
   "id": "muscovite",
   "title": "Muscovite",
+  "otherNames": [
+   "Verre de Moscou"
+  ],
   "added": "2026-12-30",
   "overview": "Le mica qui servait de vitre",
   "ethymology": "Du « verre de Moscovie », nom donné en Angleterre à ce mica utilisé en Russie pour les fenêtres",
@@ -11371,7 +11674,8 @@
      "description",
      "colors",
      "group",
-     "cristallineSystem"
+     "cristallineSystem",
+     "otherNames"
     ]
    },
    {
@@ -11501,6 +11805,9 @@
  {
   "id": "natrolite",
   "title": "Natrolite",
+  "otherNames": [
+   "Natrolithe"
+  ],
   "added": "2027-01-01",
   "overview": "Un hérisson d’aiguilles blanches",
   "ethymology": "Du grec natron, « soude », et lithos, « pierre », pour le sodium qu’elle contient",
@@ -11553,7 +11860,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -11574,6 +11882,9 @@
  {
   "id": "nephrite",
   "title": "Néphrite",
+  "otherNames": [
+   "Jade"
+  ],
   "added": "2026-12-29",
   "overview": "L’autre pierre appelée jade",
   "ethymology": "Du latin lapis nephriticus, venu du grec « pierre du rein », à cause de sa forme ou des vertus qu’on lui prêtait contre les maux de cet organe",
@@ -11638,7 +11949,8 @@
     "title": "néphrite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=n%C3%A9phrite&oldid=39297445",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -12310,6 +12622,9 @@
  {
   "id": "gold",
   "title": "Or",
+  "otherNames": [
+   "Or natif"
+  ],
   "added": "2026-12-30",
   "overview": "Le métal qui ne rouille pas",
   "ethymology": "Du latin aurum",
@@ -12357,7 +12672,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -12450,6 +12766,9 @@
  {
   "id": "orthoclase",
   "title": "Orthose",
+  "otherNames": [
+   "Orthoclase"
+  ],
   "added": "2027-01-02",
   "overview": "Le feldspath des granites",
   "ethymology": "Du grec orthos, « droit », car elle se fend selon deux plans à angle droit",
@@ -12512,7 +12831,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -12694,6 +13014,10 @@
  {
   "id": "peridot",
   "title": "Péridot",
+  "otherNames": [
+   "Olivine",
+   "Chrysolite"
+  ],
   "added": "2026-12-29",
   "overview": "L’olivine vert-jaune",
   "ethymology": "Origine incertaine : peut-être de l’arabe faridat, « pierre précieuse », ou du latin paederos, le nom d’une sorte d’opale.",
@@ -12766,6 +13090,13 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=p%C3%A9ridot&oldid=39011115",
     "fields": [
      "ethymology"
+    ]
+   },
+   {
+    "title": "olivine (Wiktionnaire)",
+    "url": "https://fr.wiktionary.org/w/index.php?title=olivine&oldid=34835950",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -12943,6 +13274,9 @@
  {
   "id": "phenakite",
   "title": "Phénacite",
+  "otherNames": [
+   "Phénakite"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre qui se fait passer pour du quartz",
   "ethymology": "Du grec phenax, « trompeur » : elle ressemble au quartz",
@@ -13013,7 +13347,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -13207,6 +13542,10 @@
  {
   "id": "moonstone",
   "title": "Pierre de lune",
+  "otherNames": [
+   "Hécatolite",
+   "Adulaire"
+  ],
   "added": "2026-12-29",
   "overview": "Le feldspath aux reflets de lune",
   "ethymology": "Sa lueur pâle, proche de celle de la lune, lui vaut son nom",
@@ -13257,7 +13596,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -13273,6 +13613,10 @@
  {
   "id": "sunstone",
   "title": "Pierre de soleil",
+  "otherNames": [
+   "Héliolite",
+   "Feldspath aventurine"
+  ],
   "added": "2026-12-29",
   "overview": "Le feldspath pailleté",
   "ethymology": "On l’appelle aussi héliolite, mot créé en 1801 par Jean-Claude Delamétherie à partir du grec hêlios, « soleil »",
@@ -13331,7 +13675,8 @@
     "title": "héliolite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=h%C3%A9liolite&oldid=33316983",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -13490,6 +13835,9 @@
  {
   "id": "platinum",
   "title": "Platine",
+  "otherNames": [
+   "Platine natif"
+  ],
   "added": "2027-01-01",
   "overview": "Le « petit argent » des Espagnols",
   "ethymology": "De l’espagnol platina, diminutif de plata, « argent »",
@@ -13543,7 +13891,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -13726,6 +14075,9 @@
  {
   "id": "proustite",
   "title": "Proustite",
+  "otherNames": [
+   "Argent rouge"
+  ],
   "added": "2027-01-02",
   "overview": "L’argent rouge",
   "ethymology": "Du nom du chimiste français Joseph Louis Proust",
@@ -13774,7 +14126,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -13796,6 +14149,10 @@
  {
   "id": "pyrite",
   "title": "Pyrite",
+  "otherNames": [
+   "Or des fous",
+   "Fer sulfuré"
+  ],
   "added": "2026-12-29",
   "overview": "L’or des fous",
   "ethymology": "Du grec pyritês lithos, « pierre à feu » : quand on la frappe, il en jaillit des étincelles",
@@ -13845,7 +14202,8 @@
     "fields": [
      "ethymology",
      "hardness",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -14036,6 +14394,9 @@
  {
   "id": "quartz",
   "title": "Quartz",
+  "otherNames": [
+   "Cristal de roche"
+  ],
   "added": "2026-12-29",
   "overview": "Le cristal de roche",
   "ethymology": "De l’allemand Quarz, d’origine incertaine",
@@ -14084,7 +14445,8 @@
      "ethymology",
      "colors",
      "group",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -14110,6 +14472,10 @@
  {
   "id": "smoky-quartz",
   "title": "Quartz fumé",
+  "otherNames": [
+   "Quartz enfumé",
+   "Topaze enfumée"
+  ],
   "added": "2026-12-29",
   "overview": "Le quartz brun à noir",
   "ethymology": "Un nom descriptif : « quartz » indique l’espèce, « fumé » l’aspect de sa couleur",
@@ -14175,7 +14541,8 @@
     "title": "quartz fumé (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=quartz_fum%C3%A9&oldid=39314261",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -14250,6 +14617,9 @@
  {
   "id": "rutilated-quartz",
   "title": "Quartz rutilé",
+  "otherNames": [
+   "Quartz à rutile"
+  ],
   "added": "2027-01-01",
   "overview": "Des aiguilles d’or prises dans le cristal",
   "ethymology": "« Rutilé » parce qu’il renferme du rutile, un minéral dont le nom vient du latin rutilus, « rouge »",
@@ -14310,7 +14680,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -14351,6 +14722,10 @@
  {
   "id": "realgar",
   "title": "Réalgar",
+  "otherNames": [
+   "Arsenic rouge",
+   "Sandaraque"
+  ],
   "added": "2027-01-01",
   "overview": "Le rouge de l’arsenic",
   "ethymology": "De l’arabe rahj al-ghar, « poudre de la mine » ou « poussière de caverne »",
@@ -14411,7 +14786,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -14433,7 +14809,8 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=r%C3%A9algar&oldid=39471208",
     "fields": [
      "ethymology",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    }
   ]
@@ -14441,6 +14818,9 @@
  {
   "id": "rhodochrosite",
   "title": "Rhodochrosite",
+  "otherNames": [
+   "Dialogite"
+  ],
   "added": "2026-12-29",
   "overview": "Le carbonate rose",
   "ethymology": "Du grec rhódon, « rose », et chrôsis, « coloration »",
@@ -14520,7 +14900,8 @@
     "title": "rhodochrosite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=rhodochrosite&oldid=39012957",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -14715,6 +15096,9 @@
  {
   "id": "rhyolite",
   "title": "Rhyolite",
+  "otherNames": [
+   "Rhyolithe"
+  ],
   "added": "2027-01-01",
   "overview": "La cousine volcanique du granite",
   "ethymology": "Du grec rheîn, « couler », et lithos, « pierre » : sa texture garde la trace de la lave en mouvement",
@@ -14765,7 +15149,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -14808,6 +15193,9 @@
  {
   "id": "desert-rose",
   "title": "Rose des sables",
+  "otherNames": [
+   "Rose du désert"
+  ],
   "added": "2027-01-01",
   "overview": "La fleur du désert",
   "ethymology": "De ses lames de cristal, ouvertes comme une rose",
@@ -14890,7 +15278,8 @@
      "description",
      "hardness",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    }
   ]
@@ -15293,6 +15682,9 @@
  {
   "id": "scapolite",
   "title": "Scapolite",
+  "otherNames": [
+   "Wernérite"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre en baguettes",
   "ethymology": "« Tige » et « pierre » en grec (skapos, lithos) : elle forme parfois de longs cristaux",
@@ -15348,7 +15740,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -15517,6 +15910,9 @@
  {
   "id": "selenite",
   "title": "Sélénite",
+  "otherNames": [
+   "Gypse"
+  ],
   "added": "2026-12-30",
   "overview": "Le gypse dont on fit des vitres",
   "ethymology": "« Pierre de lune » en grec (selênitês), pour l’éclat lunaire qu’on croyait lui voir",
@@ -15600,7 +15996,8 @@
     "title": "sélénite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=s%C3%A9l%C3%A9nite&oldid=39031080",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -16006,6 +16403,10 @@
  {
   "id": "siderite",
   "title": "Sidérite",
+  "otherNames": [
+   "Sidérose",
+   "Fer spatique"
+  ],
   "added": "2026-12-31",
   "overview": "Le carbonate de fer",
   "ethymology": "Du grec sidêros, « fer », à cause de sa composition",
@@ -16057,7 +16458,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -16162,6 +16564,9 @@
  {
   "id": "sillimanite",
   "title": "Sillimanite",
+  "otherNames": [
+   "Fibrolite"
+  ],
   "added": "2026-12-31",
   "overview": "Le silicate en fibres",
   "ethymology": "Du nom de Benjamin Silliman, chimiste et minéralogiste américain",
@@ -16214,7 +16619,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -16312,6 +16718,10 @@
  {
   "id": "smithsonite",
   "title": "Smithsonite",
+  "otherNames": [
+   "Calamine",
+   "Bonamite"
+  ],
   "added": "2026-12-30",
   "overview": "Le carbonate de zinc aux mille teintes",
   "ethymology": "En hommage à James Smithson : ce minéralogiste britannique, à l’origine de la Smithsonian Institution, en avait fait l’analyse",
@@ -16393,7 +16803,8 @@
     "title": "smithsonite (Wiktionnaire)",
     "url": "https://fr.wiktionary.org/w/index.php?title=smithsonite&oldid=39734573",
     "fields": [
-     "ethymology"
+     "ethymology",
+     "otherNames"
     ]
    }
   ]
@@ -16564,6 +16975,9 @@
  {
   "id": "spessartine",
   "title": "Spessartine",
+  "otherNames": [
+   "Spessartite"
+  ],
   "added": "2027-01-01",
   "overview": "Le grenat orange du manganèse",
   "ethymology": "Du Spessart, un massif de Bavière où se trouve son gisement de référence",
@@ -16643,7 +17057,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -16664,6 +17079,9 @@
  {
   "id": "sphalerite",
   "title": "Sphalérite",
+  "otherNames": [
+   "Blende"
+  ],
   "added": "2026-12-30",
   "overview": "La trompeuse des mineurs",
   "ethymology": "Du grec sphaleros, « trompeur » : on la confondait avec la galène",
@@ -16728,7 +17146,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -16750,6 +17169,9 @@
  {
   "id": "sphene",
   "title": "Sphène",
+  "otherNames": [
+   "Titanite"
+  ],
   "added": "2026-12-30",
   "overview": "Plus de feux que le diamant",
   "ethymology": "Du grec sphên, « coin à fendre », pour la forme de ses cristaux",
@@ -16815,7 +17237,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -16844,6 +17267,9 @@
  {
   "id": "spinel",
   "title": "Spinelle",
+  "otherNames": [
+   "Rubis balais"
+  ],
   "added": "2026-12-29",
   "overview": "Longtemps pris pour le rubis",
   "ethymology": "Du latin spina, « épine » : ses cristaux ont des pointes et des arêtes bien marquées. Georgius Agricola forge le nom en 1546.",
@@ -16908,7 +17334,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -16936,6 +17363,9 @@
  {
   "id": "spodumene",
   "title": "Spodumène",
+  "otherNames": [
+   "Triphane"
+  ],
   "added": "2027-01-01",
   "overview": "Le minéral du lithium",
   "ethymology": "Du grec spodoumenos, « couleur de cendre »",
@@ -16998,7 +17428,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17019,6 +17450,11 @@
  {
   "id": "staurolite",
   "title": "Staurolite",
+  "otherNames": [
+   "Staurotide",
+   "Croisette",
+   "Pierre de croix"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre en forme de croix",
   "ethymology": "Du grec stauros, « croix », pour ses cristaux souvent croisés",
@@ -17074,7 +17510,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17110,6 +17547,10 @@
  {
   "id": "soapstone",
   "title": "Stéatite",
+  "otherNames": [
+   "Pierre ollaire",
+   "Craie de Briançon"
+  ],
   "added": "2027-01-01",
   "overview": "La pierre à savon",
   "ethymology": "De stéato-, « graisse », et -ite, « minéral » : elle est douce et grasse au toucher",
@@ -17170,7 +17611,8 @@
      "description",
      "ethymology",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17205,6 +17647,10 @@
  {
   "id": "stibnite",
   "title": "Stibine",
+  "otherNames": [
+   "Stibnite",
+   "Antimonite"
+  ],
   "added": "2026-12-31",
   "overview": "Les aiguilles d’antimoine",
   "ethymology": "Du grec stibi et du latin stibium, anciens noms de l’antimoine",
@@ -17252,7 +17698,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17357,6 +17804,9 @@
  {
   "id": "stilbite",
   "title": "Stilbite",
+  "otherNames": [
+   "Desmine"
+  ],
   "added": "2026-12-30",
   "overview": "Les gerbes nacrées des basaltes",
   "ethymology": "Du verbe grec stilbein, « briller » : son éclat est vif",
@@ -17417,7 +17867,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17439,6 +17890,9 @@
  {
   "id": "stromatolite",
   "title": "Stromatolithe",
+  "otherNames": [
+   "Stromatolite"
+  ],
   "added": "2027-01-01",
   "overview": "La pierre feuilletée par les bactéries",
   "ethymology": "Du grec strôma, la couche, et lithos, la pierre",
@@ -17491,7 +17945,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -17605,6 +18060,10 @@
  {
   "id": "sugilite",
   "title": "Sugilite",
+  "otherNames": [
+   "Luvulite",
+   "Royal Azel"
+  ],
   "added": "2026-12-30",
   "overview": "La violette des mines de manganèse",
   "ethymology": "Du nom de Ken-ichi Sugi, le pétrologue japonais qui l’a décrite",
@@ -17655,7 +18114,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -18039,6 +18499,9 @@
  {
   "id": "thulite",
   "title": "Thulite",
+  "otherNames": [
+   "Rosaline"
+  ],
   "added": "2026-12-30",
   "overview": "La zoïsite rose de Norvège",
   "ethymology": "De Thulé, l’île mythique du Nord, que l’on situait en Scandinavie",
@@ -18104,7 +18567,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -18347,6 +18811,9 @@
  {
   "id": "schorl",
   "title": "Tourmaline noire",
+  "otherNames": [
+   "Schorl"
+  ],
   "added": "2027-01-01",
   "overview": "La baguette noire aux flancs striés",
   "ethymology": "De l’allemand Schörl, un vieux mot d’origine discutée, parfois rattaché au village de Zschorlau, en Saxe",
@@ -18400,7 +18867,8 @@
      "hardness",
      "group",
      "cristallineSystem",
-     "chemicalComposition"
+     "chemicalComposition",
+     "otherNames"
     ]
    },
    {
@@ -18437,6 +18905,9 @@
  {
   "id": "tremolite",
   "title": "Trémolite",
+  "otherNames": [
+   "Grammatite"
+  ],
   "added": "2027-01-01",
   "overview": "L’amphibole claire, parfois amiante",
   "ethymology": "Du val Tremola, dans le Tessin, d’où l’on croyait qu’elle venait",
@@ -18496,7 +18967,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -18516,6 +18988,9 @@
  {
   "id": "tsavorite",
   "title": "Tsavorite",
+  "otherNames": [
+   "Tsavolite"
+  ],
   "added": "2027-01-01",
   "overview": "Le grenat vert de Tsavo",
   "ethymology": "Du parc national de Tsavo Est, au Kenya",
@@ -18574,7 +19049,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    }
   ]
@@ -18731,6 +19207,10 @@
  {
   "id": "ulexite",
   "title": "Ulexite",
+  "otherNames": [
+   "Boronatrocalcite",
+   "Pierre télévision"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre télévision",
   "ethymology": "De Georg Ludwig Ulex, chimiste allemand qui l’analysa le premier",
@@ -18788,7 +19268,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -18895,6 +19376,9 @@
  {
   "id": "uvarovite",
   "title": "Uvarovite",
+  "otherNames": [
+   "Ouvarovite"
+  ],
   "added": "2027-01-01",
   "overview": "Le grenat toujours vert",
   "ethymology": "Du comte Serge Ouvarov, homme d’État russe féru de minéraux",
@@ -18959,7 +19443,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -19052,6 +19537,9 @@
  {
   "id": "variscite",
   "title": "Variscite",
+  "otherNames": [
+   "Utahlite"
+  ],
   "added": "2026-12-30",
   "overview": "La cousine verte de la turquoise",
   "ethymology": "Du Vogtland, la région d’Allemagne de son gisement de référence, qu’on nommait jadis Variscia",
@@ -19110,7 +19598,8 @@
      "hardness",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -19299,6 +19788,9 @@
  {
   "id": "vesuvianite",
   "title": "Vésuvianite",
+  "otherNames": [
+   "Idocrase"
+  ],
   "added": "2026-12-30",
   "overview": "La pierre née au Vésuve",
   "ethymology": "Du Vésuve, en Italie, où elle fut découverte",
@@ -19361,7 +19853,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -19663,6 +20156,9 @@
  {
   "id": "wulfenite",
   "title": "Wulfénite",
+  "otherNames": [
+   "Plomb jaune"
+  ],
   "added": "2026-12-30",
   "overview": "Les fines tablettes orangées",
   "ethymology": "En l’honneur de Franz Xaver von Wulfen, minéralogiste autrichien",
@@ -19714,7 +20210,8 @@
      "colors",
      "hardness",
      "group",
-     "cristallineSystem"
+     "cristallineSystem",
+     "otherNames"
     ]
    },
    {
@@ -19744,6 +20241,9 @@
  {
   "id": "zincite",
   "title": "Zincite",
+  "otherNames": [
+   "Spartalite"
+  ],
   "added": "2027-01-02",
   "overview": "L’oxyde de zinc rouge orangé",
   "ethymology": "De « zinc », le métal qu’elle contient",
@@ -19802,7 +20302,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -19823,6 +20324,9 @@
  {
   "id": "zircon",
   "title": "Zircon",
+  "otherNames": [
+   "Hyacinthe"
+  ],
   "added": "2026-12-29",
   "overview": "Le silicate de zirconium",
   "ethymology": "De l’allemand Zirkon, apparenté à l’arabe zarqūn, « cinabre » ; on le rattache aussi au persan zargun, « doré ».",
@@ -19881,7 +20385,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {

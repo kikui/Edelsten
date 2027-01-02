@@ -71,6 +71,14 @@ class _OverviewStoneWidgetState extends State<OverviewStoneWidget> {
           _titled(StoneField.hardness),
         ),
         const SizedBox(height: 20),
+        if (stone.otherNames.isNotEmpty) ...[
+          TitleAndDescription(
+            title: stone.otherNames.length == 1 ? 'Autre nom' : 'Autres noms',
+            content: stone.otherNames.join(', '),
+            mark: stone.marksFor(Stone.otherNamesField),
+          ),
+          const SizedBox(height: 20),
+        ],
         _titled(StoneField.description),
         const SizedBox(height: 30),
         CorrectionsSection(stone: stone, model: widget.corrections),

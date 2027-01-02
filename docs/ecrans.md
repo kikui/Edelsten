@@ -49,7 +49,15 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - `views/widgets/stones/stone_search_bar.dart` (nom, suggestions) et `stone_filters_sheet.dart` (choix du tri et des filtres,
   rappel de ceux qui sont actifs) servent à la liste et aux favoris. Provenance : les 12 pays les plus fréquents de l'écran, plus ceux
   déjà choisis ; les autres (plus de 80 en tout) à la demande.
-- `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions.
+- `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions, dans le titre et les autres noms
+  (`Stone.otherNames`). Chaque nom se cherche à part : un mot du titre et un mot d'un autre nom ne font pas un nom.
+  - Trouvée par un autre nom, la pierre le montre (proposition, carte, choix d'une pierre) : sinon « schorl » → « Tourmaline noire » surprendrait.
+  - Aucun nom ne contient ce qui est tapé : les plus proches, et eux seuls, sous « Noms proches », avec « Demander cette pierre » (elle peut
+    manquer pour de vrai). Les mots se comparent par le son (`_sounds` : ph = f, y = i, ch = k…), puis à 1 faute près dès 5 lettres, 2 dès 9. En
+    dessous de 5, aucune : « vert » donnait « Verre libyque ».
+  - La recherche porte sur toutes les pierres, les filtres viennent après : une pierre qu'ils cachent ne doit pas être remplacée par une voisine.
+  - Une demande à un autre nom du catalogue mène à sa fiche (`StoneRequest.idsFor`) ; un titre l'emporte sur l'autre nom d'une autre pierre.
+  - Les propositions sont dessinées ici (`_Suggestions`), debout comme couché : celles de Flutter ne montrent que le texte mis dans le champ.
 - Trier la liste et les favoris (`core/stone_order.dart`, choix dans la feuille des filtres, `StoneListModel.sortBy`) : par nom, les plus
   dures (milieu de l'intervalle, inconnue en dernier), les plus ressenties (`StoneTrends.people`). La carte montre alors ce qui la classe
   (`rankLabel`). Comme les filtres, l'ordre s'oublie avec l'écran, et n'est pas dans l'adresse.

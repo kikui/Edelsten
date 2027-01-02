@@ -127,7 +127,10 @@ class RequestsModel extends BaseModel {
   }
 }
 
-/// Le catalogue, par identifiant de demande.
+/// Le catalogue, par identifiant de demande. Un titre l'emporte sur l'autre nom
+/// d'une autre pierre.
 Map<String, Stone> stonesByRequestId(List<Stone> stones) => {
+  for (final stone in stones.reversed)
+    for (final id in StoneRequest.idsFor(stone)) id: stone,
   for (final stone in stones) StoneRequest.idOf(stone.title): stone,
 };

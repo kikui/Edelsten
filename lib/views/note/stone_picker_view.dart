@@ -86,7 +86,7 @@ class _StonePickerViewState extends State<StonePickerView> {
   }
 
   Widget _results(BuildContext context) {
-    final found = searchByName(widget.stones, _query);
+    final found = searchByName(widget.stones, _query).stones;
     if (found.isEmpty) {
       return Padding(
         padding: readablePadding(context, const EdgeInsets.all(20)),
@@ -105,6 +105,10 @@ class _StonePickerViewState extends State<StonePickerView> {
         for (final stone in found)
           ListTile(
             title: Text(stone.title),
+            subtitle: switch (otherNameFound(stone, _query)) {
+              final other? => Text(other),
+              null => null,
+            },
             onTap: () => Navigator.pop(context, stone),
           ),
       ],

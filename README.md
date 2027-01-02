@@ -86,7 +86,8 @@ police viennent alors des serveurs de Google, et une première ouverture ne pren
 Ajouter `--web-define=SITE_ADDRESS=https://…/` (l'adresse du site, `/` final compris) pour que l'aperçu d'un lien partagé ait son image.
 Chez Firebase, une commande fait tout : voir « Mettre en ligne chez Firebase ».
 
-La liste se cherche par nom, avec des suggestions pendant la frappe, et se filtre par couleur, dureté et famille.
+La liste se cherche par nom, avec des suggestions pendant la frappe, malgré une faute (« amethiste ») ou par un autre nom courant
+(« schorl » pour la tourmaline noire), et se filtre par couleur, dureté et famille.
 
 Le catalogue compte 250 pierres. Sur chaque fiche, chaque donnée renvoie à la page d'où elle vient (onglet « Sources »).
 Les textes sont rédigés d'après Wikipédia et le Wiktionnaire et se partagent sous licence

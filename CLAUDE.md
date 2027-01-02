@@ -50,7 +50,7 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `npm run essai-poids` | 2 min | le catalogue ou les paquets grossissent |
 | `npm run essai-poids-navigateurs` | 5 min | `service_worker.js` change : Firefox et WebKit téléchargent autrement |
 | `npm run essai-ouverture` | 2 min | ce qui se passe avant l'accueil change (`main.dart`, `index.html`, lectures de l'accueil) |
-| `node --test <fichier>.test.js` | | `navigateur`, `hors-ligne`, `relire` : sans émulateur |
+| `node --test <fichier>.test.js` | | `navigateur`, `hors-ligne`, `relire`, `noms` : sans émulateur |
 | `sh tool/publier.sh` | 5 min | publie pour de vrai (demande `firebase/config.json` et une connexion) |
 
 - `tool/tester.sh` saute les fichiers de test qui ont déjà réussi avec exactement le code et les données dont ils se servent : « rien à relancer »
@@ -103,6 +103,7 @@ Autour :
 
 - Ne rien écrire de mémoire : lire la page, écrire ce qu'elle dit avec ses propres mots, la citer (`oldid`), puis relire la fiche contre elle.
 - Photos et citations sous licence libre ou du domaine public seulement. Chakras et effets : avec les ressentis, jamais parmi les faits.
+- Un autre nom (`otherNames`) : écrit dans une page de la fiche, ce que `tool/noms.mjs` vérifie.
 - Aucun caractère hors latin dans les textes (`SiO2`, pas d'indice ni de grec) : une police de plus serait téléchargée.
 - Une pierre ajoutée demande aussi : sa date `added`, une photo et `sh tool/vignettes.sh`, un ressenti d'exemple, son `id` dans
   `firestore.rules`, et de la retirer de `sample_requests.json` si elle y est.

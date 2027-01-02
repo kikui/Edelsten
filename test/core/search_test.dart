@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Stone _stone(
   String title, {
+  List<String> otherNames = const [],
   String hardness = '',
   String group = '',
   List<StoneColor> colors = const [],
@@ -12,6 +13,7 @@ Stone _stone(
 }) => Stone(
   id: title,
   title: title,
+  otherNames: otherNames,
   hardness: hardness,
   group: group,
   colors: colors,
@@ -35,12 +37,14 @@ void main() {
   ];
 
   test('le nom se cherche sans accent, majuscule ni tiret', () {
-    expect(_titles(searchByName(names, 'emeraude')), ['Émeraude']);
-    expect(_titles(searchByName(names, 'E\u0301MER')), ['Émeraude']);
-    expect(_titles(searchByName(names, ' oeil de  tigre ')), ['Œil-de-tigre']);
-    expect(_titles(searchByName(names, 'tigre œil')), ['Œil-de-tigre']);
-    expect(searchByName(names, '  '), hasLength(names.length));
-    expect(searchByName(names, '?'), isEmpty);
+    expect(_titles(searchByName(names, 'emeraude').stones), ['Émeraude']);
+    expect(_titles(searchByName(names, 'E\u0301MER').stones), ['Émeraude']);
+    expect(_titles(searchByName(names, ' oeil de  tigre ').stones), [
+      'Œil-de-tigre',
+    ]);
+    expect(_titles(searchByName(names, 'tigre œil').stones), ['Œil-de-tigre']);
+    expect(searchByName(names, '  ').stones, hasLength(names.length));
+    expect(searchByName(names, '?').stones, isEmpty);
   });
 
   test('les suggestions commencent par les noms les plus proches', () {
@@ -55,6 +59,90 @@ void main() {
     expect(suggestByName(names, 'émeraude'), isEmpty);
     // « Quartz » est complet, mais d'autres noms le prolongent.
     expect(suggestByName(names, 'quartz'), isNotEmpty);
+  });
+
+  group('une faute de frappe', () {
+    final stones = [
+      _stone('Améthyste'),
+      _stone('Amétrine'),
+      _stone('Lapis-lazuli'),
+      _stone('Malachite'),
+      _stone('Œil-de-tigre'),
+      _stone('Onyx'),
+      _stone('Saphir'),
+      _stone('Tourmaline noire', otherNames: ['Schorl']),
+      _stone('Verre libyque'),
+    ];
+    List<String> found(String query) {
+      final search = searchByName(stones, query);
+      expect(search.approximate, search.stones.isNotEmpty, reason: query);
+      return _titles(search.stones);
+    }
+
+    test('une lettre changée, oubliée, en trop ou échangée', () {
+      for (final typed in [
+        'amethiste',
+        'améthyse',
+        'amethystte',
+        'amehtyste',
+        'ametiste',
+        // Pas fini d'être tapé.
+        'amethis',
+      ]) {
+        expect(found(typed), ['Améthyste'], reason: typed);
+      }
+      expect(found('oeil de tygre'), ['Œil-de-tigre']);
+      expect(found('oeil du tigre'), ['Œil-de-tigre']);
+      expect(found('lapislazulli'), ['Lapis-lazuli']);
+    });
+
+    test('un nom écrit comme on l’entend', () {
+      expect(found('malakite'), ['Malachite']);
+      expect(found('safir'), ['Saphir']);
+      expect(found('onix'), ['Onyx']);
+    });
+
+    test('un autre nom aussi', () {
+      expect(found('shorl'), ['Tourmaline noire']);
+      expect(otherNameFound(stones[7], 'shorl'), 'Schorl');
+    });
+
+    test('un nom trop différent ne donne rien', () {
+      for (final typed in ['zzz', 'vert', 'rubis', 'pierre inventée', 'k']) {
+        expect(found(typed), isEmpty, reason: typed);
+      }
+    });
+
+    test('rien d’approchant quand un nom correspond', () {
+      final search = searchByName(stones, 'amét');
+      expect(search.approximate, isFalse);
+      expect(_titles(search.stones), ['Améthyste', 'Amétrine']);
+    });
+  });
+
+  test('un autre nom trouve la pierre, après les titres', () {
+    final stones = [
+      _stone('Barytine', otherNames: ['Baryte', 'Spath pesant']),
+      _stone('Calcite', otherNames: ['Spath d’Islande']),
+      _stone('Spathose'),
+    ];
+    expect(_titles(searchByName(stones, 'islande spath').stones), ['Calcite']);
+    // Un mot de chaque nom : ce n'est le nom de rien.
+    expect(searchByName(stones, 'baryte pesant').stones, isEmpty);
+    expect(_titles(suggestByName(stones, 'spath')), [
+      'Spathose',
+      'Barytine',
+      'Calcite',
+    ]);
+    expect(
+      _titles(suggestByName(stones, 'spath', where: (s) => s != stones[0])),
+      ['Spathose', 'Calcite'],
+    );
+    expect(otherNameFound(stones[0], 'spath'), 'Spath pesant');
+    expect(otherNameFound(stones[0], 'baryt'), isNull);
+    expect(otherNameFound(stones[0], ''), isNull);
+    // Choisie, la pierre remplit le champ de son titre : rien à expliquer.
+    expect(otherNameFound(stones[0], 'Barytine'), isNull);
   });
 
   test('la dureté affichée se lit en nombres', () {

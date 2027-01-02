@@ -21,6 +21,7 @@ final String sampleCatalog = jsonEncode([
   _stone('quartz', 'Quartz', ['incolore', 'blanc'], '7', 'Silicates'),
   {
     ..._stone('ruby', 'Rubis', ['rouge'], '9', 'Oxydes'),
+    'otherNames': ['Corindon rouge'],
     'chemicalComposition': 'Al2O3',
     'countries': ['Birmanie', 'Mozambique'],
     'histories': [

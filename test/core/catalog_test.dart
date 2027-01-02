@@ -110,9 +110,63 @@ void main() {
         expect(url.scheme, 'https', reason: stone.id);
         // La version de la page qui a été lue, pas celle du jour.
         expect(url.queryParameters, contains('oldid'), reason: source.url);
-        expect(Stone.sourcedFields, containsAll(source.fields));
+        expect([
+          ...Stone.sourcedFields,
+          Stone.otherNamesField,
+        ], containsAll(source.fields));
       }
     }
+  });
+
+  test('les autres noms ont leur source, et aucun n’est celui d’une fiche', () {
+    // Que la page l'écrive vraiment se vérifie avec `tool/noms.mjs`.
+    final titles = {for (final stone in stones) searchKey(stone.title)};
+    for (final stone in stones) {
+      expect(
+        stone.marksFor(Stone.otherNamesField).isNotEmpty,
+        stone.otherNames.isNotEmpty,
+        reason: stone.id,
+      );
+      final names = stone.otherNames.map(searchKey).toSet();
+      expect(names, hasLength(stone.otherNames.length), reason: stone.id);
+      expect(names.intersection(titles), isEmpty, reason: stone.id);
+      for (final name in stone.otherNames) {
+        expect(name, matches(_printable), reason: stone.id);
+        expect(
+          searchByName(stones, name).stones,
+          contains(stone),
+          reason: name,
+        );
+      }
+    }
+  });
+
+  test('des fautes courantes mènent à la bonne pierre', () {
+    const typed = {
+      'amethiste': 'amethyst',
+      'ametyste': 'amethyst',
+      'turcoise': 'turquoise',
+      'labradorithe': 'labradorite',
+      'quarz rose': 'rose-quartz',
+      'aigue marrine': 'aquamarine',
+      'crisocole': 'chrysocolla',
+      'emmeraude': 'emerald',
+      'obsidiene': 'obsidian',
+      'lapis lazulis': 'lapis-lazuli',
+      'oeil de tigres': 'tiger-eye',
+      'topase': 'topaz',
+      'cornalline': 'carnelian',
+      'piritte': 'pyrite',
+      'schorl': 'schorl',
+      'cristal de roche': 'quartz',
+      'fluorine': 'fluorite',
+      'cianite': 'kyanite',
+    };
+    typed.forEach((name, id) {
+      final found = suggestByName(stones, name);
+      expect(found.map((stone) => stone.id), contains(id), reason: name);
+      expect(found.length, lessThanOrEqualTo(3), reason: name);
+    });
   });
 
   test('chaque photo est livrée, libre et créditée', () {
