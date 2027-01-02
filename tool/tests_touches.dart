@@ -71,7 +71,9 @@ void choose(String folder, File stateFile, String memory) {
     }
     chosen.add(test);
     final last = records.firstOrNull;
-    seconds += last == null ? secondsOfNewTest : readJson(last)['seconds'] as num;
+    seconds += last == null
+        ? secondsOfNewTest
+        : readJson(last)['seconds'] as num;
   }
   // Première ligne : la durée attendue.
   print(seconds.ceil());
@@ -651,12 +653,19 @@ void remember(Json state, String traces, String memory, List<String> reports) {
 /// Ce qui n'a pas servi depuis un mois : paquets ou Flutter d'avant, listes d'images d'avant.
 void forgetOld(String memory) {
   final limit = DateTime.now().subtract(const Duration(days: 30));
-  bool isOld(FileSystemEntity entity) => entity.statSync().modified.isBefore(limit);
+  bool isOld(FileSystemEntity entity) =>
+      entity.statSync().modified.isBefore(limit);
   for (final folder in Directory(memory).listSync().whereType<Directory>()) {
-    if (RegExp(r'/[0-9a-f]{32}$').hasMatch(folder.path) && isOld(folder)) folder.deleteSync(recursive: true);
+    if (RegExp(r'/[0-9a-f]{32}$').hasMatch(folder.path) && isOld(folder))
+      folder.deleteSync(recursive: true);
   }
   final images = Directory('$memory/images');
-  if (images.existsSync()) images.listSync().whereType<File>().where(isOld).forEach((file) => file.deleteSync());
+  if (images.existsSync())
+    images
+        .listSync()
+        .whereType<File>()
+        .where(isOld)
+        .forEach((file) => file.deleteSync());
 }
 
 String keepImages(String memory, Map<String, String> images) {
@@ -717,8 +726,18 @@ class Outcome {
 
   void add(File report) {
     final suites = <int, String>{};
-    final started = <int, (String, int)>{};
+    final started = <int, String>{};
     var finished = false;
+    var now = 0;
+    // Les tests lancés ensemble se partagent un seul fil : chaque instant est réparti entre eux.
+    void advance(int time) {
+      for (final suite in started.values) {
+        final share = (time - now) / 1000 / started.length;
+        _seconds.update(suite, (sum) => sum + share, ifAbsent: () => share);
+      }
+      now = time;
+    }
+
     for (final line
         in report.existsSync() ? report.readAsLinesSync() : const <String>[]) {
       final Object? event;
@@ -738,26 +757,23 @@ class Outcome {
           'time': final int time,
           'test': {'id': final int id, 'suiteID': final int suite},
         }:
-          started[id] = (suites[suite]!, time);
+          advance(time);
+          started[id] = suites[suite]!;
         case {
           'type': 'testDone',
           'time': final int time,
           'testID': final int id,
           'result': final String result,
         }:
-          final (suite, start) = started.remove(id)!;
+          advance(time);
+          final suite = started.remove(id)!;
           if (result != 'success') _failed.add(suite);
-          _seconds.update(
-            suite,
-            (sum) => sum + (time - start) / 1000,
-            ifAbsent: () => (time - start) / 1000,
-          );
         case {'type': 'done', 'success': bool()}:
           finished = true;
       }
     }
     // Un test commencé sans fin, ou un rapport coupé : rien de sûr.
-    _failed.addAll([for (final (suite, _) in started.values) suite]);
+    _failed.addAll(started.values);
     if (!finished) _complete = false;
   }
 

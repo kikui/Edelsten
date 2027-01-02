@@ -79,8 +79,11 @@ function project(t) {
   const traces = join(root, 'traces');
   const memory = join(root, 'memoire');
   mkdirSync(traces);
+  const sort = () => dart(compiled, 'choisir', join(root, 'depot'), state, memory).trimEnd().split('\n');
+  /** La durée attendue, en secondes. */
+  const expected = () => Number(sort()[0]);
   /** Les tests à relancer. */
-  const choose = () => dart(compiled, 'choisir', join(root, 'depot'), state, memory).trimEnd().split('\n').slice(1);
+  const choose = () => sort().slice(1);
   const suites = { 'test/notes_test.dart': 1, 'test/vues/favoris_test.dart': 2 };
   /** Fait comme si les tests avaient tourné ; `results` : autre chose que « success », « end » : un rapport coupé ou non. */
   const pass = ({ results = {}, end = true } = {}) => {
@@ -90,16 +93,19 @@ function project(t) {
       writeFileSync(join(traces, name.replaceAll('/', '_')), JSON.stringify({ test: name, code: executed.map((path) => code.indexOf(path)), lus: read }));
     trace('test/notes_test.dart', ['lib/notes.dart'], ['build/unit_test_assets/assets/data/pierres.json', '/ailleurs', '']);
     trace('test/vues/favoris_test.dart', ['lib/favoris.dart'], ['build/unit_test_assets/AssetManifest.bin', 'web/absent.html']);
-    const report = Object.entries(suites).flatMap(([path, id]) => [
-      { type: 'suite', suite: { id, path: `/tmp/copie0/${path}` } },
-      { type: 'testStart', time: 0, test: { id: id + 10, suiteID: id } },
-      { type: 'testDone', time: 2000, testID: id + 10, result: results[path] ?? 'success' },
-    ]);
+    // Ensemble pendant 2 s, puis le second seul pendant 1 s.
+    const report = [
+      ...Object.entries(suites).flatMap(([path, id]) => [
+        { type: 'suite', suite: { id, path: `/tmp/copie0/${path}` } },
+        { type: 'testStart', time: 0, test: { id: id + 10, suiteID: id } },
+      ]),
+      ...Object.entries(suites).map(([path, id]) => ({ type: 'testDone', time: 1000 + id * 1000, testID: id + 10, result: results[path] ?? 'success' })),
+    ];
     if (end) report.push({ type: 'done', success: Object.keys(results).length === 0 });
     writeFileSync(join(root, 'rapport'), report.map((event) => JSON.stringify(event)).join('\n'));
     dart(compiled, 'noter', state, traces, memory, join(root, 'rapport'));
   };
-  return { root, write, dart, choose, pass, state, traces };
+  return { root, write, dart, choose, expected, pass, state, traces };
 }
 
 const notes = 'test/notes_test.dart';
@@ -139,6 +145,17 @@ test('ne relance que les tests dont le code, les constantes, les données ou les
   assert.deepEqual(choose(), [favorites], 'un fichier cherché en vain');
   write('test/neuf_test.dart', 'void main() {}');
   assert.deepEqual(choose(), ['test/neuf_test.dart', favorites], 'un test nouveau');
+});
+
+test('prévoit la durée sans compter deux fois les tests lancés ensemble', { skip }, (t) => {
+  const { write, expected, pass } = project(t);
+  assert.equal(expected(), 60, 'deux tests jamais mesurés');
+  pass();
+  assert.equal(expected(), 0);
+  write('lib/favoris.dart', files['lib/favoris.dart'].replace('=> 1', '=> 2'));
+  assert.equal(expected(), 2);
+  write('lib/notes.dart', files['lib/notes.dart'].replace("'a'", "'b'"));
+  assert.equal(expected(), 3);
 });
 
 test('ne garde ni un test en échec, ni rien d’un passage interrompu', { skip }, (t) => {
