@@ -171,7 +171,9 @@ List<String> buttonProblems(WidgetTester tester, {double smallest = 44}) {
             area.left <= inside.left ||
             area.right >= inside.right;
       });
-      if (!cut && (area.width < smallest || area.height < smallest)) {
+      // Et un centième : 44 points, loin dans une page, se relisent 43,9999.
+      final least = smallest - 0.01;
+      if (!cut && (area.width < least || area.height < least)) {
         problems.add('bouton trop petit : « $name », ${area.size}');
       }
     }

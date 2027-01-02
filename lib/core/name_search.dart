@@ -127,7 +127,11 @@ List<Stone> _closest(Iterable<Stone> stones, String key) {
 /// (« oeil tygre »), ou d'un seul tenant (« lapislazulli »).
 int? _distance(String name, String key) {
   final words = searchKey(name).split(' ');
-  final whole = _wordDistance(words.join(), key.replaceAll(' ', ''));
+  final whole = _wordDistance(
+    words.join(),
+    key.replaceAll(' ', ''),
+    finished: true,
+  );
   var total = 0;
   for (final typed in key.split(' ')) {
     int? nearest;
@@ -144,8 +148,9 @@ int? _distance(String name, String key) {
 }
 
 /// Un mot pas fini d'être tapé se compare au début de [word]. De un, deux ou
-/// quatre sons, il ressemblerait à trop de débuts : il se compare à un mot entier.
-int? _wordDistance(String word, String typed) {
+/// quatre sons, ou [finished], il se compare à un mot entier : il ressemblerait à
+/// trop de débuts.
+int? _wordDistance(String word, String typed, {bool finished = false}) {
   final sounds = _sounds(typed);
   // D'après ce qui est tapé : « vert » n'est pas « verre ».
   final allowed = switch (typed.length) {
@@ -156,7 +161,7 @@ int? _wordDistance(String word, String typed) {
   final distance = _edits(
     _sounds(word),
     sounds,
-    beginning: sounds.length == 3 || sounds.length > 4,
+    beginning: !finished && (sounds.length == 3 || sounds.length > 4),
   );
   return distance > allowed ? null : distance;
 }

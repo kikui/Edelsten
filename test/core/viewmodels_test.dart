@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/viewmodel.dart';
@@ -19,7 +20,22 @@ void main() {
     await model.loadStones();
     final all = model.stones.length;
     model.filter.text = 'rubi';
-    expect(model.visibleStones.single.title, 'Rubis');
+    // Le spinelle rouge : « Rubis balais ».
+    expect(model.visibleStones.map((stone) => stone.title), [
+      'Rubis',
+      'Spinelle',
+    ]);
+    expect(model.otherNameFound(model.visibleStones.last), 'Rubis balais');
+    expect(model.approximate, isFalse);
+    model.filter.text = 'rubys';
+    expect(model.visibleStones.first.title, 'Rubis');
+    expect(model.approximate, isTrue);
+    // Cachée par un filtre, elle n'est pas remplacée par une voisine.
+    model.toggleFilter(model.filters.colors, StoneColor.vert);
+    model.filter.text = 'rubis';
+    expect(model.visibleStones.map((s) => s.title), isNot(contains('Rubis')));
+    expect(model.approximate, isFalse);
+    model.clearFilters();
     model.filter.text = '';
     expect(model.visibleStones, hasLength(all));
     model.filter.text = 'zzz';
