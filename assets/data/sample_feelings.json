@@ -891,5 +891,67 @@
   ],
   "colemanite": [
     {"author": "Cabane", "words": ["reconfort"], "date": "2026-12-18", "votes": 1}
+  ],
+  "andradite": [
+    {"author": "Racine", "words": ["energie", "ancrage"], "chakras": ["racine"], "text": "Un petit feu sombre. Je la garde sur mon bureau en hiver.", "date": "2026-11-20", "votes": 4},
+    {"author": "Cabane", "words": ["courage"], "date": "2026-12-02", "votes": 1}
+  ],
+  "brazilianite": [
+    {"author": "Luciole", "words": ["joie"], "text": "Sa couleur de citron vert me met de bonne humeur.", "date": "2026-10-09", "votes": 5}
+  ],
+  "kornerupine": [
+    {"author": "Encre_violette", "words": ["intuition", "concentration"], "date": "2026-12-11", "votes": 2}
+  ],
+  "taaffeite": [
+    {"author": "Lune_rousse", "words": ["intuition"], "text": "Je ne l’ai vue qu’en vitrine, et j’y pense encore.", "date": "2026-11-28", "votes": 6}
+  ],
+  "painite": [
+    {"author": "Le_ramasseur", "words": ["courage", "energie"], "date": "2026-09-27", "votes": 3}
+  ],
+  "sinhalite": [
+    {"author": "Tisane_du_soir", "words": ["reconfort"], "text": "Une couleur de thé. Elle me réchauffe.", "date": "2026-12-05", "votes": 2}
+  ],
+  "anhydrite": [
+    {"author": "Brume_du_matin", "words": ["calme", "douceur"], "chakras": ["couronne"], "text": "Posée près du lit, elle adoucit mes soirées.", "date": "2026-10-22", "votes": 5}
+  ],
+  "willemite": [
+    {"author": "Sentier42", "words": ["joie", "creativite"], "text": "La voir s’allumer dans le noir me rend mes huit ans.", "date": "2026-11-07", "votes": 7}
+  ],
+  "clinochlore": [
+    {"author": "Fougere", "words": ["ancrage", "calme"], "date": "2026-08-30", "votes": 3}
+  ],
+  "strontianite": [
+    {"author": "Nuage_lent", "words": ["clarte"], "date": "2026-12-14", "votes": 1}
+  ],
+  "molybdenite": [
+    {"author": "Grain_de_sable", "words": ["concentration"], "text": "Elle laisse une trace grise sur les doigts, comme un crayon. Ça me donne envie d’écrire.", "date": "2026-07-19", "votes": 2}
+  ],
+  "chabazite": [
+    {"author": "Marmotte_7", "words": ["reconfort", "joie"], "date": "2026-11-16", "votes": 3}
+  ],
+  "thomsonite": [
+    {"author": "Ecume", "words": ["douceur"], "chakras": ["coeur"], "text": "Toute ronde, elle tient au creux de la main.", "date": "2026-10-31", "votes": 4}
+  ],
+  "talc": [
+    {"author": "Mousse_et_lichen", "words": ["douceur", "calme"], "text": "Rien n’est plus doux au toucher. Je la caresse sans y penser.", "date": "2026-09-12", "votes": 6}
+  ],
+  "iron-meteorite": [
+    {"author": "Orage_doux", "words": ["courage", "ancrage"], "chakras": ["racine", "couronne"], "text": "Lourde et froide. Me dire d’où elle vient remet mes soucis à leur place.", "date": "2026-12-19", "votes": 8},
+    {"author": "PetitCaillou", "words": ["intuition"], "date": "2026-12-21", "votes": 2}
+  ],
+  "zincite": [
+    {"author": "Pomme_de_pin", "words": ["energie"], "date": "2026-11-03", "votes": 3}
+  ],
+  "albite": [
+    {"author": "Vent_d_ouest", "words": ["clarte", "calme"], "date": "2026-08-15", "votes": 2}
+  ],
+  "amblygonite": [
+    {"author": "Galet_bleu", "words": ["calme"], "date": "2026-12-09", "votes": 1}
+  ],
+  "proustite": [
+    {"author": "Encre_violette", "words": ["creativite", "courage"], "text": "Un rouge qu’il faut protéger du jour. Ça me touche.", "date": "2026-10-17", "votes": 4}
+  ],
+  "orthoclase": [
+    {"author": "Racine", "words": ["confiance"], "date": "2026-12-23", "votes": 1}
   ]
 }
