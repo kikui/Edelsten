@@ -4,7 +4,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 ## Ajouter ou corriger une pierre
 
-- `assets/data/stones.json` : le catalogue livré (250 pierres), une liste d'objets aux champs de `Stone` (`id` en
+- `assets/data/stones.json` : le catalogue livré (270 pierres), une liste d'objets aux champs de `Stone` (`id` en
   minuscules, sans accent, à ne plus changer : les favoris le gardent). L'ordre du fichier est l'ordre d'affichage :
   alphabétique, sans tenir compte des accents. `colors` : noms de l'enum `StoneColor` (un nom inconnu rend tout le
   catalogue illisible, le test le voit). `hardness` : « 7 » ou « 7,5 à 8 », relu en nombres pour le filtre. `group` : la
@@ -21,7 +21,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
   Une donnée absente en français et en anglais (la dureté d'une roche) se trouve souvent dans une autre Wikipédia ; le titre
   de la source reste en lettres latines (« Shungite (Wikipédia en russe) »). Relire ensuite les fiches contre leurs pages.
-  - `brain-atelier node node tool/relire.mjs --de 1 --a 250` (rangs du catalogue) : télécharge les pages citées en texte dans
+  - `brain-atelier node node tool/relire.mjs --de 1 --a 270` (rangs du catalogue) : télécharge les pages citées en texte dans
     `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
     suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
     fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 80 suivantes le 01/01/2027, puis encore le 02/01).
@@ -29,7 +29,7 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     la faute la plus fréquente des 80 dernières. Comparer aussi chaque `fields` à la page : deux pages donnent souvent deux duretés.
     Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
     que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
-- Autres noms (`otherNames`, facultatif, 171 noms pour 116 pierres au 02/01/2027) : ceux qu'on taperait pour la trouver, affichés dans le Résumé.
+- Autres noms (`otherNames`, facultatif, 183 noms pour 125 pierres au 02/01/2027) : ceux qu'on taperait pour la trouver, affichés dans le Résumé.
   - Chacun est écrit dans une page de la fiche, qui porte alors `otherNames` dans ses `fields`, et y nomme bien cette pierre : pas une variété,
     une roche voisine, ni un objet (« pierre à fusil » pour le silex). Jamais le titre d'une autre fiche (`catalog_test.dart`).
   - `brain-atelier node --rapide node tool/noms.mjs` vérifie que les pages les écrivent (quelques secondes : l'API rend 50 versions par demande, sans
@@ -61,6 +61,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   L’atelier n’a pas ffmpeg : `tool/vignettes.sh` y échoue.
   Nuummite : pas encore de photo libre utilisable sur Commons au 01/01/2027 (150 px, ou une lame vue au microscope). Padparadscha : la seule photo assez grande est d’un rouge orangé trompeur.
   Jaspe dalmatien : des photos, mais les pages se contredisent (jaspe ou granite) et aucune ne donne sa dureté ; verre aventuriné : dureté sans source. À rechercher avant de les ajouter.
+  Forstérite : les photos libres assez grandes montrent des péridots (doublon avec leur fiche) ; les cristaux de l’Eifel sont sous une licence absente de
+  `licenses.dart`.
   Ammonite, porphyre, opalite : des photos, mais aucune page lue au 02/01/2027 ne donne leur dureté (ni les couleurs de l’ammonite).
   Une photo ne se télécharge que construite : garder les listes de pierres en `ListView.builder` ou `GridView.builder`.
 - Crédits : `author` reprend le nom que la page demande quand elle en demande un (« Rob Lavinsky,

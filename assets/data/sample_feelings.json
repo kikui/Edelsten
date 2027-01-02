@@ -953,5 +953,73 @@
   ],
   "orthoclase": [
     {"author": "Racine", "words": ["confiance"], "date": "2026-12-23", "votes": 1}
+  ],
+  "chromite": [
+    {"author": "Caillou_gris", "words": ["ancrage"], "text": "Petite, sombre, mouchetée : je la serre quand mes pensées partent dans tous les sens.", "date": "2026-03-11", "votes": 2},
+    {"author": "Brume_du_matin", "words": ["protection", "concentration"], "date": "2026-08-23", "votes": 0}
+  ],
+  "cryolite": [
+    {"author": "Flocon_17", "words": ["clarte", "calme"], "text": "On dirait un morceau de banquise. La regarder me fait respirer plus lentement.", "date": "2026-01-29", "votes": 4}
+  ],
+  "gypsum": [
+    {"author": "Dune_claire", "words": ["douceur"], "text": "Je n’ose presque pas le toucher, et ça m’oblige à faire attention.", "date": "2026-06-07", "votes": 3},
+    {"author": "Plume_12", "words": ["reconfort", "calme"], "date": "2026-11-02", "votes": 1}
+  ],
+  "ilmenite": [
+    {"author": "Forge_calme", "words": ["courage"], "text": "Son noir brillant me donne un petit air décidé avant les rendez-vous.", "date": "2026-04-18", "votes": 1}
+  ],
+  "microcline": [
+    {"author": "Sable_chaud", "words": ["ancrage", "confiance"], "text": "Un bloc brun posé près de l’entrée. Il a l’air d’avoir tout son temps, et moi un peu plus.", "date": "2026-07-30", "votes": 2}
+  ],
+  "nepheline": [
+    {"author": "Ciel_voile", "words": ["intuition"], "text": "Grise comme un jour de brouillard, et pourtant je la trouve apaisante.", "date": "2026-09-14", "votes": 0},
+    {"author": "Orée_verte", "words": ["creativite", "clarte"], "date": "2026-02-21", "votes": 3}
+  ],
+  "phosphophyllite": [
+    {"author": "Menthe_poivrée", "words": ["joie", "douceur"], "text": "Ce vert d’eau me met de bonne humeur rien qu’en photo.", "date": "2026-05-09", "votes": 4},
+    {"author": "Verre_de_mer", "words": ["creativite"], "text": "J’ai essayé de retrouver sa couleur à l’aquarelle.", "date": "2026-10-27", "votes": 2}
+  ],
+  "sylvite": [
+    {"author": "Marée_basse", "words": ["energie", "joie"], "text": "Sa couleur de miel pâle me met en train le matin.", "date": "2026-08-03", "votes": 1}
+  ],
+  "witherite": [
+    {"author": "Colline_7", "words": ["concentration"], "text": "Toutes ses pointes serrées me font penser à une petite montagne ; je la fixe avant de me remettre au travail.", "date": "2026-03-30", "votes": 0}
+  ],
+  "wollastonite": [
+    {"author": "Herbe_folle", "words": ["calme", "douceur"], "text": "Les fibres s’ouvrent en éventail. Je suis ses lignes des yeux quand je fais une pause.", "date": "2026-12-08", "votes": 3}
+  ],
+  "pyrrhotite": [
+    {"author": "Caillou_vif", "words": ["concentration"], "text": "J’y approche un aimant, par curiosité, et ça suffit à me changer les idées.", "date": "2026-03-12", "votes": 2},
+    {"author": "Brume_claire", "words": ["ancrage", "calme"], "date": "2026-10-21", "votes": 0}
+  ],
+  "arsenopyrite": [
+    {"author": "Renard_gris", "words": ["clarte"], "text": "Je la regarde derrière sa vitrine : ses arêtes bien nettes me remettent les idées en ordre.", "date": "2026-05-02", "votes": 3}
+  ],
+  "chalcocite": [
+    {"author": "Lanterne_sourde", "words": ["protection", "calme"], "text": "Sombre et discrète, elle me tient compagnie sur l’étagère quand je veux qu’on me laisse tranquille.", "date": "2026-08-17", "votes": 1}
+  ],
+  "cobaltite": [
+    {"author": "Fil_de_soie", "words": ["joie"], "text": "Son histoire de lutin me fait sourire chaque fois que je la sors de sa boîte.", "date": "2026-11-08", "votes": 4},
+    {"author": "Renard_gris", "words": ["creativite"], "date": "2026-02-26", "votes": 1}
+  ],
+  "pyrolusite": [
+    {"author": "Encre_du_matin", "words": ["creativite", "joie"], "text": "Elle m’a laissé les doigts tout noirs et j’ai fini par dessiner avec.", "date": "2026-06-30", "votes": 4}
+  ],
+  "leucite": [
+    {"author": "Sentier_d_hiver", "words": ["calme", "douceur"], "text": "Une petite boule blanche à facettes, prise dans sa lave. Je la trouve apaisante.", "date": "2026-04-19", "votes": 2}
+  ],
+  "gahnite": [
+    {"author": "Brume_claire", "words": ["concentration"], "text": "Avant de réviser, je fais tourner le petit octaèdre entre mes doigts.", "date": "2026-09-03", "votes": 3},
+    {"author": "Caillou_vif", "words": ["confiance"], "date": "2026-12-11", "votes": 0}
+  ],
+  "boracite": [
+    {"author": "Sel_et_vent", "words": ["clarte", "calme"], "text": "On dirait un dé vert d’eau. Le voir sur mon bureau me donne envie de respirer.", "date": "2026-07-07", "votes": 2}
+  ],
+  "legrandite": [
+    {"author": "Tournesol_pale", "words": ["energie", "joie"], "text": "Ce bouquet jaune me réveille mieux que ma lampe en plein mois de janvier.", "date": "2026-01-23", "votes": 4}
+  ],
+  "aurichalcite": [
+    {"author": "Mousse_bleue", "words": ["douceur"], "text": "Je n’ose pas la toucher, elle a l’air trop fragile. La regarder suffit à me radoucir.", "date": "2026-05-28", "votes": 3},
+    {"author": "Sel_et_vent", "words": ["reconfort"], "date": "2026-10-02", "votes": 1}
   ]
 }

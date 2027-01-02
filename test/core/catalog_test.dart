@@ -25,8 +25,8 @@ void main() {
   late List<Stone> stones;
   setUpAll(() async => stones = await StoneRepository().getAllStones());
 
-  test('au moins 250 pierres, distinctes et dans l’ordre alphabétique', () {
-    expect(stones.length, greaterThanOrEqualTo(250));
+  test('au moins 270 pierres, distinctes et dans l’ordre alphabétique', () {
+    expect(stones.length, greaterThanOrEqualTo(270));
     expect(stones.map((s) => s.id).toSet(), hasLength(stones.length));
     final names = [for (final stone in stones) searchKey(stone.title)];
     expect(names.toSet(), hasLength(stones.length));
@@ -184,7 +184,8 @@ void main() {
     typed.forEach((name, id) {
       final found = suggestByName(stones, name);
       expect(found.map((stone) => stone.id), contains(id), reason: name);
-      expect(found.length, lessThanOrEqualTo(3), reason: name);
+      // « piritte » : la pyrite et celles dont un autre nom la dit.
+      expect(found.length, lessThanOrEqualTo(4), reason: name);
     });
   });
 

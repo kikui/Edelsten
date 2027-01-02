@@ -83,7 +83,7 @@ Commandes de `firebase/` : `npm ci` d'abord.
 
 Autour :
 
-- `assets/data/` : `stones.json` (le catalogue, 250 pierres), `quotes.json`, `sample_*.json` (communauté inventée). `assets/images/` : `stones/`
+- `assets/data/` : `stones.json` (le catalogue, 270 pierres), `quotes.json`, `sample_*.json` (communauté inventée). `assets/images/` : `stones/`
   (960 px), `thumbnails/` (640 px) et `miniatures/` (192 px), les deux dernières faites par `sh tool/vignettes.sh`.
 - `firebase/` : `firestore.rules`, index, hébergement (`firebase.json`), tests des règles (`*.test.js`), essais en navigateur (`essai.*.js`),
   exemples lus par les deux suites (`*.examples.json`). `navigateur.js` : les personnes, et le relais qui compte les lectures.
