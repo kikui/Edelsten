@@ -540,7 +540,7 @@ step('tout cela au doigt, comme sur un téléphone', async (context, ana) => {
   await cleo.button(/^Hémimorphite,/).waitFor();
   await cleo.button(/^Trier et filtrer/).tap();
   await cleo.choice('Les plus dures').tap();
-  await cleo.button('Voir 3 pierres').tap();
+  await cleo.button('Voir 4 pierres').tap();
   await cleo.button(/^Rubis,.*, Dureté 9$/s).waitFor();
   assert.match(await firstStone(cleo), /^Rubis/);
   await look(cleo);

@@ -24,18 +24,19 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 
 - Poids en ligne : compilé sans l'option. Le moteur de dessin (CanvasKit) et la police viennent alors de Google,
   hors du quota de l'hébergeur. Mesuré par `npm run essai-poids` dans `firebase/` (1 min 30, Chromium, site compilé comme pour l'essai de bout en
-  bout, compressé en brotli) le 02/01/2027, 250 pierres : 1,20 Mo (1,21 sur un ordinateur) chez l'hébergeur à la première ouverture dans Chromium, en WebAssembly (1,07 dans Firefox et
-  WebKit, en JavaScript, mesurés à 210 pierres) : 1,01 de code (0,9 en JavaScript), 0,02 de photos,
-  0,17 de textes (1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,18 Mo pour ouvrir la liste sur un téléphone, 0,53 sur un ordinateur, et
+  bout, compressé en brotli) le 02/01/2027, 270 pierres : 1,22 Mo (1,23 sur un ordinateur) chez l'hébergeur à la première ouverture dans Chromium, en WebAssembly (1,07 dans Firefox et
+  WebKit, en JavaScript, mesurés à 210 pierres) : 1,02 de code (0,9 en JavaScript), 0,02 de photos,
+  0,18 de textes (1,21 Mo avant les miniatures, 3,3 avant les vignettes et avec l'option), puis 0,18 Mo pour ouvrir la liste sur un téléphone, 0,53 sur un ordinateur, et
   environ 30 ko par pierre défilée, une seule fois. À partir de la deuxième visite, 75 miniatures jamais vues par jour de visite
-  (0,34 à 0,36 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour, 1,11 Mo en tout sur un téléphone, 1,05 sur un ordinateur ; jusqu'au 01/01/2027
+  (0,34 à 0,36 Mo), rien de plus le même jour, et plus rien une fois toutes gardées (4 jours de retour, 1,18 Mo en tout sur un téléphone, 1,12 sur un ordinateur ; jusqu'au 01/01/2027
   c'étaient les vignettes, 15 par jour : une dizaine de jours et 5,3 Mo). L'offre gratuite de
   Firebase, 10 Go par mois, fait donc environ 8 400 premières visites par mois, 5 200 personnes qui ouvrent la liste et reviennent un autre jour
   (1 700 quand toutes les vignettes partaient d'un coup), ou 4 300 qui reviennent dix jours sans défiler plus loin (1 700 avec les vignettes) ; au-delà, Firebase coupe le site jusqu'au mois suivant.
   - L'essai échoue au-delà de 1,25 Mo, au-delà de 0,45 Mo pour un jour de retour, au-delà de 4 jours de retour ou de 1,2 Mo pour que chaque pierre ait une image sans réseau, si un même contenu part deux fois (sous deux adresses comprises), si un fichier que la version en ligne ne lit pas est envoyé, si l'accueil prend plus grand qu'une miniature, si une vignette ou une photo part d'avance, ou si une miniature part alors que sa vignette est gardée. À relancer quand le catalogue ou les paquets grossissent.
-    À 250 pierres, un téléphone en est à 4 jours sur 4 (le dernier presque vide : 16 miniatures sur 75) et à 1,11 Mo sur 1,2 : à 4,6 ko la miniature, il
-    reste la place d'environ 18 pierres. La première ouverture, à 1,21 Mo sur 1,25, grossit d'environ 0,5 ko par pierre (`stones.json`) : elle laisse plus de marge. Au-delà, c'est le poids total qui bloque, pas `MINIATURES_A_DAY`. Les alléger
-    encore se verrait (`catalogue.md`) : en garder moins d'avance, ou relever le plafond en connaissance de cause.
+    À 270 pierres, un téléphone en est à 4 jours sur 4 et à 1,18 Mo sur 1,2 : il reste la place d'environ 5 pierres. Les 20 dernières
+    n'ont coûté que 3,3 ko de miniature chacune (photos à fond uni, choisies pour cela). La première ouverture, à 1,23 Mo sur 1,25, grossit
+    d'environ 1 ko par pierre (`stones.json`, 113 ko). Aller plus loin : garder moins de miniatures d'avance, ou relever les plafonds en
+    connaissance de cause (alléger encore les miniatures se verrait, `catalogue.md`).
   - Firefox et WebKit (`npm run essai-poids-navigateurs`) : mêmes plafonds depuis le 01/01/2027. Avant, leur première visite coûtait 2,1 Mo : le
     service worker redemandait les fichiers avec `credentials: 'omit'`, et ces deux moteurs ne reprennent alors pas dans leur cache ce que la page
     vient de charger. Chromium, si, donc l'essai ne voyait rien. Ne pas remettre cette option (`hors-ligne.test.js` le refuse).
