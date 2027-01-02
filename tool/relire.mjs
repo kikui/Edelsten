@@ -43,13 +43,15 @@ export function copiedRuns(text, page, length = 5) {
   return runs.map(([start, end]) => own.slice(start, end).join(' '));
 }
 
-/** « fr-123.txt », « fr-wikt-456.txt » : la langue et la version suffisent à reconnaître une page. */
+const projects = { wiktionary: '-wikt', wikisource: '-source' };
+
+/** « fr-123.txt », « fr-wikt-456.txt », « fr-source-789.txt » : la langue, le projet et la version reconnaissent une page. */
 export function pageName(address) {
   const url = new URL(address);
   const [language, project] = url.hostname.split('.');
   const version = Number(url.searchParams.get('oldid'));
   if (!version) throw new Error(`Adresse sans oldid : ${address}`);
-  return `${language}${project === 'wiktionary' ? '-wikt' : ''}-${version}.txt`;
+  return `${language}${projects[project] ?? ''}-${version}.txt`;
 }
 
 const pause = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));

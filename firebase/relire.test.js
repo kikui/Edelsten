@@ -29,6 +29,7 @@ test('cinq mots de suite sont repris, quatre non, et des suites qui se chevauche
 
 test('une page se nomme par sa langue et sa version, qui est obligatoire', () => {
   assert.equal(pageName('https://fr.wiktionary.org/w/index.php?title=agate&oldid=12'), 'fr-wikt-12.txt');
+  assert.equal(pageName('https://fr.wikisource.org/w/index.php?title=Page%3AX.djvu%2F1&oldid=12'), 'fr-source-12.txt');
   assert.equal(pageName('https://de.wikipedia.org/w/index.php?title=Achat&oldid=34'), 'de-34.txt');
   assert.throws(() => pageName('https://fr.wikipedia.org/wiki/Agate'), /sans oldid/);
 });
