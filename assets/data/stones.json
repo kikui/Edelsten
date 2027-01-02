@@ -2688,7 +2688,7 @@
   "added": "2027-01-01",
   "overview": "Le rouge rare de l’Utah",
   "ethymology": "Béryl, et sa couleur. Son ancien nom, bixbite, saluait Maynard Bixby, qui l’a découvert",
-  "description": "Une variété de béryl que le manganèse colore en rouge, avec des nuances orange, roses ou violettes. Elle naît dans les cavités de rhyolites, des roches volcaniques : une exception, car les autres béryls gemmes se trouvent surtout dans des pegmatites ou des roches métamorphiques. La plupart des cristaux font moins d’un centimètre.",
+  "description": "Une variété de béryl que le manganèse colore en rouge, avec des nuances orange, roses ou violettes. Elle naît dans les cavités de rhyolites, des roches volcaniques : une exception, car pegmatites et roches métamorphiques fournissent l’essentiel des autres béryls taillés en gemmes. La plupart des cristaux font moins d’un centimètre.",
   "colors": [
    "rouge",
    "rose",
@@ -6438,7 +6438,7 @@
    {
     "title": "Dans les graviers de l’Oural",
     "period": "1792",
-    "description": "On signale l’euclase pour la première fois en 1792, dans le sud de l’Oural. Des graviers chargés d’or la livrent, mêlée à des topazes et à des chrysobéryls.",
+    "description": "La première euclase signalée, en 1792, vient du sud de l’Oural. Elle se cachait dans des graviers chargés d’or, mêlée à des topazes et à des chrysobéryls.",
     "source": "https://en.wikipedia.org/w/index.php?title=Euclase&oldid=1374957570"
    }
   ],
