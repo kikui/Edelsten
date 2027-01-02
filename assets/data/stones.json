@@ -11436,7 +11436,7 @@
   "added": "2027-01-01",
   "overview": "L’opale couleur de rose",
   "ethymology": "« Opale » viendrait du sanskrit upala, « pierre précieuse », par le latin opalus",
-  "description": "Une opale de couleur rose. Celle du Pérou, vendue comme « opale des Andes », n’a pas les feux colorés des opales précieuses. Ce n’est pas de l’opale pure : elle mêle opale, palygorskite et calcédoine. La dureté, la structure et la formule indiquées sont celles de l’opale.",
+  "description": "Une opale de couleur rose. Celle du Pérou, vendue comme « opale des Andes », n’a pas les feux colorés des opales précieuses. L’opale y est mélangée à deux autres minéraux, la palygorskite et la calcédoine. La dureté, la structure et la formule indiquées sont celles de l’opale.",
   "colors": [
    "rose"
   ],
@@ -11466,7 +11466,7 @@
    {
     "title": "Le rose d’Ica",
     "period": "De nos jours",
-    "description": "Près d’Ica, au Pérou, la mine Monte Rosa fournit une pierre dont la teinte vient d’infimes quantités de quinones, des composés organiques présents aussi dans des pigments de plantes.",
+    "description": "Les pierres de la mine Monte Rosa, près d’Ica, au Pérou, doivent leur rose à des quinones. Il suffit de traces de ces substances organiques, que l’on trouve aussi dans des colorants végétaux.",
     "source": "https://de.wikipedia.org/w/index.php?title=Opal&oldid=269922042"
    }
   ],
@@ -12181,7 +12181,7 @@
    {
     "title": "Prise pour une autre",
     "period": "1858-1890",
-    "description": "En 1858, Alfred Des Cloizeaux découvre ce minéral, mais le prend pour de la huréaulite. Il faut attendre 1890 pour que Bruhns et Busz lui donnent son nom actuel, en le décrivant comme une espèce nouvelle de la mine Kalterborn, à Eiserfeld, dans le pays de Siegen.",
+    "description": "Quand Alfred Des Cloizeaux tombe sur ce minéral, en 1858, il croit reconnaître de la huréaulite. En 1890, Bruhns et Busz y voient une espèce nouvelle : ils la décrivent à partir de la mine Kalterborn, à Eiserfeld, dans le pays de Siegen, et lui donnent son nom actuel.",
     "source": "https://de.wikipedia.org/w/index.php?title=Phosphosiderit&oldid=273460493"
    }
   ],
@@ -12568,7 +12568,7 @@
    {
     "title": "Un métal qu’on jetait",
     "period": "Du XVIe au XVIIIe siècle",
-    "description": "Les Espagnols d’Amérique y voyaient surtout une impureté de l’or, souvent bonne à jeter. Il faut attendre 1748 et le rapport d’Antonio de Ulloa sur ce métal venu de Colombie pour que les savants commencent à le comprendre.",
+    "description": "Les Espagnols d’Amérique y voyaient surtout une impureté de l’or, souvent bonne à jeter. En 1748, Antonio de Ulloa publie un rapport qui parle de ce métal de Colombie, et les savants commencent enfin à s’y retrouver.",
     "source": "https://en.wikipedia.org/w/index.php?title=Platinum&oldid=1393024831"
    },
    {
@@ -13229,7 +13229,7 @@
   "added": "2027-01-01",
   "overview": "Des aiguilles d’or prises dans le cristal",
   "ethymology": "« Rutilé » parce qu’il renferme du rutile, un minéral dont le nom vient du latin rutilus, « rouge »",
-  "description": "Un quartz traversé de fines aiguilles de rutile, dorées le plus souvent, parfois argentées, rouge cuivré ou noires. Elles partent en tous sens ou se groupent en faisceaux, jusqu’à rendre parfois la pierre presque opaque. D’ordinaire, des inclusions font baisser le prix d’un cristal ; ici, ce sont elles qu’on recherche.",
+  "description": "Un quartz traversé de fines aiguilles de rutile, dorées le plus souvent, parfois argentées, rouge cuivré ou noires. Elles partent en tous sens ou se groupent en faisceaux, et sont parfois si serrées que la pierre devient presque opaque. D’ordinaire, des inclusions font baisser le prix d’un cristal ; ici, ce sont elles qu’on recherche.",
   "colors": [
    "incolore",
    "jaune",
@@ -13365,7 +13365,7 @@
    {
     "title": "Le « sang de taureau »",
     "period": "Antiquité",
-    "description": "Les apothicaires grecs en tirent un remède nommé « sang de taureau ». Le médecin Nicandre raconte une mort causée par ce breuvage, avec les effets connus de l’arsenic.",
+    "description": "Sous ce nom, les apothicaires grecs préparaient un remède à base de réalgar. Il pouvait tuer : le médecin Nicandre décrit un décès qui ressemble bien à un empoisonnement à l’arsenic.",
     "source": "https://en.wikipedia.org/w/index.php?title=Realgar&oldid=1390278203"
    },
    {
@@ -13541,13 +13541,13 @@
    {
     "title": "Les sables de la vallée de Cowee",
     "period": "1898",
-    "description": "Deux géologues remarquent dans les sables de la vallée de Cowee, en Caroline du Nord, des grenats d’une teinte inhabituelle. Une revue scientifique américaine annonce la trouvaille en 1898.",
+    "description": "En Caroline du Nord, les sables de la vallée de Cowee livrent à deux géologues des grenats dont la teinte rappelle le rubis. Une revue scientifique américaine les fait connaître en 1898.",
     "source": "https://ru.wikipedia.org/w/index.php?title=%D0%A0%D0%BE%D0%B4%D0%BE%D0%BB%D0%B8%D1%82&oldid=146293383"
    },
    {
     "title": "Une première mine vite vidée",
     "period": "1901",
-    "description": "La mine américaine des débuts est déjà épuisée en 1901. Aujourd’hui, la rhodolite vient surtout d’Inde, du Sri Lanka et de Tanzanie.",
+    "description": "Aux États-Unis, la mine des débuts n’a déjà plus rien à donner en 1901. Ce sont désormais d’autres pays qui fournissent l’essentiel des rhodolites : l’Inde, le Sri Lanka et la Tanzanie.",
     "source": "https://it.wikipedia.org/w/index.php?title=Rodolite&oldid=147850483"
    }
   ],
@@ -14220,7 +14220,7 @@
    {
     "title": "Mars en amulette",
     "period": "Antiquité romaine",
-    "description": "Des soldats romains partaient au combat avec une sardonyx gravée à l’image de Mars, dieu de la guerre. Elle devait leur donner du courage.",
+    "description": "Pour avoir du courage à la bataille, des Romains emportaient une amulette de sardonyx. Mars, le dieu de la guerre, y était gravé.",
     "source": "https://en.wikipedia.org/w/index.php?title=Onyx&oldid=1382859079"
    }
   ],
