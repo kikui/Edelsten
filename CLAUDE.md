@@ -119,6 +119,7 @@ Autour :
 - Toute demande en ligne passe par `OnlineConnection.ask`. Lever ses propres exceptions après une transaction, jamais dedans. Écrire sur le texte
   d'un autre : par `retryRefused`. Toute écriture sur un ressenti passe par `_updateLatest`.
 - Les tendances viennent de `FeelingRepository.getTrends()`, jamais recomptées : une personne compte une fois par pierre et par mot.
+- Chercher par nom : `Stone.searchNames` (avec les noms approuvés par la communauté, lus à la première recherche), jamais `otherNames` seul.
 - Un dépôt en ligne se teste avec `MemoryFirestore`, qui ne connaît pas les règles.
 - Un changement de ce qui est publié, gardé, effacé ou modéré, ou un nouveau site contacté : relire « À propos » (`about_view.dart`).
 

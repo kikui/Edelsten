@@ -109,6 +109,22 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   `views/stone/correction_form_view.dart` et `picture_form_view.dart` : les formulaires. `correction_panel.dart` : une correction
   ou une photo proposée, commune à la fiche et à « Mes ressentis ». `CorrectionsSection(pictures: true)` : la même liste, pour
   les photos, dans l'onglet Photos.
+- Autres noms proposés : une `Correction` sur `StoneField.otherNames` (mêmes avis, règles, « À approuver » et « Mes ressentis »), `value`
+  étant le nom, de 2 à 40 caractères, mêmes lettres qu'une demande de pierre (`StoneRequest.clean` change l'apostrophe courbe en droite).
+  Un par personne et par pierre. Il s'ajoute : tous les approuvés se montrent sous « Autres noms », jamais parmi les noms sourcés.
+  - Le formulaire refuse un nom que la pierre porte déjà, qui est celui d'une autre pierre du catalogue, ou déjà proposé
+    (`CorrectionsModel.nameProblem`). Les règles ne connaissent pas le catalogue : `core/community_names.dart` (`usableNames`) écarte à la
+    lecture les noms pris.
+  - La liste et les favoris les lisent à l'ouverture du champ, les notes à la première lettre, jamais avant
+    (`NamedStones`, `CorrectionRepository.getAdoptedNames`). Le choix d'une pierre (comparer, lier une note) seulement quand aucun nom du
+    catalogue ne contient ce qui est tapé : comparer ne doit rien lire (`essai.parcours.js`). Une fois lus, ils sont dans `Stone.communityNames`, et la recherche compare
+    `Stone.searchNames`. Illisibles, elle s'en passe sans le dire.
+  - En ligne : une requête sur le groupe de collections `corrections` (`field`, `hidden`, `approvals`, son index), 100 au plus, une lecture
+    par nom approuvé (une s'il n'y en a aucun), puis rien pendant une heure, sauf si j'approuve, signale ou supprime un nom. La règle du
+    groupe n'accorde plus de 10 documents qu'à cette liste-là.
+  - Un nom signalé une fois me disparaît de la fiche, mais la recherche peut encore s'en servir après avoir rechargé l'appli : relire mes
+    avis coûterait une lecture par pierre. Trois signalements le retirent à tous.
+  - Les pierres demandées (`StoneRequest.idsFor`) ne tiennent pas compte de ces noms.
 
 ## Pierres demandées
 

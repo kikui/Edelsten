@@ -50,7 +50,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   rappel de ceux qui sont actifs) servent à la liste et aux favoris. Provenance : les 12 pays les plus fréquents de l'écran, plus ceux
   déjà choisis ; les autres (plus de 80 en tout) à la demande.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions, dans le titre et les autres noms
-  (`Stone.otherNames`). Chaque nom se cherche à part : un mot du titre et un mot d'un autre nom ne font pas un nom.
+  (`Stone.searchNames` : ceux du catalogue, puis ceux que la communauté a approuvés, voir `communaute.md`). Chaque nom se cherche à part :
+  un mot du titre et un mot d'un autre nom ne font pas un nom.
   - Les pierres que leur titre trouve passent devant, même dans la liste : en tapant « rub » sur un téléphone couché, Anyolite (« Ruby zoisite ») et
     Cuprite (« Rubérite ») cachaient le rubis (`essai.telephone.js`).
   - Trouvée par un autre nom, la pierre le montre (proposition, carte, choix d'une pierre) : sinon « schorl » → « Tourmaline noire » surprendrait.

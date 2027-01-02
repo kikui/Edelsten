@@ -116,7 +116,8 @@ disparaître un ressenti pour soi, et pour tout le monde après 3 signalements d
 
 En bas de l'onglet « Résumé », on propose une correction : la donnée, ce qu'il faudrait lire, et la page qui le dit, sur un
 site de référence (Wikipédia, Mindat…). On approuve celles des autres ; à 3 approbations, une correction se montre sur la
-fiche, sous la donnée livrée. Le même filtre et les mêmes signalements s'appliquent. Les corrections livrées
+fiche, sous la donnée livrée. De la même façon, on propose un autre nom pour une pierre : approuvé, il se montre sur sa fiche,
+et la recherche la trouve par lui. Le même filtre et les mêmes signalements s'appliquent. Les corrections livrées
 (`assets/data/sample_corrections.json`) ont des pseudos et des approbations inventés.
 
 En bas de l'onglet « Photos », on propose de même une photo de Wikimedia Commons en collant son lien ; l'appli y lit l'auteur
