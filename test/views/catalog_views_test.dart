@@ -45,6 +45,9 @@ void main() {
         'Photos',
         'Sources',
       ]) {
+        // Les fichiers de test lancés ensemble partagent un fil : sans cette pause,
+        // ce tour du catalogue bloque les autres au-delà de leur délai.
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '${stone.id} : $tab');
