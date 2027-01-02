@@ -29,13 +29,18 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     la faute la plus fréquente des 80 dernières. Comparer aussi chaque `fields` à la page : deux pages donnent souvent deux duretés.
     Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
     que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
-- Autres noms (`otherNames`, facultatif, 162 noms pour 111 pierres au 02/01/2027) : ceux qu'on taperait pour la trouver, affichés dans le Résumé.
+- Autres noms (`otherNames`, facultatif, 171 noms pour 116 pierres au 02/01/2027) : ceux qu'on taperait pour la trouver, affichés dans le Résumé.
   - Chacun est écrit dans une page de la fiche, qui porte alors `otherNames` dans ses `fields`, et y nomme bien cette pierre : pas une variété,
     une roche voisine, ni un objet (« pierre à fusil » pour le silex). Jamais le titre d'une autre fiche (`catalog_test.dart`).
   - `brain-atelier node --rapide node tool/noms.mjs` vérifie que les pages les écrivent (quelques secondes : l'API rend 50 versions par demande, sans
     le 429 de `relire.mjs`). `--toutes` télécharge les pages de toutes les fiches dans `build/noms/`, pour y chercher d'autres noms. Il ne juge
     pas le sens : lire la phrase. Tests : `firebase/noms.test.js`.
-  - Cherchés sans page qui les dise : pierre à savon, rose inca, carnéole, pierre de cannelle, quartz aventurine, tourmaline rouge, verte ou bleue.
+  - Un nom introuvable dans Wikipédia : chercher dans Wikisource, espace « Page: » (`srnamespace=104`), les dictionnaires et revues d’avant 1930
+    (Larousse, Buffon, Revue des Deux Mondes…). Citer la page numérisée (`Page:….djvu/N`), pas l’article : celui-ci n’a que des renvois, sans texte.
+  - Un nom anglais sert s’il a les mots qu’on taperait : « Inca Rose » répond à « rose inca ».
+  - `says()` passe aussi quand la page donne le nom à autre chose (« Saponite (pierre à savon) » sur la page Stéatite) : la source à citer est
+    celle dont la phrase parle de la pierre.
+  - Cherché sans page en français qui le dise : pierre de cannelle (hessonite ; seulement « cinnamon stone » en anglais).
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.
 
 ## Photos

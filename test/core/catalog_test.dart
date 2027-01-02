@@ -141,6 +141,25 @@ void main() {
     }
   });
 
+  test('des noms courants mènent à la bonne pierre', () {
+    const typed = {
+      'pierre à savon': 'soapstone',
+      'rose inca': 'rhodochrosite',
+      'carnéole': 'carnelian',
+      'quartz aventurine': 'aventurine',
+      'quartz violet': 'amethyst',
+      'tourmaline rouge': 'rubellite',
+      'tourmaline rose': 'rubellite',
+      'tourmaline verte': 'verdelite',
+      'tourmaline bleue': 'indicolite',
+    };
+    typed.forEach((name, id) {
+      final found = searchByName(stones, name);
+      expect(found.approximate, isFalse, reason: name);
+      expect(found.stones.first.id, id, reason: name);
+    });
+  });
+
   test('des fautes courantes mènent à la bonne pierre', () {
     const typed = {
       'amethiste': 'amethyst',

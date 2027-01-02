@@ -13,6 +13,8 @@ import { pageName } from './relire.mjs';
 
 /** Sans accent, majuscule, tiret ni mise en forme du wiki : les pages écrivent « pierre de [[Lune]] » ou « '''Pierre''' de lune ». */
 const plain = (text) => text
+  // Les petites capitales de Wikisource : « Quartz {{sc|aventurine.}} ».
+  .replace(/\{\{sc\|([^{}|]*)\}\}/gi, '$1')
   .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
   .replace(/'{2,}/g, '')
   .replace(/&nbsp;/g, ' ')

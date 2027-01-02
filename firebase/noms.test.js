@@ -8,6 +8,7 @@ test('un nom se reconnaît sans accent ni mise en forme, au pluriel aussi, mais 
   assert.ok(says("Dite '''pierre de [[Lune (astre)|lune]]''' ou œil-d’ange.", 'Pierre de lune'));
   assert.ok(says('les Pierres de foudre', 'Pierre de foudre'));
   assert.ok(says('un œil-d’ange', 'Œil d’ange'));
+  assert.ok(says("''Pierre'' {{sc|filante.}}", 'Pierre filante'));
   assert.ok(!says('la jadéite', 'Jade'));
   assert.ok(!says('pierre de la lune', 'Pierre de lune'));
 });

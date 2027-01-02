@@ -1285,6 +1285,9 @@
  {
   "id": "amethyst",
   "title": "Améthyste",
+  "otherNames": [
+   "Quartz violet"
+  ],
   "added": "2026-12-29",
   "overview": "Le quartz violet",
   "ethymology": "Du grec ancien améthustos, « qui n’est pas ivre »",
@@ -1330,7 +1333,8 @@
      "description",
      "ethymology",
      "colors",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -2603,6 +2607,9 @@
  {
   "id": "aventurine",
   "title": "Aventurine",
+  "otherNames": [
+   "Quartz aventurine"
+  ],
   "added": "2026-12-29",
   "overview": "La pierre aux paillettes scintillantes",
   "ethymology": "De l’italien a ventura, « par hasard », nom d’abord donné à un verre découvert par chance",
@@ -2665,6 +2672,13 @@
      "ethymology",
      "colors",
      "countries"
+    ]
+   },
+   {
+    "title": "Grand dictionnaire universel du XIXe siècle, tome 1 (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3ALarousse_-_Grand_dictionnaire_universel_du_XIXe_si%C3%A8cle_-_Tome_1%2C_part._4%2C_Au-Az.djvu%2F151&oldid=10156280",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -5398,6 +5412,9 @@
  {
   "id": "carnelian",
   "title": "Cornaline",
+  "otherNames": [
+   "Carnéole"
+  ],
   "added": "2026-12-29",
   "overview": "La calcédoine rouge",
   "ethymology": "Du latin cornum, la cornouille, un fruit rouge et translucide auquel la pierre ressemble",
@@ -5464,6 +5481,13 @@
      "group",
      "chemicalComposition",
      "countries"
+    ]
+   },
+   {
+    "title": "Cornaline, Buffon (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3ABuffon_-_%C5%92uvres_compl%C3%A8tes%2C_%C3%A9d._Lanessan%2C_1884%2C_tome_III.djvu%2F531&oldid=11547157",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -9371,7 +9395,8 @@
   "id": "indicolite",
   "title": "Indigolite",
   "otherNames": [
-   "Indicolite"
+   "Indicolite",
+   "Tourmaline bleue"
   ],
   "added": "2027-01-01",
   "overview": "La tourmaline bleue",
@@ -9463,6 +9488,13 @@
     "fields": [
      "description",
      "colors"
+    ]
+   },
+   {
+    "title": "Mémoires de l’Académie des sciences, tome 53 (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3AM%C3%A9moires_de_l%E2%80%99Acad%C3%A9mie_des_sciences%2C_Tome_53.djvu%2F53&oldid=14482657",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -14819,7 +14851,8 @@
   "id": "rhodochrosite",
   "title": "Rhodochrosite",
   "otherNames": [
-   "Dialogite"
+   "Dialogite",
+   "Inca Rose"
   ],
   "added": "2026-12-29",
   "overview": "Le carbonate rose",
@@ -14893,7 +14926,8 @@
      "group",
      "cristallineSystem",
      "chemicalComposition",
-     "countries"
+     "countries",
+     "otherNames"
     ]
    },
    {
@@ -15287,6 +15321,10 @@
  {
   "id": "rubellite",
   "title": "Rubellite",
+  "otherNames": [
+   "Tourmaline rouge",
+   "Tourmaline rose"
+  ],
   "added": "2027-01-01",
   "overview": "La tourmaline rouge",
   "ethymology": "Du latin rubellus, « rougeâtre »",
@@ -15359,6 +15397,20 @@
      "cristallineSystem",
      "chemicalComposition",
      "countries"
+    ]
+   },
+   {
+    "title": "Le diamant et les pierres précieuses, Revue des Deux Mondes, 1855 (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3ARevue_des_Deux_Mondes_-_1855_-_tome_9.djvu%2F1093&oldid=14272008",
+    "fields": [
+     "otherNames"
+    ]
+   },
+   {
+    "title": "Nouveau Larousse illustré, 1898, tome 6 (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3ANouveau_Larousse_illustr%C3%A9%2C_1898%2C_VI.djvu%2F123&oldid=12011630",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -17549,7 +17601,8 @@
   "title": "Stéatite",
   "otherNames": [
    "Pierre ollaire",
-   "Craie de Briançon"
+   "Craie de Briançon",
+   "Pierre à savon"
   ],
   "added": "2027-01-01",
   "overview": "La pierre à savon",
@@ -17640,6 +17693,13 @@
     "url": "https://fr.wiktionary.org/w/index.php?title=st%C3%A9atite&oldid=32975502",
     "fields": [
      "ethymology"
+    ]
+   },
+   {
+    "title": "Oiseau Zimbabwe (Wikipédia en français)",
+    "url": "https://fr.wikipedia.org/w/index.php?title=Oiseau_Zimbabwe&oldid=235594421",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
@@ -19628,6 +19688,9 @@
  {
   "id": "verdelite",
   "title": "Verdélite",
+  "otherNames": [
+   "Tourmaline verte"
+  ],
   "added": "2027-01-01",
   "overview": "La tourmaline verte",
   "ethymology": "Un nom qui renvoie à sa couleur verte",
@@ -19709,6 +19772,13 @@
     "fields": [
      "description",
      "colors"
+    ]
+   },
+   {
+    "title": "Comptes rendus de l’Académie des sciences, 1913 (Wikisource)",
+    "url": "https://fr.wikisource.org/w/index.php?title=Page%3AComptes_rendus_hebdomadaires_des_s%C3%A9ances_de_l%E2%80%99Acad%C3%A9mie_des_sciences%2C_tome_157%2C_1913.djvu%2F1368&oldid=14079041",
+    "fields": [
+     "otherNames"
     ]
    }
   ]
