@@ -51,7 +51,7 @@ service cloud.firestore {
 
     // Mêmes noms que l'enum StoneField (vérifié par test/core/firebase_corrections_test.dart).
     function allFields() {
-      return ['description', 'ethymology', 'colors', 'hardness', 'group', 'cristallineSystem', 'chemicalComposition', 'countries', 'picture'];
+      return ['description', 'ethymology', 'colors', 'hardness', 'group', 'cristallineSystem', 'chemicalComposition', 'countries', 'otherNames', 'picture'];
     }
 
     // Le motif de lib/core/source_url.dart, recopié tel quel (même test).
@@ -70,6 +70,14 @@ service cloud.firestore {
         && data.source.matches('^https://commons[.]wikimedia[.]org/wiki/File:[A-Za-z0-9_.!~*()%-]+[.]([Jj][Pp][Ee]?[Gg]|[Pp][Nn][Gg])$')
         && data.license is string
         && data.license.matches('^(CC0|Domaine public|CC BY(-SA)? [1-4][.][0-9]( [a-z]{2,4})?)$');
+    }
+
+    // Un autre nom : les mêmes caractères que ceux d'une demande, de 2 à 40. Qu'il ne soit pas
+    // celui d'une autre pierre, l'appli le vérifie à la lecture.
+    function isName(value) {
+      return value.size() >= 2
+        && value.size() <= 40
+        && value.matches("^[A-Za-zàáâäãåçèéêëìíîïñòóôöõùúûüÿœæÀÁÂÄÃÅÇÈÉÊËÌÍÎÏÑÒÓÔÖÕÙÚÛÜŸŒÆ][A-Za-zàáâäãåçèéêëìíîïñòóôöõùúûüÿœæÀÁÂÄÃÅÇÈÉÊËÌÍÎÏÑÒÓÔÖÕÙÚÛÜŸŒÆ'0-9 -]*$");
     }
 
     function correctionPath(stoneId, id) {
@@ -219,8 +227,10 @@ service cloud.firestore {
     }
 
     // L'accueil : ce qui attend des approbations, toutes pierres confondues, puis les plus anciennes, dix à la fois.
+    // La recherche : les autres noms de toutes les pierres, 100 au plus.
     match /{path=**}/corrections/{id} {
-      allow list: if request.query.limit <= 10 && resource.data.hidden == false;
+      allow list: if resource.data.hidden == false
+        && (request.query.limit <= 10 || request.query.limit <= 100 && resource.data.field == 'otherNames');
     }
 
     // L'accueil aussi : les derniers ressentis, toutes pierres confondues.
@@ -488,6 +498,7 @@ service cloud.firestore {
             && data.value is string
             && data.value.trim().size() > 0
             && data.value.size() <= 1000
+            && (data.field != 'otherNames' || isName(data.value))
             && (data.field == 'picture' ? isPicture(data) : isSource(data.source) && !('license' in data))
             && data.author is string
             && data.author.trim().size() > 0

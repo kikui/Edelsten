@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/community_names.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/sample_correction_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
@@ -314,7 +315,7 @@ void main() {
   test('les données corrigeables sont celles qui ont une source', () {
     expect([
       for (final field in StoneField.facts) field.name,
-    ], unorderedEquals(Stone.sourcedFields));
+    ], unorderedEquals([...Stone.sourcedFields, Stone.otherNamesField]));
   });
 
   group('source', () {
@@ -360,7 +361,17 @@ void main() {
         ...await repository(json).getCorrections(id as String),
     ];
     expect(sample, hasLength((jsonDecode(json) as List).length));
-    expect({for (final correction in sample) correction.id}, hasLength(6));
+    expect({for (final correction in sample) correction.id}, hasLength(8));
+    // Un nom déjà approuvé, un autre à une approbation de l'être.
+    final names = sample.where((c) => c.field == StoneField.otherNames);
+    expect(
+      [for (final name in usableNames(stones.values.cast(), names)) name.value],
+      ['Plomb sulfuré'],
+    );
+    expect(
+      names.where((name) => !name.adopted).single.approvals,
+      Correction.minApprovals - 1,
+    );
     expect(sample.where((correction) => correction.isPicture), hasLength(2));
     for (final correction in sample) {
       expect(TextProblem.of(correction.value), isNull);
@@ -380,10 +391,7 @@ void main() {
       }
       expect(SourceUrl.parse(correction.source), correction.source);
       expect(correction.source, contains('oldid='));
-      expect(
-        correction.value,
-        isNot(correction.field.of(stones[correction.stoneId]!)),
-      );
+      expect(correction.isShipped(stones[correction.stoneId]!), isFalse);
     }
   });
 }

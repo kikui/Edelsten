@@ -74,8 +74,15 @@ class _CorrectionFormViewState extends State<CorrectionFormView>
     super.dispose();
   }
 
-  /// Ce que la fiche dit de la donnée choisie.
-  String get _current => _field?.of(widget.stone) ?? '';
+  /// Un autre nom s'ajoute, une donnée se corrige.
+  bool get _isName => _field == StoneField.otherNames;
+
+  /// Ce que la fiche dit de la donnée choisie ; rien à reprendre pour un nom.
+  String get _current => _isName ? '' : _field?.of(widget.stone) ?? '';
+
+  /// Ce qui serait publié.
+  String get _entered =>
+      _isName ? StoneRequest.clean(_value.text) : _value.text.trim();
 
   /// Part du texte de la fiche : le plus souvent, un détail est à changer. Un
   /// texte déjà modifié reste.
@@ -90,8 +97,10 @@ class _CorrectionFormViewState extends State<CorrectionFormView>
   /// Ce qu'il reste à faire avant de publier, ou null.
   String? get _missing {
     if (_field == null) return 'Choisis la donnée à corriger.';
-    if (_value.text.trim().isEmpty) return 'Écris ce qu’il faudrait lire.';
-    if (_value.text.trim() == _current) {
+    if (_entered.isEmpty) {
+      return _isName ? 'Écris l’autre nom.' : 'Écris ce qu’il faudrait lire.';
+    }
+    if (_entered == _current) {
       return 'C’est ce que dit déjà la fiche.';
     }
     if (_source.text.trim().isEmpty) return 'Donne la page qui le dit.';
@@ -108,7 +117,7 @@ class _CorrectionFormViewState extends State<CorrectionFormView>
     });
     final published = await widget.model.propose(
       field: _field!,
-      value: _value.text,
+      value: _entered,
       source: SourceUrl.parse(_source.text)!,
       author: _author.text,
     );
@@ -128,7 +137,9 @@ class _CorrectionFormViewState extends State<CorrectionFormView>
 
   @override
   Widget build(BuildContext context) {
-    final valueProblem = TextProblem.of(_value.text);
+    final valueProblem = _isName
+        ? widget.model.nameProblem(_entered)
+        : TextProblem.of(_value.text)?.message;
     final authorProblem = TextProblem.of(_author.text);
     final sourceRefused =
         _source.text.trim().isNotEmpty && SourceUrl.parse(_source.text) == null;
@@ -186,18 +197,29 @@ class _CorrectionFormViewState extends State<CorrectionFormView>
           const SizedBox(height: 20),
           TextField(
             controller: _value,
-            minLines: 2,
+            minLines: _isName ? 1 : 2,
             // Voir `FormPage` : couché, il ne défile pas lui-même.
-            maxLines: isLowScreen(context) ? null : 8,
-            maxLength: Correction.maxValueLength,
+            maxLines: isLowScreen(context)
+                ? null
+                : _isName
+                ? 1
+                : 8,
+            maxLength: _isName
+                ? Correction.maxNameLength
+                : Correction.maxValueLength,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              label: FittingLabel('Ce qu’il faudrait lire'),
+              label: FittingLabel(
+                _isName ? 'L’autre nom' : 'Ce qu’il faudrait lire',
+              ),
               alignLabelWithHint: true,
               errorMaxLines: 6,
-              errorText: valueProblem?.message,
-              helperText: 'Avec tes mots, sans recopier la page.',
+              errorText: valueProblem,
+              helperText: _isName
+                  ? 'Écrit dans la page citée. Approuvé, la recherche trouvera '
+                        'la pierre par ce nom.'
+                  : 'Avec tes mots, sans recopier la page.',
               helperMaxLines: 4,
               border: const OutlineInputBorder(),
             ),

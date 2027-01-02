@@ -37,10 +37,12 @@ class TitleAndDescription extends StatelessWidget {
                 fontSize: 15,
               ),
             ),
-          Text(
-            content,
-            style: const TextStyle(color: Colors.white).merge(contentStyle),
-          ),
+          // Vide sous un titre : rien de livré, la communauté dit la suite.
+          if (content.isNotEmpty || title.isEmpty)
+            Text(
+              content,
+              style: const TextStyle(color: Colors.white).merge(contentStyle),
+            ),
         ],
       ),
     );

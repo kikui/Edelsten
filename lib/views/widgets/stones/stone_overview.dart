@@ -39,6 +39,7 @@ class _OverviewStoneWidgetState extends State<OverviewStoneWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final names = widget.corrections.adoptedNames;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -71,12 +72,15 @@ class _OverviewStoneWidgetState extends State<OverviewStoneWidget> {
           _titled(StoneField.hardness),
         ),
         const SizedBox(height: 20),
-        if (stone.otherNames.isNotEmpty) ...[
+        if (stone.otherNames.isNotEmpty || names.isNotEmpty) ...[
           TitleAndDescription(
-            title: stone.otherNames.length == 1 ? 'Autre nom' : 'Autres noms',
+            title: stone.otherNames.length + names.length == 1
+                ? 'Autre nom'
+                : 'Autres noms',
             content: stone.otherNames.join(', '),
             mark: stone.marksFor(Stone.otherNamesField),
           ),
+          for (final name in names) AdoptedCorrection(name),
           const SizedBox(height: 20),
         ],
         _titled(StoneField.description),

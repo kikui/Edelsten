@@ -1,8 +1,9 @@
 import 'package:edelsten/core/models/stone.dart';
 
 /// Ce que la communauté peut proposer sur une fiche : corriger une donnée
-/// ([facts], sous son nom de [Stone.sourcedFields]) ou ajouter une [picture]. Ne
-/// plus renommer : les corrections le gardent.
+/// ([facts], sous son nom de [Stone.sourcedFields]), ajouter un autre nom
+/// ([otherNames], sous [Stone.otherNamesField]) ou une [picture]. Ne plus
+/// renommer : les corrections le gardent.
 enum StoneField {
   description('Aspect'),
   ethymology('Étymologie'),
@@ -12,6 +13,7 @@ enum StoneField {
   cristallineSystem('Système cristallin'),
   chemicalComposition('Composition chimique'),
   countries('Provenance'),
+  otherNames('Autre nom'),
   picture('Photo');
 
   const StoneField(this.label);
@@ -34,6 +36,7 @@ enum StoneField {
     cristallineSystem => stone.cristallineSystem,
     chemicalComposition => stone.chemicalComposition,
     countries => stone.countries.join(', '),
+    otherNames => stone.otherNames.join(', '),
     picture => '',
   };
 }

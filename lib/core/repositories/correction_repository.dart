@@ -32,6 +32,10 @@ abstract interface class CorrectionRepository {
 
   static const int maxPending = 10;
 
+  /// Les autres noms assez approuvés ([Correction.adopted]) de toutes les
+  /// pierres, sans ceux que j'ai signalés : la recherche s'en sert.
+  Future<List<Correction>> getAdoptedNames();
+
   /// Propose une correction. Échoue si j'en ai déjà une sur cette donnée : la
   /// supprimer d'abord, ses approbations ne valaient que pour elle. [license] :
   /// seulement pour une photo ([Correction.license]).

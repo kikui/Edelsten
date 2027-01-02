@@ -2,6 +2,7 @@ import 'package:edelsten/core/commons_file.dart';
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/models/stone_field.dart';
 import 'package:edelsten/core/models/stone_picture.dart';
+import 'package:edelsten/core/name_search.dart';
 
 /// Ce qu'une personne propose de lire à la place d'une donnée de la fiche, avec
 /// la page qui le dit. Une seule par personne et par donnée.
@@ -40,6 +41,10 @@ class Correction {
 
   static const int maxValueLength = 500;
   static const int maxSourceLength = 300;
+
+  /// Les bornes d'un autre nom, recopiées dans les règles Firestore.
+  static const int minNameLength = 2;
+  static const int maxNameLength = 40;
 
   /// Approuvée par autant de personnes, sans compter son auteur, elle se montre
   /// sur la fiche, sous la donnée livrée, qui reste.
@@ -94,10 +99,16 @@ class Correction {
 
   bool get adopted => !hidden && approvals >= minApprovals;
 
-  /// Vrai si la fiche livrée le dit déjà, ou a déjà cette photo.
-  bool isShipped(Stone stone) => isPicture
-      ? stone.hasPicture(CommonsFile.parse(source))
-      : value == field.of(stone);
+  /// Vrai si la fiche livrée le dit déjà, porte déjà ce nom, ou a déjà cette
+  /// photo.
+  bool isShipped(Stone stone) => switch (field) {
+    StoneField.picture => stone.hasPicture(CommonsFile.parse(source)),
+    StoneField.otherNames => [
+      stone.title,
+      ...stone.otherNames,
+    ].any((name) => searchKey(name) == searchKey(value)),
+    _ => value == field.of(stone),
+  };
 
   /// La même, avec ou sans mon approbation.
   Correction withApproval(bool approved) => Correction(

@@ -16,7 +16,9 @@ typedef _Json = Map<String, dynamic>;
 /// la liste n'a pas ; une seule si personne n'a rien proposé et moi non plus.
 /// [getMine] : une par pierre où j'ai un avis, plus une par correction proposée
 /// ou approuvée. [getPending] : 20 au plus, puis rien pendant [pendingKept], et
-/// 20 au plus chaque fois qu'on demande les plus anciennes.
+/// 20 au plus chaque fois qu'on demande les plus anciennes. [getAdoptedNames] :
+/// une par nom approuvé, [maxNames] au plus (une s'il n'y en a aucun), puis rien
+/// pendant [namesKept].
 class FirebaseCorrectionRepository implements CorrectionRepository {
   FirebaseCorrectionRepository(this._connection, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
@@ -26,6 +28,10 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
   /// L'accueil s'ouvre et se rouvre sans cesse : il ne relit pas à chaque fois.
   static const Duration pendingKept = Duration(minutes: 10);
 
+  /// Les noms changent peu, et chaque recherche les demande.
+  static const Duration namesKept = Duration(hours: 1);
+  static const int maxNames = 100;
+
   /// Jamais le cache : hors ligne, il répondrait « aucune correction ».
   static const GetOptions _online = GetOptions(source: Source.server);
 
@@ -33,6 +39,13 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
   final DateTime Function() _now;
 
   _Pending? _pending;
+
+  /// Lus ou en cours de lecture, depuis [_namesRead].
+  Future<List<Correction>>? _names;
+  late DateTime _namesRead;
+
+  /// Ce que je viens de signaler : ne sert plus à chercher.
+  final Set<String> _reported = {};
 
   /// Ce que je viens d'approuver ou de signaler : n'attend plus, même dans une
   /// lecture commencée avant.
@@ -107,6 +120,50 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       return [for (final corrections in found) ...corrections];
     });
   }
+
+  @override
+  Future<List<Correction>> getAdoptedNames() async {
+    final kept = _names;
+    final reading = kept != null && _now().difference(_namesRead) < namesKept
+        ? kept
+        : (_names = _readNames());
+    _namesRead = reading == kept ? _namesRead : _now();
+    try {
+      return [
+        for (final name in await reading)
+          if (!_reported.contains(name.id)) name,
+      ];
+    } catch (_) {
+      // À redemander : une panne ne se garde pas.
+      if (identical(_names, reading)) _names = null;
+      rethrow;
+    }
+  }
+
+  Future<List<Correction>> _readNames() => _connection.ask((
+    firestore,
+    _,
+  ) async {
+    // La règle de cette liste, et son index dans firestore.indexes.json, sur
+    // tout le groupe.
+    final list = await firestore
+        .collectionGroup('corrections')
+        .where('hidden', isEqualTo: false)
+        .where('field', isEqualTo: StoneField.otherNames.name)
+        .where('approvals', isGreaterThanOrEqualTo: Correction.minApprovals)
+        .orderBy('approvals', descending: true)
+        .limit(maxNames)
+        .get(_online);
+    return [
+      for (final snapshot in list.docs)
+        ?_fromMap(
+          snapshot.reference.parent.parent!.id,
+          snapshot.id,
+          snapshot.data(),
+          const _Review(),
+        ),
+    ];
+  });
 
   @override
   Future<PendingList> getPending({bool older = false}) async {
@@ -277,21 +334,28 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
   }
 
   @override
-  Future<void> delete(Correction correction) =>
-      _review(correction, (transaction, review, ref, reviewRef) async {
-        if (review.mine[correction.field.name] != correction.id) {
-          // Déjà supprimée, d'un autre onglet.
-          if (correction.mine) return;
-          throw StateError('Cette correction est à quelqu\'un d\'autre.');
-        }
-        transaction.delete(ref);
-        review.save(
-          transaction,
-          reviewRef,
-          correction.id,
-          mine: {...review.mine}..remove(correction.field.name),
-        );
-      });
+  Future<void> delete(Correction correction) async {
+    await _review(correction, (transaction, review, ref, reviewRef) async {
+      if (review.mine[correction.field.name] != correction.id) {
+        // Déjà supprimée, d'un autre onglet.
+        if (correction.mine) return;
+        throw StateError('Cette correction est à quelqu\'un d\'autre.');
+      }
+      transaction.delete(ref);
+      review.save(
+        transaction,
+        reviewRef,
+        correction.id,
+        mine: {...review.mine}..remove(correction.field.name),
+      );
+    });
+    _forgetNames(correction);
+  }
+
+  /// Après ce que j'ai changé à un nom : la prochaine recherche le relira.
+  void _forgetNames(Correction correction) {
+    if (correction.field == StoneField.otherNames) _names = null;
+  }
 
   @override
   Future<void> setApproval(
@@ -337,6 +401,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       _treated.remove(correction.id);
       _withdrawals++;
     }
+    _forgetNames(correction);
     if (gone) throw const GoneException();
   }
 
@@ -363,6 +428,7 @@ class FirebaseCorrectionRepository implements CorrectionRepository {
       );
     });
     _treated.add(correction.id);
+    _reported.add(correction.id);
   }
 
   /// Une transaction sur une correction, après avoir relu mon avis.

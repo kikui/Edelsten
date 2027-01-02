@@ -194,7 +194,8 @@ class AboutView extends StatelessWidget {
     ),
     _Paragraph(
       'Ce qu’on propose pour une fiche la rejoint à '
-      '${Correction.minApprovals} approbations, sans rien y remplacer.',
+      '${Correction.minApprovals} approbations, sans rien y remplacer. Un autre '
+      'nom approuvé sert aussi à la recherche.',
     ),
   ];
 

@@ -1,8 +1,16 @@
 // Les corrections en ligne, de bout en bout, et les lectures d'une pierre très commentée. Voir essai.ressentis.js.
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
 import { database, eraseAll, list, scenario, together } from './navigateur.js';
 
 const quartz = '/stones/quartz';
+
+/** CAPTURES=dossier : des images à regarder. */
+async function capture(person, name) {
+  if (!process.env.CAPTURES) return;
+  mkdirSync(process.env.CAPTURES, { recursive: true });
+  await person.page.screenshot({ path: `${process.env.CAPTURES}/${name}.png` });
+}
 const step = scenario('ana', 'bob', 'cleo', 'dan');
 
 step('corriger, et approuver en même temps', async (context, ana, bob, cleo, dan) => {
@@ -34,6 +42,44 @@ step('corriger, et approuver en même temps', async (context, ana, bob, cleo, da
   await bob.open(quartz, /Personne n’a encore/);
   await bob.tab('Résumé');
   await bob.text(/Selon la communauté \(3 approbations\)/).waitFor();
+});
+
+step('un autre nom, cherché une fois approuvé', async (context, ana, bob, cleo, dan) => {
+  const name = 'Galet inventé';
+  await ana.open(quartz, /Personne n’a encore/);
+  await ana.tab('Résumé');
+  await ana.button('Proposer une correction').click();
+  await ana.choice('Autre nom').click();
+  await ana.type(/L’autre nom/, name);
+  await ana.type(/Source/, 'https://fr.wikipedia.org/wiki/Quartz');
+  await ana.type('Pseudo', ana.name);
+  await ana.button('Publier').click();
+  await ana.text(/Encore 3 approbations/).waitFor();
+  await capture(ana, 'nom-propose');
+
+  const approvals = async () => (await list(`${quartz}/corrections`)).find((one) => one.field === 'otherNames').approvals;
+  // L'un après l'autre : chacun voit le compte du précédent
+  for (const [count, person] of [bob, cleo, dan].entries()) {
+    await person.open(quartz, /Personne n’a encore/);
+    await person.tab('Résumé');
+    await person.button(`J’approuve (${count})`).click();
+    for (let left = 20; left && (await approvals()) !== `${count + 1}`; left--) await person.page.waitForTimeout(500);
+    assert.equal(await approvals(), `${count + 1}`);
+  }
+  await dan.open(quartz, /Personne n’a encore/);
+  await dan.tab('Résumé');
+  await dan.text(new RegExp(name)).waitFor();
+  await capture(dan, 'nom-approuve');
+
+  await dan.open('/stones', 'Rechercher');
+  const cost = await dan.cost(async () => {
+    await dan.button('Rechercher').click();
+    await dan.focused(/Nom de la pierre/);
+    await dan.typeSurely(/Nom de la pierre/, 'galet invente');
+    await dan.text(new RegExp(name)).waitFor();
+  });
+  await capture(dan, 'nom-cherche');
+  assert.equal(cost, 1, 'chercher : le seul nom approuvé');
 });
 
 step('une pierre très commentée garde son plafond de lectures', async (context, ana, bob, cleo, dan) => {

@@ -23,10 +23,25 @@ class CorrectionPanel extends StatelessWidget {
       return 'Masquée après ${Feeling.maxReports} signalements : personne '
           'd’autre ne la voit.';
     }
-    if (correction.adopted) return 'Montrée sur la fiche.';
+    if (correction.adopted) {
+      return correction.field == StoneField.otherNames
+          ? 'Montrée sur la fiche : la recherche trouve la pierre par ce nom.'
+          : 'Montrée sur la fiche.';
+    }
     final missing = Correction.minApprovals - correction.approvals;
     return 'Encore $missing approbation${missing > 1 ? 's' : ''} pour se '
         'montrer sur la fiche.';
+  }
+
+  /// Ce que la fiche livrée en dit.
+  String get _shipped {
+    final said = correction.field.of(stone);
+    if (correction.field != StoneField.otherNames) {
+      return 'La fiche dit : $said';
+    }
+    return said.isEmpty
+        ? 'La fiche n’en donne pas.'
+        : 'La fiche donne déjà : $said';
   }
 
   @override
@@ -56,10 +71,7 @@ class CorrectionPanel extends StatelessWidget {
           else ...[
             Text(correction.value, style: white),
             const SizedBox(height: 6),
-            Text(
-              'La fiche dit : ${correction.field.of(stone)}',
-              style: CommunityPanel.small,
-            ),
+            Text(_shipped, style: CommunityPanel.small),
             CorrectionSource(correction),
           ],
           Text(_status, style: CommunityPanel.small),

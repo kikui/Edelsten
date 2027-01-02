@@ -1,5 +1,7 @@
+import 'package:edelsten/core/community_names.dart';
 import 'package:edelsten/core/models/stone.dart';
 import 'package:edelsten/core/name_search.dart';
+import 'package:edelsten/core/services/community_names.dart';
 import 'package:edelsten/views/widgets/common/fitting_label.dart';
 import 'package:edelsten/views/widgets/common/form_page.dart';
 import 'package:edelsten/views/widgets/common/heading.dart';
@@ -23,6 +25,20 @@ class StonePickerView extends StatefulWidget {
 
 class _StonePickerViewState extends State<StonePickerView> {
   String _query = '';
+  late List<Stone> _stones = widget.stones;
+  bool _namesAsked = false;
+
+  /// Les noms de la communauté, seulement quand aucun nom du catalogue ne
+  /// contient ce qui est tapé : choisir une pierre à comparer ne lit rien.
+  Future<void> _readNames() async {
+    if (_namesAsked) return;
+    final catalog = searchByName(widget.stones, _query);
+    if (catalog.stones.isNotEmpty && !catalog.approximate) return;
+    _namesAsked = true;
+    final names = await readCommunityNames();
+    if (names == null || !mounted) return;
+    setState(() => _stones = addNames(widget.stones, names));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +81,10 @@ class _StonePickerViewState extends State<StonePickerView> {
                     else
                       const SizedBox.shrink(),
                     TextField(
-                      onChanged: (query) => setState(() => _query = query),
+                      onChanged: (query) {
+                        setState(() => _query = query);
+                        _readNames();
+                      },
                       decoration: const InputDecoration(
                         label: FittingLabel('Nom de la pierre'),
                         prefixIcon: Icon(Icons.search),
@@ -86,7 +105,7 @@ class _StonePickerViewState extends State<StonePickerView> {
   }
 
   Widget _results(BuildContext context) {
-    final found = searchByName(widget.stones, _query).stones;
+    final found = searchByName(_stones, _query).stones;
     if (found.isEmpty) {
       return Padding(
         padding: readablePadding(context, const EdgeInsets.all(20)),
@@ -96,7 +115,8 @@ class _StonePickerViewState extends State<StonePickerView> {
     return ListView(
       // Reprises du début à chaque lettre. Une liste défilée puis raccourcie
       // garde aussi, sur le web, un décalage pour les lecteurs d'écran.
-      key: ValueKey(_query),
+      // Et quand les noms de la communauté arrivent.
+      key: ValueKey((_query, identical(_stones, widget.stones))),
       // Null : les marges de l'appareil, comme sans marge donnée.
       padding: isWideScreen(context)
           ? readablePadding(context, EdgeInsets.zero)

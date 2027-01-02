@@ -382,6 +382,47 @@ void main() {
     });
   });
 
+  test('les autres noms approuvés, gardés une heure', () async {
+    final ana = appOf('ana');
+    Future<Correction> name(String stoneId, String value) => ana.propose(
+      stoneId: stoneId,
+      field: StoneField.otherNames,
+      value: value,
+      source: 'https://fr.wikipedia.org/wiki/Quartz',
+      author: 'Essai',
+    );
+    final reader = appOf('eve', signedIn: false);
+    Future<List<String>> names(FirebaseCorrectionRepository app) async => [
+      for (final name in await app.getAdoptedNames())
+        '${name.stoneId} ${name.value}',
+    ];
+    final quartz = await name('quartz', 'Cristal de roche');
+    final ruby = await name('ruby', 'Escarboucle');
+    await propose(ana);
+    expect(await names(reader), isEmpty);
+    for (final uid in ['bob', 'cléo', 'dan']) {
+      await appOf(uid).setApproval(quartz, approved: true);
+    }
+    // Pas relus avant une heure.
+    expect(await names(reader), isEmpty);
+    now = now.add(FirebaseCorrectionRepository.namesKept);
+    expect(await names(reader), ['quartz Cristal de roche']);
+
+    // Ce que je change se relit aussitôt.
+    final [bob, cleo] = [appOf('bob'), appOf('cléo')];
+    await bob.setApproval(ruby, approved: true);
+    await cleo.setApproval(ruby, approved: true);
+    final dan = appOf('dan');
+    expect(await names(dan), ['quartz Cristal de roche']);
+    await dan.setApproval(ruby, approved: true);
+    expect(await names(dan), hasLength(2));
+    // Signalé, il ne me sert plus à chercher.
+    await dan.report(ruby);
+    expect(await names(dan), ['quartz Cristal de roche']);
+    await ana.delete(quartz);
+    expect(await names(ana), ['ruby Escarboucle']);
+  });
+
   test('un seul compte pour les ressentis et les corrections', () async {
     final connection = connectionOf('ana', signedIn: false);
     final [first, second] = await Future.wait([
@@ -412,6 +453,18 @@ void main() {
             match[1],
         ],
         [for (final field in StoneField.values) field.name],
+      );
+    });
+
+    test('mêmes autres noms', () {
+      expect(rules, contains('value.matches("${StoneRequest.pattern}")'));
+      expect(rules, contains('value.size() >= ${Correction.minNameLength}'));
+      expect(rules, contains('value.size() <= ${Correction.maxNameLength}'));
+      expect(
+        rules,
+        contains(
+          'request.query.limit <= ${FirebaseCorrectionRepository.maxNames}',
+        ),
       );
     });
 
@@ -449,21 +502,22 @@ void main() {
                 File('firebase/firestore.indexes.json').readAsStringSync(),
               ) as Map)['indexes']
               as List;
-      // Sur une fiche, puis sur l'accueil.
-      for (final scope in ['COLLECTION', 'COLLECTION_GROUP']) {
-        final index = indexes.cast<Map>().singleWhere(
-          (index) =>
-              index['collectionGroup'] == 'corrections' &&
-              index['queryScope'] == scope,
-        );
-        expect(
-          [
-            for (final field in index['fields'] as List)
-              (field as Map).values.join(' '),
-          ],
-          ['hidden ASCENDING', 'approvals DESCENDING', 'date DESCENDING'],
-        );
-      }
+      List<String> fields(String scope) => [
+        for (final index in indexes.cast<Map>())
+          if (index['collectionGroup'] == 'corrections' &&
+              index['queryScope'] == scope)
+            [
+              for (final field in index['fields'] as List)
+                (field as Map).values.join(' '),
+            ].join(', '),
+      ];
+      // Sur une fiche, puis sur l'accueil et pour les autres noms.
+      const shown = 'hidden ASCENDING, approvals DESCENDING, date DESCENDING';
+      expect(fields('COLLECTION'), [shown]);
+      expect(fields('COLLECTION_GROUP'), [
+        shown,
+        'field ASCENDING, hidden ASCENDING, approvals DESCENDING',
+      ]);
     });
   });
 }

@@ -44,7 +44,7 @@ NameSearch searchByName(Iterable<Stone> stones, String query) {
       if (_contains(stone.title, key)) stone,
     for (final stone in stones)
       if (!_contains(stone.title, key) &&
-          stone.otherNames.any((name) => _contains(name, key)))
+          stone.searchNames.any((name) => _contains(name, key)))
         stone,
   ];
   if (exact.isNotEmpty) return (stones: exact, approximate: false);
@@ -56,7 +56,7 @@ NameSearch searchByName(Iterable<Stone> stones, String query) {
 bool hasName(Stone stone, String query) {
   final key = searchKey(query);
   return key.isNotEmpty &&
-      [stone.title, ...stone.otherNames].any((name) => _contains(name, key));
+      [stone.title, ...stone.searchNames].any((name) => _contains(name, key));
 }
 
 /// L'autre nom par lequel [query] trouve [stone], à montrer avec elle ; null si
@@ -64,7 +64,7 @@ bool hasName(Stone stone, String query) {
 String? otherNameFound(Stone stone, String query) {
   final key = searchKey(query);
   if (key.isEmpty || _contains(stone.title, key)) return null;
-  final containing = stone.otherNames.where((name) => _contains(name, key));
+  final containing = stone.searchNames.where((name) => _contains(name, key));
   if (containing.isNotEmpty) {
     return containing.firstWhere(
       (name) => searchKey(name).startsWith(key),
@@ -73,7 +73,7 @@ String? otherNameFound(Stone stone, String query) {
   }
   String? found;
   var best = _distance(stone.title, key);
-  for (final name in stone.otherNames) {
+  for (final name in stone.searchNames) {
     final distance = _distance(name, key);
     if (distance != null && (best == null || distance < best)) {
       (found, best) = (name, distance);
@@ -97,7 +97,7 @@ List<Stone> suggestByName(
   for (final stone in searchByName(stones, query).stones) {
     if (where != null && !where(stone)) continue;
     final title = searchKey(stone.title);
-    final others = stone.otherNames.map(searchKey);
+    final others = stone.searchNames.map(searchKey);
     final rank = title.startsWith(key)
         ? 0
         : title.contains(' $key')
@@ -125,7 +125,7 @@ List<Stone> _closest(Iterable<Stone> stones, String key) {
     final title = _distance(stone.title, key);
     final distances = [
       ?title,
-      for (final name in stone.otherNames) ?_distance(name, key),
+      for (final name in stone.searchNames) ?_distance(name, key),
     ];
     if (distances.isEmpty) continue;
     found.add((stone: stone, title: title, best: distances.reduce(min)));

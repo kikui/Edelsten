@@ -96,6 +96,21 @@ describe('lire', () => {
     await assertFails(getDocs(pending(10)));
   });
 
+  test('les autres noms approuvés, sur toutes les pierres, cent au plus', async () => {
+    const names = (count, ...filters) => getDocs(query(
+      collectionGroup(db(), 'corrections'), ...filters,
+      where('approvals', '>=', 3), orderBy('approvals', 'desc'), limit(count),
+    ));
+    const shown = where('hidden', '==', false);
+    const named = where('field', '==', 'otherNames');
+    await assertSucceeds(names(100, shown, named));
+    await assertFails(names(101, shown, named));
+    await assertFails(names(100, named));
+    // Les autres données restent à dix.
+    await assertFails(names(11, shown));
+    await assertFails(names(11, shown, where('field', '==', 'hardness')));
+  });
+
   test('les plus anciennes : la suite de la même liste, dix au plus', async () => {
     await env.withSecurityRulesDisabled(async (context) => {
       for (let i = 0; i < 13; i++) {
@@ -255,6 +270,19 @@ describe('proposer', () => {
   test('refusé : une photo sans licence', () => {
     const { license, ...rest } = photo();
     return assertFails(propose('ana', 'a', rest));
+  });
+
+  test('un autre nom : des lettres, des espaces, des tirets, de 2 à 40', async () => {
+    const name = (uid, value, extra = {}) => propose(uid, uid, { field: 'otherNames', value, ...extra });
+    for (const [i, value] of ['Or', 'Craie de Briançon', "Spath d'Islande", 'Œil-de-faucon', 'a'.repeat(40)].entries()) {
+      await assertSucceeds(name(`ok${i}`, value));
+    }
+    for (const [i, value] of [
+      'a', 'a'.repeat(41), ' Rubis', 'Spath d’Islande', 'Rubis ★', 'www.exemple.com', 'connard',
+    ].entries()) {
+      await assertFails(name(`ko${i}`, value));
+    }
+    await assertFails(name('ana', 'Escarboucle', { source: 'https://boutique.example/x' }));
   });
 
   test('refusé : une pierre inconnue', () => assertFails(propose('ana', 'a', {}, 'kryptonite')));

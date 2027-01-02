@@ -6,12 +6,13 @@ import 'package:edelsten/core/services/favorites_service.dart';
 import 'package:edelsten/core/stone_order.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
+import 'package:edelsten/core/viewmodels/named_stones.dart';
 import 'package:edelsten/locator.dart';
 import 'package:flutter/widgets.dart';
 
 /// Une liste de pierres avec sa recherche par nom, ses filtres, son ordre et ses
 /// favoris.
-abstract class StoneListModel extends BaseModel {
+abstract class StoneListModel extends BaseModel with NamedStones {
   StoneListModel() {
     filter.addListener(notifyListeners);
   }
@@ -22,7 +23,6 @@ abstract class StoneListModel extends BaseModel {
   final FocusNode searchFocus = FocusNode();
   final StoneFilters filters = StoneFilters();
 
-  List<Stone> stones = const [];
   bool searching = false;
   String? errorMessage;
 
@@ -182,6 +182,7 @@ abstract class StoneListModel extends BaseModel {
     // Même si le bouton de recherche a été choisi au clavier.
     if (searching) searchFocus.requestFocus();
     notifyListeners();
+    if (searching) readNames();
   }
 
   bool isFavory(String stoneId) => favorites.contains(stoneId);
@@ -198,6 +199,8 @@ abstract class StoneListModel extends BaseModel {
   void refresh() {
     if (_trends != null) _trends = _feelingRepo.knownTrends ?? _trends;
     notifyListeners();
+    // J'ai pu y approuver un autre nom.
+    if (namesWanted) readNames();
   }
 
   @override

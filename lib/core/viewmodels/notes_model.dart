@@ -4,14 +4,21 @@ import 'package:edelsten/core/repositories/note_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/view_state.dart';
 import 'package:edelsten/core/viewmodels/base_model.dart';
+import 'package:edelsten/core/viewmodels/named_stones.dart';
 import 'package:edelsten/locator.dart';
 import 'package:flutter/widgets.dart';
 
 /// Mes notes : toutes, ou celles d'une pierre. Les actions rendent faux en cas
 /// d'échec, sans rien changer à l'écran.
-class NotesModel extends BaseModel {
+class NotesModel extends BaseModel with NamedStones {
   NotesModel() {
-    search.addListener(notifyListeners);
+    search.addListener(_searched);
+  }
+
+  /// Sur les notes d'une pierre, les noms ne comptent pas (voir [found]).
+  void _searched() {
+    notifyListeners();
+    if (searching && !namesWanted && _stoneId == null) readNames();
   }
 
   final NoteRepository _noteRepo = locator<NoteRepository>();
@@ -38,9 +45,8 @@ class NotesModel extends BaseModel {
     stones: _stoneId == null ? stones : const [],
   );
 
-  /// Les pierres qu'on peut lier ; vide si le catalogue est illisible, ce qui
-  /// n'empêche pas de lire ses notes.
-  List<Stone> stones = const [];
+  /// Vrai si les notes sont illisibles. [stones], les pierres qu'on peut lier,
+  /// est vide si le catalogue l'est : cela n'empêche pas de lire ses notes.
   bool failed = false;
 
   Stone? stoneOf(String? stoneId) {
@@ -74,6 +80,7 @@ class NotesModel extends BaseModel {
       await _read();
       failed = false;
       notifyListeners();
+      if (namesWanted) await readNames();
     } catch (_) {}
   }
 

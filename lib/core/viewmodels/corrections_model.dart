@@ -1,5 +1,8 @@
 import 'package:edelsten/core/commons_file.dart';
+import 'package:edelsten/core/community_names.dart';
 import 'package:edelsten/core/models/model.dart';
+import 'package:edelsten/core/name_search.dart';
+import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/repositories/user_repository.dart';
 import 'package:edelsten/core/services/commons_lookup.dart';
 import 'package:edelsten/core/viewmodels/correction_list_model.dart';
@@ -13,13 +16,16 @@ class CorrectionsModel extends CorrectionListModel {
 
   Stone? _stone;
 
+  /// Le catalogue, pour qu'un autre nom ne soit pas celui d'une autre pierre.
+  List<Stone> _catalog = const [];
+
   bool loading = true;
   bool failed = false;
 
   /// Le dernier pseudo utilisé, proposé pour la prochaine correction.
   String pseudo = '';
 
-  /// [corrections] sans les photos, ou les photos seules.
+  /// [corrections] sans les photos (autres noms compris), ou les photos seules.
   List<Correction> get facts => [
     for (final correction in corrections)
       if (!correction.isPicture) correction,
@@ -42,6 +48,37 @@ class CorrectionsModel extends CorrectionListModel {
       for (final picture in adopted)
         if (seen.add(picture.source)) picture,
     ];
+  }
+
+  /// Les autres noms approuvés, à montrer avec ceux de la fiche.
+  List<Correction> get adoptedNames => usableNames(_catalog, corrections);
+
+  /// Ce qui empêche de proposer [name], mis en forme par [StoneRequest.clean],
+  /// comme autre nom de la pierre, ou null.
+  String? nameProblem(String name) {
+    if (name.isEmpty) return null;
+    final problem = StoneRequest.problemOf(name);
+    if (problem != null) return problem;
+    if (name.length < Correction.minNameLength ||
+        name.length > Correction.maxNameLength) {
+      return 'Un nom de ${Correction.minNameLength} à '
+          '${Correction.maxNameLength} caractères.';
+    }
+    final key = searchKey(name);
+    bool same(String other) => searchKey(other) == key;
+    bool has(Stone stone) => [stone.title, ...stone.otherNames].any(same);
+    if (has(_stone!) || adoptedNames.any((other) => same(other.value))) {
+      return 'La pierre porte déjà ce nom.';
+    }
+    for (final other in _catalog) {
+      if (other.id != _stone!.id && has(other)) {
+        return 'C’est déjà un nom d’une autre pierre : ${other.title}.';
+      }
+    }
+    final proposed = corrections.any(
+      (other) => other.field == StoneField.otherNames && same(other.value),
+    );
+    return proposed ? 'Ce nom est déjà proposé : approuve-le.' : null;
   }
 
   /// La photo d'un lien collé, prête à proposer. Échoue comme [CommonsLookup],
@@ -82,6 +119,11 @@ class CorrectionsModel extends CorrectionListModel {
       corrections = _ordered(await correctionRepo.getCorrections(_stone!.id));
     } catch (_) {
       failed = true;
+    }
+    try {
+      _catalog = await locator<StoneRepository>().getAllStones();
+    } catch (_) {
+      // Sans lui, aucun autre nom ne se montre ni ne se refuse.
     }
     try {
       pseudo = await _userRepo.getPseudo();

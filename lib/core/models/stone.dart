@@ -10,6 +10,7 @@ class Stone {
     required this.id,
     required this.title,
     this.otherNames = const [],
+    this.communityNames = const [],
     this.added,
     this.overview = '',
     this.ethymology = '',
@@ -68,6 +69,36 @@ class Stone {
   /// Les autres noms courants, pour la trouver aussi par eux : « Schorl » pour
   /// la tourmaline noire. Jamais le nom d'une autre pierre du catalogue.
   final List<String> otherNames;
+
+  /// Ceux que la communauté a proposés et approuvés : la recherche les connaît
+  /// aussi, mais ils ne sont pas parmi les faits sourcés de la fiche. Vide tant
+  /// qu'ils ne sont pas lus (voir `addNames`).
+  final List<String> communityNames;
+
+  /// Tous ceux, hors [title], par lesquels la trouver.
+  List<String> get searchNames =>
+      communityNames.isEmpty ? otherNames : [...otherNames, ...communityNames];
+
+  /// La même, avec [names] pour [communityNames].
+  Stone withCommunityNames(List<String> names) => Stone(
+    id: id,
+    title: title,
+    otherNames: otherNames,
+    communityNames: names,
+    added: added,
+    overview: overview,
+    ethymology: ethymology,
+    description: description,
+    colors: colors,
+    hardness: hardness,
+    group: group,
+    cristallineSystem: cristallineSystem,
+    chemicalComposition: chemicalComposition,
+    countries: countries,
+    pictures: pictures,
+    histories: histories,
+    sources: sources,
+  );
 
   /// Le jour de son entrée au catalogue, à minuit UTC.
   final DateTime? added;

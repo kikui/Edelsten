@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:edelsten/core/gone_exception.dart';
 import 'package:edelsten/core/models/model.dart';
 import 'package:edelsten/core/repositories/firebase_correction_repository.dart';
@@ -7,6 +9,9 @@ import 'package:edelsten/core/repositories/sample_feeling_repository.dart';
 import 'package:edelsten/core/repositories/stone_repository.dart';
 import 'package:edelsten/core/services/online_connection.dart';
 import 'package:edelsten/locator.dart';
+import 'package:edelsten/routes/app_router.dart';
+import 'package:edelsten/views/base_view.dart';
+import 'package:edelsten/views/note/stone_picker_view.dart';
 import 'package:edelsten/views/stone/stone.dart';
 import 'package:edelsten/views/widgets/widgets.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -168,6 +173,112 @@ void main() {
     await tap(tester, find.text('J’approuve (2)'));
     expect(find.text('J’approuve (2)'), findsNothing);
     expect(find.textContaining('vient d’être supprimée'), findsOneWidget);
+  });
+
+  testWidgets('proposer un autre nom, refusé s\'il est déjà pris', (
+    tester,
+  ) async {
+    await open(tester, 'ruby');
+    expect(find.text('Autre nom'), findsOneWidget);
+    await tap(tester, find.text('Proposer une correction'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Autre nom'));
+    expect(find.text('Écris l’autre nom.'), findsOneWidget);
+    const name = 'L’autre nom';
+    for (final (typed, problem) in [
+      ('corindon ROUGE', 'La pierre porte déjà ce nom.'),
+      ('quartz', 'C’est déjà un nom d’une autre pierre : Quartz.'),
+      ('a', 'Un nom de 2 à 40 caractères.'),
+      ('Pierre ★', 'Un nom de pierre : des lettres, des espaces, des tirets.'),
+    ]) {
+      await type(tester, name, typed);
+      expect(find.text(problem), findsOneWidget, reason: typed);
+      expect(canPublish(tester), isFalse);
+    }
+    await type(tester, name, ' pierre  de sang ');
+    await type(tester, source, 'fr.wikipedia.org/wiki/Rubis');
+    await type(tester, 'Pseudo', 'Essai');
+    await tap(tester, publish);
+    expect(find.text('Pierre de sang'), findsOneWidget);
+    expect(find.text('La fiche donne déjà : Corindon rouge'), findsOneWidget);
+    // Pas encore approuvé : il n'est pas parmi les noms de la fiche.
+    expect(find.text('Autre nom'), findsNWidgets(2));
+    expect(find.text('Autres noms'), findsNothing);
+  });
+
+  testWidgets('un autre nom approuvé sert à chercher la pierre', (
+    tester,
+  ) async {
+    await locator.reset();
+    setUpWith(
+      SampleCorrectionRepository(
+        bundle: FakeBundle(
+          jsonEncode([
+            {
+              'stone': 'quartz',
+              'field': 'otherNames',
+              'value': 'Cristal de roche',
+              'source': 'https://fr.wikipedia.org/wiki/Quartz',
+              'author': 'Presque',
+              'date': '2026-05-02',
+              'approvals': 2,
+            },
+          ]),
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        onGenerateRoute: AppRouter.generateRoute,
+        // Sans lui, la liste ne sait pas qu'on revient.
+        navigatorObservers: [routeObserver],
+        home: const StonesView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Rien n'est demandé avant de chercher.
+    expect(corrections.nameReads, 0);
+    await tap(tester, find.byTooltip('Rechercher'));
+    expect(corrections.nameReads, 1);
+    await tester.enterText(find.byType(TextField), 'cristal de roche');
+    await tester.pumpAndSettle();
+    expect(find.byType(StoneListItem), findsNothing);
+
+    // Approuvé sur la fiche, il se trouve au retour.
+    await tester.enterText(find.byType(TextField), 'quartz');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byType(StoneListItem));
+    await tap(tester, find.text('Résumé'));
+    await tap(tester, find.text('J’approuve (2)'));
+    expect(find.text('Selon la communauté (3 approbations)'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'cristal de roche');
+    await tester.pumpAndSettle();
+    expect(find.byType(StoneListItem), findsOneWidget);
+    expect(find.textContaining('Cristal de roche'), findsWidgets);
+  });
+
+  testWidgets('choisir une pierre : les noms ne sont lus qu\'au besoin', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StonePickerView(
+          stones: (await tester.runAsync(
+            () => locator<StoneRepository>().getAllStones(),
+          ))!,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'rubis');
+    await tester.pumpAndSettle();
+    expect(corrections.nameReads, 0);
+    await tester.enterText(find.byType(TextField), 'escarboucle');
+    await tester.pumpAndSettle();
+    expect(corrections.nameReads, 1);
   });
 
   testWidgets('signaler une correction, après confirmation', (tester) async {
