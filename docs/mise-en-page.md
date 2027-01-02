@@ -34,6 +34,11 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     Une liste de résultats a la recherche pour clé : elle reprend du début à chaque lettre, et le moteur web de Flutter 3.50, qui garde le décalage
     d'une liste défilée puis trop courte pour défiler, ne donne plus aux lecteurs d'écran une place fausse.
     Tourner ramène aussi le curseur à l'écran : Flutter ne le fait que si le clavier grandit, et couché il est plus bas.
+  - Redresser un Android clavier ouvert : Flutter 3.50 ne reconnaît un tour qu'à la hauteur visible, plus petite ou plus grande que la largeur. Un clavier
+    qui laisse moins de hauteur que de largeur (360 sur 360 dans l'essai) lui cachait le tour : la page gardait la largeur du téléphone couché, « Enregistrer »
+    hors de l'écran, jusqu'à la fermeture du clavier. Un script de `web/index.html` lui donne d'abord la hauteur entière, puis celle que laisse le
+    clavier ; iPhone non concerné. Tests : `firebase/rotation.test.js`, et la largeur dans `essai.telephone.js` (`inside`, `place`). À revoir si Flutter
+    le corrige (`_isRotation`, dans `window.dart` de son moteur web).
   - Chercher dans la liste des pierres, couché : la barre se resserre et les propositions se rangent côte à côte (`_SuggestionsRow`), le
     clavier n'en laissant voir qu'une l'une sous l'autre.
   - Ouvrir un écran à champ depuis un champ : fermer d'abord le clavier (`NoteFormView._pickStone`). Sinon, au retour, le premier champ le reprend
