@@ -43,6 +43,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
     Firefox a mis 25 min à lui seul, sur une machine occupée, et un conteneur de l'atelier est arrêté à 30 : lancer `essai-firefox` et `essai-webkit` à part.
   - Rejoués le 02/01/2027 avec 250 pierres. Firefox s'est figé une fois plus de 20 s sur une case à cocher (« Racine »), machine très chargée, sans erreur dans
     la page ; pas revu en rejouant. Si cela revient, chercher dans l'appli.
+  - « Téléphone couché, proposer une correction » : le champ « Source » n'a pas pris l'appui une fois sur trois dans Chromium, le 02/01/2027. Le geste seul, répété
+    14 fois, réseau lent compris, n'a jamais raté. Cause inconnue.
   - Regarder aussi les images (`CAPTURES`) : un écran trop large y sautait aux yeux alors que tous les essais passaient.
   - Un conteneur limité à 1,75 Go ne suffit ni à l'essai réseau coupé dans Firefox, ni aux quatre personnes de `essai.chakras.js` dans WebKit : le navigateur
     est tué (« Target crashed », « browser has been closed »), sans que l'appli y soit pour rien. `essai.couche.js` y tient, dans les trois.
