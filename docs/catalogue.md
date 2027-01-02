@@ -16,6 +16,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   Formules en chiffres simples (`SiO2`) et aucun caractère hors latin : un indice ou du grec ferait télécharger une
   police à la version web.
   `added` : le jour d'entrée au catalogue (« 2026-12-30 »), à mettre sur toute pierre ajoutée, sans jamais changer celui des autres.
+- L'essai de bout en bout (`firebase/essai.parcours.js`) compte des pierres du vrai catalogue (les 4 de Thaïlande, « Voir 4 pierres ») :
+  après un ajout, le passer (`npm run essai`).
 - Sources : chaque fiche a ses `sources` (`title`, `url` de la version lue avec `oldid`, `fields` qu'elle affirme) ;
   chaque histoire pointe par `source` vers une de ces adresses. Les champs de `Stone.sourcedFields` doivent tous en
   avoir une. Ne rien écrire de mémoire : ajouter une pierre = lire ses pages, écrire ce qu'elles disent, les citer.
