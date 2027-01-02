@@ -24,7 +24,9 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   - `brain-atelier node node tool/relire.mjs --de 1 --a 230` (rangs du catalogue) : télécharge les pages citées en texte dans
     `build/relire/` (quelques minutes, Wikipédia refusant souvent : la relance reprend où elle s'est arrêtée) et liste les
     suites de 5 mots reprises des pages en français. Noms propres et expressions techniques restent. L'outil ne juge pas le
-    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 80 suivantes le 01/01/2027).
+    fond : chaque affirmation se vérifie en lisant la page (les 150 premières fiches l’ont été le 31/12/2026, les 80 suivantes le 01/01/2027, puis encore le 02/01).
+    L'outil ne voit que les pages en français : une phrase traduite mot à mot d'une page en anglais, allemand ou italien lui échappe, et c'était
+    la faute la plus fréquente des 80 dernières. Comparer aussi chaque `fields` à la page : deux pages donnent souvent deux duretés.
     Fautes les plus fréquentes : phrase reprise à un ou deux mots près, « souvent », « depuis l'Antiquité » ou « chimiste »
     que la page de l'histoire ne dit pas. Tests : `firebase/relire.test.js` (`node --test relire.test.js`, sans émulateur).
 - Wikipédia limite vite les lectures automatiques (erreur 429) : espacer les requêtes de quelques secondes.

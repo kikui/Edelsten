@@ -14828,7 +14828,7 @@
   "added": "2027-01-01",
   "overview": "Le cuivre en bleu",
   "ethymology": "De la mine Shattuck, à Bisbee, en Arizona, où on l’a découverte",
-  "description": "Un silicate de cuivre assez rare, du bleu clair au bleu foncé. Il se présente en masses grenues ou en fines aiguilles à l’éclat soyeux, souvent réunies en boules. Il naît de l’altération d’autres minéraux secondaires, et voisine avec la malachite, la chrysocolle et l’ajoïte. On le taille parfois.",
+  "description": "Un silicate de cuivre assez rare, du bleu clair au bleu foncé. Il se présente en masses grenues ou en fines aiguilles à l’éclat soyeux, souvent réunies en boules. Il apparaît quand des minéraux déjà secondaires s’altèrent à leur tour, et voisine avec la malachite, la chrysocolle et l’ajoïte. On le taille parfois.",
   "colors": [
    "bleu"
   ],
@@ -15837,7 +15837,7 @@
   "added": "2027-01-01",
   "overview": "Le minéral du lithium",
   "ethymology": "Du grec spodoumenos, « couleur de cendre »",
-  "description": "Un silicate de lithium et d’aluminium, de la famille des pyroxènes, en prismes parfois gigantesques. Souvent pâle, incolore, gris ou jaunâtre, il compte deux variétés gemmes connues : la kunzite, rose à lilas, et la hiddénite, verte. C’est surtout un grand minerai de lithium.",
+  "description": "Un silicate de lithium et d’aluminium, de la famille des pyroxènes, en prismes parfois gigantesques. Incolore, blanc, gris ou jaunâtre, il compte deux variétés gemmes connues : la kunzite, rose à lilas, et la hiddénite, verte. C’est surtout un grand minerai de lithium.",
   "colors": [
    "incolore",
    "blanc",
@@ -15880,7 +15880,7 @@
    {
     "title": "Des cristaux géants",
     "period": "Aux États-Unis",
-    "description": "On signale, dans les Black Hills du Dakota du Sud, des cristaux d’un seul tenant atteignant 14,3 mètres de long.",
+    "description": "Le spodumène peut atteindre une taille démesurée : dans les Black Hills, au Dakota du Sud, un seul cristal mesurait 14,3 mètres.",
     "source": "https://en.wikipedia.org/w/index.php?title=Spodumene&oldid=1391061068"
    }
   ],
@@ -17494,7 +17494,7 @@
   "added": "2027-01-01",
   "overview": "Le grenat toujours vert",
   "ethymology": "Du comte Serge Ouvarov, homme d’État russe féru de minéraux",
-  "description": "Le grenat du chrome, d’un vert émeraude qui peut s’assombrir presque jusqu’au noir. Il forme de petits cristaux bien dessinés. Parmi les grenats courants, c’est le plus rare, et le seul qui soit toujours vert.",
+  "description": "Le grenat du chrome, d’un vert émeraude qui peut s’assombrir presque jusqu’au noir. Il forme de petits cristaux bien dessinés. On le rencontre moins que tous les autres grenats courants, et aucun d’eux n’est, comme lui, toujours vert.",
   "colors": [
    "vert"
   ],
@@ -17738,7 +17738,7 @@
   "added": "2027-01-01",
   "overview": "La tourmaline verte",
   "ethymology": "Un nom qui renvoie à sa couleur verte",
-  "description": "La variété verte de l’elbaïte, une tourmaline, taillée comme gemme. Ses prismes allongés et striés, à base triangulaire, sont parfois terminés aux deux bouts. Au premier regard, elle semble le plus souvent pure, mais on peut y voir de petits canaux en partie remplis de liquide ou de bulles de gaz. On la trouve surtout dans les pegmatites. La formule donnée est celle de l’elbaïte.",
+  "description": "La variété verte de l’elbaïte, une tourmaline, taillée comme gemme. Elle pousse en longs prismes striés, de section triangulaire, dont certains portent une pointe à chaque extrémité. La pierre paraît le plus souvent nette, mais un œil attentif y distingue parfois des canaux où restent enfermés du liquide ou du gaz. On la trouve surtout dans les pegmatites. La formule donnée est celle de l’elbaïte.",
   "colors": [
    "vert"
   ],
@@ -17767,7 +17767,7 @@
    {
     "title": "Un trésor tardif",
     "period": "XVIIIe siècle",
-    "description": "Les gisements du Brésil sont restés inaccessibles jusqu’à ce siècle. La pierre n’est arrivée qu’assez récemment sur le marché européen des gemmes.",
+    "description": "Il faut attendre ce siècle pour que l’on puisse atteindre les gisements brésiliens. En Europe, les marchands de gemmes ne connaissent la pierre que depuis assez peu de temps.",
     "source": "https://it.wikipedia.org/w/index.php?title=Verdelite&oldid=152818441"
    },
    {
@@ -17824,7 +17824,7 @@
   "id": "libyan-desert-glass",
   "title": "Verre libyque",
   "added": "2027-01-01",
-  "overview": "Le verre tombé du ciel",
+  "overview": "Le verre couleur de miel",
   "ethymology": "Du désert Libyque, où on le ramasse",
   "description": "Un verre naturel jaune pâle à miel, parfois laiteux ou gris, presque uniquement fait de silice. Il a environ 29 millions d’années. Un objet venu de l’espace aurait fait fondre le sable ou le grès du désert, en touchant le sol ou en explosant dans l’air : on en débat encore.",
   "colors": [
