@@ -36,7 +36,7 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `flutter pub get`, `flutter analyze` | | zéro remarque |
 | `dart format lib test` | | avant de commiter |
 | `flutter test --timeout 30s test/core/search_test.dart` | | pendant le travail, le fichier touché |
-| `sh tool/tester.sh` | 8 min | toute la suite, une fois le travail fini |
+| `sh tool/tester.sh` | 10 s à 11 min | les tests que les changements touchent, une fois le travail fini (`--tout` : toute la suite) |
 | `flutter build web --no-web-resources-cdn` | 2 min | version web dans `build/web` |
 | `cd firebase && npm test` | 1 min | règles Firestore (Java 25 ou plus : `sh installer-java.sh`, puis `PATH="$HOME/jre/bin:$PATH"` devant) |
 | `sh tool/publier.sh --essai` | 5 min | tout sauf publier ; compile `firebase/public`, dont les essais suivants ont besoin |
@@ -53,8 +53,9 @@ Commandes de `firebase/` : `npm ci` d'abord.
 | `node --test <fichier>.test.js` | | `navigateur`, `hors-ligne`, `relire` : sans émulateur |
 | `sh tool/publier.sh` | 5 min | publie pour de vrai (demande `firebase/config.json` et une connexion) |
 
-- `tool/tester.sh` finit par deux lignes « All tests passed! », une par moitié ; c'est son code de fin qui compte. Une moitié arrêtée par
-  manque de mémoire est relancée seule. Un doute : `flutter test --timeout 30s`, la commande stable.
+- `tool/tester.sh` saute les fichiers de test qui ont déjà réussi avec exactement le code et les données dont ils se servent : « rien à relancer »
+  est une réussite. C'est son code de fin qui compte ; une moitié arrêtée par manque de mémoire est relancée seule. Toujours lancer aussi
+  `flutter analyze`, qui voit le code qui ne compile plus. Un doute : `--tout`, ou `flutter test --timeout 30s`, la commande stable.
 - Jamais deux `flutter build`, ni deux `--experimental-faster-testing`, à la fois dans le même dossier.
 - Un `testWidgets` qui attend sans fin bloque jusqu'à 10 minutes, malgré `--timeout`.
 - `npx playwright install --only-shell chromium` avant le premier essai ; Firefox et WebKit : `sh installer-navigateurs.sh`. `NAVIGATEUR=firefox` ou
@@ -125,7 +126,7 @@ Autour :
 - Widgets Material : `package:material_ui/material_ui.dart`, pas `package:flutter/material.dart` (déprécié dans le SDK).
 - Listes de pierres en `ListView.builder` ou `GridView.builder`, jamais en `Column` : une photo, et la lecture en ligne de
   certaines sections de l'accueil, ne partent que construites. En petit : `Stone.miniature` ou `Stone.thumbnail`, pas la photo entière.
-- Un écran nouveau s'ajoute à `_screens` et `_wideScreens` de `test/views/readability_test.dart` (contraste, 44 px, texte doublé, Tab).
+- Un écran nouveau s'ajoute à `_screens` et `_wideScreens` de `test/support/readability_screens.dart` (contraste, 44 px, texte doublé, Tab).
 - Ranger selon la taille : `isWideScreen` et `isLowScreen` seulement. Marges d'une page : `readablePadding`. Formulaire : `FormPage`.
 - Texte `Palette.night` sur le rose, `Palette.soft` pour le secondaire ; `Heading` pour un titre, `Loading` pour une attente,
   `label: FittingLabel(…)` pour un champ.

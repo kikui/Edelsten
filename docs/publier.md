@@ -17,8 +17,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
 - `firebase/firebase.json`, partie `hosting` : `assets/`, dont les noms changent avec le contenu, gardé un an par le navigateur
   sans être redemandé ; tout le reste redemandé à chaque visite (`no-cache` : une réponse vide si rien n'a changé). Le site doit être sous `firebase/` :
   l'outil refuse un dossier voisin. L'émulateur ne compresse rien et ignore `ignore`. Contrôlé par `verifier-site.js` sur le
-  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, et `tester.test.js` les deux moitiés
-  de `tool/tester.sh`, leur relance et la fermeture des compilateurs.
+  site compilé ; `publier.test.js` (dans `npm test`) contrôle l'ordre des étapes de `tool/publier.sh`, `tester.test.js` les deux moitiés
+  de `tool/tester.sh`, leur relance et la fermeture des compilateurs, et `tests-touches.test.js` le choix des tests à lancer.
 
 ## Poids en ligne et offre gratuite
 
