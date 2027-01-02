@@ -51,6 +51,8 @@ Détail sorti de `CLAUDE.md`, qui en garde l'essentiel et le sommaire. Ce qu'on 
   déjà choisis ; les autres (plus de 80 en tout) à la demande.
 - `core/name_search.dart` : recherche par nom (sans accent, majuscule ni tiret) et ordre des suggestions, dans le titre et les autres noms
   (`Stone.otherNames`). Chaque nom se cherche à part : un mot du titre et un mot d'un autre nom ne font pas un nom.
+  - Les pierres que leur titre trouve passent devant, même dans la liste : en tapant « rub » sur un téléphone couché, Anyolite (« Ruby zoisite ») et
+    Cuprite (« Rubérite ») cachaient le rubis (`essai.telephone.js`).
   - Trouvée par un autre nom, la pierre le montre (proposition, carte, choix d'une pierre) : sinon « schorl » → « Tourmaline noire » surprendrait.
   - Aucun nom ne contient ce qui est tapé : les plus proches, et eux seuls, sous « Noms proches », avec « Demander cette pierre » (elle peut
     manquer pour de vrai). Les mots se comparent par le son (`_sounds` : ph = f, y = i, ch = k…), puis à 1 faute près dès 5 lettres, 2 dès 9. En

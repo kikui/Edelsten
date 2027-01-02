@@ -127,6 +127,11 @@ void main() {
       _stone('Spathose'),
     ];
     expect(_titles(searchByName(stones, 'islande spath').stones), ['Calcite']);
+    expect(_titles(searchByName(stones, 'spath').stones), [
+      'Spathose',
+      'Barytine',
+      'Calcite',
+    ]);
     // Un mot de chaque nom : ce n'est le nom de rien.
     expect(searchByName(stones, 'baryte pesant').stones, isEmpty);
     expect(_titles(suggestByName(stones, 'spath')), [

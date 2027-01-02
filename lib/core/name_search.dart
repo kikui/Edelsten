@@ -29,8 +29,9 @@ String searchKey(String text) =>
 /// qui est cherché, [stones] sont celles dont un nom s'en approche le plus.
 typedef NameSearch = ({List<Stone> stones, bool approximate});
 
-/// Les pierres dont un nom contient tous les mots cherchés, dans leur ordre ; à
-/// défaut, celles dont le nom est le plus proche, pour une faute de frappe.
+/// Les pierres dont un nom contient tous les mots cherchés ; à défaut, celles dont
+/// le nom est le plus proche, pour une faute de frappe. Dans leur ordre, celles que
+/// leur titre trouve d'abord : « rub » mène au rubis avant la cuprite (rubérite).
 NameSearch searchByName(Iterable<Stone> stones, String query) {
   // Que des signes (« ? ») : aucun nom ne correspond, plutôt que tous.
   final key = searchKey(query);
@@ -40,7 +41,11 @@ NameSearch searchByName(Iterable<Stone> stones, String query) {
   }
   final exact = [
     for (final stone in stones)
-      if (_namesOf(stone).any((name) => _contains(name, key))) stone,
+      if (_contains(stone.title, key)) stone,
+    for (final stone in stones)
+      if (!_contains(stone.title, key) &&
+          stone.otherNames.any((name) => _contains(name, key)))
+        stone,
   ];
   if (exact.isNotEmpty) return (stones: exact, approximate: false);
   final closest = _closest(stones, key);
@@ -103,24 +108,29 @@ List<Stone> suggestByName(
   return complete ? const [] : found;
 }
 
-List<String> _namesOf(Stone stone) => [stone.title, ...stone.otherNames];
-
 bool _contains(String name, String key) =>
     key.split(' ').every(searchKey(name).contains);
 
 List<Stone> _closest(Iterable<Stone> stones, String key) {
-  var closest = <Stone>[];
-  int? best;
+  // Par pierre, son titre et le plus proche de ses noms.
+  final found = <({Stone stone, int? title, int best})>[];
   for (final stone in stones) {
-    for (final name in _namesOf(stone)) {
-      final distance = _distance(name, key);
-      if (distance == null || (best != null && distance > best)) continue;
-      if (best == null || distance < best) closest = [];
-      best = distance;
-      if (closest.lastOrNull != stone) closest.add(stone);
-    }
+    final title = _distance(stone.title, key);
+    final distances = [
+      ?title,
+      for (final name in stone.otherNames) ?_distance(name, key),
+    ];
+    if (distances.isEmpty) continue;
+    found.add((stone: stone, title: title, best: distances.reduce(min)));
   }
-  return closest;
+  if (found.isEmpty) return const [];
+  final best = found.map((item) => item.best).reduce(min);
+  return [
+    for (final item in found)
+      if (item.title == best) item.stone,
+    for (final item in found)
+      if (item.best == best && item.title != best) item.stone,
+  ];
 }
 
 /// Combien de fautes séparent [key] du nom, ou null s'il y en a trop. Mot par mot

@@ -16,8 +16,8 @@ enum StoneOrder {
 int peopleOf(Stone stone, Map<String, StoneTrends> trends) =>
     trends[stone.id]?.people ?? 0;
 
-/// [stones] dans l'[order] voulu. Elles arrivent par nom, l'ordre du catalogue,
-/// qui départage aussi les égalités.
+/// [stones] dans l'[order] voulu. Elles arrivent par nom, l'ordre du catalogue
+/// (ou de la recherche), qui départage aussi les égalités.
 List<Stone> sortStones(
   List<Stone> stones,
   StoneOrder order,
