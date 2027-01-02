@@ -238,8 +238,8 @@ export class Person {
   /** Ouvre une adresse comme à la première visite, puis attend [ready] à l'écran. */
   async open(path, ready) {
     await this.page.goto('about:blank');
-    await this.page.goto(`${site}/#${path}`);
     // Quatre navigateurs qui démarrent ensemble sur une machine occupée : plus de 20 s, sans que rien ne cloche
+    await this.page.goto(`${site}/#${path}`, { timeout: 60_000 });
     await this.text(ready).waitFor({ timeout: 60_000 });
   }
 
