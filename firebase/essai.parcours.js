@@ -50,7 +50,14 @@ step('une faute de frappe, puis un autre nom, trouvent quand même la pierre', a
   await ana.text(/Autre nom/).waitFor();
   await look(ana);
   await ana.page.goBack();
+  await ana.button('Fermer la recherche').waitFor();
+  // Un appui pendant que la fiche s'en va se perdrait
+  await ana.page.waitForTimeout(600);
   await ana.button('Fermer la recherche').click();
+  // L'infobulle, ouverte sous la souris, répéterait le nom du bouton à l'étape suivante
+  await ana.page.mouse.move(200, 500);
+  await ana.page.waitForTimeout(600);
+  await ana.button('Rechercher').waitFor();
 });
 
 step('chercher une pierre, ouvrir sa fiche, la mettre en favori', async (context, ana) => {
